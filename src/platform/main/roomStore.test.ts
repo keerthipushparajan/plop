@@ -87,3 +87,23 @@ describe('APP-03 / APP-04 saving rooms', () => {
     await expect(rooms.save(project, folder, { name: 'oops' })).rejects.toThrow();
   });
 });
+
+describe('ROOM-00 everything from the add-a-room steps is saved', () => {
+  it('saves doors, features and sockets, locks fixed features (FIX-01.2) and copies photos in (ROOM-06.1)', async () => {
+    const { writeFile } = await import('node:fs/promises');
+    const photo = join(base, 'IMG_1.jpg');
+    await writeFile(photo, 'a photo');
+    const door = { id: 'd1', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    const ac = { id: 'f1', kind: 'other' as const, name: 'AC unit', wall: 1, fromCornerMm: 0, widthMm: 900, depthMm: 250, heightMm: 300, fromFloorMm: 2100, hidden: false, locked: false };
+    const light = { id: 's1', kind: 'light' as const, count: 1, place: { on: 'ceiling' as const, alongMm: 2100, outMm: 1800 }, hidden: false, locked: false };
+    const made = await rooms.create(project, { ...living, openings: [door], fixed: [ac], sockets: [light], photos: [photo, join(base, 'not-there.jpg')] });
+    const room = await rooms.load(project, made.folder);
+    expect(room.openings).toEqual([door]);
+    expect(room.fixed).toEqual([{ ...ac, locked: true }]);
+    expect(room.sockets).toEqual([light]);
+    expect(room.photos).toEqual([{ file: 'photos/IMG_1.jpg' }]);
+    expect(await readFile(join(project, 'rooms', made.folder, 'photos', 'IMG_1.jpg'), 'utf8')).toBe('a photo');
+    expect(await rooms.importPhotos(project, made.folder, [photo])).toEqual([{ file: 'photos/IMG_1.jpg' }]);
+    expect(() => rooms.photoPath(project, made.folder, 'photos/../../x.jpg')).toThrow();
+  });
+});

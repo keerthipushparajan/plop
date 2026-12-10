@@ -4,6 +4,17 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.5.0 (Phase 2 step 5: doors, windows, features, sockets, lights and photos)
+- **Add a room** now has all six steps: Name and type, Shape and size, **Doors and windows**, **Fixed features**, **Sockets and lights** and **Photos**. Only the name and size are needed; "Create room now" skips the rest.
+- **Doors, windows and archways**: which wall, distance from the corner, width, height, and height from the floor for windows. Doors have a hinge side and open into or out of the room, with the swing drawn on the plan. If one runs past the end of its wall, is taller than the ceiling or overlaps another, plop. says why.
+- **Fixed features**: radiator, column, beam, chimney breast, built-in cupboard, and **Something else** with your own name (for example AC unit).
+- **Sockets and lights**: power, light point, switch, TV, network, phone or other, how many, and where: on a wall (distance from the corner and height) or on the ceiling. Kitchens start sockets at worktop height.
+- **Drag to place** in the floor plan: drag any door, window, feature, socket or light. It slides along the nearest wall (or anywhere on the ceiling), snaps to 10 mm, and the typed numbers follow. Each drag is one undo step.
+- **Photos**: choose them or drop them in. They are copied into the room's `photos` folder (the same picture is never stored twice) and your originals are never touched. Tips for good before-and-after photos sit beside them.
+- On the **room screen**, the list now shows Doors and windows, Fixed features, and Sockets and lights by name, plus Photos. Click one to change its measurements, **Hide for now**, **Lock in place** / **Unlock to move**, or remove it. Fixed features are locked once the room is made, so they can't be knocked by accident.
+- With nothing selected, **Add to the room** lets you add more doors, features, sockets and photos later.
+- Dragging in 3D comes with the 3D view in a later build.
+
 ### 0.4.0 (Phase 2 step 4: your first room)
 - **Add a room** on the Project screen now works. Give the room a name and a type, then its length, width and ceiling height. A live floor plan draws the room as you type, with every wall lettered A, B, C, D and its length shown.
 - Type measurements however you like (`4.2 m`, `420 cm`, `4200`). Unusual sizes ask "Are you sure?" but are never blocked.

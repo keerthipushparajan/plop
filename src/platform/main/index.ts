@@ -1,13 +1,22 @@
-import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell } from 'electron';
 import { promises as fs } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, delimiter, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
-import type { ForgottenProject } from '../../core/bridge';
+import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
+import { checkPhotoPaths, PHOTO_EXTENSIONS } from './photoStore';
 import { ProjectStore } from './projectStore';
 import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
 import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
+
+/** A small preview of a photo as a data: URL, made in memory and never written to disk (APP-09). */
+function thumbnail(path: string): string | null {
+  const image = nativeImage.createFromPath(path);
+  if (image.isEmpty()) return null;
+  return image.resize({ width: 360, quality: 'good' }).toDataURL();
+}
+const previews = (paths: string[]): PickedPhoto[] => paths.map((path) => ({ path, name: basename(path), thumb: thumbnail(path) }));
 
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
 if (process.env.PLOP_USER_DATA) app.setPath('userData', process.env.PLOP_USER_DATA);
@@ -154,6 +163,28 @@ void app.whenReady().then(() => {
   ipcMain.handle('rooms:create', (_e, project: unknown, room: NewRoom) => rooms.create(text(project), room));
   ipcMain.handle('rooms:load', (_e, project: unknown, room: unknown) => rooms.load(text(project), text(room)));
   ipcMain.handle('rooms:save', (_e, project: unknown, room: unknown, file: unknown) => rooms.save(text(project), text(room), file));
+  ipcMain.handle('rooms:importPhotos', (_e, project: unknown, room: unknown, paths: unknown) => rooms.importPhotos(text(project), text(room), paths));
+  ipcMain.handle('rooms:photoThumbs', (_e, project: unknown, room: unknown, files: unknown) => {
+    const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];
+    return Object.fromEntries(list.map((f) => {
+      try { return [f, thumbnail(rooms.photoPath(text(project), text(room), f))]; } catch { return [f, null]; }
+    }));
+  });
+  // ROOM-06.1. PLOP_TEST_PHOTOS lets journey tests "choose" photos without the system dialog.
+  ipcMain.handle('photos:pick', async (event) => {
+    const testPhotos = process.env.PLOP_TEST_PHOTOS;
+    let chosen: string[];
+    if (testPhotos) chosen = testPhotos.split(delimiter);
+    else {
+      const win = BrowserWindow.fromWebContents(event.sender);
+      const options = { title: 'Add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'Photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
+      const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      if (picked.canceled) return [];
+      chosen = picked.filePaths;
+    }
+    return previews(await checkPhotoPaths(chosen));
+  });
+  ipcMain.handle('photos:preview', async (_e, paths: unknown) => previews(await checkPhotoPaths(paths)));
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {

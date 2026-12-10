@@ -1,0 +1,14 @@
+.photo-drop { border: 2px dashed var(--hairline); border-radius: var(--radius-md); background: var(--paper); }
+.photo-drop.is-over { border-color: var(--cobalt); background: var(--sage-light); }
+.photo-drop__button { width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; font: inherit; cursor: pointer; border-radius: var(--radius-md); }
+.photo-drop__button span { font-size: var(--size-small); color: var(--ink-muted); }
+.photo-drop__button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.photo-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); }
+.photo-thumbs__item { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--canvas); border: 1px solid var(--hairline); }
+.photo-thumbs__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-thumbs__none { display: grid; place-items: center; height: 100%; padding: var(--space-2); font-size: var(--size-small); color: var(--ink-muted); word-break: break-all; }
+.photo-thumbs__item button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--paper); cursor: pointer; }
+.photo-thumbs__item button svg { width: 16px; height: 16px; stroke: var(--ink); stroke-width: 2; fill: none; }
+.photo-tips { padding: var(--space-3) var(--space-4); background: var(--butter); border-radius: var(--radius-md); font-size: var(--size-small); }
+.photo-tips ul { margin: var(--space-1) 0 0; padding-left: 18px; }
+.photo-tips li { margin: 2px 0; }

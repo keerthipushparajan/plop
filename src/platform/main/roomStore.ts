@@ -5,15 +5,21 @@ import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import { PROJECT_FILE, projectFileSchema, type ProjectFile } from '../../core/project';
 import { areaMm2 } from '../../core/room/geometry';
 import { z } from 'zod';
-import { newRoomFile, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, type RoomFile, type RoomShape, type RoomSummary, type RoomType } from '../../core/room/schema';
+import { fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
+import type { NewRoom } from '../../core/bridge';
+import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
 import { takeBackup } from './backupStore';
 
 // Rooms inside a project (PROJ-06.1): each room is its own folder in the project's rooms/
 // folder, holding room.plop.json and photos/. The project file lists room folders in order.
 
-const newRoomSchema = z.object({ name: z.string().max(200), type: z.enum(ROOM_TYPES), shape: roomShapeSchema, ceilingMm: z.number().finite().positive() });
-export type NewRoom = { name: string; type: RoomType; shape: RoomShape; ceilingMm: number };
+const newRoomSchema = z.object({
+  name: z.string().max(200), type: z.enum(ROOM_TYPES), shape: roomShapeSchema, ceilingMm: z.number().finite().positive(),
+  openings: z.array(openingSchema).default([]), fixed: z.array(fixedFeatureSchema).default([]), sockets: z.array(socketSchema).default([]),
+  photos: z.array(z.string()).default([]),
+});
+export type { NewRoom };
 
 export interface RoomStoreOptions {
   /** Runs work one at a time, shared with the project store so files never race. */
@@ -74,16 +80,34 @@ export class RoomStore {
       const folder = uniqueFolderName(cleanFolderName(input.name), await fs.readdir(roomsDir));
       await fs.mkdir(join(roomsDir, folder));
       for (const sub of ROOM_SUBFOLDERS) await fs.mkdir(join(roomsDir, folder, sub));
-      const room = roomFileSchema.parse(newRoomFile({
-        id: this.newId(), name: input.name.trim() || folder, type: input.type, shape: input.shape, ceilingMm: input.ceilingMm,
-        wallThicknessMm: this.options.wallThicknessMm(), createdAt: this.now().toISOString(),
-      }));
+      const photos = await copyPhotosInto(join(roomsDir, folder), await checkPhotoPaths(input.photos));
+      const room = roomFileSchema.parse({
+        ...newRoomFile({
+          id: this.newId(), name: input.name.trim() || folder, type: input.type, shape: input.shape, ceilingMm: input.ceilingMm,
+          wallThicknessMm: this.options.wallThicknessMm(), createdAt: this.now().toISOString(),
+        }),
+        openings: input.openings,
+        // FIX-01.2: once the room is made, fixed features are locked so they can't be knocked by accident.
+        fixed: input.fixed.map((f) => ({ ...f, locked: true })),
+        sockets: input.sockets,
+        photos,
+      });
       await writeFileAtomic(join(roomsDir, folder, ROOM_FILE), `${JSON.stringify(room, null, 2)}\n`);
       await takeBackup(project, this.now());
       const next = projectFileSchema.parse({ ...file, rooms: [...file.rooms, folder] });
       await writeFileAtomic(join(project, PROJECT_FILE), `${JSON.stringify(next, null, 2)}\n`);
       return this.summary(folder, room);
     });
+  }
+
+  /** ROOM-06.1: copies photos the person chose into the room; returns entries for the room file. */
+  importPhotos(project: string, folder: string, paths: unknown): Promise<{ file: string }[]> {
+    return this.options.serial(async () => copyPhotosInto(join(project, 'rooms', safeRoomFolder(folder)), await checkPhotoPaths(paths)));
+  }
+
+  /** Where one of a room's photos is on disk. Throws for anything outside the room's photos/. */
+  photoPath(project: string, folder: string, file: string): string {
+    return photoPath(join(project, 'rooms', safeRoomFolder(folder)), file);
   }
 
   load(project: string, folder: string): Promise<RoomFile> {

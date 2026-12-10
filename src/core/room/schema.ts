@@ -35,12 +35,16 @@ const wallByWall = z.object({
 export const roomShapeSchema = z.discriminatedUnion('kind', [rectangle, lShape, wallByWall]);
 export type RoomShape = z.infer<typeof roomShapeSchema>;
 
+export const OPENING_KINDS = ['door', 'window', 'archway'] as const;
+export const FIXED_KINDS = ['radiator', 'column', 'beam', 'chimney', 'cupboard', 'other'] as const;
+export const SOCKET_KINDS = ['power', 'light', 'switch', 'tv', 'network', 'phone', 'other'] as const;
+
 const viewState = { hidden: z.boolean().default(false), locked: z.boolean().default(false) };
 
 /** OPEN-01..03. Doors and archways stand on the floor; windows have a sill height. */
 export const openingSchema = z.object({
   id,
-  kind: z.enum(['door', 'window', 'archway']),
+  kind: z.enum(OPENING_KINDS),
   wall: wallIndex,
   fromCornerMm: mm,
   widthMm: mm,
@@ -54,7 +58,7 @@ export const openingSchema = z.object({
 /** FIX-01. "other" is the user's own kind, with their own name (for example an AC unit). */
 export const fixedFeatureSchema = z.object({
   id,
-  kind: z.enum(['radiator', 'column', 'beam', 'chimney', 'cupboard', 'other']),
+  kind: z.enum(FIXED_KINDS),
   name: z.string().default(''),
   wall: wallIndex,
   fromCornerMm: mm,
@@ -68,7 +72,7 @@ export const fixedFeatureSchema = z.object({
 /** SOCK-01. On a wall, or on the ceiling measured along wall A and out from it. */
 export const socketSchema = z.object({
   id,
-  kind: z.enum(['power', 'light', 'switch', 'tv', 'network', 'phone', 'other']),
+  kind: z.enum(SOCKET_KINDS),
   count: z.number().int().min(1).max(12),
   place: z.discriminatedUnion('on', [
     z.object({ on: z.literal('wall'), wall: wallIndex, fromCornerMm: mm, fromFloorMm: mm }),

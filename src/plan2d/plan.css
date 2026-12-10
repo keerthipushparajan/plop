@@ -18,3 +18,26 @@
 .plan__wall.is-selected .plan__tag circle { fill: var(--cobalt); }
 .plan__tag text { font-family: var(--font-mono); font-weight: 600; fill: var(--paper); text-anchor: middle; dominant-baseline: central; }
 .plan--thumb .plan__floor { fill: var(--paper); }
+.plan__hit, .plan__swing-area { fill: transparent; }
+.plan__items [data-testid] { cursor: grab; }
+.plan.is-dragging, .plan.is-dragging * { cursor: grabbing; }
+.plan__fixed { fill: color-mix(in srgb, var(--violet) 25%, var(--paper)); stroke: var(--violet); stroke-width: 24; }
+.plan__fixed.is-overhead { fill: transparent; stroke-dasharray: 90 60; }
+.plan__fixed.is-selected { stroke: var(--cobalt); stroke-width: 40; }
+.plan__gap-cut { stroke: var(--canvas); stroke-width: 214; }
+.plan__jamb, .plan__leaf, .plan__swing, .plan__arch { stroke: var(--ink); fill: none; }
+.plan__jamb { stroke-width: 24; }
+.plan__leaf { stroke-width: 40; }
+.plan__swing { stroke-width: 14; stroke-dasharray: 60 40; }
+.plan__arch { stroke-width: 12; stroke-dasharray: 50 40; }
+.plan__glass { stroke: var(--cobalt); stroke-width: 20; }
+.plan__opening.is-selected .plan__jamb, .plan__opening.is-selected .plan__leaf, .plan__opening.is-selected .plan__swing, .plan__opening.is-selected .plan__arch { stroke: var(--cobalt); }
+.plan__opening.has-problem .plan__jamb, .plan__opening.has-problem .plan__leaf, .plan__opening.has-problem .plan__swing { stroke: var(--clash); }
+.plan__socket-ring { fill: var(--paper); stroke: var(--tomato); stroke-width: 30; }
+.plan__socket.is-light .plan__socket-ring { fill: var(--butter); }
+.plan__socket-cross { stroke: var(--tomato); stroke-width: 24; }
+.plan__socket-text { font-family: var(--font-mono); font-weight: 600; font-size: 120px; fill: var(--tomato); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plan__socket.is-selected .plan__socket-ring, .plan__socket.is-selected .plan__socket-cross { stroke: var(--cobalt); }
+.plan__socket.is-selected .plan__socket-text { fill: var(--cobalt); }
+.plan__readout { pointer-events: none; }
+.plan__item:focus-visible { outline: none; } .plan__item:focus-visible > :first-child { stroke: var(--cobalt); stroke-width: 60; }

@@ -22,3 +22,4 @@
 .room-screen__fact { margin: 0; display: flex; gap: var(--space-3); }
 .room-screen__fact b { font: 600 var(--size-body) var(--font-mono); }
 .room-screen__failed { display: grid; place-items: center; gap: var(--space-3); height: 100vh; }
+.room-screen__hidden { color: var(--ink-muted); font-size: var(--size-small); }

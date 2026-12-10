@@ -1,12 +1,14 @@
 import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 
 export interface Sandbox {
   appData: string;
   projects: string;
   bin: string;
+  /** Photos the system "Add photos" dialog will hand back (ROOM-06.1). */
+  photos?: string[];
 }
 
 /** A throwaway computer: settings, projects folder and Recycle Bin stand-in. */
@@ -29,7 +31,7 @@ export async function launchPlop(appDataOrSandbox: string | Sandbox, region = 'I
   const sandbox = typeof appDataOrSandbox === 'string' ? { appData: appDataOrSandbox, projects: join(appDataOrSandbox, 'PLOP Projects'), bin: join(appDataOrSandbox, 'bin') } : appDataOrSandbox;
   const app = await electron.launch({
     args: [resolve(__dirname, '../../out/main/index.js')],
-    env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin },
+    env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin, PLOP_TEST_PHOTOS: ('photos' in sandbox && sandbox.photos?.join(delimiter)) || '' },
   });
   const page = await app.firstWindow();
   return { app, page };

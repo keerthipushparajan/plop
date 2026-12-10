@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { PlopBridge } from '../../core/bridge';
 
 const platform: PlopBridge['platform'] = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
@@ -41,6 +41,13 @@ const bridge: PlopBridge = {
     create: (project, room) => call('rooms:create', project, room),
     load: (project, room) => call('rooms:load', project, room),
     save: (project, room, file) => call('rooms:save', project, room, file),
+    importPhotos: (project, room, paths) => call('rooms:importPhotos', project, room, paths),
+    photoThumbs: (project, room, files) => call('rooms:photoThumbs', project, room, files),
+  },
+  photos: {
+    pick: () => call('photos:pick'),
+    // Dropped files only reveal their path here, in the preload script.
+    fromDrop: (files) => call('photos:preview', files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)),
   },
 };
 

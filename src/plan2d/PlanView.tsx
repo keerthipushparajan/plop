@@ -1,6 +1,8 @@
-import type { KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { bounds, onWall, outline, wallLetter, walls, type Point, type Wall } from '../core/room/geometry';
-import type { RoomShape } from '../core/room/schema';
+import type { ItemRef } from '../core/room/items';
+import type { RoomFile, RoomShape } from '../core/room/schema';
+import { PlanItems } from './PlanItems';
 import type { UnitSystem } from '../core/settings';
 import { formatPlanLength } from '../core/units';
 import './plan.css';
@@ -9,7 +11,9 @@ import './plan.css';
 // of its own (CLAUDE.md 5). Plan coordinates have y pointing up, SVG has y pointing down,
 // so every point is drawn at (x, -y). Everything is in millimetres; the viewBox scales it.
 
-export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | null;
+export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | null;
+export type DragPhase = 'start' | 'move' | 'end';
+export type PlanContents = Pick<RoomFile, 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
 
 interface PlanViewProps {
   shape: RoomShape;
@@ -21,12 +25,23 @@ interface PlanViewProps {
   /** A small drawing for room cards: no grid, labels or clicks. */
   thumbnail?: boolean;
   label: string;
+  /** Doors, windows, fixed features, sockets and lights to draw on the plan. */
+  contents?: PlanContents;
+  /** Names for items, read out by screen readers. */
+  itemName?: (ref: ItemRef) => string;
+  /** ROOM-08.1: an item is being dragged to plan point `p` (millimetres, y up). */
+  onDragItem?: (ref: ItemRef, p: Point, phase: DragPhase) => void;
 }
+
+/** Pointer travel (in screen pixels) before a press on an item counts as a drag, not a click. */
+const DRAG_START_PX = 4;
 
 const svg = (p: Point) => `${p[0]},${-p[1]}`;
 const WALL_DRAWN_MM = 200; // drawn twice as thick and half covered by the floor, so it sits outside
 
-export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label }: PlanViewProps) {
+export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem }: PlanViewProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ ref: ItemRef; x: number; y: number; started: boolean; pointer: number } | null>(null);
   const { corners, end, gapMm } = outline(shape);
   const ws = walls(shape);
   const box = bounds([...corners, end]);
@@ -38,6 +53,42 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
   const isWall = (i: number) => selection?.kind === 'wall' && selection.index === i;
   const select = (s: PlanSelection) => onSelect?.(selection && s && JSON.stringify(s) === JSON.stringify(selection) ? null : s);
   const keySelect = (s: PlanSelection) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s); } };
+  const selectedItem = selection?.kind === 'item' ? selection.ref : null;
+
+  // Screen pixels to plan millimetres: SVG units are millimetres with y down, so flip y.
+  const toPlan = (e: PointerEvent): Point | null => {
+    const matrix = svgRef.current?.getScreenCTM();
+    if (!matrix) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    return [p.x, -p.y];
+  };
+  const itemDown = (ref: ItemRef, e: PointerEvent<SVGElement>) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    onSelect?.({ kind: 'item', ref });
+    if (!onDragItem) return;
+    drag.current = { ref, x: e.clientX, y: e.clientY, started: false, pointer: e.pointerId };
+    svgRef.current?.setPointerCapture?.(e.pointerId);
+  };
+  const pointerMove = (e: PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d || d.pointer !== e.pointerId || !onDragItem) return;
+    if (!d.started) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG_START_PX) return;
+      d.started = true;
+      const p = toPlan(e);
+      if (p) onDragItem(d.ref, p, 'start');
+    }
+    const p = toPlan(e);
+    if (p) onDragItem(d.ref, p, 'move');
+  };
+  const pointerUp = (e: PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d || d.pointer !== e.pointerId) return;
+    drag.current = null;
+    const p = toPlan(e);
+    if (d.started && p) onDragItem?.(d.ref, p, 'end');
+  };
 
   return (
     <svg
@@ -48,6 +99,10 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
       aria-label={thumbnail ? undefined : label}
       aria-hidden={thumbnail || undefined}
       data-testid={thumbnail ? 'plan-thumb' : 'plan'}
+      ref={svgRef}
+      onPointerMove={thumbnail ? undefined : pointerMove}
+      onPointerUp={thumbnail ? undefined : pointerUp}
+      onPointerCancel={thumbnail ? undefined : pointerUp}
     >
       {!thumbnail && <Grid x={box.minX - margin} y={-box.maxY - margin} width={width} height={height} />}
       {gapMm > 0.5
@@ -71,6 +126,10 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
           onKeyDown={onSelect ? keySelect({ kind: 'wall', index: w.index }) : undefined}
         />
       ))}
+      {!thumbnail && contents && (
+        <PlanItems room={{ shape, ...contents }} selected={selectedItem} itemName={itemName} onPointerDown={onSelect || onDragItem ? itemDown : undefined}
+          onKeySelect={onSelect ? (ref) => onSelect({ kind: 'item', ref }) : undefined} />
+      )}
     </svg>
   );
 }

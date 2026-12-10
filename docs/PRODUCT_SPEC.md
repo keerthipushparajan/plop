@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.14 (10 December 2026: room builder agreed from mockup v2)
+**Spec version:** 1.15 (10 December 2026: doors, windows, fixed features, sockets, lights and photos in add-a-room)
 **Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -357,6 +357,7 @@ Steps: name and type, shape and size, doors and windows, fixed features, sockets
 - ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
+- ROOM-00.4 `Proposed` From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
 
 #### ROOM-01 Rectangle room. `Building`
 Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
@@ -382,45 +383,48 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 - ROOM-05.2 Sloped ceilings: a wall can have a different height at each end (`Later` for complex roofs).
 - ROOM-05.3 Wall thickness (default 100 mm) affects only the outside view; inside dimensions never change.
 
-#### ROOM-06 Room photos. `Planned`
+#### ROOM-06 Room photos. `Building`
 - ROOM-06.1 Photos are chosen from the computer or dropped in. They are copied into the room's `photos/` folder and shown in a strip; the originals are untouched.
 - ROOM-06.2 While adding photos, PLOP shows short tips for photos that work well for before-and-after (corner position, chest height, landscape, 1x lens).
 
-#### ROOM-07 Edit measurements any time. `Planned`
+#### ROOM-07 Edit measurements any time. `Building`
 - ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
 - ROOM-07.2 After a change, items keep their distance from their nearest wall; anything that now clashes or ends up outside the room is highlighted, never silently moved or deleted.
+- ROOM-07.3 `Proposed` On the room screen, with nothing selected, "Add to the room" offers three plain choices (a door or window, a fixed feature, a socket or light); the kinds show only for the one opened. Things added here start unlocked.
+- ROOM-07.4 `Proposed` Doors, windows, features, sockets and lights can be removed from their details panel (undo brings them back). Removing a photo takes it off the room's list; the copy stays in the room's photos folder.
 
-#### ROOM-08 Drag to place. `Planned`
+#### ROOM-08 Drag to place. `Building`
 Doors, windows, archways, fixed features, sockets and lights can be dragged into place instead of typed. Rough placement is often accurate enough; typing is there when it isn't. Works in the add-a-room steps and on the room screen.
 - ROOM-08.1 In the 2D plan, dragging an item slides it along the nearest wall (it can move to another wall). Its distance from the corner updates live in the form.
 - ROOM-08.2 In the 3D view, dragging an item on a wall changes its distance from the corner and its height (sill height for windows; doors stay on the floor). The numbers show beside the view while dragging.
 - ROOM-08.3 Ceiling items drag anywhere inside the room outline.
 - ROOM-08.4 Positions snap to 10 mm, and items can't be dragged past the ends of their wall.
 - ROOM-08.5 Typing a number moves the item in both views, and dragging changes the typed numbers. Each drag is one undo step.
+- ROOM-08.6 `Proposed` A newly added door, window, feature, socket or light starts at the next free spot on its wall (or 600 mm along on the ceiling), so it never lands on top of one already there.
 
-#### SOCK-01 Sockets and lights. `Planned`
+#### SOCK-01 Sockets and lights. `Building`
 Kind (power, light point, switch, TV, network, phone, other), how many points, and where: on a wall (distance from corner, height from floor) or on the ceiling (distance along wall A, and out from wall A).
 - SOCK-01.1 Sockets show on the walls in 3D and as symbols on the 2D plan.
 - SOCK-01.3 A light point or socket on the ceiling shows on the ceiling in 3D and as a symbol on the 2D plan.
 - SOCK-01.2 Products can be marked "needs power"; when such an item is more than a set distance (1.5 m default) from any power socket, PLOP shows a gentle hint in the hints panel.
 
-#### OPEN-01 Doors. `Planned`
+#### OPEN-01 Doors. `Building`
 Width, height, hinge side, swing direction (in/out), distance from a corner.
 - OPEN-01.1 A door placed 300 mm from a corner sits exactly 300 mm from that corner's inside face.
 - OPEN-01.2 The swing arc shows on the plan.
 
-#### OPEN-02 Windows. `Planned`
+#### OPEN-02 Windows. `Building`
 Width, height, height of the sill from the floor, distance from a corner.
 - OPEN-02.1 Window sits at the typed sill height in 3D.
 
-#### OPEN-03 Archways and openings. `Planned`
+#### OPEN-03 Archways and openings. `Building`
 - OPEN-03.1 An opening has no door leaf and shows as a gap in the wall.
 
-#### OPEN-04 Opening rules. `Planned`
+#### OPEN-04 Opening rules. `Building`
 - OPEN-04.1 Openings can't overlap each other or extend past the wall's ends or above the ceiling; PLOP shows why when you try.
 - OPEN-04.2 Changing a wall's length keeps each opening at its distance from the chosen corner.
 
-#### FIX-01 Fixed features. `Planned`
+#### FIX-01 Fixed features. `Building`
 Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, and **Something else**: anything not on the list, named by the user (for example an AC unit), with width, depth, height and height from the floor.
 - FIX-01.1 Each has a size and position, typed or dragged (`ROOM-08`). They count for clash checks.
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
@@ -441,7 +445,7 @@ Replaces the earlier list of ready-made views, which Keerthi found confusing.
 #### VIEW-03 Select surfaces and objects. `Planned`
 - VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
 
-#### VIEW-04 Room contents list. `Planned`
+#### VIEW-04 Room contents list. `Building`
 - VIEW-04.1 A calm side list of what's in the room, by name only (no measurements), grouped as The room (walls folded away, floor, ceiling), Doors and windows, Fixed features, Sockets and lights, Products and Lights. Empty groups don't show. Clicking an entry selects it and turns the view towards it.
 - VIEW-04.2 The selected item's details panel has labelled buttons "Hide for now" and "Lock in place" / "Unlock to move", with a one-line explanation. No unexplained icons in the list.
 

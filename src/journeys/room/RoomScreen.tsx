@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
-import { areaMm2, wallLetter, walls } from '../../core/room/geometry';
+import { areaMm2, wallLetter, walls, type Point } from '../../core/room/geometry';
+import { dragItemTo, isLocked, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS, withWallLength } from '../../core/room/rules';
 import type { RoomFile } from '../../core/room/schema';
 import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
 import { formatLength, formatPlanLength } from '../../core/units';
-import { PlanView, type PlanSelection } from '../../plan2d/PlanView';
+import { PlanView, type DragPhase, type PlanSelection } from '../../plan2d/PlanView';
 import { Button } from '../../ui/components/Button';
 import { LengthField } from '../../ui/components/LengthField';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { registerPendingSave } from '../pendingSaves';
+import { AddItems, ItemDetails } from './items/ItemDetails';
+import { itemName, itemStrings } from './items/strings';
+import { RoomPhotos } from './photos/RoomPhotos';
 import { addRoomStrings, roomStrings as t } from './strings';
 import './room.css';
+
+/** What the details panel shows: anything the plan can select, or the room's photos. */
+type Selection = PlanSelection | { kind: 'photos' };
 
 interface RoomScreenProps {
   project: ProjectSummary;
@@ -30,7 +37,9 @@ const same = (a: RoomFile, b: RoomFile) => JSON.stringify(a) === JSON.stringify(
 // can be undone (APP-02) and is saved automatically (APP-03). The 3D view joins in step 7.
 export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: RoomScreenProps) {
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
-  const [selection, setSelection] = useState<PlanSelection>(null);
+  const [selection, setSelection] = useState<Selection>(null);
+  const [dragged, setDragged] = useState<RoomFile | null>(null);
+  const dragBlocked = useRef(false);
   const [showWalls, setShowWalls] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -102,8 +111,35 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
 
   const ws = walls(room.shape);
   const units = project.unitSystem;
-  const pick = (s: PlanSelection) => setSelection((cur) => (cur && s && JSON.stringify(cur) === JSON.stringify(s) ? null : s));
-  const isSel = (s: NonNullable<PlanSelection>) => JSON.stringify(selection) === JSON.stringify(s);
+  // While dragging, the plan and the typed numbers show where the item is going (ROOM-08.5).
+  const shown = dragged ?? room;
+  const pick = (s: Selection) => setSelection((cur) => (cur && s && JSON.stringify(cur) === JSON.stringify(s) ? null : s));
+  const pickFromPlan = (s: PlanSelection) => (s?.kind === 'item' ? setSelection(s) : pick(s));
+  const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
+  const nameOf = (ref: ItemRef) => itemName(room, ref);
+
+  // ROOM-08: a drag is one undo step; FIX-01.2: a locked item says so and stays put.
+  const dragItem = (ref: ItemRef, p: Point, phase: DragPhase) => {
+    if (phase === 'start') {
+      dragBlocked.current = isLocked(room, ref);
+      if (dragBlocked.current) setToast({ id: Date.now(), text: itemStrings.lockedDrag(nameOf(ref)) });
+    }
+    if (dragBlocked.current) return;
+    if (phase === 'end') {
+      setDragged(null);
+      doCommand({ label: itemStrings.moved(nameOf(ref)), apply: (r) => dragItemTo(r, ref, p) });
+    } else setDragged(dragItemTo(room, ref, p));
+  };
+  const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
+  const removeItem = (ref: ItemRef) => (label: string) => {
+    setSelection(null);
+    doCommand({ label, apply: (r) => ({ ...r, [listOf(ref.kind)]: (r[listOf(ref.kind)] as { id: string }[]).filter((i) => i.id !== ref.id) }) });
+  };
+  const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
+    { title: itemStrings.doorsTitle, kind: 'opening', ids: room.openings },
+    { title: itemStrings.fixedTitle, kind: 'fixed', ids: room.fixed },
+    { title: itemStrings.socketsTitle, kind: 'socket', ids: room.sockets },
+  ];
   const setWall = (index: number, mm: number) => doCommand({
     label: t.setWall(wallLetter(index), formatPlanLength(mm, units)),
     apply: (r) => ({ ...r, shape: withWallLength(r.shape, index, mm) }),
@@ -136,14 +172,43 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
           ))}
           <ListItem selected={isSel({ kind: 'floor' })} onClick={() => pick({ kind: 'floor' })}>{t.floor}</ListItem>
           <ListItem selected={isSel({ kind: 'ceiling' })} onClick={() => pick({ kind: 'ceiling' })}>{t.ceiling}</ListItem>
+          <ListItem selected={isSel({ kind: 'photos' })} onClick={() => pick({ kind: 'photos' })}>{t.photos(room.photos.length)}</ListItem>
+          {groups.filter((g) => g.ids.length > 0).map((g) => (
+            <div key={g.kind} role="group" aria-label={g.title}>
+              <h2 className="label-caps">{g.title}</h2>
+              {g.ids.map((i) => {
+                const ref = { kind: g.kind, id: i.id };
+                return (
+                  <ListItem key={i.id} selected={isSel({ kind: 'item', ref })} onClick={() => pick({ kind: 'item', ref })}>
+                    {nameOf(ref)}{i.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
+                  </ListItem>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <section className="room-screen__view">
-          <PlanView shape={room.shape} unitSystem={units} lengths="selected" selection={selection} onSelect={pick} label={t.planLabel(room.name)} />
+          <PlanView shape={room.shape} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromPlan}
+            label={t.planLabel(room.name)} contents={shown} itemName={nameOf} onDragItem={dragItem} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
-          {selection === null && (<><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>)}
+          {selection === null && (
+            <>
+              <h2>{room.name}</h2>
+              <p className="room-screen__note">{t.nothingSelected}</p>
+              <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
+            </>
+          )}
+          {selection?.kind === 'item' && (
+            <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />
+          )}
+          {selection?.kind === 'photos' && (
+            <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos}
+              onAdd={(added, label) => doCommand({ label, apply: (r) => ({ ...r, photos: [...r.photos, ...added.filter((a) => !r.photos.some((p) => p.file === a.file))] }) })}
+              onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
+          )}
           {selection?.kind === 'wall' && ws[selection.index] && (
             <>
               <h2>{t.wall(wallLetter(selection.index))}</h2>
@@ -174,6 +239,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     </div>
   );
 }
+
+const listOf = (kind: ItemKind) => (kind === 'opening' ? 'openings' : kind === 'fixed' ? 'fixed' : 'sockets') as 'openings' | 'fixed' | 'sockets';
 
 function ListItem({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
   return <button type="button" className={`room-screen__item${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={onClick}>{children}</button>;

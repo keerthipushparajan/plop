@@ -1,5 +1,5 @@
 import type { ProjectSummary } from './project';
-import type { RoomFile, RoomShape, RoomSummary, RoomType } from './room/schema';
+import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
 export interface BackupInfo {
   file: string;
@@ -58,10 +58,39 @@ export interface PlopBridge {
   /** PROJ-06 and ROOM-00: rooms inside a project, each its own folder. */
   rooms: {
     list(project: string): Promise<RoomSummary[]>;
-    create(project: string, room: { name: string; type: RoomType; shape: RoomShape; ceilingMm: number }): Promise<RoomSummary>;
+    create(project: string, room: NewRoom): Promise<RoomSummary>;
     load(project: string, room: string): Promise<RoomFile>;
     save(project: string, room: string, file: RoomFile): Promise<RoomFile>;
+    /** ROOM-06.1: copies chosen photos into the room's photos/ folder. */
+    importPhotos(project: string, room: string, paths: string[]): Promise<{ file: string }[]>;
+    /** Small previews of the room's own photos, by file. */
+    photoThumbs(project: string, room: string, files: string[]): Promise<Record<string, string | null>>;
   };
+  /** ROOM-06.1: choosing photos from the computer, or dropping them in. */
+  photos: {
+    pick(): Promise<PickedPhoto[]>;
+    fromDrop(files: File[]): Promise<PickedPhoto[]>;
+  };
+}
+
+/** Everything the add-a-room steps collect (ROOM-00). Photos are paths the person chose. */
+export interface NewRoom {
+  name: string;
+  type: RoomType;
+  shape: RoomShape;
+  ceilingMm: number;
+  openings?: Opening[];
+  fixed?: FixedFeature[];
+  sockets?: Socket[];
+  photos?: string[];
+}
+
+/** A photo the person chose, before it is copied anywhere: its path, file name and a small preview. */
+export interface PickedPhoto {
+  path: string;
+  name: string;
+  /** A data: URL, or null when the picture couldn't be read. */
+  thumb: string | null;
 }
 
 declare global {
