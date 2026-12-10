@@ -42,6 +42,16 @@ Every difference you can notice between one test version and the next must be so
 - **If you spot a difference**, Claude finds out exactly why (which change, which version) and tells you plainly, before doing anything else.
 - **What you see can depend on your computer.** If Windows has "Animation effects" switched off, plop. plays a calm fade instead of the bouncing opening, as agreed (APP-08.3). Claude says so whenever a difference could come from a setting rather than from the app.
 
+## Wrap up (end of the day)
+
+When you say **wrap up** (or "EOD"), Claude does all of this without you typing more:
+
+1. Writes any ways of working or principles agreed today into `CLAUDE.md`, this document or the spec.
+2. Makes sure the spec, changelog and decisions match what was built, and Proposed ideas are listed.
+3. Commits and pushes all of today's work, and puts the latest build's pull request in front of you to merge into main (checks must pass on Windows; the Mac machine is optional, as agreed).
+4. Updates the readable copies of the spec and this document in the project files.
+5. Sends one short summary: what's done, what's waiting on you (yes/no questions, builds to try), and what comes next.
+
 ## Learnings become rules
 
 When we agree a new way of working during a session ("always show me X", "never do Y"), Claude notes it and, **before the session ends**, writes it into `CLAUDE.md`, this document or the spec. That way the next session starts with everything we've learned.
