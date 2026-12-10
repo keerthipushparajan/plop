@@ -1,0 +1,45 @@
+.opening {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--oat); cursor: pointer;
+  transition: transform var(--opening-slide) var(--ease-slide);
+}
+.opening--leaving { transform: translateY(-100%); }
+.opening__skip { position: absolute; right: var(--space-6); bottom: var(--space-6); }
+
+.opening .wordmark__letter,
+.opening .wordmark__dot { opacity: 0; animation: plop-drop var(--opening-letter-drop) var(--ease-plop) forwards; }
+.opening .wordmark__letter:nth-child(2) { animation-delay: calc(var(--opening-letter-gap) * 1); }
+.opening .wordmark__letter:nth-child(3) { animation-delay: calc(var(--opening-letter-gap) * 2); }
+.opening .wordmark__letter:nth-child(4) { animation-delay: calc(var(--opening-letter-gap) * 3); }
+.opening .wordmark__dot { animation-delay: var(--opening-dot-delay); }
+
+/* The striped ring the full stop sends out when it lands */
+.opening .wordmark__splash {
+  display: block; position: absolute; left: 50%; bottom: 0.08em;
+  width: 0.9em; height: 0.9em; margin-left: -0.45em; margin-bottom: -0.32em;
+  border-radius: 50%; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(var(--cobalt) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%);
+  mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%);
+  animation: plop-splash var(--opening-splash) ease-out var(--opening-splash-delay) forwards;
+}
+
+@keyframes plop-drop {
+  0% { opacity: 1; transform: translateY(-1.4em); }
+  55% { opacity: 1; transform: translateY(0) scale(1.18, 0.78); }
+  75% { transform: translateY(-0.06em) scale(0.95, 1.06); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes plop-splash {
+  0% { opacity: 0.9; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* APP-08.3: reduce motion means a simple fade in and out */
+.opening--reduced { transition: opacity var(--opening-slide) linear; }
+.opening--reduced.opening--leaving { transform: none; opacity: 0; }
+.opening--reduced .wordmark__letter,
+.opening--reduced .wordmark__dot { animation: plop-fade var(--opening-letter-drop) linear forwards; animation-delay: 0s; }
+.opening--reduced .wordmark__splash { display: none; }
+@keyframes plop-fade { to { opacity: 1; } }

@@ -1,0 +1,8 @@
+.crop-mark { position: absolute; width: 12px; height: 12px; pointer-events: none; }
+.crop-mark::before, .crop-mark::after { content: ""; position: absolute; background: var(--cobalt); }
+.crop-mark::before { width: 12px; height: 1.5px; top: 5px; }
+.crop-mark::after { width: 1.5px; height: 12px; left: 5px; }
+.crop-mark--tl { top: -6px; left: -6px; }
+.crop-mark--tr { top: -6px; right: -6px; }
+.crop-mark--bl { bottom: -6px; left: -6px; }
+.crop-mark--br { bottom: -6px; right: -6px; }

@@ -1,0 +1,20 @@
+@import './tokens/tokens.css';
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--oat);
+  color: var(--ink);
+  font: var(--size-body) / var(--line-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.label-caps {
+  font-family: var(--font-mono); font-size: var(--size-label); line-height: 14px;
+  font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted);
+}

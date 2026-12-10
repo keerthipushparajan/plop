@@ -1,7 +1,7 @@
 # PLOP product spec
 
 **Spec version:** 1.8 (10 December 2026: added APP-05.4 and APP-07.3, agreed with Keerthi)
-**Status:** Nothing is built yet. Every item below is `Planned`.
+**Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -259,13 +259,13 @@ Grouped by build phase. Phase 1 lays the foundation, every later phase adds to i
 
 ### Phase 1: Foundation
 
-#### APP-01 App shell and Home screen. `Planned`
+#### APP-01 App shell and Home screen. `Building`
 What you see: the PLOP window with the Home screen listing projects as cards (name, last opened, a thumbnail of the room).
 - APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
 - APP-01.2 Projects are listed newest-opened first; a search box filters by name.
 - APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
 
-#### APP-08 Opening animation: plop plops into existence. `Planned`
+#### APP-08 Opening animation: plop plops into existence. `Building`
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
 - APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
 - APP-08.2 A click or any key skips it straight away.
@@ -293,14 +293,14 @@ What PLOP keeps on disk, and nothing more: **your original photos** (room photos
 - APP-09.4 Settings has a **Storage** page: how much space PLOP uses (photos, design files, cache) and a one-click "Clear cache".
 - APP-09.5 Deleting a room, project or product also removes pictures that nothing else uses (via the Recycle Bin / Trash).
 
-#### APP-05 Settings. `Planned`
+#### APP-05 Settings. `Building`
 Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality.
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
 - APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
 - APP-05.2 Settings persist across restarts.
 - APP-05.4 On first launch, the Welcome screen pre-selects the unit and currency from the computer's region settings (for example India: metric and ₹ INR; United States: imperial and $ USD; unknown regions: metric). Either can be changed before pressing Let's go.
 
-#### APP-06 Design system. `Planned`
+#### APP-06 Design system. `Building`
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
 - APP-06.2 All controls are usable by keyboard, with visible focus and AA contrast.
 

@@ -1,0 +1,32 @@
+.welcome { min-height: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.welcome__side {
+  position: relative; overflow: hidden; background: var(--sage); color: var(--ink);
+  padding: var(--space-12) 40px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-6);
+}
+.welcome__side > :not(.welcome__stripes) { position: relative; z-index: 1; }
+.welcome__stripes {
+  position: absolute; right: -50px; top: -50px; width: 200px; height: 200px; border-radius: 50%;
+  background: repeating-linear-gradient(135deg, var(--tomato-bright) 0 10px, transparent 10px 20px);
+}
+.welcome__hello h1 { font: 650 var(--size-display-l) / 1.1 var(--font-display); margin: 0 0 var(--space-3); text-wrap: balance; }
+.welcome__hello p { margin: 0; max-width: 34ch; }
+.welcome__form { padding: var(--space-12) 40px; display: flex; flex-direction: column; gap: 28px; justify-content: center; max-width: 640px; }
+.welcome__step { border: 0; margin: 0; padding: 0; }
+.welcome__step legend { font: 600 var(--size-title) / 26px var(--font-sans); padding: 0; display: flex; gap: 14px; align-items: baseline; }
+.welcome__number { font-family: var(--font-mono); color: var(--tomato); font-size: var(--size-body); }
+.welcome__units { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+.unit-card {
+  position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: var(--space-4);
+  border: 1.5px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); cursor: pointer;
+}
+.unit-card:hover { border-color: var(--ink); }
+.unit-card[data-checked="true"] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt); }
+.unit-card:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.unit-card strong { font: 600 17px / 22px var(--font-sans); }
+.unit-card__example { font-family: var(--font-mono); font-size: var(--size-small); color: var(--ink-muted); }
+.welcome__select-label { display: block; margin: var(--space-3) 0 6px; }
+.welcome__select {
+  width: 100%; min-height: var(--target-min); padding: var(--space-2) 10px; font-size: 16px;
+  border: 1.5px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper);
+}
+.welcome__note { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }

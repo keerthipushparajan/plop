@@ -1,0 +1,7 @@
+.wordmark { font-family: var(--font-wordmark); color: var(--tomato); line-height: 1; display: inline-flex; align-items: flex-end; position: relative; }
+.wordmark--small { font-size: 34px; }
+.wordmark--medium { font-size: 96px; }
+.wordmark--large { font-size: clamp(72px, 12vw, 140px); }
+.wordmark__letter, .wordmark__dot { display: inline-block; transform-origin: 50% 100%; }
+.wordmark__dot { color: var(--cobalt); position: relative; }
+.wordmark__splash { display: none; }
