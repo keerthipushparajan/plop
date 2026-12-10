@@ -1,0 +1,116 @@
+import { z } from 'zod';
+
+// room.plop.json: one per room folder, inside the project's rooms/ folder (PROJ-06.1, spec 5a).
+// All lengths are millimetres; angles are degrees (CLAUDE.md 9). schemaVersion goes up by
+// one whenever this shape changes, with a migration (CLAUDE.md 7).
+//
+// The whole Phase 2 room shape is defined here at once (shapes, openings, fixed features,
+// sockets and lights, photos) so that later room-builder steps add screens, not file changes.
+//
+// Walls are numbered 0, 1, 2… (shown as A, B, C…) clockwise from the top-left corner.
+// "From the corner" is measured from a wall's own start corner, which is the left-hand
+// corner when you stand inside the room facing that wall.
+
+export const ROOM_SCHEMA_VERSION = 1;
+export const ROOM_FILE = 'room.plop.json';
+export const ROOM_SUBFOLDERS = ['photos'] as const;
+
+export const ROOM_TYPES = ['living', 'bedroom', 'kitchen', 'bathroom', 'dining', 'study', 'kids', 'other'] as const;
+export type RoomType = (typeof ROOM_TYPES)[number];
+
+const mm = z.number().finite().nonnegative();
+const id = z.string().min(1);
+const wallIndex = z.number().int().nonnegative();
+
+/** ROOM-01: four straight walls. Length runs along walls A and C, width along B and D. */
+const rectangle = z.object({ kind: z.literal('rectangle'), lengthMm: mm, widthMm: mm });
+/** ROOM-02: six walls A..F walked clockwise from the top-left; the notch is at the top right. */
+const lShape = z.object({ kind: z.literal('l-shape'), wallsMm: z.array(mm).length(6) });
+/** ROOM-03 / ROOM-04: walk round clockwise; each wall's length, then the corner after it. */
+const wallByWall = z.object({
+  kind: z.literal('walls'),
+  walls: z.array(z.object({ lengthMm: mm, cornerDeg: z.number().gt(0).lt(360) })).min(3).max(40),
+  drawn: z.boolean().default(false),
+});
+export const roomShapeSchema = z.discriminatedUnion('kind', [rectangle, lShape, wallByWall]);
+export type RoomShape = z.infer<typeof roomShapeSchema>;
+
+export const OPENING_KINDS = ['door', 'window', 'archway'] as const;
+export const FIXED_KINDS = ['radiator', 'column', 'beam', 'chimney', 'cupboard', 'other'] as const;
+export const SOCKET_KINDS = ['power', 'light', 'switch', 'tv', 'network', 'phone', 'other'] as const;
+
+const viewState = { hidden: z.boolean().default(false), locked: z.boolean().default(false) };
+
+/** OPEN-01..03. Doors and archways stand on the floor; windows have a sill height. */
+export const openingSchema = z.object({
+  id,
+  kind: z.enum(OPENING_KINDS),
+  wall: wallIndex,
+  fromCornerMm: mm,
+  widthMm: mm,
+  heightMm: mm,
+  sillMm: mm.default(0),
+  hinge: z.enum(['left', 'right']).default('left'),
+  swing: z.enum(['in', 'out']).default('in'),
+  ...viewState,
+});
+
+/** FIX-01. "other" is the user's own kind, with their own name (for example an AC unit). */
+export const fixedFeatureSchema = z.object({
+  id,
+  kind: z.enum(FIXED_KINDS),
+  name: z.string().default(''),
+  wall: wallIndex,
+  fromCornerMm: mm,
+  widthMm: mm,
+  depthMm: mm,
+  heightMm: mm,
+  fromFloorMm: mm.default(0),
+  ...viewState,
+});
+
+/** SOCK-01. On a wall, or on the ceiling measured along wall A and out from it. */
+export const socketSchema = z.object({
+  id,
+  kind: z.enum(SOCKET_KINDS),
+  count: z.number().int().min(1).max(12),
+  place: z.discriminatedUnion('on', [
+    z.object({ on: z.literal('wall'), wall: wallIndex, fromCornerMm: mm, fromFloorMm: mm }),
+    z.object({ on: z.literal('ceiling'), alongMm: z.number().finite(), outMm: z.number().finite() }),
+  ]),
+  ...viewState,
+});
+
+export const roomFileSchema = z.object({
+  schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
+  id,
+  name: z.string().min(1),
+  type: z.enum(ROOM_TYPES),
+  shape: roomShapeSchema,
+  ceilingMm: mm,
+  /** ROOM-05.3: only affects the outside view; inside measurements never change. */
+  wallThicknessMm: mm,
+  openings: z.array(openingSchema).default([]),
+  fixed: z.array(fixedFeatureSchema).default([]),
+  sockets: z.array(socketSchema).default([]),
+  /** ROOM-06: paths relative to the room folder, always with "/". */
+  photos: z.array(z.object({ file: z.string().min(1) })).default([]),
+  createdAt: z.string(),
+});
+export type RoomFile = z.infer<typeof roomFileSchema>;
+export type Opening = z.infer<typeof openingSchema>;
+export type FixedFeature = z.infer<typeof fixedFeatureSchema>;
+export type Socket = z.infer<typeof socketSchema>;
+
+/** What the Project screen needs to draw one room card. */
+export interface RoomSummary {
+  folder: string;
+  name: string;
+  type: RoomType;
+  shape: RoomShape;
+  areaMm2: number;
+}
+
+export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], ...input };
+}

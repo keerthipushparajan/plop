@@ -32,6 +32,16 @@ For small, clear requests Claude goes straight on to Step 3 and you review both 
 
 Claude often spots useful extras (a shortcut, a safety check, a better default). These are never slipped in quietly. Claude adds them to the spec as `Proposed` and **lists them in chat** in a sentence each, so you can say yes, no or "change it", without opening any document. Only a yes makes them `Planned`.
 
+## No surprise changes (agreed 11 December 2026)
+
+Every difference you can notice between one test version and the next must be something we agreed, and must be listed. If something looks or behaves differently and it isn't on the list, that is a bug, even if it seems small.
+
+- **Before each test version**, Claude checks the new version against the last one you approved: it walks the agreed screens (the opening, Welcome, Home, Settings, project, add a room, room screen) and compares them. Any difference that isn't in the agreed list is either fixed or raised with you before the build is shared.
+- **Every change is listed** in the changelog and summarised in chat with the build. Fixes to things you didn't ask about are listed too.
+- **Agreed details have tests.** Things you've approved, such as the opening animation with its striped splash, have a test that fails if they go missing, so they can't quietly disappear.
+- **If you spot a difference**, Claude finds out exactly why (which change, which version) and tells you plainly, before doing anything else.
+- **What you see can depend on your computer.** If Windows has "Animation effects" switched off, plop. plays a calm fade instead of the bouncing opening, as agreed (APP-08.3). Claude says so whenever a difference could come from a setting rather than from the app.
+
 ## Learnings become rules
 
 When we agree a new way of working during a session ("always show me X", "never do Y"), Claude notes it and, **before the session ends**, writes it into `CLAUDE.md`, this document or the spec. That way the next session starts with everything we've learned.

@@ -6,7 +6,11 @@ import { OpeningAnimation } from '../features/opening';
 import { setSoundsOn } from '../features/sound';
 import { Toast, type ToastMessage } from '../ui/components/Toast';
 import { HomeScreen } from './home/HomeScreen';
+import { flushPendingSaves } from './pendingSaves';
 import { ProjectScreen } from './project/ProjectScreen';
+import { AddRoomWizard } from './room/AddRoomWizard';
+import { RoomScreen } from './room/RoomScreen';
+import { ROOM_TYPE_NAMES } from './room/strings';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { WelcomeScreen } from './welcome/WelcomeScreen';
 
@@ -18,6 +22,9 @@ export function App() {
   const [opening, setOpening] = useState(true);
   const [project, setProject] = useState<ProjectSummary | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  /** Inside a project: a room's folder, 'new' while adding one, or null for the Project screen. */
+  const [room, setRoom] = useState<string | 'new' | null>(null);
+  const [roomCount, setRoomCount] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const endOpening = useCallback(() => setOpening(false), []);
   const dismissToast = useCallback(() => setToast(null), []);
@@ -46,7 +53,7 @@ export function App() {
     const onKey = (event: KeyboardEvent) => {
       if (!matchesShortcut(event, SHORTCUTS.save, window.plop.platform)) return;
       event.preventDefault();
-      void window.plop.saveNow().then(() => setToast({ id: Date.now(), text: SAVED }));
+      void flushPendingSaves().then(() => window.plop.saveNow()).then(() => setToast({ id: Date.now(), text: SAVED }));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -59,7 +66,29 @@ export function App() {
   let screen = null;
   if (settings && !settings.welcomeDone) screen = <WelcomeScreen initial={settings} onDone={saveSettings} />;
   else if (settings && showSettings) screen = <SettingsScreen settings={settings} onChange={saveSettings} onBack={() => setShowSettings(false)} />;
-  else if (settings && project) screen = <ProjectScreen project={project} onChange={setProject} onBack={() => setProject(null)} onSettings={() => setShowSettings(true)} />;
+  else if (settings && project && room === 'new') {
+    screen = (
+      <AddRoomWizard
+        project={project}
+        suggestedName={roomCount === 0 ? ROOM_TYPE_NAMES.living : `Room ${roomCount + 1}`}
+        onCancel={() => setRoom(null)}
+        onCreated={(made) => { setProject({ ...project, rooms: project.rooms + 1 }); setRoom(made.folder); }}
+      />
+    );
+  } else if (settings && project && room) {
+    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} />;
+  } else if (settings && project) {
+    screen = (
+      <ProjectScreen
+        project={project}
+        onChange={setProject}
+        onBack={() => setProject(null)}
+        onSettings={() => setShowSettings(true)}
+        onAddRoom={() => { setRoomCount(project.rooms); setRoom('new'); }}
+        onOpenRoom={(r) => setRoom(r.folder)}
+      />
+    );
+  }
   else if (settings) screen = <HomeScreen settings={settings} onOpenProject={setProject} onSettings={() => setShowSettings(true)} />;
 
   return (

@@ -1,0 +1,25 @@
+/* The room screen: calm list | plan | details (mockup v2). */
+.room-screen { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; background: var(--oat); }
+.room-screen__bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-6); border-bottom: 1px solid var(--hairline); background: var(--oat); }
+.room-screen__crumbs { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; font-size: var(--size-body); }
+.room-screen__crumbs button { border: 0; background: none; padding: var(--space-1); min-height: 36px; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px; }
+.room-screen__spacer { flex: 1; }
+.room-screen__icon { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.room-screen__icon:hover:not(:disabled) { background: var(--sage-light); }
+.room-screen__icon:disabled { opacity: 0.35; cursor: default; }
+.room-screen__icon svg { width: 20px; height: 20px; stroke: var(--ink); fill: none; stroke-width: 2; }
+.room-screen__body { display: grid; grid-template-columns: 230px minmax(0, 1fr) 290px; min-height: 0; }
+.room-screen__contents { background: var(--paper); border-right: 1px solid var(--hairline); padding: var(--space-3) var(--space-2); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.room-screen__contents h2 { margin: var(--space-3) var(--space-2) var(--space-1); }
+.room-screen__intro { margin: var(--space-1) var(--space-2) var(--space-2); font-size: var(--size-small); color: var(--ink-muted); }
+.room-screen__group, .room-screen__item { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 38px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; text-align: left; cursor: pointer; }
+.room-screen__group:hover, .room-screen__item:hover { background: var(--canvas); }
+.room-screen__item.is-selected { background: color-mix(in srgb, var(--cobalt) 14%, transparent); font-weight: 600; }
+.room-screen__view { background: var(--canvas); min-height: 0; padding: var(--space-3); }
+.room-screen__details { background: var(--paper); border-left: 1px solid var(--hairline); padding: var(--space-4); overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.room-screen__details h2 { font: 650 var(--size-display-l) / 1.1 var(--font-display); margin: 0; }
+.room-screen__note { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }
+.room-screen__fact { margin: 0; display: flex; gap: var(--space-3); }
+.room-screen__fact b { font: 600 var(--size-body) var(--font-mono); }
+.room-screen__failed { display: grid; place-items: center; gap: var(--space-3); height: 100vh; }
+.room-screen__hidden { color: var(--ink-muted); font-size: var(--size-small); }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLength, parseLength } from './units';
+import { formatLength, formatPlanLength, parseLength } from './units';
 
 const mm = (typed: string, system: 'metric' | 'imperial' = 'metric') => {
   const r = parseLength(typed, system);
@@ -67,5 +67,15 @@ describe('spec 4.1 showing measurements', () => {
       const shown = formatLength(start, 'metric');
       expect(Math.abs(mm(shown) as number - start)).toBeLessThanOrEqual(0.5);
     }
+  });
+});
+
+describe('plan labels', () => {
+  it('shows metres with two decimals on metric plans', () => {
+    expect(formatPlanLength(4200, 'metric')).toBe('4.20 m');
+    expect(formatPlanLength(3605, 'metric')).toBe('3.61 m');
+  });
+  it('shows feet and inches on imperial plans', () => {
+    expect(formatPlanLength(3048, 'imperial')).toBe(`10' 0"`);
   });
 });

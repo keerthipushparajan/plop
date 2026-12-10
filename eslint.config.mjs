@@ -54,6 +54,17 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/plan2d/**/*.{ts,tsx}', 'src/view3d/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [
+        ...nodeAndElectron,
+        layer('features', 'views read the model and send commands; they use core and ui only.'),
+        layer('journeys', 'views read the model and send commands; they use core and ui only.'),
+        layer('platform', 'views never talk to the disk.'),
+      ] }],
+    },
+  },
+  {
     files: ['src/journeys/**/*.{ts,tsx}', 'src/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [

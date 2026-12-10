@@ -63,7 +63,7 @@ export class ProjectStore {
   }
 
   /** Runs registry changes one at a time so two quick clicks can't lose an update. */
-  private serial<T>(work: () => Promise<T>): Promise<T> {
+  serial<T>(work: () => Promise<T>): Promise<T> {
     const next = this.queue.then(work, work);
     this.queue = next.catch(() => undefined);
     return next;

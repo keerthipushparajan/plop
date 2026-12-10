@@ -1,0 +1,7 @@
+.room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-6); }
+.room-card { position: relative; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--paper); box-shadow: 0 0 0 1px var(--hairline); text-align: left; font: inherit; cursor: pointer; }
+.room-card .crop-mark { opacity: 0; transition: opacity var(--motion-quick); }
+.room-card:hover .crop-mark, .room-card:focus-visible .crop-mark { opacity: 1; }
+.room-card__art { display: block; aspect-ratio: 4 / 3; padding: var(--space-3); background: var(--canvas); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.room-card__info { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
+.room-card__name { font: 650 var(--size-title) / 1.15 var(--font-display); }

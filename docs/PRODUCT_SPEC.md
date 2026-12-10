@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.13 (10 December 2026: Storage page and newer-version projects)
-**Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
+**Spec version:** 1.16 (11 December 2026: Keerthi agreed ROOM-00.4, ROOM-07.3, ROOM-07.4 and ROOM-08.6; no-surprise-changes rule)
+**Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -98,6 +98,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 - **Motifs:** stripes (progress, budget meter), squiggles (active tab, dividers, empty states, never on measurement lines), crop-mark corners (+) on selections and cards, numbered steps (01 to 06), and colour-block cards.
 - **Playful moments, subtle and never in the way:** products "plop" into place with a tiny squash-and-settle, snaps give a small butter flash, empty states get a hand-drawn squiggle, a "Room built ✓" stamp appears, and renders show a sliding candy-stripe progress bar. Each is under about 300 ms, never blocks input, and switches off with the computer's reduce-motion setting.
 - **Very subtle sounds** go with a few of those moments (`APP-10`): soft, short and quiet, on by default, with one switch in Settings to turn them off.
+- **Calm by default.** No information nobody asked for. Measurements and details show when you click something. Hints show only when something actually needs attention, never as general reminders.
 - **The room view stays clear.** Hints, warnings and messages appear in a side hints panel, never on top of the 3D model or 2D plan. Only outlines, selection marks and live measurements while you drag appear on the room itself.
 - Works with mouse, touch and pen (Surface Pro 9). A dark theme is `Later`.
 
@@ -174,26 +175,26 @@ Uses: `PROJ-01` to `PROJ-06`.
 ### J3. Add a room
 A friendly, step-by-step form. Each step shows a live 2D and 3D preview of the room building up, and every step can be revisited later.
 1. **Name and type:** "Kitchen", type Kitchen.
-2. **Shape and size:** pick Rectangle, L-shape or Custom, then type the wall lengths and ceiling height.
-3. **Doors and windows:** for each one, which wall, distance from the corner, width, height, and (for windows) height from the floor. Doors also have the hinge side and swing direction.
-4. **Fixed features:** built-in cupboards, beams, columns, AC units, radiators, fireplaces, niches, with sizes and positions.
-5. **Sockets and outlets:** how many, what kind (power, TV, network, switch), and where (wall, distance from corner, height). They appear in the room so you can place lamps, TVs and appliances realistically.
+2. **Shape and size:** pick Rectangle, L-shape, Wall by wall, or Draw on the grid, then type the wall lengths and ceiling height. Walls are lettered A, B, C… clockwise from the top-left corner.
+3. **Doors and windows:** for each one, which wall, distance from the corner, width, height, and (for windows) height from the floor. Doors also have the hinge side and swing direction. "From the corner" always means from the left-hand corner when you stand inside the room facing that wall. Instead of typing, you can drag each one in the 2D or 3D preview to roughly the right spot, and the numbers update.
+4. **Fixed features:** built-in cupboards, beams, columns, radiators, chimney breasts, and **Something else** for anything not listed (you type its name, for example AC unit), with sizes, height from the floor and positions. Type them or drag them in the preview.
+5. **Sockets and lights:** how many, what kind (power, light point, switch, TV, network, phone, other), and where: on a wall (distance from corner, height) or on the ceiling. Drag them on the walls of the 3D preview to set the height by eye. They appear in the room so you can place lamps, TVs and appliances realistically.
 6. **Photos:** add photos of the real room. These become the "before" pictures. PLOP shows tips for taking good ones (stand in a corner, phone at chest height, landscape, normal 1x lens, all lights on).
 7. **Done:** PLOP builds the 2D floor plan and 3D model and opens the design phase.
 
-Uses: `ROOM-00` to `ROOM-07`, `OPEN-01` to `OPEN-04`, `FIX-01`, `SOCK-01`.
+Uses: `ROOM-00` to `ROOM-08`, `OPEN-01` to `OPEN-04`, `FIX-01`, `SOCK-01`.
 **Done when:** a typical rectangular room with a door, two windows and four sockets can be entered in under 5 minutes, and every dimension shown equals what was typed.
 
 ### J4. Design phase: look around the room
 The design phase should feel like interacting with the actual room.
-1. Spin the room around, zoom in and out, and pan.
-2. Jump to ready-made views: **3D**, **from above** (floor plan), **looking at one wall** (pick a wall to face it straight on), **ceiling** (looking up), and **your photo angles**.
-3. Toggle between the **2D floor plan** and the **3D model** with one click. The 2D plan shows room boundaries, doors and door swings, windows, clearances and measurements.
+1. The 3D view looks into the room at eye height, like standing in it: floor below, ceiling above, the wall you face straight ahead. Turn to face another wall with the left and right arrows. Zoom, pan and turn freely, and the room always stays upright.
+2. Once photos are matched (Phase 6), your photo angles are one click away too.
+3. Toggle between the **2D floor plan**, the **3D model** and **side by side** with one click. The 2D plan shows room boundaries, doors and door swings, windows, sockets and clearances. A wall's length shows when you click it.
 4. Click any surface (wall, floor, ceiling) or object to select it.
 5. Go back and change any room measurement at any time.
 
-Uses: `VIEW-01` to `VIEW-03`, `ROOM-05`.
-**Done when:** a first-time user can find each view and select a wall within a minute, and the 3D view stays smooth on the Surface Pro 9.
+Uses: `VIEW-01` to `VIEW-04`, `ROOM-05`.
+**Done when:** a first-time user can turn to each wall and select one within a minute, and the 3D view stays smooth on the Surface Pro 9.
 
 ### J5. Add products to the library
 1. Press **Add product** (from Home, the library or while designing).
@@ -272,8 +273,9 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
 - APP-08.2 A click or any key skips it straight away.
 - APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
+- APP-08.4 When the full stop lands, the striped cobalt ring (the splash) grows out from it and fades, while the opening is still on screen. Keerthi approved this; it must never go missing (see "No surprise changes" in the change process).
 
-#### APP-02 Undo and redo. `Planned`
+#### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
 
@@ -336,7 +338,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 #### PROJ-03 Delete. `Building`
 - PROJ-03.1 Delete asks for confirmation and moves the folder to the Recycle Bin / Trash; it is never permanently deleted by PLOP.
 
-#### PROJ-06 Rooms inside a project. `Planned`
+#### PROJ-06 Rooms inside a project. `Building`
 - PROJ-06.1 A project holds any number of rooms; each room is its own folder inside the project's `rooms/` folder.
 - PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
 - PROJ-06.3 Products added in one room are available to every room in the same project.
@@ -351,13 +353,14 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 
 ### Phase 2: Room builder
 
-#### ROOM-00 Add-a-room steps. `Planned`
-Steps: name and type, shape and size, doors and windows, fixed features, sockets and outlets, photos. Live 2D and 3D preview throughout.
+#### ROOM-00 Add-a-room steps. `Building`
+Steps: name and type, shape and size, doors and windows, fixed features, sockets and lights, photos. Live 2D and 3D preview throughout (side by side by default), with every wall length shown.
 - ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
+- ROOM-00.4 From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
 
-#### ROOM-01 Rectangle room. `Planned`
+#### ROOM-01 Rectangle room. `Building`
 Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
 - ROOM-01.1 A 4200 × 3600 mm room with 2400 mm ceiling shows exactly those dimensions on the plan and in 3D.
 - ROOM-01.2 Values under 500 mm or over 50 m for a wall, or a ceiling under 1800 mm or over 10 m, ask "Are you sure?" (not blocked, as rooms can be unusual).
@@ -376,60 +379,76 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 - ROOM-04.1 Clicking corners on the grid draws walls; corners snap to the grid (100 mm by default) and to 90° / 45° angles. Holding Alt turns snapping off.
 - ROOM-04.2 After drawing, every wall length can be typed exactly, and the shape updates.
 
-#### ROOM-05 Edit a room. `Planned`
+#### ROOM-05 Edit a room. `Building`
 - ROOM-05.1 Clicking a wall shows its length, height and thickness; typing a new length moves the corner and keeps the other walls' angles.
 - ROOM-05.2 Sloped ceilings: a wall can have a different height at each end (`Later` for complex roofs).
 - ROOM-05.3 Wall thickness (default 100 mm) affects only the outside view; inside dimensions never change.
 
-#### ROOM-06 Room photos. `Planned`
-- ROOM-06.1 Photos added to a room are copied into the room's `photos/` folder and shown in a strip; the originals are untouched.
+#### ROOM-06 Room photos. `Building`
+- ROOM-06.1 Photos are chosen from the computer or dropped in. They are copied into the room's `photos/` folder and shown in a strip; the originals are untouched.
 - ROOM-06.2 While adding photos, PLOP shows short tips for photos that work well for before-and-after (corner position, chest height, landscape, 1x lens).
 
-#### ROOM-07 Edit measurements any time. `Planned`
+#### ROOM-07 Edit measurements any time. `Building`
 - ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
 - ROOM-07.2 After a change, items keep their distance from their nearest wall; anything that now clashes or ends up outside the room is highlighted, never silently moved or deleted.
+- ROOM-07.3 On the room screen, with nothing selected, "Add to the room" offers three plain choices (a door or window, a fixed feature, a socket or light); the kinds show only for the one opened. Things added here start unlocked.
+- ROOM-07.4 Doors, windows, features, sockets and lights can be removed from their details panel (undo brings them back). Removing a photo takes it off the room's list; the copy stays in the room's photos folder.
 
-#### SOCK-01 Sockets and outlets. `Planned`
-Kind (power, TV, network, phone, switch, other), how many points, which wall, distance from corner, height from floor.
+#### ROOM-08 Drag to place. `Building`
+Doors, windows, archways, fixed features, sockets and lights can be dragged into place instead of typed. Rough placement is often accurate enough; typing is there when it isn't. Works in the add-a-room steps and on the room screen.
+- ROOM-08.1 In the 2D plan, dragging an item slides it along the nearest wall (it can move to another wall). Its distance from the corner updates live in the form.
+- ROOM-08.2 In the 3D view, dragging an item on a wall changes its distance from the corner and its height (sill height for windows; doors stay on the floor). The numbers show beside the view while dragging.
+- ROOM-08.3 Ceiling items drag anywhere inside the room outline.
+- ROOM-08.4 Positions snap to 10 mm, and items can't be dragged past the ends of their wall.
+- ROOM-08.5 Typing a number moves the item in both views, and dragging changes the typed numbers. Each drag is one undo step.
+- ROOM-08.6 A newly added door, window, feature, socket or light starts at the next free spot on its wall (or 600 mm along on the ceiling), so it never lands on top of one already there.
+
+#### SOCK-01 Sockets and lights. `Building`
+Kind (power, light point, switch, TV, network, phone, other), how many points, and where: on a wall (distance from corner, height from floor) or on the ceiling (distance along wall A, and out from wall A).
 - SOCK-01.1 Sockets show on the walls in 3D and as symbols on the 2D plan.
+- SOCK-01.3 A light point or socket on the ceiling shows on the ceiling in 3D and as a symbol on the 2D plan.
 - SOCK-01.2 Products can be marked "needs power"; when such an item is more than a set distance (1.5 m default) from any power socket, PLOP shows a gentle hint in the hints panel.
 
-#### OPEN-01 Doors. `Planned`
+#### OPEN-01 Doors. `Building`
 Width, height, hinge side, swing direction (in/out), distance from a corner.
 - OPEN-01.1 A door placed 300 mm from a corner sits exactly 300 mm from that corner's inside face.
 - OPEN-01.2 The swing arc shows on the plan.
 
-#### OPEN-02 Windows. `Planned`
+#### OPEN-02 Windows. `Building`
 Width, height, height of the sill from the floor, distance from a corner.
 - OPEN-02.1 Window sits at the typed sill height in 3D.
 
-#### OPEN-03 Archways and openings. `Planned`
+#### OPEN-03 Archways and openings. `Building`
 - OPEN-03.1 An opening has no door leaf and shows as a gap in the wall.
 
-#### OPEN-04 Opening rules. `Planned`
+#### OPEN-04 Opening rules. `Building`
 - OPEN-04.1 Openings can't overlap each other or extend past the wall's ends or above the ceiling; PLOP shows why when you try.
 - OPEN-04.2 Changing a wall's length keeps each opening at its distance from the chosen corner.
 
-#### FIX-01 Fixed features. `Planned`
-Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, sockets and switches.
-- FIX-01.1 Each has a size and position typed like an item; they count for clash checks but can't be dragged by accident (they're locked by default).
+#### FIX-01 Fixed features. `Building`
+Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, and **Something else**: anything not on the list, named by the user (for example an AC unit), with width, depth, height and height from the floor.
+- FIX-01.1 Each has a size and position, typed or dragged (`ROOM-08`). They count for clash checks.
+- FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
 
-#### VIEW-01 2D plan and 3D view. `Planned`
+#### VIEW-01 2D plan and 3D view. `Building`
 - VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other.
-- VIEW-01.2 2D shows room boundaries, doors and door swings, windows, sockets, clearances, wall lengths and item dimensions; labels never overlap unreadably.
-- VIEW-01.3 3D: orbit, pan, zoom with mouse, touch or pen; a "walk" mode at eye height (1600 mm default).
-- VIEW-01.4 The near walls fade out automatically in 3D so you can see inside the room.
+- VIEW-01.2 2D shows room boundaries, wall letters, doors and door swings, windows, sockets, lights and clearances. On the room screen a wall's length shows when that wall is selected; in the add-a-room preview every length shows. Labels never overlap unreadably.
+- VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.
+- VIEW-01.4 The wall between you and the room is cut away in 3D so you can see inside.
 
-#### VIEW-02 Ready-made views. `Planned`
-- VIEW-02.1 One click to: 3D overview, from above, facing a chosen wall straight on, looking up at the ceiling, and each matched photo angle.
-- VIEW-02.2 Moving between views is a short smooth animation, so you never lose your bearings.
+#### VIEW-02 Turn to face a wall. `Planned`
+Replaces the earlier list of ready-made views, which Keerthi found confusing.
+- VIEW-02.1 Left and right arrows under the 3D view turn to face the next or previous wall. A label says which wall you face ("Facing wall B").
+- VIEW-02.2 Selecting an item turns the 3D view to face its wall.
+- VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
+- VIEW-02.4 Matched photo angles join as extra views in Phase 6.
 
 #### VIEW-03 Select surfaces and objects. `Planned`
 - VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
 
-#### VIEW-04 Room contents list. `Planned`
-- VIEW-04.1 A side list shows everything in the room grouped as Walls, Floor, Ceiling, Doors and windows, Fixed features, Sockets, Products and Lights. Clicking an entry selects it and turns the view towards it.
-- VIEW-04.2 Each entry can be shown/hidden and locked.
+#### VIEW-04 Room contents list. `Building`
+- VIEW-04.1 A calm side list of what's in the room, by name only (no measurements), grouped as The room (walls folded away, floor, ceiling), Doors and windows, Fixed features, Sockets and lights, Products and Lights. Empty groups don't show. Clicking an entry selects it and turns the view towards it.
+- VIEW-04.2 The selected item's details panel has labelled buttons "Hide for now" and "Lock in place" / "Unlock to move", with a one-line explanation. No unexplained icons in the list.
 
 ### Phase 3: Furniture and fit
 
