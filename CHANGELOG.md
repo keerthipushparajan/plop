@@ -4,4 +4,5 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
-- Added the project rulebook (`CLAUDE.md`), the product spec (`docs/PRODUCT_SPEC.md`), the change process (`docs/CHANGE_PROCESS.md`), the requests inbox and the decision log. No app code yet.
+- Agreed the product spec (version 1.7) with Keerthi after three review rounds: customer journey, features, look and feel.
+- Added the rulebook (`CLAUDE.md`), change process, plain-language technical guide, vision notes (Keerthi's own words), requests inbox and decision log. No app code yet.

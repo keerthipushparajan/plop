@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.7 (all three review rounds drafted; awaiting Keerthi's final OK)
+**Spec version:** 1.7 (agreed with Keerthi on 10 December 2026)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
