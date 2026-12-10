@@ -1,0 +1,11 @@
+.room-art { display: block; width: 100%; height: 100%; }
+.room-art__floor { fill: var(--hairline); }
+.room-art__line { stroke: var(--ink); stroke-width: 2; fill: none; }
+.room-art__window { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.room-art__leg { stroke: var(--ink); stroke-width: 3; }
+.room-art__pot { fill: var(--ink); }
+.room-art__sofa-back { opacity: 0.85; }
+.room-art--0 .room-art__wall { fill: var(--sage); }        .room-art--0 .room-art__sofa { fill: var(--tomato); }      .room-art--0 .room-art__plant { fill: var(--butter); }
+.room-art--1 .room-art__wall { fill: var(--butter); }      .room-art--1 .room-art__sofa { fill: var(--cobalt); }      .room-art--1 .room-art__plant { fill: var(--sage); }
+.room-art--2 .room-art__wall { fill: var(--violet); }      .room-art--2 .room-art__sofa { fill: var(--butter); }      .room-art--2 .room-art__plant { fill: var(--tomato-bright); }
+.room-art--3 .room-art__wall { fill: var(--sage-light); }  .room-art--3 .room-art__sofa { fill: var(--olive); }       .room-art--3 .room-art__plant { fill: var(--butter); }

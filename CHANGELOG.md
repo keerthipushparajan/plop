@@ -4,6 +4,16 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.2.0 (Phase 1 step 2: projects)
+- **New project** now makes a real project: type a name, see where it will be saved, and plop. makes the folder in `Documents › PLOP Projects` and opens it.
+- Home shows your projects as cards with a little drawn room, the number of rooms and when you last opened it, newest first. Search finds a project by name.
+- Each card's ⋯ menu: Open, Rename (renames the folder too), Duplicate (copies everything except backups), Show in folder, Move to Recycle Bin.
+- Moving a project to the Recycle Bin asks first, and shows **Undo** for 5 seconds. plop. never deletes anything permanently.
+- A project whose folder has gone missing says "Can't find this project", with **Find it…** and **Remove from list** (which deletes nothing and can be undone).
+- Two projects can never share a folder: the second "Our flat" becomes "Our flat (2)". Names are cleaned so they work on Windows and Mac.
+- The Project screen is a placeholder until the room builder (Phase 2).
+- Project file format version 1 (`project.plop.json`).
+
 ### 0.1.1 (first test versions, Phase 1 step 1; 0.1.0 was the same without sound)
 - plop. opens with its animation: the letters plop in one by one, the blue full stop lands with a striped splash, and the screen slides away. A click or any key skips it. With "reduce motion" switched on in Windows, it simply fades.
 - First time only, a Welcome screen asks how you measure and which currency you shop in, already filled in from your computer's region. Press Let's go and plop. remembers your choice.

@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.9 (10 December 2026: added APP-10 sound effects, agreed with Keerthi)
+**Spec version:** 1.10 (10 December 2026: Phase 1 step 2 clarifications for projects; APP-01.4 proposed)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -265,6 +265,7 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 - APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
 - APP-01.2 Projects are listed newest-opened first; a search box filters by name.
 - APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
+- APP-01.4 `Proposed` A project folder copied into the PLOP Projects folder by hand (for example from a USB stick) shows up on Home by itself.
 
 #### APP-08 Opening animation: plop plops into existence. `Building`
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
@@ -312,21 +313,24 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
 - APP-06.2 All controls are usable by keyboard, with visible focus and AA contrast.
 
-#### APP-07 Everyday actions everywhere. `Planned`
+#### APP-07 Everyday actions everywhere. `Building`
 - APP-07.1 Copy, paste, cut, duplicate, delete, undo, redo and search work wherever they make sense: projects, rooms, products, items in the room, finishes and areas, with the usual shortcuts and a right-click menu.
 - APP-07.2 Delete always has undo (in the design) or goes to the Recycle Bin / Trash (for projects and rooms).
 - APP-07.3 After a project or room is moved to the Recycle Bin / Trash, or a missing project is removed from the Home list, a small message with **Undo** shows for about 5 seconds. Undo puts it back exactly as it was, folder included.
+  (How: the card disappears straight away, and the folder actually moves to the Recycle Bin when the 5 seconds are up, or when plop. closes, whichever comes first.)
 
-#### PROJ-01 Create a project. `Planned`
+#### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
 - PROJ-01.2 Two projects can't end up with the same folder; PLOP adds " (2)" and so on.
+- PROJ-01.3 The New project box shows where the project will be saved (for example `Documents › PLOP Projects › Our flat`) while you type, then opens the new project straight away.
 
-#### PROJ-02 Open, rename, duplicate, edit. `Planned`
+#### PROJ-02 Open, rename, duplicate, edit. `Building`
 - PROJ-02.1 Renaming updates the project's name and folder name together.
 - PROJ-02.2 Duplicating copies everything except backups.
-- PROJ-02.3 Home shows projects as visual cards with a picture of one of its rooms, the name, the number of rooms and when it was last opened.
+- PROJ-02.3 Home shows projects as visual cards with a picture of one of its rooms, the name, the number of rooms and when it was last opened ("opened today", "opened yesterday", "opened 3 days ago", then the date). Until a project has room photos, its card shows a little drawn room in one of four colourways.
+- PROJ-02.4 Each card's ⋯ menu has Open, Rename, Duplicate, Show in folder and Move to Recycle Bin. "Edit" for a project means Rename for now; project details (unit and currency per project) arrive with the Settings step.
 
-#### PROJ-03 Delete. `Planned`
+#### PROJ-03 Delete. `Building`
 - PROJ-03.1 Delete asks for confirmation and moves the folder to the Recycle Bin / Trash; it is never permanently deleted by PLOP.
 
 #### PROJ-06 Rooms inside a project. `Planned`
@@ -334,7 +338,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
 - PROJ-06.3 Products added in one room are available to every room in the same project.
 
-#### PROJ-04 Show in folder. `Planned`
+#### PROJ-04 Show in folder. `Building`
 - PROJ-04.1 Opens the project folder in Explorer (Windows) or Finder (Mac).
 
 #### PROJ-05 Portable projects and versions. `Planned`

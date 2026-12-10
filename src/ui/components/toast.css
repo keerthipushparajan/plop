@@ -1,0 +1,9 @@
+.toast {
+  position: fixed; left: var(--space-6); bottom: var(--space-6); z-index: 60; max-width: calc(100% - 48px);
+  display: flex; align-items: center; gap: 14px; padding: var(--space-3) var(--space-4);
+  background: var(--ink); color: var(--paper); border-radius: var(--radius-md);
+  animation: toast-up var(--motion-quick) ease-out;
+}
+.toast__undo { background: transparent; border: 0; color: var(--butter); font-weight: 600; cursor: pointer; min-height: 36px; padding: 0 var(--space-2); }
+@keyframes toast-up { from { transform: translateY(10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
