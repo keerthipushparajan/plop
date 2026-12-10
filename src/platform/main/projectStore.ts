@@ -1,10 +1,12 @@
 import { promises as fs } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import { newProjectFile, PROJECT_FILE, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectFile, type ProjectSummary } from '../../core/project';
 import type { UnitSystem } from '../../core/settings';
 import { writeFileAtomic } from './atomicWrite';
+import { listBackups, restoreBackup, takeBackup, type BackupInfo } from './backupStore';
 
 // Projects as folders (PROJ-01..05, APP-01). The list of known projects and when each was
 // last opened lives in app data (projects.json), because a project can also live outside
@@ -35,6 +37,14 @@ export interface ProjectStoreOptions {
 function isOutside(folder: string, path: string): boolean {
   const rel = relative(folder, path);
   return rel.startsWith('..') || isAbsolute(rel);
+}
+
+function sameJson(text: string, value: unknown): boolean {
+  try {
+    return isDeepStrictEqual(JSON.parse(text), JSON.parse(JSON.stringify(value)));
+  } catch {
+    return false;
+  }
 }
 
 const samePath = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
@@ -79,8 +89,36 @@ export class ProjectStore {
     }
   }
 
-  private writeProject(folder: string, file: ProjectFile): Promise<void> {
-    return writeFileAtomic(join(folder, PROJECT_FILE), `${JSON.stringify(file, null, 2)}\n`);
+  /** Every save of an existing project keeps a backup of what was there (APP-04.1). */
+  private async writeProject(folder: string, file: ProjectFile, backup = true): Promise<void> {
+    const path = join(folder, PROJECT_FILE);
+    const next = `${JSON.stringify(file, null, 2)}\n`;
+    const current = await fs.readFile(path, 'utf8').catch(() => null);
+    if (current !== null && sameJson(current, file)) return;
+    if (backup && current !== null) await takeBackup(folder, this.now());
+    await writeFileAtomic(path, next);
+  }
+
+  /** Resolves once every change asked for so far is on disk (Ctrl+S, APP-03.1). */
+  idle(): Promise<void> {
+    return this.serial(async () => undefined);
+  }
+
+  /** APP-04.2: a project's backups, newest first. */
+  backups(folder: string): Promise<BackupInfo[]> {
+    return listBackups(folder);
+  }
+
+  /** APP-04.2: restore one backup; what was there is backed up first. */
+  restore(folder: string, backupFile: string): Promise<ProjectSummary> {
+    return this.serial(async () => {
+      const file = await this.readProject(folder);
+      if (!file) throw new Error('Project not found');
+      await restoreBackup(folder, backupFile, this.now(), file.name);
+      const registry = await this.readRegistry();
+      const entry = registry.projects.find((p) => p.folder === folder) ?? { folder, lastOpenedAt: this.now().toISOString() };
+      return this.summarise(entry);
+    });
   }
 
   private async siblingNames(parent: string): Promise<string[]> {
@@ -175,7 +213,7 @@ export class ProjectStore {
       } else {
         target = folder;
       }
-      await this.writeProject(target, { ...file, name });
+      await this.writeProject(target, { ...file, name }, false);
       const registry = await this.readRegistry();
       const entry = registry.projects.find((p) => p.folder === folder) ?? { folder, lastOpenedAt: this.now().toISOString() };
       entry.folder = target;
@@ -212,7 +250,7 @@ export class ProjectStore {
       await fs.cp(folder, target, { recursive: true, errorOnExist: true, force: false, filter: (src) => isOutside(backups, src) });
       await fs.mkdir(join(target, 'backups'), { recursive: true });
       const registry = await this.readRegistry();
-      await this.writeProject(target, { ...file, id: this.newId(), name, createdAt: this.now().toISOString(), cardColour: (file.cardColour + 1) % CARD_COLOURS });
+      await this.writeProject(target, { ...file, id: this.newId(), name, createdAt: this.now().toISOString(), cardColour: (file.cardColour + 1) % CARD_COLOURS }, false);
       const entry = { folder: target, lastOpenedAt: this.now().toISOString() };
       registry.projects.push(entry);
       await this.writeRegistry(registry);

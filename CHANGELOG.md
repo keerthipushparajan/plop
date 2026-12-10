@@ -9,6 +9,9 @@ What changed in each version of PLOP, in plain words. Newest first.
 - Measurements can be typed however you like: `1.1 m`, `110cm`, `3' 7"`, `43 in`. If plop. can't read it, it says so under the box.
 - **Project details** on each project: its own unit and currency.
 - Settings file format version 3 (older settings upgrade automatically).
+- **Ctrl+S** (Cmd+S on Mac) saves on demand and shows "Saved ✓".
+- If plop. crashes or the power goes, it reopens the project you had open.
+- **Backups** on each project: a copy of the design is kept every time it changes (last 10, plus one a day for a week, text only). Restore any of them; what you had is backed up first.
 
 ### 0.2.0 (Phase 1 step 2: projects)
 - **New project** now makes a real project: type a name, see where it will be saved, and plop. makes the folder in `Documents › PLOP Projects` and opens it.

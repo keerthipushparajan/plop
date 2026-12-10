@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.11 (10 December 2026: Settings screen details, APP-05.5 and APP-05.6)
+**Spec version:** 1.12 (10 December 2026: saving and backups details, APP-04.3)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -277,15 +277,16 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
 
-#### APP-03 Saving and crash recovery. `Planned`
+#### APP-03 Saving and crash recovery. `Building`
 - APP-03.1 Changes are saved within 2 seconds after you stop editing; Ctrl+S / Cmd+S saves immediately and shows "Saved ✓".
 - APP-03.2 Saving never leaves a half-written file, even if the power is cut mid-save.
 - APP-03.3 After a crash, reopening PLOP restores the last saved state.
 - APP-03.4 Autosave writes only the design files (text). It never writes a picture.
 
-#### APP-04 Backups. `Planned`
+#### APP-04 Backups. `Building`
 - APP-04.1 Each project keeps its last 10 saves of the design files, plus one per day for the last 7 days, all text only. A typical project's backups take a few MB at most.
 - APP-04.2 Project overview lists backups by date and can restore one (the current version is backed up first, so restoring is itself undoable).
+- APP-04.3 A backup is taken each time a project's design changes (saving the same thing again makes none). Restoring keeps the project's current name, because the name and the folder always match (`PROJ-02.1`).
 
 #### APP-09 No clutter: storage rules. `Planned`
 What PLOP keeps on disk, and nothing more: **your original photos** (room photos and product photos, kept untouched as reference), **the design files**, **a few text backups**, and **deliverables you chose to download**.

@@ -180,3 +180,46 @@ describe('PROJ-03 and APP-07.3 Recycle Bin with Undo', () => {
     expect(trashed).toEqual([p.folder]);
   });
 });
+
+describe('APP-04 backups', () => {
+  it('APP-04.1 each change to a project keeps a text-only backup of what was there before', async () => {
+    const p = await store.create('Our flat');
+    expect(await store.backups(p.folder)).toEqual([]);
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'EUR' });
+    const list = await store.backups(p.folder);
+    expect(list).toHaveLength(2);
+    for (const name of await readdir(join(p.folder, 'backups'))) expect(name.endsWith('.plop-backup.json')).toBe(true);
+  });
+
+  it('APP-04.1 saving the same thing again makes no new backup', async () => {
+    const p = await store.create('Our flat');
+    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'INR' });
+    expect(await store.backups(p.folder)).toEqual([]);
+  });
+
+  it('APP-04.2 restoring puts the old design back, and is itself undoable', async () => {
+    const p = await store.create('Our flat');
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    const [beforeChange] = await store.backups(p.folder);
+    const restored = await store.restore(p.folder, beforeChange!.file);
+    expect(restored).toMatchObject({ unitSystem: 'metric', currency: 'INR', name: 'Our flat' });
+    const after = await store.backups(p.folder);
+    expect(after).toHaveLength(2);
+    const undone = await store.restore(p.folder, after[0]!.file);
+    expect(undone).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
+  });
+
+  it('APP-04.2 restoring keeps the project name that matches its folder', async () => {
+    const p = await store.create('Our flat');
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    const renamed = await store.rename(p.folder, 'Chennai flat');
+    const oldest = (await store.backups(renamed.folder)).at(-1)!;
+    expect((await store.restore(renamed.folder, oldest.file)).name).toBe('Chennai flat');
+  });
+
+  it('APP-04.2 a backup name that tries to leave the folder is refused', async () => {
+    const p = await store.create('Our flat');
+    await expect(store.restore(p.folder, '../../settings.json')).rejects.toThrow();
+  });
+});

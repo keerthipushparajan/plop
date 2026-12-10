@@ -10,6 +10,11 @@ const bridge: PlopBridge = {
   saveSettings: (settings) => call('settings:save', settings),
   pickProjectsFolder: () => call('settings:pickProjectsFolder'),
   projectsFolderShown: () => call('settings:projectsFolderShown'),
+  saveNow: () => call('app:saveNow'),
+  session: {
+    reopenProject: () => call('session:reopenProject'),
+    setOpenProject: (folder) => call('session:setOpenProject', folder),
+  },
   projects: {
     list: () => call('projects:list'),
     previewFolder: (name) => call('projects:previewFolder', name),
@@ -17,6 +22,8 @@ const bridge: PlopBridge = {
     open: (folder) => call('projects:open', folder),
     rename: (folder, name) => call('projects:rename', folder, name),
     duplicate: (folder) => call('projects:duplicate', folder),
+    backups: (folder) => call('projects:backups', folder),
+    restore: (folder, file) => call('projects:restore', folder, file),
     updateDetails: (folder, details) => call('projects:updateDetails', folder, details),
     moveToBin: (folder) => call('projects:moveToBin', folder),
     undoMoveToBin: (folder) => call('projects:undoMoveToBin', folder),

@@ -8,6 +8,7 @@ import { Dialog } from '../../ui/components/Dialog';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
+import { BackupsDialog } from './BackupsDialog';
 import { projectStrings as t } from './strings';
 import '../home/home.css';
 
@@ -22,6 +23,7 @@ interface ProjectScreenProps {
 export function ProjectScreen({ project, onChange, onBack, onSettings }: ProjectScreenProps) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [editing, setEditing] = useState(false);
+  const [showBackups, setShowBackups] = useState(false);
   const dismiss = useCallback(() => setToast(null), []);
   const currency = findCurrency(project.currency);
 
@@ -43,6 +45,7 @@ export function ProjectScreen({ project, onChange, onBack, onSettings }: Project
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
             <Button onClick={() => setEditing(true)}>{t.details}</Button>
+            <Button onClick={() => setShowBackups(true)}>{t.backups}</Button>
             <Button variant="main" big icon={<PlusIcon />} onClick={() => setToast({ id: Date.now(), text: t.comingSoon })}>{t.addRoom}</Button>
           </div>
         </div>
@@ -66,6 +69,13 @@ export function ProjectScreen({ project, onChange, onBack, onSettings }: Project
               setToast({ id: Date.now(), text: t.failed });
             }
           }}
+        />
+      )}
+      {showBackups && (
+        <BackupsDialog
+          project={project}
+          onClose={() => setShowBackups(false)}
+          onRestored={(restored) => { setShowBackups(false); onChange(restored); setToast({ id: Date.now(), text: t.restored }); }}
         />
       )}
       {toast && <Toast message={toast} onDismiss={dismiss} />}

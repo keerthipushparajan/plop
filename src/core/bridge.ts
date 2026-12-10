@@ -1,4 +1,9 @@
 import type { ProjectSummary } from './project';
+
+export interface BackupInfo {
+  file: string;
+  savedAt: string;
+}
 import type { Settings, UnitSystem } from './settings';
 
 /** A "Remove from list" that can be undone (APP-07.3). */
@@ -17,6 +22,13 @@ export interface PlopBridge {
   pickProjectsFolder(): Promise<string | null>;
   /** Where new projects go right now, for people to read. */
   projectsFolderShown(): Promise<string>;
+  /** APP-03.1: resolves once everything is safely on disk. */
+  saveNow(): Promise<void>;
+  session: {
+    /** APP-03.3: the project to reopen after a crash, if any. */
+    reopenProject(): Promise<string | null>;
+    setOpenProject(folder: string | null): Promise<void>;
+  };
   projects: {
     list(): Promise<ProjectSummary[]>;
     /** Where a new project called `name` would be saved, for the New project dialog. */
@@ -25,6 +37,8 @@ export interface PlopBridge {
     open(folder: string): Promise<ProjectSummary>;
     rename(folder: string, name: string): Promise<ProjectSummary>;
     duplicate(folder: string): Promise<ProjectSummary>;
+    backups(folder: string): Promise<BackupInfo[]>;
+    restore(folder: string, backupFile: string): Promise<ProjectSummary>;
     updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary>;
     /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
     moveToBin(folder: string): Promise<void>;

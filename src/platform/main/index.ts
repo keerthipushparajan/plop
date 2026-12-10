@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject } from '../../core/bridge';
 import { ProjectStore } from './projectStore';
+import { SessionStore } from './sessionStore';
 import { SettingsStore } from './settingsStore';
 
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
@@ -88,6 +89,7 @@ async function moveToRecycleBin(folder: string): Promise<void> {
 }
 
 let projects: ProjectStore | undefined;
+let sessionState: SessionStore | undefined;
 let quitting = false;
 
 void app.whenReady().then(() => {
@@ -106,6 +108,8 @@ void app.whenReady().then(() => {
   });
   void settings.load().then(remember);
   const store = projects;
+  const sessionStore = new SessionStore(app.getPath('userData'));
+  sessionState = sessionStore;
 
   ipcMain.handle('settings:get', () => settings.load());
   ipcMain.handle('settings:save', async (_event, input: unknown) => {
@@ -125,7 +129,12 @@ void app.whenReady().then(() => {
     if (typeof value !== 'string') throw new Error('Expected text');
     return value;
   };
+  ipcMain.handle('session:reopenProject', () => sessionStore.reopen);
+  ipcMain.handle('session:setOpenProject', (_e, folder: unknown) => sessionStore.setOpenProject(folder === null ? null : text(folder)));
+  ipcMain.handle('app:saveNow', () => store.idle());
   ipcMain.handle('projects:list', () => store.list());
+  ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
+  ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {
     const root = projectsRoot();
     const taken = await fs.readdir(root).catch(() => [] as string[]);
@@ -165,7 +174,7 @@ app.on('before-quit', (event) => {
   if (quitting || !projects) return;
   event.preventDefault();
   quitting = true;
-  void projects.flushTrash().finally(() => app.quit());
+  void projects.flushTrash().then(() => sessionState?.closedNormally()).finally(() => app.quit());
 });
 
 app.on('window-all-closed', () => {

@@ -17,3 +17,7 @@
   border-radius: var(--radius-sm); padding: var(--space-2) 10px; overflow-wrap: anywhere;
 }
 .dialog__actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.backup-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; display: flex; flex-direction: column; }
+.backup-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--hairline); font-family: var(--font-mono); font-size: var(--size-small); }
+.backup-list li:last-child { border-bottom: 0; }
+.backup-list .button { font-family: var(--font-sans); min-height: 36px; padding: 6px 12px; }
