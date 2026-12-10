@@ -1,4 +1,5 @@
 import type { ProjectSummary } from './project';
+import type { RoomFile, RoomShape, RoomSummary, RoomType } from './room/schema';
 
 export interface BackupInfo {
   file: string;
@@ -53,6 +54,13 @@ export interface PlopBridge {
     remember(entry: ForgottenProject): Promise<void>;
     /** Asks where a missing project went. null when cancelled or not a plop. project. */
     locate(folder: string): Promise<ProjectSummary | null | 'not-a-project'>;
+  };
+  /** PROJ-06 and ROOM-00: rooms inside a project, each its own folder. */
+  rooms: {
+    list(project: string): Promise<RoomSummary[]>;
+    create(project: string, room: { name: string; type: RoomType; shape: RoomShape; ceilingMm: number }): Promise<RoomSummary>;
+    load(project: string, room: string): Promise<RoomFile>;
+    save(project: string, room: string, file: RoomFile): Promise<RoomFile>;
   };
 }
 

@@ -274,7 +274,7 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-08.2 A click or any key skips it straight away.
 - APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
 
-#### APP-02 Undo and redo. `Planned`
+#### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
 
@@ -337,7 +337,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 #### PROJ-03 Delete. `Building`
 - PROJ-03.1 Delete asks for confirmation and moves the folder to the Recycle Bin / Trash; it is never permanently deleted by PLOP.
 
-#### PROJ-06 Rooms inside a project. `Planned`
+#### PROJ-06 Rooms inside a project. `Building`
 - PROJ-06.1 A project holds any number of rooms; each room is its own folder inside the project's `rooms/` folder.
 - PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
 - PROJ-06.3 Products added in one room are available to every room in the same project.
@@ -352,13 +352,13 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 
 ### Phase 2: Room builder
 
-#### ROOM-00 Add-a-room steps. `Planned`
+#### ROOM-00 Add-a-room steps. `Building`
 Steps: name and type, shape and size, doors and windows, fixed features, sockets and lights, photos. Live 2D and 3D preview throughout (side by side by default), with every wall length shown.
 - ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
 
-#### ROOM-01 Rectangle room. `Planned`
+#### ROOM-01 Rectangle room. `Building`
 Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
 - ROOM-01.1 A 4200 × 3600 mm room with 2400 mm ceiling shows exactly those dimensions on the plan and in 3D.
 - ROOM-01.2 Values under 500 mm or over 50 m for a wall, or a ceiling under 1800 mm or over 10 m, ask "Are you sure?" (not blocked, as rooms can be unusual).
@@ -377,7 +377,7 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 - ROOM-04.1 Clicking corners on the grid draws walls; corners snap to the grid (100 mm by default) and to 90° / 45° angles. Holding Alt turns snapping off.
 - ROOM-04.2 After drawing, every wall length can be typed exactly, and the shape updates.
 
-#### ROOM-05 Edit a room. `Planned`
+#### ROOM-05 Edit a room. `Building`
 - ROOM-05.1 Clicking a wall shows its length, height and thickness; typing a new length moves the corner and keeps the other walls' angles.
 - ROOM-05.2 Sloped ceilings: a wall can have a different height at each end (`Later` for complex roofs).
 - ROOM-05.3 Wall thickness (default 100 mm) affects only the outside view; inside dimensions never change.
@@ -425,7 +425,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - FIX-01.1 Each has a size and position, typed or dragged (`ROOM-08`). They count for clash checks.
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
 
-#### VIEW-01 2D plan and 3D view. `Planned`
+#### VIEW-01 2D plan and 3D view. `Building`
 - VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other.
 - VIEW-01.2 2D shows room boundaries, wall letters, doors and door swings, windows, sockets, lights and clearances. On the room screen a wall's length shows when that wall is selected; in the add-a-room preview every length shows. Labels never overlap unreadably.
 - VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.

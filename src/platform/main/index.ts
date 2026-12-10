@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject } from '../../core/bridge';
 import { ProjectStore } from './projectStore';
+import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
 import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
@@ -97,8 +98,10 @@ void app.whenReady().then(() => {
   const settings = new SettingsStore(app.getPath('userData'), region());
   // New projects start with the person's current unit and currency (spec 4.1, 4.3).
   let lastSettings: { unitSystem?: 'metric' | 'imperial'; currency?: string } = {};
-  const remember = (s: { unitSystem: 'metric' | 'imperial'; currency: string; projectsFolder: string | null }) => {
+  let wallThicknessMm = 100;
+  const remember = (s: { unitSystem: 'metric' | 'imperial'; currency: string; projectsFolder: string | null; wallThicknessMm: number }) => {
     lastSettings = { unitSystem: s.unitSystem, currency: s.currency };
+    wallThicknessMm = s.wallThicknessMm;
     chosenProjectsFolder = s.projectsFolder;
   };
   projects = new ProjectStore({
@@ -109,6 +112,7 @@ void app.whenReady().then(() => {
   });
   void settings.load().then(remember);
   const store = projects;
+  const rooms = new RoomStore({ serial: (work) => store.serial(work), wallThicknessMm: () => wallThicknessMm });
   const sessionStore = new SessionStore(app.getPath('userData'));
   sessionState = sessionStore;
 
@@ -146,6 +150,10 @@ void app.whenReady().then(() => {
     await fs.rm(ownCache, { recursive: true, force: true });
   });
   ipcMain.handle('projects:list', () => store.list());
+  ipcMain.handle('rooms:list', (_e, project: unknown) => rooms.list(text(project)));
+  ipcMain.handle('rooms:create', (_e, project: unknown, room: NewRoom) => rooms.create(text(project), room));
+  ipcMain.handle('rooms:load', (_e, project: unknown, room: unknown) => rooms.load(text(project), text(room)));
+  ipcMain.handle('rooms:save', (_e, project: unknown, room: unknown, file: unknown) => rooms.save(text(project), text(room), file));
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {

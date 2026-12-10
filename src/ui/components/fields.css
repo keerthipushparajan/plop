@@ -33,3 +33,4 @@
 }
 .switch__track[aria-checked="true"] .switch__thumb { transform: translateX(40px); }
 @media (prefers-reduced-motion: reduce) { .switch__thumb { transition: none; } }
+.field__note { font-size: var(--size-small); color: var(--warning); }

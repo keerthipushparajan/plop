@@ -87,3 +87,8 @@ export function formatLength(mm: number, system: UnitSystem): string {
   const inchText = `${inches}${frac ? ` ${frac}/${den}` : ''}"`;
   return feet > 0 ? `${feet}' ${inchText}` : inchText;
 }
+
+/** Short labels for drawings: "4.20 m" on metric plans, feet and inches on imperial ones. */
+export function formatPlanLength(mm: number, system: UnitSystem): string {
+  return system === 'metric' ? `${(Math.round(mm / 10) / 100).toFixed(2)} m` : formatLength(mm, system);
+}

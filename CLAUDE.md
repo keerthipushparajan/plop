@@ -120,7 +120,7 @@ Rules that keep this healthy:
 2. Each acceptance check in the spec has at least one test whose name starts with its ID, for example `ROOM-03.2 rejects a wall shorter than 100 mm`. Unit test where possible; Playwright journey test where it is about clicking through screens.
 3. Each journey in the spec has a Playwright test that walks through it end to end.
 4. Bugs get a test that fails before the fix and passes after.
-5. Tests must pass on CI (Windows and macOS) before a PR is merged. Never skip, delete or weaken a test to get green; fix the cause or explain in the PR.
+5. Tests must pass on CI (Windows and macOS) before a PR is merged. Never skip, delete or weaken a test to get green; fix the cause or explain in the PR. If GitHub has no macOS machine free (the job is cancelled without running a step), ask Keerthi with a decision card whether to merge on the Windows result (decision 21).
 
 ## 13. How a change is delivered
 
@@ -145,4 +145,7 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 
 - Lead with what Keerthi will see or needs to decide. Keep the technical detail in the code and the PR's "for the record" section.
 - Offer at most two or three clear options when a choice is needed, with a recommendation.
+- Before building a new phase or a big screen, show a clickable mockup (an artifact, copy in `design/mockups/`) and get Keerthi's OK. Keerthi's feedback on mockups goes into the spec before code.
+- Calm by default: no unsolicited information, unexplained icons or general reminders on screen. Details show when something is clicked; hints only when something is actually wrong.
+- Test versions go to Keerthi as a zipped portable `.exe` attached in chat (a bare `.exe` couldn't be downloaded).
 - Never say something works unless it was tested. If something is unfinished or risky, say so plainly.

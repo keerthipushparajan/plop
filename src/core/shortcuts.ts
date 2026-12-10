@@ -9,6 +9,9 @@ export interface Shortcut {
 
 export const SHORTCUTS = {
   save: { key: 's', primary: true },
+  undo: { key: 'z', primary: true },
+  redo: { key: 'y', primary: true },
+  redoAlt: { key: 'z', primary: true, shift: true },
 } as const satisfies Record<string, Shortcut>;
 
 export interface KeyLike {

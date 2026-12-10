@@ -4,6 +4,17 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.4.0 (Phase 2 step 4: your first room)
+- **Add a room** on the Project screen now works. Give the room a name and a type, then its length, width and ceiling height. A live floor plan draws the room as you type, with every wall lettered A, B, C, D and its length shown.
+- Type measurements however you like (`4.2 m`, `420 cm`, `4200`). Unusual sizes ask "Are you sure?" but are never blocked.
+- Only rectangles for now. L-shaped, wall-by-wall and drawn rooms come in the next build, and doors, windows, fixed features, sockets, lights and photos after that.
+- Each room gets its own folder inside the project (`rooms/Living room/`, with a `photos/` folder ready).
+- Rooms show as cards on the Project screen, with a small floor plan and the floor area.
+- The **room screen**: a calm list of what's in the room, the floor plan, and a details panel. Click a wall (in the plan or the list) to see and change its length and height. Lengths only show for the wall you clicked.
+- **Undo and redo** (the arrows at the top, or Ctrl+Z and Ctrl+Y). Up to 200 steps.
+- Rooms save themselves a moment after each change, Ctrl+S saves at once, and every change keeps a backup.
+- Room file format version 1 (`room.plop.json`).
+
 ### 0.3.0 (Phase 1 step 3a: Settings and project details)
 - A **Settings** screen (button at the top of Home, or click the units chip): measurement unit, currency for new projects, where new projects are saved, narrowest comfortable walkway, wall thickness for new rooms, Sounds on/off, and picture quality for renders. Everything saves the moment you change it.
 - Measurements can be typed however you like: `1.1 m`, `110cm`, `3' 7"`, `43 in`. If plop. can't read it, it says so under the box.

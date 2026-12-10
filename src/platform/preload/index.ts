@@ -36,6 +36,12 @@ const bridge: PlopBridge = {
     remember: (entry) => call('projects:remember', entry),
     locate: (folder) => call('projects:locate', folder),
   },
+  rooms: {
+    list: (project) => call('rooms:list', project),
+    create: (project, room) => call('rooms:create', project, room),
+    load: (project, room) => call('rooms:load', project, room),
+    save: (project, room, file) => call('rooms:save', project, room, file),
+  },
 };
 
 contextBridge.exposeInMainWorld('plop', bridge);
