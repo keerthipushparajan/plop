@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.4 (all three review rounds drafted; awaiting Keerthi's final OK)
+**Spec version:** 1.5 (all three review rounds drafted; awaiting Keerthi's final OK)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -88,6 +88,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 ### 4.4 Look and feel
 **Direction: a retro editorial studio for your own rooms.** It's based on Keerthi's moodboard, and the full style sheet (colours, type, motifs) lives in the PLOP design system and in `src/ui/tokens`.
 - **Easy to navigate:** one bold `tomato` button per screen for the main action, so the important button is always easy to spot. Everything else is quieter.
+- **Wordmark:** always lowercase **plop**, deep olive green with a tomato-orange outline.
 - **Colours:** warm paper (oat) background, warm brown-black text, and retro accents (tomato, sage, butter, violet). Cobalt is used for selection and live measurements. Burnt orange is for hints and cherry is for clashes, and both always come with an icon and words.
 - **The room stays true:** the 2D plan and 3D room sit on a neutral background, so paint and fabric colours aren't tinted by the app's own colours.
 - **Fonts:** Fraunces (chunky retro serif) for titles, Space Grotesk for the interface, JetBrains Mono for every measurement and price. All are free and bundled, with nothing downloaded.
@@ -147,10 +148,10 @@ PLOP Projects/
 Each journey lists the steps, the features it uses, and what "it works" means from the user's point of view. Each journey has an end-to-end test.
 
 ### J1. First launch
-1. Open PLOP. A welcome screen asks for your **measurement unit** and **currency**.
+1. Open PLOP. The **plop** wordmark plops into existence (`APP-08`), then a welcome screen asks for your **measurement unit** and **currency**.
 2. You land on Home: a big **New project** button and (for now) no project cards.
 
-Uses: `APP-01`, `APP-05`.
+Uses: `APP-01`, `APP-05`, `APP-08`.
 **Done when:** a new user reaches Home in under a minute without reading any help.
 
 ### J2. Start a project
@@ -255,6 +256,12 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 - APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
 - APP-01.2 Projects are listed newest-opened first; a search box filters by name.
 - APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
+
+#### APP-08 Opening animation: plop plops into existence. `Planned`
+When PLOP opens, the wordmark **plop** (always lowercase, Fraunces heavy, deep olive green with a tomato-orange outline) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), and the last letter sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
+- APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
+- APP-08.2 A click or any key skips it straight away.
+- APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
 
 #### APP-02 Undo and redo. `Planned`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
