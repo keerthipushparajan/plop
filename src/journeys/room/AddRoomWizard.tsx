@@ -3,13 +3,17 @@ import type { PickedPhoto } from '../../core/bridge';
 import type { Point } from '../../core/room/geometry';
 import { dragItemTo, type ItemRef } from '../../core/room/items';
 import type { ProjectSummary } from '../../core/project';
-import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS } from '../../core/room/rules';
+import { CEILING_LIMITS, unusualCeiling } from '../../core/room/rules';
+import { asWallByWall, shapeProblem, startShape } from '../../core/room/shapes';
+import { keepOnWalls } from '../../core/room/items';
+import { walls } from '../../core/room/geometry';
 import { ROOM_TYPES, type FixedFeature, type Opening, type RoomShape, type RoomSummary, type RoomType, type Socket } from '../../core/room/schema';
 import { PlanView, type PlanSelection } from '../../plan2d/PlanView';
 import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { ItemStep } from './items/ItemStep';
+import { ShapeFields } from './ShapeFields';
 import { itemName } from './items/strings';
 import { PhotoDrop, PhotoThumbs, PhotoTips } from './photos/PhotoDrop';
 import { photoStrings } from './photos/strings';
@@ -28,23 +32,33 @@ const SHAPES = ['rectangle', 'l-shape', 'walls', 'drawn'] as const;
 const LAST_STEP = 5;
 const ITEM_STEPS = { 2: 'opening', 3: 'fixed', 4: 'socket' } as const;
 
-// J3 Add a room (ROOM-00). Step by step with a live plan beside it. Only rectangles can be
-// made in this build (ROOM-01); the other shapes arrive in the next builds. Back and Next
+// J3 Add a room (ROOM-00). Step by step with a live plan beside it. Rectangles (ROOM-01),
+// L-shapes (ROOM-02) and wall-by-wall rooms (ROOM-03); drawing on the grid comes later. Back and Next
 // never lose what was typed (ROOM-00.2), because every answer lives here until the room is
 // made. Only the name, shape and size are needed; every later step can be skipped (ROOM-00.1).
 export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: AddRoomWizardProps) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(suggestedName);
   const [type, setType] = useState<RoomType>('living');
-  const [lengthMm, setLength] = useState(4200);
-  const [widthMm, setWidth] = useState(3600);
+  // One shape per kind, so switching shapes and back never loses what was typed (ROOM-00.2).
+  const [kind, setKind] = useState<RoomShape['kind']>('rectangle');
+  const [shapes, setShapes] = useState<Partial<Record<RoomShape['kind'], RoomShape>>>({ rectangle: { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 } });
   const [ceilingMm, setCeiling] = useState(2400);
   const [items, setItems] = useState<{ openings: Opening[]; fixed: FixedFeature[]; sockets: Socket[] }>({ openings: [], fixed: [], sockets: [] });
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [selected, setSelected] = useState<ItemRef | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const shape: RoomShape = { kind: 'rectangle', lengthMm, widthMm };
+  const shape = shapes[kind]!;
+  const problem = shapeProblem(shape);
+  const setShape = (next: RoomShape) => setShapes((cur) => ({ ...cur, [next.kind]: next }));
+  const pickShape = (k: RoomShape['kind']) => {
+    if (!shapes[k]) {
+      const rect = shapes.rectangle as Extract<RoomShape, { kind: 'rectangle' }>;
+      setShape(k === 'walls' ? asWallByWall(shape) : startShape(k, rect.lengthMm, rect.widthMm));
+    }
+    setKind(k);
+  };
   const room = { shape, ceilingMm, type, ...items };
   const named = name.trim() !== '';
   const hint = ROOM_TYPE_HINTS[type];
@@ -64,7 +78,12 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
     setBusy(true);
     setFailed(false);
     try {
-      onCreated(await window.plop.rooms.create(project.folder, { name: name.trim(), type, shape, ceilingMm, ...items, photos: photos.map((p) => p.path) }));
+      // OPEN-04.2: anything on a wall that no longer exists moves to the last wall.
+      const n = walls(shape).length;
+      const sockets = items.sockets.map((s) => (s.place.on === 'wall' && s.place.wall >= n ? { ...s, place: { ...s.place, wall: n - 1 } } : s));
+      onCreated(await window.plop.rooms.create(project.folder, {
+        name: name.trim(), type, shape, ceilingMm, openings: keepOnWalls(items.openings, n), fixed: keepOnWalls(items.fixed, n), sockets, photos: photos.map((p) => p.path),
+      }));
     } catch {
       setFailed(true);
       setBusy(false);
@@ -78,7 +97,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
         <ol>
           {t.steps.map((label, i) => (
             <li key={label}>
-              <button type="button" aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''} disabled={i > 0 && !named} onClick={() => setStep(i)}>
+              <button type="button" aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''} disabled={(i > 0 && !named) || (i > 1 && problem !== null)} onClick={() => setStep(i)}>
                 <span className="add-room__num">{i < step ? '✓' : i + 1}</span>{label}
               </button>
             </li>
@@ -87,7 +106,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
         <Button variant="quiet" onClick={onCancel}>{t.cancel}</Button>
       </nav>
 
-      <form className="add-room__form" onSubmit={(e) => { e.preventDefault(); if (!named) return; if (step < LAST_STEP) setStep(step + 1); else void create(); }}>
+      <form className="add-room__form" onSubmit={(e) => { e.preventDefault(); if (!named || (step >= 1 && problem)) return; if (step < LAST_STEP) setStep(step + 1); else void create(); }}>
         {step === 0 ? (
           <>
             <h2>{t.nameTitle}</h2>
@@ -112,17 +131,14 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
             <p className="add-room__lede">{t.shapeLede}</p>
             <div className="add-room__shapes" role="group" aria-label={t.shapeTitle}>
               {SHAPES.map((k) => (
-                <button key={k} type="button" className="add-room__shape" aria-pressed={k === 'rectangle'} disabled={k !== 'rectangle'}>
-                  {k === 'rectangle' && <CropMarks />}
+                <button key={k} type="button" className="add-room__shape" aria-pressed={k === kind} disabled={k === 'drawn'} onClick={() => k !== 'drawn' && pickShape(k)}>
+                  {k === kind && <CropMarks />}
                   <strong>{t.shapes[k][0]}</strong>
                   <small>{t.shapes[k][1]}</small>
                 </button>
               ))}
             </div>
-            <div className="add-room__row">
-              <LengthField label={t.length} mm={lengthMm} unitSystem={project.unitSystem} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm} live onChange={setLength} warn={(v) => (unusualWall(v) ? t.unusualWall : null)} />
-              <LengthField label={t.width} mm={widthMm} unitSystem={project.unitSystem} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm} live onChange={setWidth} warn={(v) => (unusualWall(v) ? t.unusualWall : null)} />
-            </div>
+            <ShapeFields key={kind} shape={shape} unitSystem={project.unitSystem} onChange={setShape} />
             <LengthField label={t.ceiling} mm={ceilingMm} unitSystem={project.unitSystem} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} live onChange={setCeiling} warn={(v) => (unusualCeiling(v) ? t.unusualCeiling : null)} />
           </>
         ) : itemStep ? (
@@ -141,8 +157,8 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
         <div className="add-room__foot">
           {step > 0 && <Button onClick={() => setStep(step - 1)}>{t.back}</Button>}
           <span className="add-room__spacer" />
-          {step >= 1 && step < LAST_STEP && <Button variant="quiet" disabled={!named || busy} onClick={() => void create()}>{t.createNow}</Button>}
-          <Button type="submit" variant="main" big={step === LAST_STEP} disabled={!named || busy}>{step < LAST_STEP ? t.next : t.create}</Button>
+          {step >= 1 && step < LAST_STEP && <Button variant="quiet" disabled={!named || busy || problem !== null} onClick={() => void create()}>{t.createNow}</Button>}
+          <Button type="submit" variant="main" big={step === LAST_STEP} disabled={!named || busy || (step >= 1 && problem !== null)}>{step < LAST_STEP ? t.next : t.create}</Button>
         </div>
       </form>
 

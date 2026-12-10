@@ -54,6 +54,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
   const select = (s: PlanSelection) => onSelect?.(selection && s && JSON.stringify(s) === JSON.stringify(selection) ? null : s);
   const keySelect = (s: PlanSelection) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s); } };
   const selectedItem = selection?.kind === 'item' ? selection.ref : null;
+  const labelsInside = crowdedLabels(ws, font, (i) => lengths === 'all' || (lengths === 'selected' && isWall(i)));
 
   // Screen pixels to plan millimetres: SVG units are millimetres with y down, so flip y.
   const toPlan = (e: PointerEvent): Point | null => {
@@ -118,6 +119,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
         <WallMarks
           key={w.index}
           wall={w}
+          labelInside={labelsInside.has(w.index)}
           font={font}
           selected={isWall(w.index)}
           showLength={lengths === 'all' || (lengths === 'selected' && isWall(w.index))}
@@ -142,7 +144,35 @@ function Grid({ x, y, width, height }: { x: number; y: number; width: number; he
   return <g className="plan__grid" aria-hidden="true">{lines}</g>;
 }
 
+const LABEL_OUT_MM = 480;
+const LABEL_IN_MM = 750;
+
+/**
+ * VIEW-01.2: labels never overlap unreadably. Walls round an inside corner (as in an L)
+ * put their length labels next to each other; any label that would land on top of one
+ * already placed moves inside the room instead.
+ */
+function crowdedLabels(ws: Wall[], font: number, shown: (index: number) => boolean): Set<number> {
+  type Box = { x: number; y: number; hx: number; hy: number };
+  const placed: Box[] = [];
+  const inside = new Set<number>();
+  // A label such as "1.44 m" is about 3.6 em long and 1.2 em tall, turned to run along its wall.
+  const box = (p: Point, w: Wall): Box => {
+    const ax = Math.abs(w.along[0]);
+    const ay = Math.abs(w.along[1]);
+    return { x: p[0], y: p[1], hx: font * (1.8 * ax + 0.6 * ay), hy: font * (1.8 * ay + 0.6 * ax) };
+  };
+  const clash = (n: Box) => placed.some((q) => Math.abs(q.x - n.x) < q.hx + n.hx && Math.abs(q.y - n.y) < q.hy + n.hy);
+  for (const w of ws) {
+    if (!shown(w.index)) continue;
+    const out = box(onWall(w, w.lengthMm / 2, -LABEL_OUT_MM), w);
+    if (clash(out)) { inside.add(w.index); placed.push(box(onWall(w, w.lengthMm / 2, LABEL_IN_MM), w)); } else placed.push(out);
+  }
+  return inside;
+}
+
 interface WallMarksProps {
+  labelInside?: boolean;
   wall: Wall;
   font: number;
   selected: boolean;
@@ -152,14 +182,14 @@ interface WallMarksProps {
   onKeyDown?: (e: KeyboardEvent) => void;
 }
 
-function WallMarks({ wall, font, selected, showLength, unitSystem, onClick, onKeyDown }: WallMarksProps) {
+function WallMarks({ labelInside = false, wall, font, selected, showLength, unitSystem, onClick, onKeyDown }: WallMarksProps) {
   const letter = wallLetter(wall.index);
   const mid = wall.lengthMm / 2;
   const tag = onWall(wall, mid, 360);
   const outside = (t: number, d: number) => onWall(wall, t, -d);
   const dimA = outside(0, 300);
   const dimB = outside(wall.lengthMm, 300);
-  const text = outside(mid, 480);
+  const text = labelInside ? onWall(wall, mid, LABEL_IN_MM) : outside(mid, LABEL_OUT_MM);
   const angle = (Math.atan2(-wall.along[1], wall.along[0]) * 180) / Math.PI;
   const upright = angle > 90 || angle < -90 ? angle + 180 : angle;
   return (

@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.16 (11 December 2026: Keerthi agreed ROOM-00.4, ROOM-07.3, ROOM-07.4 and ROOM-08.6; no-surprise-changes rule)
+**Spec version:** 1.17 (11 December 2026: L-shaped and wall-by-wall rooms)
 **Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -358,6 +358,7 @@ Steps: name and type, shape and size, doors and windows, fixed features, sockets
 - ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
+- ROOM-00.5 `Proposed` Switching between shapes keeps what was typed for each shape. Wall by wall starts from the shape you were on (its walls and corner angles), so you only adjust what's different.
 - ROOM-00.4 From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
 
 #### ROOM-01 Rectangle room. `Building`
@@ -365,15 +366,18 @@ Type length, width, ceiling height. Measurements are the **inside** face of the 
 - ROOM-01.1 A 4200 × 3600 mm room with 2400 mm ceiling shows exactly those dimensions on the plan and in 3D.
 - ROOM-01.2 Values under 500 mm or over 50 m for a wall, or a ceiling under 1800 mm or over 10 m, ask "Are you sure?" (not blocked, as rooms can be unusual).
 
-#### ROOM-02 L-shaped room. `Planned`
+#### ROOM-02 L-shaped room. `Building`
+An L is a rectangle with a notch out of its top-right corner. It starts with the notch about 40% of the length and 40% of the width, and every wall can be typed.
 - ROOM-02.1 The six lengths are entered against a labelled diagram; PLOP checks the opposite sides add up and highlights any that don't.
+- ROOM-02.2 `Proposed` While the sides don't add up, the room can't be made yet: the message says which wall should equal which two ("Wall E should be A + C = 4.68 m"). On the room screen, changing A or C changes E with it (and B or D changes F), so an L always adds up there.
 
-#### ROOM-03 Custom room by walls and angles. `Planned`
+#### ROOM-03 Custom room by walls and angles. `Building`
 Walk round the room clockwise: wall length, then the corner angle (90° default).
 - ROOM-03.1 Any number of walls from 3 to 40.
 - ROOM-03.2 A wall shorter than 100 mm is rejected with an explanation.
 - ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user.
 - ROOM-03.4 Walls cannot cross each other.
+- ROOM-03.5 `Proposed` On the room screen, a wall-by-wall room's wall also shows the angle of the corner after it, which can be changed. If a change leaves a gap, the gap message (ROOM-03.3) shows at the top of the details panel.
 
 #### ROOM-04 Draw a room on the grid. `Planned`
 - ROOM-04.1 Clicking corners on the grid draws walls; corners snap to the grid (100 mm by default) and to 90° / 45° angles. Holding Alt turns snapping off.

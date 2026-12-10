@@ -16,6 +16,9 @@ import { registerPendingSave } from '../pendingSaves';
 import { AddItems, ItemDetails } from './items/ItemDetails';
 import { itemName, itemStrings } from './items/strings';
 import { RoomPhotos } from './photos/RoomPhotos';
+import { ShapeProblemNote } from './ShapeFields';
+import { shapeStrings } from './shapeStrings';
+import { AngleField } from '../../ui/components/AngleField';
 import { addRoomStrings, roomStrings as t } from './strings';
 import './room.css';
 
@@ -144,6 +147,10 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     label: t.setWall(wallLetter(index), formatPlanLength(mm, units)),
     apply: (r) => ({ ...r, shape: withWallLength(r.shape, index, mm) }),
   });
+  const setCorner = (index: number, deg: number) => doCommand({
+    label: t.setCorner(wallLetter(index), wallLetter((index + 1) % ws.length), `${deg}°`),
+    apply: (r) => (r.shape.kind === 'walls' ? { ...r, shape: { ...r.shape, walls: r.shape.walls.map((w, i) => (i === index ? { ...w, cornerDeg: deg } : w)) } } : r),
+  });
   const setCeiling = (mm: number) => doCommand({ label: t.setCeiling(formatPlanLength(mm, units)), apply: (r) => ({ ...r, ceilingMm: mm }) });
 
   return (
@@ -194,6 +201,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
+          <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
           {selection === null && (
             <>
               <h2>{room.name}</h2>
@@ -215,6 +223,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
               <LengthField key={`w${selection.index}`} label={t.length} mm={ws[selection.index]!.lengthMm} unitSystem={units} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm}
                 onChange={(mm) => setWall(selection.index, mm)} warn={(mm) => (unusualWall(mm) ? addRoomStrings.unusualWall : null)} />
               {room.shape.kind === 'rectangle' && <p className="room-screen__note">{t.lengthNote}</p>}
+              {room.shape.kind === 'l-shape' && <p className="room-screen__note">{shapeStrings.lNote}</p>}
+              {room.shape.kind === 'walls' && (
+                <>
+                  <AngleField key={`c${selection.index}`} label={shapeStrings.corner(wallLetter((selection.index + 1) % ws.length))} degrees={room.shape.walls[selection.index]!.cornerDeg} onChange={(deg) => setCorner(selection.index, deg)} />
+                  <p className="room-screen__note">{shapeStrings.wallsNote}</p>
+                </>
+              )}
               <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
               <p className="room-screen__note">{t.thickness}: {t.thicknessNote(formatLength(room.wallThicknessMm, units))}</p>
             </>
