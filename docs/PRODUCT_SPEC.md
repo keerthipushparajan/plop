@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.6 (all three review rounds drafted; awaiting Keerthi's final OK)
+**Spec version:** 1.7 (all three review rounds drafted; awaiting Keerthi's final OK)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -97,6 +97,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 - **Fonts:** Fraunces (chunky retro serif) for titles, Space Grotesk for the interface, JetBrains Mono for every measurement and price. All are free and bundled, with nothing downloaded.
 - **Motifs:** stripes (progress, budget meter), squiggles (active tab, dividers, empty states, never on measurement lines), crop-mark corners (+) on selections and cards, numbered steps (01 to 06), and colour-block cards.
 - **Playful moments, subtle and never in the way:** products "plop" into place with a tiny squash-and-settle, snaps give a small butter flash, empty states get a hand-drawn squiggle, a "Room built ✓" stamp appears, and renders show a sliding candy-stripe progress bar. Each is under about 300 ms, never blocks input, and switches off with the computer's reduce-motion setting.
+- **The room view stays clear.** Hints, warnings and messages appear in a side hints panel, never on top of the 3D model or 2D plan. Only outlines, selection marks and live measurements while you drag appear on the room itself.
 - Works with mouse, touch and pen (Surface Pro 9). A dark theme is `Later`.
 
 ### 4.5 Works offline, free
@@ -374,7 +375,7 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 #### SOCK-01 Sockets and outlets. `Planned`
 Kind (power, TV, network, phone, switch, other), how many points, which wall, distance from corner, height from floor.
 - SOCK-01.1 Sockets show on the walls in 3D and as symbols on the 2D plan.
-- SOCK-01.2 Products can be marked "needs power"; when such an item is more than a set distance (1.5 m default) from any power socket, PLOP shows a gentle hint.
+- SOCK-01.2 Products can be marked "needs power"; when such an item is more than a set distance (1.5 m default) from any power socket, PLOP shows a gentle hint in the hints panel.
 
 #### OPEN-01 Doors. `Planned`
 Width, height, hinge side, swing direction (in/out), distance from a corner.
@@ -485,7 +486,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 Fit warnings are **helpful, never restrictive**: PLOP explains the problem and suggests a fix, but never stops you placing anything. Each warning can be dismissed ("I know, that's fine") and stays dismissed for that item.
 
 #### FIT-01 Collisions and overlaps. `Planned`
-- FIT-01.1 Items overlapping each other, walls, or fixed features are outlined, with a short reason on hover. Rugs, stacked items (`PLACE-09`) and layered decor (`PLACE-10`) don't count.
+- FIT-01.1 Items overlapping each other, walls, or fixed features are outlined, with the reason shown in the hints panel (`FIT-06`). Rugs, stacked items (`PLACE-09`) and layered decor (`PLACE-10`) don't count.
 
 #### FIT-02 Walking space. `Planned`
 - FIT-02.1 Paths narrower than the minimum walkway (900 mm default, set in Settings) between items or between items and walls are shaded.
@@ -500,6 +501,7 @@ Fit warnings are **helpful, never restrictive**: PLOP explains the problem and s
 - FIT-05.1 Items clashing with beams, columns, built-ins, sloped ceilings, radiators or sockets (for example a tall wardrobe under a low beam, a sofa covering the only socket) are highlighted.
 
 #### FIT-06 Practicality panel. `Planned`
+- FIT-06.0 Hints and warnings **never cover the room view**. They live in their own hints panel at the side of the screen. In the room itself, PLOP only adds a thin outline or a small marker on the item concerned.
 - FIT-06.1 One panel lists every warning in the room in plain words with a "Show me" button and a suggested fix ("Move the bed 120 mm left to clear the door").
 - FIT-06.2 A simple summary ("This layout works" / "3 things to check") is always visible.
 
@@ -542,7 +544,6 @@ Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, g
 
 #### FIN-07 Paint a product (DIY). `Planned`
 - FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.
-- FIN-07.2 A repainted item is marked "DIY" in the cost sheet so you can add paint costs.
 
 #### FIN-08 Finishes library. `Planned`
 - FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products.
@@ -566,8 +567,9 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 - COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
 - COST-01.2 Missing prices are shown clearly as "No price yet", not as zero.
 
-#### COST-02 Extra lines and budget. `Planned`
-- COST-02.1 Add custom lines (labour, delivery, quotes); set a budget; see over/under.
+#### COST-02 Budget, kept simple. `Planned`
+- COST-02.1 Set a budget for the project and see how much is used and what's left.
+- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "Delivery, installation and labour are not included. Include delivery in a product's price if it applies."
 
 #### COST-05 Running total. `Planned`
 - COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
@@ -580,7 +582,7 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 #### COST-04 Compare options. `Planned`
 - COST-04.1 Costs of two design options shown side by side with the difference.
 
-#### PHOTO-02 Use room photos to make the 3D room more real (no AI, no internet). `Proposed`
+#### PHOTO-02 Use room photos to make the 3D room more real (no AI, no internet). `Planned`
 Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo shows which wall, floor area and window, using plain geometry. That makes these possible:
 - PHOTO-02.1 **Real-room look:** the "Original" finish projects your photo onto the walls, floor and ceiling, so the 3D room shows your actual floor, wall colour and window views until you change them.
 - PHOTO-02.2 **Colour picker from photos:** pick a colour straight off your photo (for example, the current wall paint or the floor) to use as a finish.
