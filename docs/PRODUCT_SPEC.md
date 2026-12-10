@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.3 (review rounds 1 and 2 done; round 3, look and feel, next)
+**Spec version:** 1.4 (all three review rounds drafted; awaiting Keerthi's final OK)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -86,9 +86,14 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 - Prices are stored exactly, so totals never show rounding errors.
 
 ### 4.4 Look and feel
-- Intuitive, visual, playful and precise. The room is the hero; controls stay quiet around it.
-- To be shaped in review round 3 (look and feel). All of it lives in one "design tokens" file, so the whole look can change in one place.
-- Works with mouse, touch and pen (Surface Pro 9).
+**Direction: a retro editorial studio for your own rooms.** It's based on Keerthi's moodboard, and the full style sheet (colours, type, motifs) lives in the PLOP design system and in `src/ui/tokens`.
+- **Easy to navigate:** one bold `tomato` button per screen for the main action, so the important button is always easy to spot. Everything else is quieter.
+- **Colours:** warm paper (oat) background, warm brown-black text, and retro accents (tomato, sage, butter, violet). Cobalt is used for selection and live measurements. Burnt orange is for hints and cherry is for clashes, and both always come with an icon and words.
+- **The room stays true:** the 2D plan and 3D room sit on a neutral background, so paint and fabric colours aren't tinted by the app's own colours.
+- **Fonts:** Fraunces (chunky retro serif) for titles, Space Grotesk for the interface, JetBrains Mono for every measurement and price. All are free and bundled, with nothing downloaded.
+- **Motifs:** stripes (progress, budget meter), squiggles (active tab, dividers, empty states, never on measurement lines), crop-mark corners (+) on selections and cards, numbered steps (01 to 06), and colour-block cards.
+- **Playful moments, subtle and never in the way:** products "plop" into place with a tiny squash-and-settle, snaps give a small butter flash, empty states get a hand-drawn squiggle, a "Room built ✓" stamp appears, and renders show a sliding candy-stripe progress bar. Each is under about 300 ms, never blocks input, and switches off with the computer's reduce-motion setting.
+- Works with mouse, touch and pen (Surface Pro 9). A dark theme is `Later`.
 
 ### 4.5 Works offline, free
 - PLOP never connects to the internet. No account, no sign-in, no tracking.
@@ -595,4 +600,4 @@ Agreed with Keerthi. Each step ends with something usable.
 
 ## 9. Open questions for Keerthi
 
-1. **Look and feel:** review round 3.
+- None right now. New ideas go in `docs/REQUESTS.md`.

@@ -15,3 +15,4 @@ Short record of decisions that shape PLOP, and why. Newest at the bottom. To rev
 | 9 | 2026-12-10 | Link import reads only standard structured product data, with manual fallback | Works offline-first and without AI; never blocks the user. |
 | 10 | 2026-12-10 | Dropped shop-link reading and 3D model file import; products come in only from photos plus typed dimensions, price and notes | Keerthi's call: keep product entry simple and fully offline. Supersedes #9. |
 | 11 | 2026-12-10 | Product library shared across all projects, with a copy kept inside each project that uses a product | Add once, use anywhere, while every project folder stays complete and portable. |
+| 12 | 2026-12-10 | Look and feel: retro editorial studio (oat paper, tomato main action, sage/butter/violet accents, cobalt selection; Fraunces, Space Grotesk, JetBrains Mono) | From Keerthi's moodboard. The fonts are free under the SIL Open Font License, which is fine for bundling. |
