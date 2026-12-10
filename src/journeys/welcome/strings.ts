@@ -1,0 +1,15 @@
+export const welcomeStrings = {
+  hello: "Hello. Let's set up two things, then you're in.",
+  changeLater: 'You can change both later in Settings, and each project can have its own.',
+  unitStep: 'How do you measure?',
+  metric: 'Metric',
+  metricDetail: 'millimetres, centimetres, metres',
+  metricExample: '3.2 m · 320 cm · 3200 mm',
+  imperial: 'Imperial',
+  imperialDetail: 'feet and inches',
+  imperialExample: `10' 6" · 10ft 6in`,
+  currencyStep: 'Which currency do you shop in?',
+  currencyLabel: 'Currency',
+  regionNote: "We picked these from your computer's region settings.",
+  go: "Let's go",
+};

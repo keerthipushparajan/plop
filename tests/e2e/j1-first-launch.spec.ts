@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test';
+import { freshAppData, launchPlop } from './launch';
+
+// J1 First launch, end to end: opening animation, Welcome, Home, and settings kept.
+test('J1 first launch reaches Home, and APP-05.2 keeps the choices after a restart', async () => {
+  const appData = freshAppData();
+  const first = await launchPlop(appData, 'IN');
+  const page = first.page;
+
+  await expect(page.getByTestId('opening')).toBeVisible();
+  await expect(page.getByTestId('welcome')).toBeVisible();
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 4000 });
+
+  // APP-05.4: pre-filled from the region (India)
+  await expect(page.getByRole('radio', { name: /Metric/ })).toBeChecked();
+  await expect(page.getByLabel('Currency')).toHaveValue('INR');
+
+  await page.getByText('Imperial', { exact: true }).click();
+  await page.getByLabel('Currency').selectOption('GBP');
+  await page.getByRole('button', { name: "Let's go" }).click();
+
+  await expect(page.getByTestId('home')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible();
+  await expect(page.getByTestId('units-chip')).toHaveText('ft·in · £ GBP');
+  await first.app.close();
+
+  // APP-05.2: settings persist across restarts, so Welcome doesn't come back.
+  const second = await launchPlop(appData, 'IN');
+  await expect(second.page.getByTestId('home')).toBeVisible();
+  await expect(second.page.getByTestId('welcome')).toHaveCount(0);
+  await expect(second.page.getByTestId('units-chip')).toHaveText('ft·in · £ GBP');
+  await second.app.close();
+});
+
+test('APP-05.4 a United States computer starts with imperial and US dollars', async () => {
+  const { app, page } = await launchPlop(freshAppData(), 'US');
+  await expect(page.getByRole('radio', { name: /Imperial/ })).toBeChecked();
+  await expect(page.getByLabel('Currency')).toHaveValue('USD');
+  await app.close();
+});
+
+test('APP-08.1 the opening is over in about 1.5 seconds', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  const opening = page.getByTestId('opening');
+  await expect(opening).toBeVisible();
+  const shownAt = Date.now();
+  await expect(opening).toBeHidden({ timeout: 4000 });
+  // 1.5 s of animation, plus a little slack for a busy test computer.
+  expect(Date.now() - shownAt).toBeLessThan(2000);
+  await app.close();
+});
+
+test('APP-08.2 any key skips the opening straight away', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  await expect(page.getByTestId('opening')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 300 });
+  await app.close();
+});
+
+test('APP-08.2 a click skips the opening straight away', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  await expect(page.getByTestId('opening')).toBeVisible();
+  await page.mouse.click(200, 200);
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 300 });
+  await app.close();
+});
+
+test('APP-08.3 with reduce-motion on, the wordmark simply fades', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.getByTestId('opening')).toHaveClass(/opening--reduced/);
+  await app.close();
+});
+
+test('4.5 plop. makes no network requests', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  const result = await page.evaluate(() => fetch('https://example.com').then(() => 'reached', () => 'blocked'));
+  expect(result).toBe('blocked');
+  await app.close();
+});

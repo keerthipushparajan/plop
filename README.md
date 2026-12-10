@@ -12,3 +12,15 @@
 - [Decision log](docs/DECISIONS.md): why things are the way they are.
 - [Changelog](CHANGELOG.md): what changed, version by version.
 - [CLAUDE.md](CLAUDE.md): the engineering rules every build session follows.
+
+## For developers
+
+```
+npm install
+npm run dev        # run plop. with live reload
+npm run check      # lint, type check, unit tests
+npm run build && npx playwright test   # journey tests on the real app (Linux needs xvfb-run)
+npm run dist:win   # portable Windows test build in dist/
+```
+
+Code layout and rules: see [CLAUDE.md](CLAUDE.md) section 5.

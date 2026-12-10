@@ -52,7 +52,7 @@ Each change arrives as a pull request (PR) on GitHub. Its description always has
 
 - **What changed**, in one or two sentences.
 - **What you'll notice** when you use PLOP, with screenshots or a short clip.
-- **How to try it:** a link to download a test build of PLOP for Windows made from exactly this change (available once Phase 1 sets this up).
+- **How to try it:** a test copy of PLOP for Windows made from exactly this change. Claude attaches it in the project chat as a single file (`plop-<version>-test-windows.exe`): download it and double-click. No installing, and nothing is left behind. Until releases are signed, Windows may say it "protected your PC": choose **More info**, then **Run anyway**.
 - **Spec IDs** covered, for the record.
 
 You try it, then either say "looks good" (Claude merges, or you press Merge) or say what to adjust (Claude updates the same PR).

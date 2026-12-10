@@ -1,0 +1,19 @@
+appId: app.plop.desktop
+productName: plop
+copyright: plop.
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+win:
+  target: portable
+  # Editing the .exe's details needs Windows tools; skipped until releases are signed.
+  signAndEditExecutable: false
+portable:
+  artifactName: plop-${version}-test-windows.exe
+mac:
+  target: dir
+  category: public.app-category.lifestyle

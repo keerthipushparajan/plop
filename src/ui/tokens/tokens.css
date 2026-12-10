@@ -1,0 +1,75 @@
+/*
+ * plop. design tokens (APP-06.1). The ONLY place colours, type, spacing, radii, shadows and
+ * motion are defined. Components use these variables and never raw values.
+ * Source of truth for values: the "plop." design system agreed with Keerthi.
+ */
+:root {
+  /* Colour */
+  --oat: #F0E6DA;          /* App background: warm paper */
+  --paper: #FAF5EE;        /* Raised surfaces: panels, cards, dialogs */
+  --canvas: #F4F2EF;       /* Behind the 2D plan and 3D room; neutral so paint looks true */
+  --ink: #3A230A;          /* Main text and icons */
+  --ink-muted: #6B5442;    /* Secondary text and captions */
+  --hairline: #D9CBB8;     /* Thin dividers and card outlines */
+  --tomato: #C8361C;       /* Wordmark letters and the ONE main action per screen */
+  --tomato-pressed: #8E2512;
+  --tomato-hover: #B12F17;
+  --tomato-bright: #E8452C;/* Decorative only: blocks, stripes, squiggles */
+  --olive: #4F6815;
+  --sage: #8DA28C;
+  --sage-light: #C9D5C3;
+  --butter: #FFEDAB;
+  --cobalt: #2F6FDB;       /* Wordmark full stop, selection, live measurements, focus */
+  --violet: #8B729C;
+  --warning: #964A0A;      /* Burnt orange, always with an icon and words */
+  --clash: #75070C;        /* Cherry, always with an icon and words */
+  --scrim: rgba(58, 35, 10, 0.32);
+
+  /* Type */
+  --font-wordmark: "Shrikhand", Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --size-display-xl: 56px;
+  --size-display-l: 32px;
+  --size-title: 20px;
+  --size-body: 15px;
+  --size-small: 13px;
+  --size-label: 11px;
+  --line-body: 22px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-main-button: 0 3px 0 var(--tomato-pressed);
+  --shadow-card: 0 0 0 1px var(--hairline), 0 1px 0 var(--hairline);
+  --shadow-dialog: 0 24px 60px rgba(58, 35, 10, 0.3);
+
+  /* Motion: every playful moment stays under about 300 ms (spec 4.4) */
+  --motion-quick: 150ms;
+  --motion-playful: 300ms;
+  --ease-plop: cubic-bezier(0.3, 0, 0.3, 1);
+  --ease-slide: cubic-bezier(0.6, 0, 0.4, 1);
+  /* Opening animation (APP-08): about 1.5 s in total */
+  --opening-letter-drop: 420ms;
+  --opening-letter-gap: 120ms;
+  --opening-dot-delay: 620ms;
+  --opening-splash-delay: 1000ms;
+  --opening-splash: 450ms;
+  --opening-slide: 300ms;
+
+  /* Touch targets (Surface Pro: mouse, touch and pen) */
+  --target-min: 44px;
+}

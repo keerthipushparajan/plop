@@ -3,3 +3,6 @@
 *.jpg binary
 *.glb binary
 *.xlsx binary
+*.ico binary
+*.icns binary
+*.woff2 binary
