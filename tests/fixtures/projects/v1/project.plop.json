@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "4f0c2a7e-9a0b-4c55-9d3a-6f3f7b1d2e10",
+  "name": "Fixture flat",
+  "createdAt": "2026-12-10T10:00:00.000Z",
+  "unitSystem": "metric",
+  "currency": "INR",
+  "rooms": [],
+  "cardColour": 1
+}

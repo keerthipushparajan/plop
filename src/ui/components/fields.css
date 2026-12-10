@@ -1,0 +1,35 @@
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field > label, .field legend, .switch label { font-weight: 600; padding: 0; }
+.field__hint { font-size: var(--size-small); color: var(--ink-muted); }
+.field__input {
+  min-height: var(--target-min); max-width: 240px; padding: var(--space-2) var(--space-3); font-size: 16px;
+  border: 1.5px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper);
+}
+.field__input--measure { font-family: var(--font-mono); }
+.field__input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
+.field__input[aria-invalid="true"] { border-color: var(--warning); }
+.field__problem { display: flex; gap: 6px; align-items: center; color: var(--warning); font-size: var(--size-small); font-weight: 600; }
+.field__problem svg { width: 16px; height: 16px; stroke: var(--warning); fill: none; stroke-width: 2; flex: none; }
+.field select.field__input { max-width: 360px; }
+.choice__options { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 2px; }
+.choice__option {
+  min-height: 40px; display: inline-flex; align-items: center; padding: 0 var(--space-4); cursor: pointer;
+  border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font-weight: 500;
+}
+.choice__option:hover { border-color: var(--ink); }
+.choice__option[data-checked="true"] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt); font-weight: 600; }
+.choice__option:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.switch { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-6); }
+.switch > div { display: flex; flex-direction: column; gap: 4px; }
+.switch__track {
+  flex: none; position: relative; width: 76px; height: 36px; border-radius: var(--radius-pill); cursor: pointer;
+  border: 1.5px solid var(--ink); background: var(--paper); display: flex; align-items: center; padding: 0 10px;
+  justify-content: flex-end; font-weight: 600; font-size: var(--size-small);
+}
+.switch__track[aria-checked="true"] { background: var(--sage); justify-content: flex-start; }
+.switch__thumb {
+  position: absolute; top: 4px; left: 4px; width: 25px; height: 25px; border-radius: 50%; background: var(--ink);
+  transition: transform var(--motion-quick) var(--ease-plop);
+}
+.switch__track[aria-checked="true"] .switch__thumb { transform: translateX(40px); }
+@media (prefers-reduced-motion: reduce) { .switch__thumb { transition: none; } }

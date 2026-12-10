@@ -1,11 +1,59 @@
-import type { Settings } from './settings';
+import type { ProjectSummary } from './project';
+
+export interface BackupInfo {
+  file: string;
+  savedAt: string;
+}
+import type { Settings, UnitSystem } from './settings';
+
+/** A "Remove from list" that can be undone (APP-07.3). */
+export interface ForgottenProject {
+  folder: string;
+  lastOpenedAt: string;
+}
 
 // The small, named list of things the app window may ask of the computer (CLAUDE.md 11).
 // The preload script provides it as window.plop; nothing else reaches the disk.
 export interface PlopBridge {
+  platform: 'windows' | 'mac' | 'linux';
   getSettings(): Promise<Settings>;
   saveSettings(settings: Settings): Promise<Settings>;
-  platform: 'windows' | 'mac' | 'linux';
+  /** Asks where new projects should go. null when cancelled. */
+  pickProjectsFolder(): Promise<string | null>;
+  /** Where new projects go right now, for people to read. */
+  projectsFolderShown(): Promise<string>;
+  storage: {
+    /** APP-09.4: bytes used, by group. */
+    report(): Promise<Record<'photos' | 'design' | 'backups' | 'deliverables' | 'cache', number>>;
+    clearCache(): Promise<void>;
+  };
+  /** APP-03.1: resolves once everything is safely on disk. */
+  saveNow(): Promise<void>;
+  session: {
+    /** APP-03.3: the project to reopen after a crash, if any. */
+    reopenProject(): Promise<string | null>;
+    setOpenProject(folder: string | null): Promise<void>;
+  };
+  projects: {
+    list(): Promise<ProjectSummary[]>;
+    /** Where a new project called `name` would be saved, for the New project dialog. */
+    previewFolder(name: string): Promise<string>;
+    create(name: string): Promise<ProjectSummary>;
+    open(folder: string): Promise<ProjectSummary>;
+    rename(folder: string, name: string): Promise<ProjectSummary>;
+    duplicate(folder: string): Promise<ProjectSummary>;
+    backups(folder: string): Promise<BackupInfo[]>;
+    restore(folder: string, backupFile: string): Promise<ProjectSummary>;
+    updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary>;
+    /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
+    moveToBin(folder: string): Promise<void>;
+    undoMoveToBin(folder: string): Promise<boolean>;
+    showInFolder(folder: string): Promise<void>;
+    forget(folder: string): Promise<ForgottenProject | null>;
+    remember(entry: ForgottenProject): Promise<void>;
+    /** Asks where a missing project went. null when cancelled or not a plop. project. */
+    locate(folder: string): Promise<ProjectSummary | null | 'not-a-project'>;
+  };
 }
 
 declare global {

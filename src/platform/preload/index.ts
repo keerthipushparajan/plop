@@ -1,13 +1,41 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { PlopBridge } from '../../core/bridge';
-import type { Settings } from '../../core/settings';
 
 const platform: PlopBridge['platform'] = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
+const call = <T>(channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args) as Promise<T>;
 
 const bridge: PlopBridge = {
-  getSettings: () => ipcRenderer.invoke('settings:get') as Promise<Settings>,
-  saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings) as Promise<Settings>,
   platform,
+  getSettings: () => call('settings:get'),
+  saveSettings: (settings) => call('settings:save', settings),
+  pickProjectsFolder: () => call('settings:pickProjectsFolder'),
+  projectsFolderShown: () => call('settings:projectsFolderShown'),
+  saveNow: () => call('app:saveNow'),
+  storage: {
+    report: () => call('storage:report'),
+    clearCache: () => call('storage:clearCache'),
+  },
+  session: {
+    reopenProject: () => call('session:reopenProject'),
+    setOpenProject: (folder) => call('session:setOpenProject', folder),
+  },
+  projects: {
+    list: () => call('projects:list'),
+    previewFolder: (name) => call('projects:previewFolder', name),
+    create: (name) => call('projects:create', name),
+    open: (folder) => call('projects:open', folder),
+    rename: (folder, name) => call('projects:rename', folder, name),
+    duplicate: (folder) => call('projects:duplicate', folder),
+    backups: (folder) => call('projects:backups', folder),
+    restore: (folder, file) => call('projects:restore', folder, file),
+    updateDetails: (folder, details) => call('projects:updateDetails', folder, details),
+    moveToBin: (folder) => call('projects:moveToBin', folder),
+    undoMoveToBin: (folder) => call('projects:undoMoveToBin', folder),
+    showInFolder: (folder) => call('projects:showInFolder', folder),
+    forget: (folder) => call('projects:forget', folder),
+    remember: (entry) => call('projects:remember', entry),
+    locate: (folder) => call('projects:locate', folder),
+  },
 };
 
 contextBridge.exposeInMainWorld('plop', bridge);

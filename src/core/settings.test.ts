@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultsForRegion, firstLaunchSettings, parseSettings, SETTINGS_SCHEMA_VERSION } from './settings';
 import { CURRENCIES, CURRENCY_BY_COUNTRY, findCurrency } from './currencies';
 import settingsV1 from '../../tests/fixtures/settings/settings-v1.json';
+import settingsV2 from '../../tests/fixtures/settings/settings-v2.json';
 
 describe('APP-05.4 first-launch defaults from the computer region', () => {
   it('APP-05.4 India gives metric and Indian rupees', () => {
@@ -33,7 +34,7 @@ describe('APP-05.4 first-launch defaults from the computer region', () => {
 });
 
 describe('APP-05.2 settings read back from disk', () => {
-  const good = { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: false };
+  const good = { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: false, projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good' };
   it('APP-05.2 valid saved settings are kept exactly', () => {
     expect(parseSettings(good, 'IN')).toEqual(good);
   });
@@ -51,9 +52,13 @@ describe('APP-10.2 sounds setting', () => {
   it('APP-10.2 sounds are on by default on first launch', () => {
     expect(firstLaunchSettings('IN').sounds).toBe(true);
   });
-  it('APP-10.2 version 1 settings upgrade to version 2 with sounds on, keeping every choice', () => {
-    expect(parseSettings(settingsV1, 'IN')).toEqual({
-      schemaVersion: 2, welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: true,
+  it('APP-10.2 version 1 settings upgrade with sounds on, keeping every choice', () => {
+    expect(parseSettings(settingsV1, 'IN')).toMatchObject({ welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: true });
+  });
+  it('APP-05.2 version 2 settings upgrade to version 3 with the new defaults, keeping every choice', () => {
+    expect(parseSettings(settingsV2, 'IN')).toEqual({
+      schemaVersion: 3, welcomeDone: true, unitSystem: 'metric', currency: 'INR', sounds: false,
+      projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good',
     });
   });
 });

@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.9 (10 December 2026: added APP-10 sound effects, agreed with Keerthi)
+**Spec version:** 1.13 (10 December 2026: Storage page and newer-version projects)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -71,7 +71,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 
 ### 4.1 Measurements
 - You choose **metric** (mm, cm, m) or **imperial** (feet and inches) when you first open PLOP. You can change it any time in Settings and nothing is lost.
-- Any measurement box accepts what people naturally type: `3.2m`, `320 cm`, `3200` (uses your default unit), `10' 6"`, `10ft 6in`.
+- Any measurement box accepts what people naturally type: `3.2m`, `320 cm`, `3200` (uses your default unit: millimetres for metric, inches for imperial), `10' 6"`, `10ft 6in`.
 - PLOP shows measurements to the nearest millimetre (metric) or nearest 1/8 inch (imperial). Behind the scenes everything is stored in millimetres, so switching units never causes rounding drift.
 - Each project can switch units at any time; every measurement in that project is then shown in the new unit straight away (nothing is lost, because PLOP stores millimetres underneath).
 - **Every measurement can be edited at any point in the project**, including after the room is furnished. Items stay where they are relative to the nearest walls.
@@ -265,6 +265,7 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 - APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
 - APP-01.2 Projects are listed newest-opened first; a search box filters by name.
 - APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
+- APP-01.4 A project folder copied into the PLOP Projects folder by hand (for example from a USB stick) shows up on Home by itself.
 
 #### APP-08 Opening animation: plop plops into existence. `Building`
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
@@ -276,17 +277,18 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
 
-#### APP-03 Saving and crash recovery. `Planned`
+#### APP-03 Saving and crash recovery. `Building`
 - APP-03.1 Changes are saved within 2 seconds after you stop editing; Ctrl+S / Cmd+S saves immediately and shows "Saved ✓".
 - APP-03.2 Saving never leaves a half-written file, even if the power is cut mid-save.
 - APP-03.3 After a crash, reopening PLOP restores the last saved state.
 - APP-03.4 Autosave writes only the design files (text). It never writes a picture.
 
-#### APP-04 Backups. `Planned`
+#### APP-04 Backups. `Building`
 - APP-04.1 Each project keeps its last 10 saves of the design files, plus one per day for the last 7 days, all text only. A typical project's backups take a few MB at most.
 - APP-04.2 Project overview lists backups by date and can restore one (the current version is backed up first, so restoring is itself undoable).
+- APP-04.3 A backup is taken each time a project's design changes (saving the same thing again makes none). Restoring keeps the project's current name, because the name and the folder always match (`PROJ-02.1`).
 
-#### APP-09 No clutter: storage rules. `Planned`
+#### APP-09 No clutter: storage rules. `Building`
 What PLOP keeps on disk, and nothing more: **your original photos** (room photos and product photos, kept untouched as reference), **the design files**, **a few text backups**, and **deliverables you chose to download**.
 - APP-09.1 The same picture is never stored twice. PLOP recognises identical files by their content (a "fingerprint"), so adding the same photo again, or using one product in ten rooms, stores it once.
 - APP-09.2 Renders and previews made while you work are temporary. They live in PLOP's cache, which is capped (500 MB by default) and cleared oldest-first. Only the before/after pictures you download are kept, in `deliverables/`.
@@ -297,8 +299,10 @@ What PLOP keeps on disk, and nothing more: **your original photos** (room photos
 #### APP-05 Settings. `Building`
 Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality, sounds on/off.
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
-- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
+- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product. If the project has no prices yet, the currency simply changes, with nothing to convert.
 - APP-05.2 Settings persist across restarts.
+- APP-05.5 Every setting saves the moment it is changed, and a small "Saved ✓" confirms it. Measurements in Settings are typed like any other measurement (`APP-05` uses spec 4.1), and a value plop. can't read, or one outside sensible limits, gets a plain message under the box instead of being saved.
+- APP-05.6 Changing where new projects are saved never moves the projects you already have.
 - APP-05.4 On first launch, the Welcome screen pre-selects the unit and currency from the computer's region settings (for example India: metric and ₹ INR; United States: imperial and $ USD; unknown regions: metric). Either can be changed before pressing Let's go.
 
 #### APP-10 Sound effects. `Building`
@@ -312,21 +316,24 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
 - APP-06.2 All controls are usable by keyboard, with visible focus and AA contrast.
 
-#### APP-07 Everyday actions everywhere. `Planned`
+#### APP-07 Everyday actions everywhere. `Building`
 - APP-07.1 Copy, paste, cut, duplicate, delete, undo, redo and search work wherever they make sense: projects, rooms, products, items in the room, finishes and areas, with the usual shortcuts and a right-click menu.
 - APP-07.2 Delete always has undo (in the design) or goes to the Recycle Bin / Trash (for projects and rooms).
 - APP-07.3 After a project or room is moved to the Recycle Bin / Trash, or a missing project is removed from the Home list, a small message with **Undo** shows for about 5 seconds. Undo puts it back exactly as it was, folder included.
+  (How: the card disappears straight away, and the folder actually moves to the Recycle Bin when the 5 seconds are up, or when plop. closes, whichever comes first.)
 
-#### PROJ-01 Create a project. `Planned`
+#### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
 - PROJ-01.2 Two projects can't end up with the same folder; PLOP adds " (2)" and so on.
+- PROJ-01.3 The New project box shows where the project will be saved (for example `Documents › PLOP Projects › Our flat`) while you type, then opens the new project straight away.
 
-#### PROJ-02 Open, rename, duplicate, edit. `Planned`
+#### PROJ-02 Open, rename, duplicate, edit. `Building`
 - PROJ-02.1 Renaming updates the project's name and folder name together.
 - PROJ-02.2 Duplicating copies everything except backups.
-- PROJ-02.3 Home shows projects as visual cards with a picture of one of its rooms, the name, the number of rooms and when it was last opened.
+- PROJ-02.3 Home shows projects as visual cards with a picture of one of its rooms, the name, the number of rooms and when it was last opened ("opened today", "opened yesterday", "opened 3 days ago", then the date). Until a project has room photos, its card shows a little drawn room in one of four colourways.
+- PROJ-02.4 Each card's ⋯ menu has Open, Rename, Duplicate, Show in folder and Move to Recycle Bin. "Edit" for a project means Rename for now; project details (unit and currency per project) arrive with the Settings step.
 
-#### PROJ-03 Delete. `Planned`
+#### PROJ-03 Delete. `Building`
 - PROJ-03.1 Delete asks for confirmation and moves the folder to the Recycle Bin / Trash; it is never permanently deleted by PLOP.
 
 #### PROJ-06 Rooms inside a project. `Planned`
@@ -334,13 +341,13 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
 - PROJ-06.3 Products added in one room are available to every room in the same project.
 
-#### PROJ-04 Show in folder. `Planned`
+#### PROJ-04 Show in folder. `Building`
 - PROJ-04.1 Opens the project folder in Explorer (Windows) or Finder (Mac).
 
-#### PROJ-05 Portable projects and versions. `Planned`
+#### PROJ-05 Portable projects and versions. `Building`
 - PROJ-05.1 **Pack project** makes one folder (or zip) holding the project and every library product it uses. Opening a packed project on another computer (Windows or Mac) adds its products to that computer's library and opens with all pictures intact.
 - PROJ-05.2 A project saved by an older PLOP opens in a newer PLOP, upgraded automatically, with the original backed up first.
-- PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed.
+- PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed. On Home its card says "Made with a newer plop." and offers Show in folder only.
 
 ### Phase 2: Room builder
 

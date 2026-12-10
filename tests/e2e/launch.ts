@@ -1,18 +1,43 @@
 import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+export interface Sandbox {
+  appData: string;
+  projects: string;
+  bin: string;
+}
+
+/** A throwaway computer: settings, projects folder and Recycle Bin stand-in. */
 export function freshAppData(): string {
   return mkdtempSync(join(tmpdir(), 'plop-e2e-'));
 }
 
-/** Starts the built app (npm run build) with its own throwaway settings folder. */
-export async function launchPlop(appData: string, region = 'IN'): Promise<{ app: ElectronApplication; page: Page }> {
+export function freshSandbox(options: { welcomeDone?: boolean } = {}): Sandbox {
+  const base = mkdtempSync(join(tmpdir(), 'plop-e2e-'));
+  const sandbox = { appData: join(base, 'appdata'), projects: join(base, 'PLOP Projects'), bin: join(base, 'bin') };
+  mkdirSync(sandbox.appData);
+  if (options.welcomeDone) {
+    writeFileSync(join(sandbox.appData, 'settings.json'), JSON.stringify({ schemaVersion: 2, welcomeDone: true, unitSystem: 'metric', currency: 'INR', sounds: false }));
+  }
+  return sandbox;
+}
+
+/** Starts the built app (npm run build) on a throwaway settings folder. */
+export async function launchPlop(appDataOrSandbox: string | Sandbox, region = 'IN'): Promise<{ app: ElectronApplication; page: Page }> {
+  const sandbox = typeof appDataOrSandbox === 'string' ? { appData: appDataOrSandbox, projects: join(appDataOrSandbox, 'PLOP Projects'), bin: join(appDataOrSandbox, 'bin') } : appDataOrSandbox;
   const app = await electron.launch({
     args: [resolve(__dirname, '../../out/main/index.js')],
-    env: { ...process.env, PLOP_USER_DATA: appData, PLOP_REGION: region },
+    env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin },
   });
   const page = await app.firstWindow();
   return { app, page };
+}
+
+/** Skips the opening animation (APP-08.2) and waits for Home. */
+export async function skipToHome(page: Page): Promise<void> {
+  await page.getByTestId('opening').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('home').waitFor();
 }

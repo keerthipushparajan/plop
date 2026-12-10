@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { openingStrings } from './strings';
 import { playSound } from '../sound';
@@ -23,7 +23,9 @@ export function OpeningAnimation({ onDone }: OpeningAnimationProps) {
   const [leaving, setLeaving] = useState(false);
   const reduced = prefersReducedMotion();
 
-  useEffect(() => {
+  // Layout effect, so the skip listeners exist before the opening is first painted: a click
+  // the moment it appears must skip it (APP-08.2).
+  useLayoutEffect(() => {
     const leaveAt = reduced ? REDUCED_TOTAL_MS - SLIDE_MS : SLIDE_START_MS;
     const leaveTimer = window.setTimeout(() => setLeaving(true), leaveAt);
     const doneTimer = window.setTimeout(onDone, leaveAt + SLIDE_MS);

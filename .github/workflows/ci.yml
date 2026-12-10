@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same change cancels the older, now pointless, run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: Checks on ${{ matrix.os }}

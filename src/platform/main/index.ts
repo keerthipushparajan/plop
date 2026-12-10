@@ -1,5 +1,11 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
-import { join } from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron';
+import { promises as fs } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
+import type { ForgottenProject } from '../../core/bridge';
+import { ProjectStore } from './projectStore';
+import { SessionStore } from './sessionStore';
+import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
 
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
@@ -58,15 +64,130 @@ function createWindow(): void {
   else void win.loadFile(join(__dirname, '../renderer/index.html'));
 }
 
+let chosenProjectsFolder: string | null = null;
+function projectsRoot(): string {
+  // Settings can choose another folder (APP-05). PLOP_PROJECTS_DIR lets journey tests use a throwaway one.
+  return chosenProjectsFolder ?? process.env.PLOP_PROJECTS_DIR ?? join(app.getPath('documents'), 'PLOP Projects');
+}
+
+/** "Documents › PLOP Projects › Our flat" rather than a raw path. */
+function shownPath(full: string): string {
+  const home = app.getPath('home');
+  const shown = full.startsWith(home) ? relative(home, full) : full;
+  return shown.split(sep).filter(Boolean).join(' › ');
+}
+
+// PROJ-03.1: always the Recycle Bin / Trash, never a permanent delete. Journey tests use a
+// stand-in bin folder because test computers may not have a working Recycle Bin.
+async function moveToRecycleBin(folder: string): Promise<void> {
+  const testBin = process.env.PLOP_TEST_TRASH;
+  if (testBin) {
+    await fs.mkdir(testBin, { recursive: true });
+    await fs.rename(folder, join(testBin, `${Date.now()}-${Math.random().toString(36).slice(2)}`));
+    return;
+  }
+  await shell.trashItem(folder);
+}
+
+let projects: ProjectStore | undefined;
+let sessionState: SessionStore | undefined;
+let quitting = false;
+
 void app.whenReady().then(() => {
   const settings = new SettingsStore(app.getPath('userData'), region());
+  // New projects start with the person's current unit and currency (spec 4.1, 4.3).
+  let lastSettings: { unitSystem?: 'metric' | 'imperial'; currency?: string } = {};
+  const remember = (s: { unitSystem: 'metric' | 'imperial'; currency: string; projectsFolder: string | null }) => {
+    lastSettings = { unitSystem: s.unitSystem, currency: s.currency };
+    chosenProjectsFolder = s.projectsFolder;
+  };
+  projects = new ProjectStore({
+    projectsRoot,
+    appData: app.getPath('userData'),
+    trash: moveToRecycleBin,
+    defaults: () => ({ unitSystem: 'metric', currency: 'USD', ...lastSettings }),
+  });
+  void settings.load().then(remember);
+  const store = projects;
+  const sessionStore = new SessionStore(app.getPath('userData'));
+  sessionState = sessionStore;
+
   ipcMain.handle('settings:get', () => settings.load());
-  ipcMain.handle('settings:save', (_event, input: unknown) => settings.save(input));
+  ipcMain.handle('settings:save', async (_event, input: unknown) => {
+    const saved = await settings.save(input);
+    remember(saved);
+    return saved;
+  });
+  ipcMain.handle('settings:projectsFolderShown', () => shownPath(projectsRoot()));
+  ipcMain.handle('settings:pickProjectsFolder', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const options = { title: 'Where should new projects go?', defaultPath: projectsRoot(), properties: ['openDirectory' as const, 'createDirectory' as const] };
+    const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    return picked.canceled ? null : (picked.filePaths[0] ?? null);
+  });
+
+  const text = (value: unknown): string => {
+    if (typeof value !== 'string') throw new Error('Expected text');
+    return value;
+  };
+  ipcMain.handle('session:reopenProject', () => sessionStore.reopen);
+  ipcMain.handle('session:setOpenProject', (_e, folder: unknown) => sessionStore.setOpenProject(folder === null ? null : text(folder)));
+  ipcMain.handle('app:saveNow', () => store.idle());
+  // APP-09.2: PLOP's own cache lives in app data, never in projects.
+  const ownCache = join(app.getPath('userData'), 'plop-cache');
+  const cacheFolders = () => ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'].map((n) => join(app.getPath('userData'), n)).concat(ownCache);
+  ipcMain.handle('storage:report', async () => {
+    const folders = (await store.list()).filter((p) => !p.missing).map((p) => p.folder);
+    return storageReport(folders, cacheFolders());
+  });
+  ipcMain.handle('storage:clearCache', async () => {
+    await session.defaultSession.clearCache();
+    await session.defaultSession.clearCodeCaches({});
+    await fs.rm(ownCache, { recursive: true, force: true });
+  });
+  ipcMain.handle('projects:list', () => store.list());
+  ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
+  ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
+  ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {
+    const root = projectsRoot();
+    const taken = await fs.readdir(root).catch(() => [] as string[]);
+    return shownPath(join(root, uniqueFolderName(cleanFolderName(text(name)), taken)));
+  });
+  ipcMain.handle('projects:create', (_e, name: unknown) => store.create(text(name)));
+  ipcMain.handle('projects:open', (_e, folder: unknown) => store.open(text(folder)));
+  ipcMain.handle('projects:rename', (_e, folder: unknown, name: unknown) => store.rename(text(folder), text(name)));
+  ipcMain.handle('projects:updateDetails', (_e, folder: unknown, details: { unitSystem: 'metric' | 'imperial'; currency: string }) =>
+    store.updateDetails(text(folder), { unitSystem: details?.unitSystem, currency: text(details?.currency) }));
+  ipcMain.handle('projects:duplicate', (_e, folder: unknown) => store.duplicate(text(folder)));
+  ipcMain.handle('projects:moveToBin', (_e, folder: unknown) => store.scheduleTrash(text(folder)));
+  ipcMain.handle('projects:undoMoveToBin', (_e, folder: unknown) => store.cancelTrash(text(folder)));
+  ipcMain.handle('projects:showInFolder', async (_e, folder: unknown) => {
+    await shell.openPath(text(folder));
+  });
+  ipcMain.handle('projects:forget', (_e, folder: unknown) => store.forget(text(folder)));
+  ipcMain.handle('projects:remember', (_e, entry: ForgottenProject) => store.remember({ folder: text(entry?.folder), lastOpenedAt: text(entry?.lastOpenedAt) }));
+  ipcMain.handle('projects:locate', async (event, folder: unknown) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const options = { title: 'Find the project folder', properties: ['openDirectory' as const] };
+    const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    const chosen = picked.filePaths[0];
+    if (picked.canceled || !chosen) return null;
+    return (await store.locate(text(folder), chosen)) ?? 'not-a-project';
+  });
+
   blockTheInternet();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+});
+
+// A project waiting out its Undo window still goes to the Recycle Bin when plop. closes.
+app.on('before-quit', (event) => {
+  if (quitting || !projects) return;
+  event.preventDefault();
+  quitting = true;
+  void projects.flushTrash().then(() => sessionState?.closedNormally()).finally(() => app.quit());
 });
 
 app.on('window-all-closed', () => {
