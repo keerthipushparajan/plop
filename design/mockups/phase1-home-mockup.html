@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. clickable mockup</title>
+<meta name="claude:search" content="A clickable mockup of the plop. desktop app's first screens: the opening animation where the wordmark plops into place, a welcome screen to choose measurement unit and currency, and a Home screen with project cards and a New project button. Retro editorial look on warm oat paper with tomato and cobalt accents. A prototype of an interior design app for review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a retro editorial studio, playful in the margins, calm where the work happens.
+   IDEA: the app window itself, as it will look on Keerthi's Surface, inside a print-proof frame.
+   PICTURE: the plop. wordmark landing letter by letter, then project cards with drawn rooms.
+   COLOUR and TYPE: plop. tokens only (oat, paper, ink, tomato, cobalt, sage, butter, violet); Shrikhand, Fraunces, Space Grotesk, JetBrains Mono.
+   LAYOUT: a desktop window centred on a darker desk; mockup controls sit outside the window. */
+:root{
+  --oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--ink-muted:#6B5442;--hairline:#D9CBB8;
+  --tomato:#C8361C;--tomato-bright:#E8452C;--olive:#4F6815;--sage:#8DA28C;--sage-light:#C9D5C3;
+  --butter:#FFEDAB;--cobalt:#2F6FDB;--violet:#8B729C;--warning:#964A0A;--clash:#75070C;
+  --space-1:4px;--space-2:8px;--space-4:16px;--space-6:24px;--space-8:32px;
+  --radius-sm:4px;--radius-md:10px;--radius-pill:999px;
+  --f-word:"Shrikhand",Georgia,serif;--f-display:"Fraunces",Georgia,serif;
+  --f-sans:"Space Grotesk",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --desk:light-dark(#E2D6C8,#1E1711);--desk-ink:light-dark(#3A230A,#EADFD2);
+  color-scheme:light dark;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--desk-ink);font:15px/22px var(--f-sans);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+
+/* mockup controls: outside the app */
+.mock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:14px 16px 0;font-size:13px}
+.mock span{font-family:var(--f-mono);font-size:11px;font-weight:600;opacity:.85}
+.mock button{border:1px solid currentColor;background:transparent;border-radius:var(--radius-pill);padding:6px 12px;min-height:36px;cursor:pointer}
+
+/* the app window */
+.stage{padding:14px max(2vw,8px) 28px}
+.win{color-scheme:light;max-width:1280px;margin:0 auto;background:var(--oat);color:var(--ink);border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 24px 60px rgba(40,20,0,.28);display:flex;flex-direction:column;height:min(800px,calc(100vh - 90px));min-height:560px}
+.titlebar{height:32px;flex:none;display:flex;align-items:center;justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--hairline);padding-left:12px;font-size:12px}
+.titlebar b{font-family:var(--f-word);font-weight:400;color:var(--tomato);font-size:14px}.titlebar b i{color:var(--cobalt);font-style:normal}
+.wc{display:flex;height:100%}.wc span{width:46px;display:grid;place-items:center}
+.wc svg{width:10px;height:10px;stroke:var(--ink);fill:none}
+.screen{position:relative;flex:1;overflow:auto}
+
+/* 1. opening animation (APP-08) */
+.intro{position:absolute;inset:0;background:var(--oat);display:grid;place-items:center;z-index:5;cursor:pointer;transition:transform .32s cubic-bezier(.6,0,.4,1)}
+.intro.away{transform:translateY(-100%)}
+.mark{font-family:var(--f-word);font-size:clamp(72px,13vw,140px);line-height:1;color:var(--tomato);position:relative;display:flex;align-items:flex-end}
+.mark .l{display:inline-block;transform-origin:50% 100%;opacity:0}
+.mark .d{color:var(--cobalt);display:inline-block;transform-origin:50% 100%;opacity:0;position:relative}
+.ring{position:absolute;left:50%;bottom:.08em;width:.9em;height:.9em;margin-left:-.45em;margin-bottom:-.32em;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(var(--cobalt) 0 9deg,transparent 9deg 22deg);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 53%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 52%,#000 53%,#000 70%,transparent 71%)}
+.play .l{animation:plop .42s cubic-bezier(.3,0,.3,1) forwards}
+.play .l:nth-child(2){animation-delay:.12s}.play .l:nth-child(3){animation-delay:.24s}.play .l:nth-child(4){animation-delay:.36s}
+.play .d{animation:plop .42s cubic-bezier(.3,0,.3,1) .62s forwards}
+.play .ring{animation:splash .45s ease-out 1s forwards}
+@keyframes plop{0%{opacity:1;transform:translateY(-1.4em)}55%{opacity:1;transform:translateY(0) scale(1.18,.78)}75%{transform:translateY(-.06em) scale(.95,1.06)}100%{opacity:1;transform:none}}
+@keyframes splash{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}
+.skip{position:absolute;bottom:20px;right:24px;font-family:var(--f-mono);font-size:11px;color:var(--ink-muted)}
+@media (prefers-reduced-motion:reduce){
+  .play .l,.play .d{animation:fade .5s forwards}.play .ring{animation:none}.intro{transition:opacity .3s}.intro.away{transform:none;opacity:0}
+  @keyframes fade{to{opacity:1}}
+}
+
+/* shared bits */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--radius-md);border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
+.btn.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 #8E2512}
+.btn.main:hover{background:#B12F17}.btn.main:active{transform:translateY(2px);box-shadow:0 1px 0 #8E2512}
+.btn.big{font-size:17px;padding:14px 24px;min-height:52px}
+.btn.quiet{border-color:transparent}.btn.quiet:hover{background:var(--sage-light)}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.caps{font-family:var(--f-mono);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted)}
+.squig{display:block;height:12px;width:100%;color:var(--tomato-bright)}
+.crop{position:absolute;width:12px;height:12px;opacity:0;transition:opacity .15s;pointer-events:none}
+.crop::before,.crop::after{content:"";position:absolute;background:var(--ink)}
+.crop::before{width:12px;height:1.5px;top:5px}.crop::after{width:1.5px;height:12px;left:5px}
+.crop.tl{top:-6px;left:-6px}.crop.tr{top:-6px;right:-6px}.crop.bl{bottom:-6px;left:-6px}.crop.br{bottom:-6px;right:-6px}
+
+/* 2. Welcome */
+.welcome{min-height:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.wl{background:var(--sage);color:var(--ink);padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
+.wl .mark{font-size:96px}.wl .mark .l,.wl .mark .d{opacity:1}.wl>div:not(.stripes){position:relative;z-index:1}
+.wl h1{font-family:var(--f-display);font-size:32px;line-height:1.1;margin:0;font-weight:650;text-wrap:balance}
+.wl p{margin:0;max-width:34ch}
+.stripes{position:absolute;right:-50px;top:-50px;width:200px;height:200px;z-index:0;border-radius:50%;background:repeating-linear-gradient(135deg,var(--tomato-bright) 0 10px,transparent 10px 20px);opacity:.9}
+.wr{padding:48px 40px;display:flex;flex-direction:column;gap:28px;justify-content:center;max-width:640px}
+.step{display:flex;gap:14px;align-items:baseline}.step .n{font-family:var(--f-mono);font-weight:600;color:var(--tomato)}
+.step h2{margin:0;font:600 20px/26px var(--f-sans)}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.unit{position:relative;text-align:left;border:1.5px solid var(--hairline);background:var(--paper);border-radius:var(--radius-md);padding:16px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;gap:6px}
+.unit:hover{border-color:var(--ink)}
+.unit[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1.5px var(--cobalt)}
+.unit[aria-pressed=true] .crop{opacity:1}.unit .crop::before,.unit .crop::after{background:var(--cobalt)}
+.unit strong{font:600 17px/22px var(--f-sans)}.unit .eg{font-family:var(--f-mono);font-size:13px;color:var(--ink-muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.sel{min-height:44px;border:1.5px solid var(--hairline);border-radius:var(--radius-sm);background:var(--paper);padding:8px 10px;font-size:16px}
+.note{font-size:13px;color:var(--ink-muted);margin:0}
+
+/* 3. Home */
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:12px 32px;background:var(--oat);border-bottom:1px solid var(--hairline);flex-wrap:wrap}
+.top .mark{font-size:34px}.top .mark .l,.top .mark .d{opacity:1}
+.search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--hairline);border-radius:var(--radius-pill);padding:0 14px;min-height:40px;margin-left:auto}
+.search svg{width:16px;height:16px;stroke:var(--ink-muted);fill:none;stroke-width:2;flex:none}
+.search input{border:0;background:transparent;outline:0;flex:1;font-size:15px;min-height:38px}
+.search:focus-within{border-color:var(--cobalt)}
+.chip{font-family:var(--f-mono);font-size:12px;font-weight:500;border:1.5px solid var(--hairline);border-radius:var(--radius-pill);padding:6px 12px;background:var(--paper);cursor:pointer;min-height:36px}
+.home{padding:32px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head h1{font-family:var(--f-display);font-size:56px;line-height:1;margin:0;font-weight:700}
+.head .count{font-family:var(--f-mono);font-size:13px;color:var(--ink-muted);margin-top:8px}
+.home .squig,.proj .squig{margin:20px 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px}
+.card{position:relative;background:var(--paper);border-radius:var(--radius-md);box-shadow:0 1px 0 var(--hairline),0 0 0 1px var(--hairline)}
+.card:hover .crop,.card:focus-within .crop{opacity:1}
+.card .open{display:block;width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;border-radius:var(--radius-md)}
+.art{aspect-ratio:4/3;border-radius:var(--radius-md) var(--radius-md) 0 0;overflow:hidden;display:block}
+.art svg{display:block;width:100%;height:100%}
+.info{display:block;padding:12px 52px 14px 14px}
+.info .nm{font-family:var(--f-display);font-weight:650;font-size:20px;line-height:1.15;display:block;overflow-wrap:anywhere}
+.info .caps{display:block;margin-top:6px}
+.more{position:absolute;right:8px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.more:hover{background:var(--sage-light)}.more svg{width:20px;height:20px;fill:var(--ink)}
+.menu{position:absolute;right:8px;bottom:54px;z-index:3;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-md);box-shadow:0 12px 30px rgba(58,35,10,.18);padding:6px;min-width:200px;display:flex;flex-direction:column}
+.menu button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+.menu button:hover,.menu button:focus-visible{background:var(--sage-light)}
+.menu .danger{color:var(--clash)}
+.missing .art{background:repeating-linear-gradient(135deg,var(--hairline) 0 8px,var(--paper) 8px 16px);display:grid;place-items:center}
+.missing .art div{background:var(--paper);padding:8px 12px;border-radius:var(--radius-sm);display:flex;gap:8px;align-items:center;color:var(--warning);font-weight:600}
+.missing .art svg{width:18px;height:18px;stroke:var(--warning);fill:none;stroke-width:2}
+.missing .acts{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}.missing .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.empty{display:grid;place-items:center;text-align:center;padding:48px 16px;gap:12px}
+.empty svg{width:220px;height:70px;color:var(--tomato-bright)}
+.empty p{font-family:var(--f-display);font-size:32px;line-height:1.1;margin:0;font-weight:650}
+
+/* project screen (stub) */
+.proj{padding:32px}
+.back{border:0;background:transparent;cursor:pointer;padding:8px 0;font-weight:600;min-height:44px}
+
+/* dialogs and toast */
+.scrim{position:absolute;inset:0;background:rgba(58,35,10,.32);display:grid;place-items:center;z-index:4;padding:16px}
+.dlg{background:var(--paper);border-radius:var(--radius-md);padding:28px;width:min(460px,100%);box-shadow:0 24px 60px rgba(58,35,10,.3);display:flex;flex-direction:column;gap:16px}
+.dlg h2{font-family:var(--f-display);font-size:32px;line-height:1.1;margin:0;font-weight:650}
+.dlg label{font-weight:600}
+.dlg input[type=text]{min-height:44px;border:1.5px solid var(--hairline);border-radius:var(--radius-sm);background:#fff;padding:8px 12px;font-size:16px;width:100%}
+.dlg input[type=text]:focus{border-color:var(--cobalt);outline:0;box-shadow:0 0 0 2px var(--cobalt)}
+.path{font-family:var(--f-mono);font-size:12px;color:var(--ink-muted);background:var(--canvas);border-radius:var(--radius-sm);padding:8px 10px;overflow-wrap:anywhere}
+.path b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:absolute;left:24px;bottom:24px;z-index:6;background:var(--ink);color:var(--paper);border-radius:var(--radius-md);padding:12px 16px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 48px);animation:up .2s ease-out}
+.toast button{background:transparent;border:0;color:var(--butter);font-weight:600;cursor:pointer;min-height:36px}
+@keyframes up{from{transform:translateY(10px);opacity:0}}
+.pop{animation:pop .3s cubic-bezier(.3,0,.3,1)}
+@keyframes pop{0%{transform:scale(.9,1.08)}60%{transform:scale(1.03,.97)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.pop,.toast{animation:none}}
+
+@media (max-width:760px){
+  .welcome{grid-template-columns:1fr}.wl{padding:28px 20px}.wl .mark{font-size:64px}.wr{padding:28px 20px}
+  .top,.home,.proj{padding-left:16px;padding-right:16px}.head h1{font-size:40px}.units{grid-template-columns:1fr}
+  .search{order:3;max-width:none;flex-basis:100%;margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="mock" role="toolbar" aria-label="Mockup controls">
+  <span>MOCKUP CONTROLS, NOT PART OF PLOP.</span>
+  <button id="m-replay">Replay opening</button>
+  <button id="m-first">Start as first launch</button>
+  <button id="m-empty">Show empty Home</button>
+  <button id="m-sample">Show sample projects</button>
+</div>
+<div class="stage">
+  <div class="win" role="application" aria-label="plop. app window">
+    <div class="titlebar"><b>plop<i>.</i></b>
+      <div class="wc" aria-hidden="true">
+        <span><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></span>
+        <span><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></span>
+        <span><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></span>
+      </div>
+    </div>
+    <div class="screen" id="screen"></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const screen=$('#screen');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CUR=[['INR','₹','Indian rupee'],['GBP','£','British pound'],['USD','$','US dollar'],['EUR','€','Euro'],['AUD','A$','Australian dollar'],['CAD','C$','Canadian dollar'],['SGD','S$','Singapore dollar'],['AED','AED','UAE dirham'],['JPY','¥','Japanese yen']];
+// Guess from the computer's region (the real app reads the Windows region setting).
+const region=(navigator.language||'en-GB').split('-')[1]||'GB';
+const guessCur={IN:'INR',GB:'GBP',US:'USD',AU:'AUD',CA:'CAD',SG:'SGD',AE:'AED',JP:'JPY'}[region]||'EUR';
+const guessUnit=region==='US'?'imperial':'metric';
+const DAY=864e5,now=Date.now();
+const SAMPLE=()=>[
+  {id:1,name:'Our flat in Chennai',rooms:3,opened:now-2*36e5,art:0},
+  {id:2,name:"Amma's house",rooms:2,opened:now-DAY*1.2,art:1},
+  {id:3,name:'Studio by the sea',rooms:1,opened:now-DAY*6,art:2},
+  {id:4,name:'Old flat (2019)',rooms:4,opened:now-DAY*40,art:1,missing:true},
+  {id:5,name:'Balcony garden',rooms:0,opened:now-DAY*75,art:3}
+];
+let st={screen:'intro',first:true,unit:guessUnit,cur:guessCur,projects:SAMPLE(),q:'',menu:null,dialog:null,open:null};
+let nextId=10,toastTimer;
+
+const wordmark=(cls='')=>`<div class="mark ${cls}" aria-label="plop."><span class="l">p</span><span class="l">l</span><span class="l">o</span><span class="l">p</span><span class="d">.<span class="ring"></span></span></div>`;
+const squiggle=`<svg class="squig" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q 10 0 20 6 T 40 6 T 60 6 T 80 6 T 100 6 T 120 6 T 140 6 T 160 6 T 180 6 T 200 6 T 220 6 T 240 6 T 260 6 T 280 6 T 300 6 T 320 6 T 340 6 T 360 6 T 380 6 T 400 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
+const crops='<span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>';
+const ico={
+  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>'
+};
+// Little drawn rooms stand in for the room photo each card will show.
+const ARTS=[['#8DA28C','#C8361C','#FFEDAB'],['#FFEDAB','#2F6FDB','#8DA28C'],['#8B729C','#FFEDAB','#E8452C'],['#C9D5C3','#4F6815','#FFEDAB']];
+function roomArt(i){const [w,s,a]=ARTS[i%ARTS.length];return `<svg viewBox="0 0 240 180" aria-hidden="true">
+<rect width="240" height="180" fill="${w}"/><path d="M0 128h240v52H0z" fill="#D9CBB8"/><path d="M0 128h240" stroke="#3A230A" stroke-width="2"/>
+<rect x="138" y="26" width="64" height="70" rx="3" fill="#FAF5EE" stroke="#3A230A" stroke-width="2"/><path d="M170 26v70M138 61h64" stroke="#3A230A" stroke-width="2"/>
+<rect x="30" y="92" width="96" height="40" rx="10" fill="${s}"/><rect x="38" y="78" width="80" height="24" rx="8" fill="${s}" opacity=".85"/>
+<path d="M36 132v10M120 132v10" stroke="#3A230A" stroke-width="3"/>
+<circle cx="216" cy="104" r="14" fill="${a}"/><path d="M216 118v14" stroke="#3A230A" stroke-width="3"/><rect x="206" y="128" width="20" height="14" rx="2" fill="#3A230A"/>
+<path d="M60 40 q8 -8 16 0 t16 0" fill="none" stroke="#3A230A" stroke-width="2"/></svg>`}
+const ago=t=>{const d=Math.floor((now-t)/DAY);return d<1?'opened today':d<2?'opened yesterday':d<30?`opened ${d} days ago`:'opened '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const curOf=c=>CUR.find(x=>x[0]===c)||CUR[0];
+
+// Folder names must be valid on Windows and Mac (CLAUDE.md 6.3, PROJ-01.1/.2).
+function safeName(n){let s=n.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').replace(/[. ]+$/,'').trim();
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(s))s+=' project';if(!s)s='Untitled project';
+  const taken=new Set(st.projects.map(p=>p.name.toLowerCase()));let out=s,k=2;while(taken.has(out.toLowerCase()))out=`${s} (${k++})`;return out}
+
+function render(){
+  const s=st.screen;
+  if(s==='welcome')screen.innerHTML=welcomeView();
+  else if(s==='project')screen.innerHTML=projectView();
+  else screen.innerHTML=homeView();
+  if(st.dialog)screen.insertAdjacentHTML('beforeend',dialogView());
+  if(s==='intro'||st.introOverlay)screen.insertAdjacentHTML('beforeend',`<div class="intro" id="intro">${wordmark()}<div class="skip">CLICK OR PRESS ANY KEY TO SKIP</div></div>`);
+}
+
+function welcomeView(){
+  const u=st.unit,c=st.cur;
+  return `<div class="welcome"><section class="wl"><div>${wordmark()}</div>
+  <div><h1>Hello. Let's set up two things, then you're in.</h1><p style="margin-top:12px">You can change both later in Settings, and each project can have its own.</p></div><div class="stripes" aria-hidden="true"></div></section>
+  <section class="wr" aria-label="Welcome settings">
+   <div><div class="step"><span class="n">01</span><h2>How do you measure?</h2></div>
+    <div class="units">
+     <button class="unit" data-unit="metric" aria-pressed="${u==='metric'}">${crops}<strong>Metric</strong><span>millimetres, centimetres, metres</span><span class="eg">3.2 m · 320 cm · 3200 mm</span></button>
+     <button class="unit" data-unit="imperial" aria-pressed="${u==='imperial'}">${crops}<strong>Imperial</strong><span>feet and inches</span><span class="eg">10' 6" · 10ft 6in</span></button>
+    </div></div>
+   <div><div class="step"><span class="n">02</span><h2>Which currency do you shop in?</h2></div>
+    <div class="field"><label for="cur" class="caps">Currency</label>
+     <select id="cur" class="sel">${CUR.map(([k,sym,n])=>`<option value="${k}" ${k===c?'selected':''}>${sym}  ${n} (${k})</option>`).join('')}</select></div></div>
+   <p class="note">We picked these from your computer's region settings.</p>
+   <div><button class="btn main big" id="go">Let's go</button></div>
+  </section></div>`;
+}
+
+function homeView(){
+  const q=st.q.trim().toLowerCase();
+  const list=[...st.projects].sort((a,b)=>b.opened-a.opened).filter(p=>!q||p.name.toLowerCase().includes(q));
+  const c=curOf(st.cur);
+  let body;
+  if(!st.projects.length)body=`<div class="empty"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M6 40 C 30 4, 50 66, 76 34 S 120 6, 140 36 S 186 64, 214 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><p>Your first room starts here</p><span class="note">Press New project to begin.</span></div>`;
+  else if(!list.length)body=`<div class="empty"><p>No project called “${esc(st.q)}”</p><button class="btn" id="clearq">Clear search</button></div>`;
+  else body=`<div class="grid">${list.map(cardView).join('')}</div>`;
+  return `<header class="top">${wordmark()}
+    <label class="search">${ico.search}<input id="q" aria-label="Search projects" type="search" placeholder="Search projects" value="${esc(st.q)}"></label>
+    <button class="chip" id="prefs" title="Units and currency (opens Settings)">${st.unit==='metric'?'mm':'ft·in'} · ${esc(c[1])} ${c[0]}</button>
+    <button class="btn quiet" id="settings">Settings</button></header>
+  <main class="home"><div class="head"><div><h1>Your projects</h1><div class="count">${st.projects.length} PROJECT${st.projects.length===1?'':'S'} · NEWEST OPENED FIRST</div></div>
+   <button class="btn main big" id="new">${ico.plus}New project</button></div>${squiggle}${body}</main>`;
+}
+
+function cardView(p){
+  const menu=st.menu===p.id?`<div class="menu" role="menu">
+    <button role="menuitem" data-act="open">Open</button><button role="menuitem" data-act="edit">Rename or edit details</button>
+    <button role="menuitem" data-act="dup">Duplicate</button><button role="menuitem" data-act="show">Show in folder</button>
+    <button role="menuitem" class="danger" data-act="del">Move to Recycle Bin</button></div>`:'';
+  if(p.missing)return `<article class="card missing" data-id="${p.id}">
+    <div class="art"><div>${ico.warn}Can't find this project</div></div>
+    <div class="info"><span class="nm">${esc(p.name)}</span><span class="caps">Folder moved or deleted</span></div>
+    <div class="acts"><button class="btn" data-act="locate">Find it…</button><button class="btn quiet" data-act="forget">Remove from list</button></div></article>`;
+  return `<article class="card ${p.fresh?'pop':''}" data-id="${p.id}">${crops}
+    <button class="open" data-act="open" aria-label="Open ${esc(p.name)}"><span class="art">${roomArt(p.art)}</span>
+    <span class="info"><span class="nm">${esc(p.name)}</span><span class="caps">${p.rooms} room${p.rooms===1?'':'s'} · ${ago(p.opened)}</span></span></button>
+    <button class="more" data-act="menu" aria-label="More for ${esc(p.name)}" aria-expanded="${st.menu===p.id}">${ico.more}</button>${menu}</article>`;
+}
+
+function projectView(){
+  const p=st.projects.find(x=>x.id===st.open);
+  return `<header class="top">${wordmark()}</header><main class="proj">
+   <button class="back" id="back">← All projects</button>
+   <div class="head" style="margin-top:8px"><div><h1>${esc(p.name)}</h1><div class="count">${p.rooms} ROOM${p.rooms===1?'':'S'} · FOLDER  DOCUMENTS › PLOP PROJECTS › ${esc(p.name.toUpperCase())}</div></div>
+   <button class="btn main big" id="addroom">${ico.plus}Add a room</button></div>${squiggle}
+   <div class="empty"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M6 40 C 30 4, 50 66, 76 34 S 120 6, 140 36 S 186 64, 214 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+   <p>${p.rooms?'Room cards arrive in Phase 2':'Add your first room'}</p><span class="note">This screen is a placeholder in the mockup. The room builder is the next phase.</span></div></main>`;
+}
+
+function dialogView(){
+  const d=st.dialog;
+  if(d.kind==='del'){const p=st.projects.find(x=>x.id===d.id);
+    return `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Move “${esc(p.name)}” to the Recycle Bin?</h2>
+    <p style="margin:0">Its folder and everything in it goes to the Recycle Bin, so you can still get it back from there. plop. never deletes anything permanently.</p>
+    <div class="row"><button class="btn quiet" data-d="cancel">Keep it</button><button class="btn main" data-d="ok">Move to Recycle Bin</button></div></div></div>`}
+  const p=d.kind==='edit'?st.projects.find(x=>x.id===d.id):null;
+  return `<div class="scrim"><form class="dlg" id="nameform" role="dialog" aria-modal="true" aria-labelledby="dt">
+   <h2 id="dt">${p?'Rename project':'New project'}</h2>
+   <div style="display:flex;flex-direction:column;gap:6px"><label for="pname">What's this place called?</label>
+   <input type="text" id="pname" autocomplete="off" placeholder="Our flat" value="${p?esc(p.name):''}"></div>
+   <div class="path" id="ppath"></div>
+   <div class="row"><button type="button" class="btn quiet" data-d="cancel">Cancel</button><button class="btn main" type="submit">${p?'Save':'Create project'}</button></div></form></div>`;
+}
+function updatePath(){const i=$('#pname'),out=$('#ppath');if(!i||!out)return;
+  const d=st.dialog,self=d.kind==='edit'?st.projects.find(x=>x.id===d.id):null;
+  const saved=st.projects;if(self)st.projects=saved.filter(x=>x!==self);
+  const n=safeName(i.value||i.placeholder);st.projects=saved;
+  out.innerHTML=`SAVED IN  Documents › PLOP Projects › <b>${esc(n)}</b>`}
+
+function toast(msg,undo){clearTimeout(toastTimer);const old=$('.toast');if(old)old.remove();
+  screen.insertAdjacentHTML('beforeend',`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}</div>`);
+  if(undo)$('#undo').onclick=()=>{undo();$('.toast')?.remove()};
+  toastTimer=setTimeout(()=>$('.toast')?.remove(),5000)}
+
+function go(s){st.screen=s;st.menu=null;render();const f=screen.querySelector(s==='welcome'?'.unit[aria-pressed=true]':'#new');f&&f.focus({preventScroll:true})}
+
+// Opening: about 1.5 s, click or key skips, Home loads behind it (APP-08.1 to .3)
+let introTimer;
+function playIntro(){
+  st.screen==='intro'&&(st.screen=st.first?'welcome':'home');
+  st.introOverlay=true;render();
+  const el=$('#intro');requestAnimationFrame(()=>el.querySelector('.mark').classList.add('play'));
+  clearTimeout(introTimer);introTimer=setTimeout(endIntro,reduce?1100:1500);
+}
+function endIntro(){clearTimeout(introTimer);const el=$('#intro');if(!el)return;st.introOverlay=false;
+  el.classList.add('away');setTimeout(()=>{el.remove();const f=screen.querySelector(st.screen==='welcome'?'.unit[aria-pressed=true]':'#new');f&&f.focus({preventScroll:true})},330)}
+document.addEventListener('keydown',e=>{
+  if($('#intro')&&!$('#intro').classList.contains('away')){e.preventDefault();endIntro();return}
+  if(e.key==='Escape'){if(st.dialog){st.dialog=null;render()}else if(st.menu){st.menu=null;render()}}
+});
+
+screen.addEventListener('click',e=>{
+  if(e.target.closest('#intro')){endIntro();return}
+  const t=e.target.closest('button');
+  if(!t){if(st.menu){st.menu=null;render()}return}
+  if(t.dataset.unit){st.unit=t.dataset.unit;render();screen.querySelector(`[data-unit=${st.unit}]`).focus();return}
+  if(t.id==='go'){st.first=false;go('home');return}
+  if(t.id==='new'){st.dialog={kind:'new'};render();$('#pname').focus();updatePath();return}
+  if(t.id==='prefs'||t.id==='settings'){toast('Settings opens here: units, currency, projects folder, storage.');return}
+  if(t.id==='clearq'){st.q='';render();return}
+  if(t.id==='back'){go('home');return}
+  if(t.id==='addroom'){toast('Add a room is built in Phase 2.');return}
+  if(t.dataset.d){const d=st.dialog;
+    if(t.dataset.d==='ok'&&d.kind==='del'){const i=st.projects.findIndex(x=>x.id===d.id),p=st.projects[i];st.projects.splice(i,1);st.dialog=null;render();
+      toast(`“${p.name}” moved to the Recycle Bin.`,()=>{st.projects.splice(i,0,p);render()});return}
+    st.dialog=null;render();return}
+  const card=t.closest('.card');if(!card)return;
+  const id=+card.dataset.id,p=st.projects.find(x=>x.id===id),a=t.dataset.act;
+  if(a==='menu'){st.menu=st.menu===id?null:id;render();screen.querySelector('.menu button')?.focus();return}
+  st.menu=null;
+  if(a==='open'){p.opened=Date.now();st.open=id;go('project');return}
+  if(a==='edit'){st.dialog={kind:'edit',id};render();const i=$('#pname');i.focus();i.select();updatePath();return}
+  if(a==='dup'){const c={...p,id:nextId++,opened:Date.now(),fresh:true};c.name=safeName(p.name);st.projects.push(c);render();delete c.fresh;toast(`Made a copy: “${c.name}”. Backups aren't copied.`);return}
+  if(a==='show'){render();toast(`Opens Documents › PLOP Projects › ${p.name} in File Explorer.`);return}
+  if(a==='del'){st.dialog={kind:'del',id};render();screen.querySelector('[data-d=cancel]').focus();return}
+  if(a==='locate'){p.missing=false;p.opened=Date.now();render();toast(`Found it. “${p.name}” is back.`);return}
+  if(a==='forget'){const i=st.projects.indexOf(p);st.projects.splice(i,1);render();toast(`Removed from the list. Nothing was deleted.`,()=>{st.projects.splice(i,0,p);render()});return}
+});
+screen.addEventListener('input',e=>{
+  if(e.target.id==='q'){st.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.id==='pname')updatePath();
+});
+screen.addEventListener('change',e=>{if(e.target.id==='cur')st.cur=e.target.value});
+screen.addEventListener('submit',e=>{e.preventDefault();const v=$('#pname').value.trim()||'Our flat',d=st.dialog;
+  if(d.kind==='edit'){const p=st.projects.find(x=>x.id===d.id);const others=st.projects;st.projects=others.filter(x=>x!==p);const n=safeName(v);st.projects=others;p.name=n;st.dialog=null;render();toast('Renamed. The folder was renamed too.');return}
+  const p={id:nextId++,name:safeName(v),rooms:0,opened:Date.now(),art:nextId%4};st.projects.push(p);st.dialog=null;st.open=p.id;go('project');toast(`Created the folder for “${p.name}”.`)});
+
+$('#m-replay').onclick=()=>{st.screen=st.screen==='project'?'home':st.screen;playIntro()};
+$('#m-first').onclick=()=>{st.first=true;st.screen='intro';st.dialog=null;st.unit=guessUnit;st.cur=guessCur;playIntro()};
+$('#m-empty').onclick=()=>{st.projects=[];st.q='';st.dialog=null;st.first=false;go('home')};
+$('#m-sample').onclick=()=>{st.projects=SAMPLE();st.q='';st.dialog=null;st.first=false;go('home')};
+
+playIntro();
+}
+</script>
+</body>
+</html>

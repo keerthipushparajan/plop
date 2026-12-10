@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.7 (agreed with Keerthi on 10 December 2026)
+**Spec version:** 1.8 (10 December 2026: added APP-05.4 and APP-07.3, agreed with Keerthi)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -156,7 +156,7 @@ PLOP's own cache (in the computer's app-data folder, not in your projects)
 Each journey lists the steps, the features it uses, and what "it works" means from the user's point of view. Each journey has an end-to-end test.
 
 ### J1. First launch
-1. Open PLOP. The **plop** wordmark plops into existence (`APP-08`), then a welcome screen asks for your **measurement unit** and **currency**.
+1. Open PLOP. The **plop** wordmark plops into existence (`APP-08`), then a welcome screen asks for your **measurement unit** and **currency**. Both are already filled in from your computer's region settings, so most people just press **Let's go**.
 2. You land on Home: a big **New project** button and (for now) no project cards.
 
 Uses: `APP-01`, `APP-05`, `APP-08`.
@@ -298,6 +298,7 @@ Units (metric/imperial), default currency, projects folder location, default wal
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
 - APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
 - APP-05.2 Settings persist across restarts.
+- APP-05.4 On first launch, the Welcome screen pre-selects the unit and currency from the computer's region settings (for example India: metric and ₹ INR; United States: imperial and $ USD; unknown regions: metric). Either can be changed before pressing Let's go.
 
 #### APP-06 Design system. `Planned`
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
@@ -306,6 +307,7 @@ Units (metric/imperial), default currency, projects folder location, default wal
 #### APP-07 Everyday actions everywhere. `Planned`
 - APP-07.1 Copy, paste, cut, duplicate, delete, undo, redo and search work wherever they make sense: projects, rooms, products, items in the room, finishes and areas, with the usual shortcuts and a right-click menu.
 - APP-07.2 Delete always has undo (in the design) or goes to the Recycle Bin / Trash (for projects and rooms).
+- APP-07.3 After a project or room is moved to the Recycle Bin / Trash, or a missing project is removed from the Home list, a small message with **Undo** shows for about 5 seconds. Undo puts it back exactly as it was, folder included.
 
 #### PROJ-01 Create a project. `Planned`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
