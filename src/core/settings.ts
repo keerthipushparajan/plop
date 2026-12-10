@@ -5,7 +5,7 @@ import { upgradeSettings } from './settingsMigrations';
 // App-wide settings (APP-05). Saved as settings.json in the computer's app-data folder,
 // not inside any project. schemaVersion goes up whenever the saved shape changes.
 
-export const SETTINGS_SCHEMA_VERSION = 2;
+export const SETTINGS_SCHEMA_VERSION = 3;
 
 export const unitSystemSchema = z.enum(['metric', 'imperial']);
 export type UnitSystem = z.infer<typeof unitSystemSchema>;
@@ -17,8 +17,26 @@ export const settingsSchema = z.object({
   currency: z.string().refine((code) => findCurrency(code) !== undefined, 'Unknown currency'),
   /** APP-10.2: very subtle sound effects, on by default. */
   sounds: z.boolean(),
+  /** APP-05: where new projects go. null means Documents/PLOP Projects. */
+  projectsFolder: z.string().min(1).nullable(),
+  /** FIT-02.1: narrowest comfortable walkway, in mm. */
+  walkwayMm: z.number().min(300).max(3000),
+  /** ROOM-01..03: wall thickness new rooms start with, in mm. */
+  wallThicknessMm: z.number().min(10).max(1000),
+  /** REND-02: how fine high-quality renders are. */
+  renderQuality: z.enum(['draft', 'good', 'best']),
 });
 export type Settings = z.infer<typeof settingsSchema>;
+
+export const SETTINGS_DEFAULTS = {
+  sounds: true,
+  projectsFolder: null,
+  walkwayMm: 900,
+  wallThicknessMm: 100,
+  renderQuality: 'good',
+} as const satisfies Partial<Settings>;
+/** Limits shown to people when a typed value is out of range. */
+export const SETTINGS_LIMITS = { walkwayMm: [300, 3000], wallThicknessMm: [10, 1000] } as const;
 
 // The only countries that measure rooms in feet and inches day to day.
 const IMPERIAL_COUNTRIES = new Set(['US', 'LR', 'MM']);
@@ -37,7 +55,7 @@ export function defaultsForRegion(countryCode: string | null | undefined): Pick<
 }
 
 export function firstLaunchSettings(countryCode: string | null | undefined): Settings {
-  return { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: false, sounds: true, ...defaultsForRegion(countryCode) };
+  return { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: false, ...SETTINGS_DEFAULTS, ...defaultsForRegion(countryCode) };
 }
 
 /**

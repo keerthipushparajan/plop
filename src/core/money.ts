@@ -1,0 +1,46 @@
+import { findCurrency } from './currencies';
+
+// Money is whole minor units (paise, pence, cents) plus a currency code, never floating
+// point (CLAUDE.md 9.4). Conversion uses exact integer maths.
+
+export interface Money {
+  minor: number;
+  currency: string;
+}
+
+export type Rate = { ok: true; numerator: bigint; denominator: bigint } | { ok: false };
+
+/** Reads a typed exchange rate such as "83.25" or "0,012". Must be more than zero. */
+export function parseRate(typed: string): Rate {
+  const text = typed.trim().replace(/,/g, '.');
+  const match = text.match(/^(\d+)(?:\.(\d+))?$/);
+  if (!match) return { ok: false };
+  const decimals = match[2] ?? '';
+  const numerator = BigInt(match[1]! + decimals);
+  if (numerator === 0n) return { ok: false };
+  return { ok: true, numerator, denominator: 10n ** BigInt(decimals.length) };
+}
+
+/**
+ * APP-05.3 / spec 4.3: converts using "1 FROM = rate TO", rounding half away from zero to
+ * the target currency's smallest unit.
+ */
+export function convertMoney(amount: Money, to: string, rate: Extract<Rate, { ok: true }>): Money {
+  const fromDigits = findCurrency(amount.currency)?.minorUnits ?? 2;
+  const toDigits = findCurrency(to)?.minorUnits ?? 2;
+  let numerator = BigInt(amount.minor) * rate.numerator;
+  let denominator = rate.denominator;
+  if (toDigits >= fromDigits) numerator *= 10n ** BigInt(toDigits - fromDigits);
+  else denominator *= 10n ** BigInt(fromDigits - toDigits);
+  const negative = numerator < 0n;
+  const abs = negative ? -numerator : numerator;
+  const rounded = (abs * 2n + denominator) / (denominator * 2n);
+  return { minor: Number(negative ? -rounded : rounded), currency: to };
+}
+
+/** For people to read, e.g. "₹1,250.00". */
+export function formatMoney(money: Money, locale?: string): string {
+  const digits = findCurrency(money.currency)?.minorUnits ?? 2;
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: money.currency, minimumFractionDigits: digits, maximumFractionDigits: digits })
+    .format(money.minor / 10 ** digits);
+}

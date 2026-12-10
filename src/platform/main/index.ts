@@ -62,9 +62,17 @@ function createWindow(): void {
   else void win.loadFile(join(__dirname, '../renderer/index.html'));
 }
 
+let chosenProjectsFolder: string | null = null;
 function projectsRoot(): string {
-  // PLOP_PROJECTS_DIR lets journey tests use a throwaway folder. Settings will let people choose (APP-05).
-  return process.env.PLOP_PROJECTS_DIR ?? join(app.getPath('documents'), 'PLOP Projects');
+  // Settings can choose another folder (APP-05). PLOP_PROJECTS_DIR lets journey tests use a throwaway one.
+  return chosenProjectsFolder ?? process.env.PLOP_PROJECTS_DIR ?? join(app.getPath('documents'), 'PLOP Projects');
+}
+
+/** "Documents › PLOP Projects › Our flat" rather than a raw path. */
+function shownPath(full: string): string {
+  const home = app.getPath('home');
+  const shown = full.startsWith(home) ? relative(home, full) : full;
+  return shown.split(sep).filter(Boolean).join(' › ');
 }
 
 // PROJ-03.1: always the Recycle Bin / Trash, never a permanent delete. Journey tests use a
@@ -86,20 +94,31 @@ void app.whenReady().then(() => {
   const settings = new SettingsStore(app.getPath('userData'), region());
   // New projects start with the person's current unit and currency (spec 4.1, 4.3).
   let lastSettings: { unitSystem?: 'metric' | 'imperial'; currency?: string } = {};
+  const remember = (s: { unitSystem: 'metric' | 'imperial'; currency: string; projectsFolder: string | null }) => {
+    lastSettings = { unitSystem: s.unitSystem, currency: s.currency };
+    chosenProjectsFolder = s.projectsFolder;
+  };
   projects = new ProjectStore({
-    projectsRoot: projectsRoot(),
+    projectsRoot,
     appData: app.getPath('userData'),
     trash: moveToRecycleBin,
     defaults: () => ({ unitSystem: 'metric', currency: 'USD', ...lastSettings }),
   });
-  void settings.load().then((s) => { lastSettings = { unitSystem: s.unitSystem, currency: s.currency }; });
+  void settings.load().then(remember);
   const store = projects;
 
   ipcMain.handle('settings:get', () => settings.load());
   ipcMain.handle('settings:save', async (_event, input: unknown) => {
     const saved = await settings.save(input);
-    lastSettings = { unitSystem: saved.unitSystem, currency: saved.currency };
+    remember(saved);
     return saved;
+  });
+  ipcMain.handle('settings:projectsFolderShown', () => shownPath(projectsRoot()));
+  ipcMain.handle('settings:pickProjectsFolder', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const options = { title: 'Where should new projects go?', defaultPath: projectsRoot(), properties: ['openDirectory' as const, 'createDirectory' as const] };
+    const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    return picked.canceled ? null : (picked.filePaths[0] ?? null);
   });
 
   const text = (value: unknown): string => {
@@ -110,15 +129,13 @@ void app.whenReady().then(() => {
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {
     const root = projectsRoot();
     const taken = await fs.readdir(root).catch(() => [] as string[]);
-    const full = join(root, uniqueFolderName(cleanFolderName(text(name)), taken));
-    // Shown to people as "Documents › PLOP Projects › Our flat" rather than a raw path.
-    const home = app.getPath('home');
-    const shown = full.startsWith(home) ? relative(home, full) : full;
-    return shown.split(sep).filter(Boolean).join(' › ');
+    return shownPath(join(root, uniqueFolderName(cleanFolderName(text(name)), taken)));
   });
   ipcMain.handle('projects:create', (_e, name: unknown) => store.create(text(name)));
   ipcMain.handle('projects:open', (_e, folder: unknown) => store.open(text(folder)));
   ipcMain.handle('projects:rename', (_e, folder: unknown, name: unknown) => store.rename(text(folder), text(name)));
+  ipcMain.handle('projects:updateDetails', (_e, folder: unknown, details: { unitSystem: 'metric' | 'imperial'; currency: string }) =>
+    store.updateDetails(text(folder), { unitSystem: details?.unitSystem, currency: text(details?.currency) }));
   ipcMain.handle('projects:duplicate', (_e, folder: unknown) => store.duplicate(text(folder)));
   ipcMain.handle('projects:moveToBin', (_e, folder: unknown) => store.scheduleTrash(text(folder)));
   ipcMain.handle('projects:undoMoveToBin', (_e, folder: unknown) => store.cancelTrash(text(folder)));

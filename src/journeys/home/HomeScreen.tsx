@@ -15,6 +15,7 @@ import './project-card.css';
 interface HomeScreenProps {
   settings: Settings;
   onOpenProject: (project: ProjectSummary) => void;
+  onSettings: () => void;
 }
 
 type DialogState = { kind: 'new' } | { kind: 'rename'; project: ProjectSummary } | { kind: 'bin'; project: ProjectSummary } | null;
@@ -22,7 +23,7 @@ type DialogState = { kind: 'new' } | { kind: 'rename'; project: ProjectSummary }
 let toastId = 0;
 
 // APP-01 Home, with projects as cards (PROJ-01 to PROJ-04, APP-07.3).
-export function HomeScreen({ settings, onOpenProject }: HomeScreenProps) {
+export function HomeScreen({ settings, onOpenProject, onSettings }: HomeScreenProps) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -89,9 +90,10 @@ export function HomeScreen({ settings, onOpenProject }: HomeScreenProps) {
             <input type="search" placeholder={t.search} aria-label={t.search} value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
         )}
-        <span className="home__chip" aria-label={t.unitsChipLabel} data-testid="units-chip">
+        <button type="button" className="home__chip" aria-label={t.unitsChipLabel} data-testid="units-chip" onClick={onSettings}>
           {t.unitsChip(settings.unitSystem, currency?.symbol ?? '', settings.currency)}
-        </span>
+        </button>
+        <Button variant="quiet" onClick={onSettings}>{t.settings}</Button>
       </header>
       <main className="home__main">
         <div className="home__head">

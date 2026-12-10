@@ -19,7 +19,7 @@ beforeEach(async () => {
   clock = Date.parse('2026-12-10T10:00:00Z');
   let id = 0;
   store = new ProjectStore({
-    projectsRoot: root,
+    projectsRoot: () => root,
     appData: join(base, 'appdata'),
     trash: async (folder) => {
       const bin = join(base, 'bin');
@@ -133,6 +133,20 @@ describe('PROJ-02 rename and duplicate', () => {
     expect(await readdir(join(copy.folder, 'rooms'))).toEqual(['Kitchen']);
     expect(await readdir(join(copy.folder, 'backups'))).toEqual([]);
     expect((await readJson(copy.folder)).id).not.toBe((await readJson(p.folder)).id);
+  });
+});
+
+describe('APP-05.1 project details', () => {
+  it('APP-05.1 a project keeps its own unit and currency', async () => {
+    const p = await store.create('Our flat');
+    const updated = await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    expect(updated).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
+    expect(await readJson(p.folder)).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
+  });
+  it('APP-05.1 an unknown currency is refused and nothing changes', async () => {
+    const p = await store.create('Our flat');
+    await expect(store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'XXX' })).rejects.toThrow();
+    expect((await readJson(p.folder)).currency).toBe('INR');
   });
 });
 

@@ -12,8 +12,9 @@
 .home__search input { flex: 1; min-height: 38px; border: 0; outline: 0; background: transparent; font-size: var(--size-body); }
 .home__chip {
   margin-left: auto; font: 500 12px / 1 var(--font-mono); padding: 10px var(--space-3);
-  border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper);
+  border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); cursor: pointer; min-height: 36px;
 }
+.home__chip:hover { border-color: var(--ink); }
 .home__search + .home__chip { margin-left: 0; }
 .home__main { padding: var(--space-8); }
 .home__head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: 20px; }

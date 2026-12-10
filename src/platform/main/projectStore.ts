@@ -21,7 +21,8 @@ type Registry = z.infer<typeof registrySchema>;
 export type RegistryEntry = Registry['projects'][number];
 
 export interface ProjectStoreOptions {
-  projectsRoot: string;
+  /** Where new projects go; can change in Settings (APP-05). */
+  projectsRoot: () => string;
   appData: string;
   /** Moves a folder to the Recycle Bin / Trash (PROJ-03.1). Never deletes permanently. */
   trash: (folder: string) => Promise<void>;
@@ -93,8 +94,8 @@ export class ProjectStore {
   /** Projects in the default folder that aren't in the list yet (for example copied in by hand). */
   private async discover(registry: Registry): Promise<boolean> {
     let changed = false;
-    for (const name of await this.siblingNames(this.options.projectsRoot)) {
-      const folder = join(this.options.projectsRoot, name);
+    for (const name of await this.siblingNames(this.options.projectsRoot())) {
+      const folder = join(this.options.projectsRoot(), name);
       if (registry.projects.some((p) => samePath(p.folder, folder))) continue;
       const file = await this.readProject(folder);
       if (!file) continue;
@@ -106,8 +107,8 @@ export class ProjectStore {
 
   private async summarise(entry: RegistryEntry): Promise<ProjectSummary> {
     const file = await this.readProject(entry.folder);
-    if (!file) return { folder: entry.folder, name: basename(entry.folder), rooms: 0, lastOpenedAt: entry.lastOpenedAt, cardColour: 0, missing: true };
-    return { folder: entry.folder, name: file.name, rooms: file.rooms.length, lastOpenedAt: entry.lastOpenedAt, cardColour: file.cardColour, missing: false };
+    if (!file) return { folder: entry.folder, name: basename(entry.folder), rooms: 0, lastOpenedAt: entry.lastOpenedAt, cardColour: 0, missing: true, unitSystem: 'metric', currency: 'USD' };
+    return { folder: entry.folder, name: file.name, rooms: file.rooms.length, lastOpenedAt: entry.lastOpenedAt, cardColour: file.cardColour, missing: false, unitSystem: file.unitSystem, currency: file.currency };
   }
 
   list(): Promise<ProjectSummary[]> {
@@ -122,7 +123,7 @@ export class ProjectStore {
   /** PROJ-01: makes the folder, its standard subfolders and project.plop.json. */
   create(typedName: string): Promise<ProjectSummary> {
     return this.serial(async () => {
-      const root = this.options.projectsRoot;
+      const root = this.options.projectsRoot();
       await fs.mkdir(root, { recursive: true });
       const name = uniqueFolderName(cleanFolderName(typedName), await this.siblingNames(root));
       const folder = join(root, name);
@@ -180,6 +181,21 @@ export class ProjectStore {
       entry.folder = target;
       if (!registry.projects.includes(entry)) registry.projects.push(entry);
       await this.writeRegistry(registry);
+      return this.summarise(entry);
+    });
+  }
+
+  /**
+   * APP-05.1 / APP-05.3: a project's own unit and currency. Prices arrive with products
+   * (Phase 3); until a project has prices, changing its currency converts nothing.
+   */
+  updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary> {
+    return this.serial(async () => {
+      const file = await this.readProject(folder);
+      if (!file) throw new Error('Project not found');
+      await this.writeProject(folder, projectFileSchema.parse({ ...file, ...details }));
+      const registry = await this.readRegistry();
+      const entry = registry.projects.find((p) => p.folder === folder) ?? { folder, lastOpenedAt: this.now().toISOString() };
       return this.summarise(entry);
     });
   }

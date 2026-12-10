@@ -32,6 +32,8 @@ export interface ProjectSummary {
   cardColour: number;
   /** APP-01.3: the folder has gone missing. */
   missing: boolean;
+  unitSystem: ProjectFile['unitSystem'];
+  currency: string;
 }
 
 export function newProjectFile(input: { id: string; name: string; createdAt: string; unitSystem: ProjectFile['unitSystem']; currency: string; cardColour: number }): ProjectFile {

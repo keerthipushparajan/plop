@@ -6,6 +6,8 @@ type Raw = Record<string, unknown>;
 const steps: Record<number, (old: Raw) => Raw> = {
   // 1 -> 2: adds the Sounds switch (APP-10.2), on by default.
   1: (old) => ({ ...old, schemaVersion: 2, sounds: true }),
+  // 2 -> 3: the rest of the Settings screen (APP-05), with today's defaults.
+  2: (old) => ({ ...old, schemaVersion: 3, projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good' }),
 };
 
 /** Returns the settings upgraded to the newest shape. Anything unrecognised is returned as is. */

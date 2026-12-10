@@ -1,5 +1,5 @@
 import type { ProjectSummary } from './project';
-import type { Settings } from './settings';
+import type { Settings, UnitSystem } from './settings';
 
 /** A "Remove from list" that can be undone (APP-07.3). */
 export interface ForgottenProject {
@@ -13,6 +13,10 @@ export interface PlopBridge {
   platform: 'windows' | 'mac' | 'linux';
   getSettings(): Promise<Settings>;
   saveSettings(settings: Settings): Promise<Settings>;
+  /** Asks where new projects should go. null when cancelled. */
+  pickProjectsFolder(): Promise<string | null>;
+  /** Where new projects go right now, for people to read. */
+  projectsFolderShown(): Promise<string>;
   projects: {
     list(): Promise<ProjectSummary[]>;
     /** Where a new project called `name` would be saved, for the New project dialog. */
@@ -21,6 +25,7 @@ export interface PlopBridge {
     open(folder: string): Promise<ProjectSummary>;
     rename(folder: string, name: string): Promise<ProjectSummary>;
     duplicate(folder: string): Promise<ProjectSummary>;
+    updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary>;
     /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
     moveToBin(folder: string): Promise<void>;
     undoMoveToBin(folder: string): Promise<boolean>;

@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.10 (10 December 2026: Phase 1 step 2 clarifications for projects; APP-01.4 agreed)
+**Spec version:** 1.11 (10 December 2026: Settings screen details, APP-05.5 and APP-05.6)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -71,7 +71,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 
 ### 4.1 Measurements
 - You choose **metric** (mm, cm, m) or **imperial** (feet and inches) when you first open PLOP. You can change it any time in Settings and nothing is lost.
-- Any measurement box accepts what people naturally type: `3.2m`, `320 cm`, `3200` (uses your default unit), `10' 6"`, `10ft 6in`.
+- Any measurement box accepts what people naturally type: `3.2m`, `320 cm`, `3200` (uses your default unit: millimetres for metric, inches for imperial), `10' 6"`, `10ft 6in`.
 - PLOP shows measurements to the nearest millimetre (metric) or nearest 1/8 inch (imperial). Behind the scenes everything is stored in millimetres, so switching units never causes rounding drift.
 - Each project can switch units at any time; every measurement in that project is then shown in the new unit straight away (nothing is lost, because PLOP stores millimetres underneath).
 - **Every measurement can be edited at any point in the project**, including after the room is furnished. Items stay where they are relative to the nearest walls.
@@ -298,8 +298,10 @@ What PLOP keeps on disk, and nothing more: **your original photos** (room photos
 #### APP-05 Settings. `Building`
 Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality, sounds on/off.
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
-- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
+- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product. If the project has no prices yet, the currency simply changes, with nothing to convert.
 - APP-05.2 Settings persist across restarts.
+- APP-05.5 Every setting saves the moment it is changed, and a small "Saved ✓" confirms it. Measurements in Settings are typed like any other measurement (`APP-05` uses spec 4.1), and a value plop. can't read, or one outside sensible limits, gets a plain message under the box instead of being saved.
+- APP-05.6 Changing where new projects are saved never moves the projects you already have.
 - APP-05.4 On first launch, the Welcome screen pre-selects the unit and currency from the computer's region settings (for example India: metric and ₹ INR; United States: imperial and $ USD; unknown regions: metric). Either can be changed before pressing Let's go.
 
 #### APP-10 Sound effects. `Building`

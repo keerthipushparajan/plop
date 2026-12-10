@@ -8,6 +8,8 @@ const bridge: PlopBridge = {
   platform,
   getSettings: () => call('settings:get'),
   saveSettings: (settings) => call('settings:save', settings),
+  pickProjectsFolder: () => call('settings:pickProjectsFolder'),
+  projectsFolderShown: () => call('settings:projectsFolderShown'),
   projects: {
     list: () => call('projects:list'),
     previewFolder: (name) => call('projects:previewFolder', name),
@@ -15,6 +17,7 @@ const bridge: PlopBridge = {
     open: (folder) => call('projects:open', folder),
     rename: (folder, name) => call('projects:rename', folder, name),
     duplicate: (folder) => call('projects:duplicate', folder),
+    updateDetails: (folder, details) => call('projects:updateDetails', folder, details),
     moveToBin: (folder) => call('projects:moveToBin', folder),
     undoMoveToBin: (folder) => call('projects:undoMoveToBin', folder),
     showInFolder: (folder) => call('projects:showInFolder', folder),

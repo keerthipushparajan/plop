@@ -1,0 +1,10 @@
+.settings { max-width: 860px; }
+.settings .squiggle-divider { margin-bottom: var(--space-8); }
+.settings__saved { color: var(--olive); min-height: 14px; }
+.settings__group { display: flex; flex-direction: column; gap: var(--space-6); padding-bottom: var(--space-8); margin-bottom: var(--space-8); border-bottom: 1px solid var(--hairline); }
+.settings__group:last-child { border-bottom: 0; }
+.settings__group h2 { margin: 0; font: 650 var(--size-title) / 26px var(--font-display); display: flex; gap: 14px; align-items: baseline; }
+.settings__num { font: 600 var(--size-body) / 1 var(--font-mono); color: var(--tomato); }
+.settings__label { font-weight: 600; }
+.settings__path { font: 500 var(--size-small) / 18px var(--font-mono); background: var(--canvas); border-radius: var(--radius-sm); padding: var(--space-2) 10px; overflow-wrap: anywhere; max-width: 560px; }
+.settings__row { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1); }

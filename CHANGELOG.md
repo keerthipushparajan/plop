@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.3.0 (Phase 1 step 3a: Settings and project details)
+- A **Settings** screen (button at the top of Home, or click the units chip): measurement unit, currency for new projects, where new projects are saved, narrowest comfortable walkway, wall thickness for new rooms, Sounds on/off, and picture quality for renders. Everything saves the moment you change it.
+- Measurements can be typed however you like: `1.1 m`, `110cm`, `3' 7"`, `43 in`. If plop. can't read it, it says so under the box.
+- **Project details** on each project: its own unit and currency.
+- Settings file format version 3 (older settings upgrade automatically).
+
 ### 0.2.0 (Phase 1 step 2: projects)
 - **New project** now makes a real project: type a name, see where it will be saved, and plop. makes the folder in `Documents › PLOP Projects` and opens it.
 - Home shows your projects as cards with a little drawn room, the number of rooms and when you last opened it, newest first. Search finds a project by name.

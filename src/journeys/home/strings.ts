@@ -10,6 +10,7 @@ export const homeStrings = {
   unitsChip: (unit: 'metric' | 'imperial', symbol: string, code: string) =>
     `${unit === 'metric' ? 'mm' : 'ft·in'} · ${symbol} ${code}`,
   unitsChipLabel: 'Your units and currency',
+  settings: 'Settings',
   rooms: (n: number) => `${n} room${n === 1 ? '' : 's'}`,
   more: (name: string) => `More for ${name}`,
   open: (name: string) => `Open ${name}`,
