@@ -13,3 +13,5 @@ Short record of decisions that shape PLOP, and why. Newest at the bottom. To rev
 | 7 | 2026-12-10 | Manual room dimensions first; photo measurement later | Typed measurements are exact and reliable; photo measurement is hard to make accurate. |
 | 8 | 2026-12-10 | Grid click-to-place, drag, rotate and exact typing instead of natural-language placement | Predictable and precise without AI. |
 | 9 | 2026-12-10 | Link import reads only standard structured product data, with manual fallback | Works offline-first and without AI; never blocks the user. |
+| 10 | 2026-12-10 | Dropped shop-link reading and 3D model file import; products come in only from photos plus typed dimensions, price and notes | Keerthi's call: keep product entry simple and fully offline. Supersedes #9. |
+| 11 | 2026-12-10 | Product library shared across all projects, with a copy kept inside each project that uses a product | Add once, use anywhere, while every project folder stays complete and portable. |

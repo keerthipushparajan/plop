@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.2 (review round 1, customer journey: in progress)
+**Spec version:** 1.3 (review rounds 1 and 2 done; round 3, look and feel, next)
 **Status:** Nothing is built yet. Every item below is `Planned`.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -28,7 +28,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 ### What PLOP is not
 
 - Not an AI image generator. Every picture comes from an accurate, measured 3D model.
-- Not a cloud service. No account, no internet needed (except when you ask PLOP to read a shop link).
+- Not a cloud service. No account, and it never needs the internet.
 - Not a professional CAD tool. No technical drawing knowledge needed.
 
 ### Product principles (used to settle any design argument)
@@ -57,7 +57,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 | Fixed feature | Something in the room you can't move: built-in cupboard, beam, column, radiator, AC unit, fireplace, sockets, switches. |
 | Socket / outlet | A power, TV, network or other wall point. Recorded with its position so products needing power can be placed realistically. |
 | Item | A product placed in a room. |
-| Product | The record behind an item: name, pictures, size, price, link, notes, optional 3D model. Kept in the product library. One product can be placed many times. |
+| Product | The record behind an item: photos, name, size, price, notes on how it looks and behaves. Kept in the product library. One product can be placed many times. |
 | Product library | Your collection of products and finishes, shared by all projects. Add a product once, use it anywhere. |
 | Area (zone) | A part of a wall, floor or ceiling with its own finish, such as tiles around a sink. |
 | Finish | What covers a surface: paint, wallpaper, tiles, wood floor, carpet. |
@@ -91,7 +91,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 - Works with mouse, touch and pen (Surface Pro 9).
 
 ### 4.5 Works offline, free
-- PLOP never needs the internet, except to read a shop link you paste, and only when you press "Read link". No account, no sign-in, no tracking.
+- PLOP never connects to the internet. No account, no sign-in, no tracking.
 
 ## 5. The app at a glance (screens)
 
@@ -102,7 +102,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 | **Project** | One home: its rooms as visual cards, plus "Add a room". Rename, duplicate, delete, edit each room. The project's deliverables (before/after pictures, cost sheet) are collected here too. |
 | **Add a room** (step-by-step) | Collects everything needed to build the room: name and type, shape and dimensions, doors, windows, fixed features, sockets and outlets, and photos. |
 | **Design phase** | The heart of PLOP. The room in 3D (or 2D plan, one click to toggle), with products, materials, lighting and view controls. |
-| **Product library** | Your products and finishes, shared by all projects, as visual cards: add from photos, link or by hand; search; see where each is used. |
+| **Product library** | Your products and finishes, shared by all projects, as visual cards: add from photos; search; see where each is used. |
 | **Deliverables** | Before-and-after pictures and the Excel cost sheet, ready to download. |
 | **Settings** | Units, currency, where projects are stored, default clearances, performance options. |
 
@@ -113,7 +113,7 @@ A project is a folder, and **each room is a folder inside it**. By default proje
 ```
 PLOP Library/
   products/
-    Linen Sofa/                product.plop.json, pictures, 3D model if any
+    Linen Sofa/                product.plop.json and its photos
   finishes/                    Paints, wallpapers, tiles, favourite colours
 
 PLOP Projects/
@@ -182,11 +182,10 @@ Uses: `VIEW-01` to `VIEW-03`, `ROOM-05`.
 
 ### J5. Add products to the library
 1. Press **Add product** (from Home, the library or while designing).
-2. Add one or more pictures (PLOP asks for side or top views if they'd help), the dimensions, price, link and notes about what it's like ("warm light, soft scattered glow").
-3. Or paste a shop link to fill in what PLOP can find.
-4. The product is saved in the shared library as a card with all its information, ready for any project.
+2. Add photos of the product from different angles (PLOP asks for side or top views if they'd help), then the dimensions, price and notes about what it's like ("warm light, soft scattered glow").
+3. The product is saved in the shared library as a card with all its information, ready for any project.
 
-Uses: `PROD-01` to `PROD-04`, `IMPORT-01` to `IMPORT-03`.
+Uses: `PROD-01` to `PROD-04`.
 **Done when:** a product can be added from photos in under 2 minutes and appears to scale in any room.
 
 ### J6. Place products precisely
@@ -206,7 +205,7 @@ PLOP flags collisions and overlaps, blocked doors and windows, too-narrow walkin
 Uses: `FIT-01` to `FIT-07`.
 
 ### J8. Experiment with colour, materials and lighting
-1. Click a wall, floor or ceiling in 3D. Pick a paint colour (colour picker, HEX, or a saved brand or Pantone reference), finish and texture. Save favourites and compare colours side by side.
+1. Click a wall, floor or ceiling in 3D. Pick a paint colour (colour picker or HEX code) and finish (chalk, matte, eggshell, satin, gloss). Save favourites and compare colours side by side.
 2. Paint all walls in one click, or each wall differently.
 3. Lay tiles, wood, wallpaper or other materials on a whole surface or just an area you draw (tiles around the sink, wallpaper on half a wall). Rugs sit on top.
 4. Repaint any product, DIY style (a green wooden bed).
@@ -223,11 +222,12 @@ Uses: `FIN-01` to `FIN-08`, `LIGHT-01` to `LIGHT-03`.
 Uses: `PHOTO-01`, `REND-01` to `REND-03`.
 **Done when:** the room's corners, doors and windows in the "after" render line up with the "before" photo to within a few pixels.
 
-### J10. Cost sheet (deliverable)
+### J10. Budget and cost sheet (deliverable)
+0. All the way through designing, a small running total shows in a corner of the screen: how much the room and the whole project cost so far and how much of your budget is used. You never need to wait for the Excel file to know where you stand.
 1. Every product placed in every room is listed one by one with its price and quantity, then added up, room by room and for the whole project.
 2. Download it as an Excel file.
 
-Uses: `COST-01` to `COST-04`.
+Uses: `COST-01` to `COST-05`, `OPT-01`.
 **Done when:** the Excel totals exactly equal PLOP's totals, and the file opens in Excel.
 
 ### J11. Manage projects and rooms
@@ -388,24 +388,24 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 
 #### PROD-01 Add product. `Planned`
 One **Add product** button, available on Home, in the library and in the design phase. It asks, step by step:
-1. **Pictures:** one or more product images (front, plus side, back and top if available). PLOP asks for more angles when they would help (for example, a sofa side view).
+1. **Photos from different angles:** front, plus side, back and top when available. PLOP asks for more angles when they would help (for example, a sofa side view). Photos are the only way products come in, so this step is designed to be quick and pleasant.
 2. **Dimensions:** width, depth, height (required). For L-shapes and similar, a simple diagram to fill in.
-3. **Price** and currency, **shop link**, brand, category.
-4. **What it's like:** free notes ("warm light, soft scattered glow, not harsh") plus, for some categories, settings that actually change how it looks in PLOP. For lights: warmth, brightness, soft/diffused or focused beam. For furniture: needs power, front clearance (doors, drawers), can hold things on top.
+3. **Price**, category, and optionally where it's from (a shop name or web address, saved only as a reminder; PLOP never opens it).
+4. **Notes on how it looks and behaves:** free notes ("warm light, soft scattered glow, not harsh"). PLOP turns notes into settings that change how the product looks in the room: it spots everyday words (warm, cool, soft, diffused, harsh, bright, dim, glossy, matte, needs power...) and pre-selects the matching settings, which you can see and adjust. For lights: warmth, brightness, soft or focused. For furniture: needs power, front clearance (doors, drawers), can hold things on top.
 - PROD-01.1 A product needs a name, one picture or a chosen shape, and three dimensions; everything else is optional and can be added later.
 - PROD-01.2 Pictures are copied into the library; originals are untouched.
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
+- PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
 #### PROD-02 Product in 2D and 3D, always to scale. `Planned`
-How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others. For full realism, a real 3D model file can be attached.
+How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others.
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
-- PROD-02.2 A 3D model file (`.glb`, `.gltf` or `.obj`) can be attached; PLOP scales it to the typed dimensions and warns if the model's own size differs by more than 5%.
-- PROD-02.3 Models over about 100,000 triangles get a warning.
+- PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
 
 #### PROD-03 Product library, shared across all projects. `Planned`
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
-- PROD-03.1 The library shows each product as a card with its picture, name, dimensions, price, notes, link, and which projects and rooms use it.
+- PROD-03.1 The library shows each product as a card with its picture, name, dimensions, price, notes, and which projects and rooms use it.
 - PROD-03.2 Search by name, category, colour, price or notes, and filter by category.
 - PROD-03.3 When a product is used in a project, a copy of its details and pictures is kept in that project's folder, so the project still opens complete if moved to another computer.
 - PROD-03.4 Editing a library product asks whether to update it in projects that already use it.
@@ -480,13 +480,13 @@ Fit warnings are **helpful, never restrictive**: PLOP explains the problem and s
 ### Phase 4: Finishes and lighting
 
 #### FIN-01 Paint colours. `Planned`
-- FIN-01.1 Pick a colour with a colour picker or by HEX code. A paint brand's colour name and code (or a Pantone reference) can be typed in with its HEX, and saved for reuse.
+- FIN-01.1 Pick a colour with a colour picker or by typing its HEX code. Colours can be given a name of your choice.
 - FIN-01.2 **Favourite colours** are saved across all projects.
 - FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours).
 - FIN-01.4 **All walls in one click**, or a different paint on each wall.
 
-#### FIN-02 Paint finish and texture. `Planned`
-- FIN-02.1 Choose finish (matt, eggshell, satin, gloss) and texture (smooth, textured, limewash, concrete-look, and others); both change how the wall reflects light in 3D and renders.
+#### FIN-02 Paint finish. `Planned`
+- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss. The finish changes how the wall reflects light in 3D and renders.
 - FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste, rounded up to the tin sizes entered.
 
 #### FIN-03 Wallpaper. `Planned`
@@ -508,7 +508,7 @@ Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, g
 - FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.
 
 #### FIN-07 Paint a product (DIY). `Planned`
-- FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. Shape-based products change colour; photo-based products are tinted; 3D models let you choose which part to repaint.
+- FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.
 - FIN-07.2 A repainted item is marked "DIY" in the cost sheet so you can add paint costs.
 
 #### FIN-08 Finishes library. `Planned`
@@ -525,14 +525,19 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 #### LIGHT-03 Performance. `Planned`
 - LIGHT-03.1 With up to 12 lights on, the 3D view stays smooth on the Surface Pro 9 (lower-quality live shadows are used automatically if needed).
 
-### Phase 5: Costs
+### Phase 5: Costs and design options
 
 #### COST-01 Cost sheet. `Planned`
-- COST-01.1 Lists every placed product one by one (name, room, quantity, unit price, line total, shop link), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
+- COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
 - COST-01.2 Missing prices are shown clearly as "No price yet", not as zero.
 
 #### COST-02 Extra lines and budget. `Planned`
 - COST-02.1 Add custom lines (labour, delivery, quotes); set a budget; see over/under.
+
+#### COST-05 Running total. `Planned`
+- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
+- COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
+- COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.
 
 #### COST-03 Excel export. `Planned`
 - COST-03.1 Exports a formatted `.xlsx` into the project's `deliverables/` folder with a summary sheet (totals per room) and a detail sheet (every product listed one by one, then added up); totals in Excel match PLOP's exactly.
@@ -540,30 +545,17 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 #### COST-04 Compare options. `Planned`
 - COST-04.1 Costs of two design options shown side by side with the difference.
 
-### Phase 6: Import from links and photos
+#### OPT-01 Design options. `Planned`
+- OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
+- OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 
-#### IMPORT-01 Read a shop link. `Planned`
-PLOP fetches the page only when you press "Read link". It reads the standard product information that most shops publish for search engines (name, price, currency, pictures, brand, sometimes dimensions). It does not use AI and does not guess.
-- IMPORT-01.1 Found information pre-fills the product form; everything stays editable.
-- IMPORT-01.2 Pictures are downloaded into `products/` so the project works offline afterwards.
-- IMPORT-01.3 If nothing can be read (page blocked, no data, no internet), PLOP says so in one sentence and opens the empty form with the link saved.
-
-#### IMPORT-02 Product from photos. `Planned`
-- IMPORT-02.1 This is the Add product flow (`PROD-01`, `PROD-02`); photos can be dropped in, pasted, or picked from a folder.
-
-#### IMPORT-03 Product file import. `Planned`
-- IMPORT-03.1 A 3D model downloaded from a manufacturer can be attached as in `PROD-02.2`.
-
-### Phase 7: Visualise
+### Phase 6: Photo match and before-and-after
 
 #### PHOTO-01 Photo match (same angle for before and after). `Planned`
 How it works: the user marks 4 to 6 room points PLOP already knows on the photo (for example floor corners, ceiling corners, door edges). Because PLOP knows exactly where those points are in the room, it calculates the camera's position, angle and lens from them. This is straightforward geometry, not AI. The user can fine-tune by dragging with the photo shown see-through over the 3D view.
 - PHOTO-01.1 After matching, the room's edges in 3D line up with the photo within a few pixels for a photo taken with a normal (1x) phone lens.
 - PHOTO-01.2 Each matched photo becomes a saved view you can jump to.
 - PHOTO-01.3 If the points don't fit well (for example, the measurements or the points marked are off), PLOP says which point looks wrong.
-
-#### OPT-01 Design options. `Planned`
-- OPT-01.1 Duplicate a room's design as a new option; switch between options; the room shape is shared, the furniture and finishes are per option.
 
 #### REND-01 Saved camera views. `Planned`
 - REND-01.1 Save, name, and return to 3D camera views.
@@ -579,6 +571,17 @@ How it works: the user marks 4 to 6 room points PLOP already knows on the photo 
 
 ---
 
+## 7a. Build order
+
+Agreed with Keerthi. Each step ends with something usable.
+
+1. **Foundation:** app basics, projects and rooms as folders, settings, saving and backups.
+2. **Rooms:** add a room step by step, 2D plan and 3D views.
+3. **Products and placement:** product library from photos, placing, stacking, layering, fit checks.
+4. **Finishes and lighting:** paint, tiles, wallpaper, partial areas, lights, day and night.
+5. **Costs and options:** running total, budget, cost sheet, Excel, design options and comparison.
+6. **Before and after:** photo match, renders and before-and-after downloads.
+
 ## 8. Not in scope for now (`Later`)
 
 - Measuring a room from photos.
@@ -586,9 +589,10 @@ How it works: the user marks 4 to 6 room points PLOP already knows on the photo 
 - A combined view of all rooms in a home together (rooms stay separate for now).
 - Dark theme.
 - AI-generated images or 3D models.
+- Reading product details from shop web links (decided against: products come in from photos).
+- Attaching ready-made 3D model files for products.
 - Shared/online projects.
 
 ## 9. Open questions for Keerthi
 
-1. **Paint brands:** is typing a brand's colour name and code enough for now, or do you want built-in colour charts for specific brands later?
-2. **Look and feel:** saved for review round 3.
+1. **Look and feel:** review round 3.
