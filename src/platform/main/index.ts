@@ -5,6 +5,11 @@ import { SettingsStore } from './settingsStore';
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
 if (process.env.PLOP_USER_DATA) app.setPath('userData', process.env.PLOP_USER_DATA);
 
+// APP-10: the opening sound plays before anyone has clicked anything.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// No background update checks for built-in browser parts (plop. makes no network requests).
+app.commandLine.appendSwitch('disable-component-update');
+
 const devServerUrl = process.env.ELECTRON_RENDERER_URL;
 
 function region(): string {
@@ -22,6 +27,7 @@ function blockTheInternet(): void {
   });
   // Electron fetches spell-check dictionaries from the internet on some systems. No thanks.
   session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL('file:///plop-no-downloads/');
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
 }
 

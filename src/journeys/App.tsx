@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Settings } from '../core/settings';
 import { OpeningAnimation } from '../features/opening';
+import { setSoundsOn } from '../features/sound';
 import { HomeScreen } from './home/HomeScreen';
 import { WelcomeScreen } from './welcome/WelcomeScreen';
 
@@ -13,6 +14,9 @@ export function App() {
   useEffect(() => {
     void window.plop.getSettings().then(setSettings);
   }, []);
+  useEffect(() => {
+    if (settings) setSoundsOn(settings.sounds);
+  }, [settings]);
 
   const finishWelcome = async (chosen: Settings) => {
     setSettings(await window.plop.saveSettings(chosen));

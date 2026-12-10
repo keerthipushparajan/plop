@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { CURRENCY_BY_COUNTRY, findCurrency } from './currencies';
+import { upgradeSettings } from './settingsMigrations';
 
 // App-wide settings (APP-05). Saved as settings.json in the computer's app-data folder,
 // not inside any project. schemaVersion goes up whenever the saved shape changes.
 
-export const SETTINGS_SCHEMA_VERSION = 1;
+export const SETTINGS_SCHEMA_VERSION = 2;
 
 export const unitSystemSchema = z.enum(['metric', 'imperial']);
 export type UnitSystem = z.infer<typeof unitSystemSchema>;
@@ -14,6 +15,8 @@ export const settingsSchema = z.object({
   welcomeDone: z.boolean(),
   unitSystem: unitSystemSchema,
   currency: z.string().refine((code) => findCurrency(code) !== undefined, 'Unknown currency'),
+  /** APP-10.2: very subtle sound effects, on by default. */
+  sounds: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -34,7 +37,7 @@ export function defaultsForRegion(countryCode: string | null | undefined): Pick<
 }
 
 export function firstLaunchSettings(countryCode: string | null | undefined): Settings {
-  return { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: false, ...defaultsForRegion(countryCode) };
+  return { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: false, sounds: true, ...defaultsForRegion(countryCode) };
 }
 
 /**
@@ -42,6 +45,6 @@ export function firstLaunchSettings(countryCode: string | null | undefined): Set
  * settings, so a damaged settings file never stops plop. from opening.
  */
 export function parseSettings(raw: unknown, countryCode: string | null | undefined): Settings {
-  const parsed = settingsSchema.safeParse(raw);
+  const parsed = settingsSchema.safeParse(upgradeSettings(raw));
   return parsed.success ? parsed.data : firstLaunchSettings(countryCode);
 }

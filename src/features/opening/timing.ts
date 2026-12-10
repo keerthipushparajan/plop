@@ -5,3 +5,5 @@ export const SLIDE_MS = 300;
 export const TOTAL_MS = SLIDE_START_MS + SLIDE_MS;
 // APP-08.3: with reduce-motion on, the wordmark fades in and out instead.
 export const REDUCED_TOTAL_MS = 1200;
+// The full stop touches down about halfway through its drop (see --opening-dot-delay).
+export const DOT_LANDS_MS = 850;

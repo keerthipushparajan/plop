@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.8 (10 December 2026: added APP-05.4 and APP-07.3, agreed with Keerthi)
+**Spec version:** 1.9 (10 December 2026: added APP-10 sound effects, agreed with Keerthi)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -97,6 +97,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 - **Fonts:** Fraunces (chunky retro serif) for titles, Space Grotesk for the interface, JetBrains Mono for every measurement and price. All are free and bundled, with nothing downloaded.
 - **Motifs:** stripes (progress, budget meter), squiggles (active tab, dividers, empty states, never on measurement lines), crop-mark corners (+) on selections and cards, numbered steps (01 to 06), and colour-block cards.
 - **Playful moments, subtle and never in the way:** products "plop" into place with a tiny squash-and-settle, snaps give a small butter flash, empty states get a hand-drawn squiggle, a "Room built ✓" stamp appears, and renders show a sliding candy-stripe progress bar. Each is under about 300 ms, never blocks input, and switches off with the computer's reduce-motion setting.
+- **Very subtle sounds** go with a few of those moments (`APP-10`): soft, short and quiet, on by default, with one switch in Settings to turn them off.
 - **The room view stays clear.** Hints, warnings and messages appear in a side hints panel, never on top of the 3D model or 2D plan. Only outlines, selection marks and live measurements while you drag appear on the room itself.
 - Works with mouse, touch and pen (Surface Pro 9). A dark theme is `Later`.
 
@@ -294,11 +295,18 @@ What PLOP keeps on disk, and nothing more: **your original photos** (room photos
 - APP-09.5 Deleting a room, project or product also removes pictures that nothing else uses (via the Recycle Bin / Trash).
 
 #### APP-05 Settings. `Building`
-Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality.
+Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality, sounds on/off.
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
 - APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
 - APP-05.2 Settings persist across restarts.
 - APP-05.4 On first launch, the Welcome screen pre-selects the unit and currency from the computer's region settings (for example India: metric and ₹ INR; United States: imperial and $ USD; unknown regions: metric). Either can be changed before pressing Let's go.
+
+#### APP-10 Sound effects. `Building`
+Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop" when the full stop lands in the opening (`APP-08`), a gentle pop when a product lands in the room (`PLACE-01`), a faint tick when something snaps (`PLACE-02`) and a small stamp for "Room built ✓" (`ROOM-00`). Each feature adds its sound when that feature is built.
+- APP-10.1 Every sound is short (under about 300 ms) and quiet, and is made by plop. itself: no sound files and nothing downloaded.
+- APP-10.2 Sounds are on by default. Settings has a **Sounds** switch; turning it off silences every sound straight away, and the choice is remembered across restarts.
+- APP-10.3 A sound never blocks input or delays anything. A computer with no speakers or a muted sound device works exactly the same, just silently.
+- APP-10.4 Skipping the opening animation also skips its sound.
 
 #### APP-06 Design system. `Building`
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.

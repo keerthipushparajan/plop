@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { openingStrings } from './strings';
-import { REDUCED_TOTAL_MS, SLIDE_MS, SLIDE_START_MS } from './timing';
+import { playSound } from '../sound';
+import { DOT_LANDS_MS, REDUCED_TOTAL_MS, SLIDE_MS, SLIDE_START_MS } from './timing';
 import './opening.css';
 
 interface OpeningAnimationProps {
@@ -26,6 +27,8 @@ export function OpeningAnimation({ onDone }: OpeningAnimationProps) {
     const leaveAt = reduced ? REDUCED_TOTAL_MS - SLIDE_MS : SLIDE_START_MS;
     const leaveTimer = window.setTimeout(() => setLeaving(true), leaveAt);
     const doneTimer = window.setTimeout(onDone, leaveAt + SLIDE_MS);
+    // APP-10: a soft plop as the full stop lands. Skipping clears this timer (APP-10.4).
+    const plopTimer = window.setTimeout(() => playSound('plop'), reduced ? 0 : DOT_LANDS_MS);
     // APP-08.2: a click or any key skips it straight away.
     const skip = () => onDone();
     window.addEventListener('keydown', skip, { once: true });
@@ -33,6 +36,7 @@ export function OpeningAnimation({ onDone }: OpeningAnimationProps) {
     return () => {
       window.clearTimeout(leaveTimer);
       window.clearTimeout(doneTimer);
+      window.clearTimeout(plopTimer);
       window.removeEventListener('keydown', skip);
       window.removeEventListener('pointerdown', skip);
     };
