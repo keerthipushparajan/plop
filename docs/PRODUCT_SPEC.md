@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.15 (10 December 2026: doors, windows, fixed features, sockets, lights and photos in add-a-room)
+**Spec version:** 1.16 (11 December 2026: Keerthi agreed ROOM-00.4, ROOM-07.3, ROOM-07.4 and ROOM-08.6; no-surprise-changes rule)
 **Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -273,6 +273,7 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
 - APP-08.2 A click or any key skips it straight away.
 - APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
+- APP-08.4 When the full stop lands, the striped cobalt ring (the splash) grows out from it and fades, while the opening is still on screen. Keerthi approved this; it must never go missing (see "No surprise changes" in the change process).
 
 #### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
@@ -357,7 +358,7 @@ Steps: name and type, shape and size, doors and windows, fixed features, sockets
 - ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
-- ROOM-00.4 `Proposed` From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
+- ROOM-00.4 From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
 
 #### ROOM-01 Rectangle room. `Building`
 Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
@@ -390,8 +391,8 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 #### ROOM-07 Edit measurements any time. `Building`
 - ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
 - ROOM-07.2 After a change, items keep their distance from their nearest wall; anything that now clashes or ends up outside the room is highlighted, never silently moved or deleted.
-- ROOM-07.3 `Proposed` On the room screen, with nothing selected, "Add to the room" offers three plain choices (a door or window, a fixed feature, a socket or light); the kinds show only for the one opened. Things added here start unlocked.
-- ROOM-07.4 `Proposed` Doors, windows, features, sockets and lights can be removed from their details panel (undo brings them back). Removing a photo takes it off the room's list; the copy stays in the room's photos folder.
+- ROOM-07.3 On the room screen, with nothing selected, "Add to the room" offers three plain choices (a door or window, a fixed feature, a socket or light); the kinds show only for the one opened. Things added here start unlocked.
+- ROOM-07.4 Doors, windows, features, sockets and lights can be removed from their details panel (undo brings them back). Removing a photo takes it off the room's list; the copy stays in the room's photos folder.
 
 #### ROOM-08 Drag to place. `Building`
 Doors, windows, archways, fixed features, sockets and lights can be dragged into place instead of typed. Rough placement is often accurate enough; typing is there when it isn't. Works in the add-a-room steps and on the room screen.
@@ -400,7 +401,7 @@ Doors, windows, archways, fixed features, sockets and lights can be dragged into
 - ROOM-08.3 Ceiling items drag anywhere inside the room outline.
 - ROOM-08.4 Positions snap to 10 mm, and items can't be dragged past the ends of their wall.
 - ROOM-08.5 Typing a number moves the item in both views, and dragging changes the typed numbers. Each drag is one undo step.
-- ROOM-08.6 `Proposed` A newly added door, window, feature, socket or light starts at the next free spot on its wall (or 600 mm along on the ceiling), so it never lands on top of one already there.
+- ROOM-08.6 A newly added door, window, feature, socket or light starts at the next free spot on its wall (or 600 mm along on the ceiling), so it never lands on top of one already there.
 
 #### SOCK-01 Sockets and lights. `Building`
 Kind (power, light point, switch, TV, network, phone, other), how many points, and where: on a wall (distance from corner, height from floor) or on the ceiling (distance along wall A, and out from wall A).

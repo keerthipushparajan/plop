@@ -74,6 +74,26 @@ test('APP-08.3 with reduce-motion on, the wordmark simply fades', async () => {
   await app.close();
 });
 
+test('APP-08.4 the full stop sends out its striped splash while the opening is on screen', async () => {
+  const { app, page } = await launchPlop(freshAppData());
+  await expect(page.getByTestId('opening')).toBeVisible();
+  const splash = page.locator('.opening .wordmark__splash');
+  // Sample the ring as it plays: it must be drawn, growing, and visible at some point.
+  const seen = await splash.evaluate(async (el) => {
+    const samples: { display: string; opacity: number; animation: string }[] = [];
+    for (let i = 0; i < 40 && el.isConnected; i += 1) {
+      const c = getComputedStyle(el);
+      samples.push({ display: c.display, opacity: Number(c.opacity), animation: c.animationName });
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return samples;
+  });
+  expect(seen.length).toBeGreaterThan(10);
+  expect(seen.every((s) => s.display === 'block' && s.animation === 'plop-splash')).toBe(true);
+  expect(Math.max(...seen.map((s) => s.opacity))).toBeGreaterThan(0.3);
+  await app.close();
+});
+
 test('4.5 plop. makes no network requests', async () => {
   const { app, page } = await launchPlop(freshAppData());
   const result = await page.evaluate(() => fetch('https://example.com').then(() => 'reached', () => 'blocked'));

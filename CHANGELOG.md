@@ -4,6 +4,8 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+- Spec 1.16: Keerthi agreed "Create room now", new items starting at the next free spot, "Add to the room" on the room screen, and removing photos from the list (ROOM-00.4, ROOM-08.6, ROOM-07.3, ROOM-07.4). The opening's striped splash is now written into the spec (APP-08.4) with a test, and a "No surprise changes" rule joins the change process and CLAUDE.md. No change to the app itself.
+
 ### 0.5.0 (Phase 2 step 5: doors, windows, features, sockets, lights and photos)
 - **Add a room** now has all six steps: Name and type, Shape and size, **Doors and windows**, **Fixed features**, **Sockets and lights** and **Photos**. Only the name and size are needed; "Create room now" skips the rest.
 - **Doors, windows and archways**: which wall, distance from the corner, width, height, and height from the floor for windows. Doors have a hinge side and open into or out of the room, with the swing drawn on the plan. If one runs past the end of its wall, is taller than the ceiling or overlaps another, plop. says why.

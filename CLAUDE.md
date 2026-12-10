@@ -149,3 +149,4 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - Calm by default: no unsolicited information, unexplained icons or general reminders on screen. Details show when something is clicked; hints only when something is actually wrong.
 - Test versions go to Keerthi as a zipped portable `.exe` attached in chat (a bare `.exe` couldn't be downloaded).
 - Never say something works unless it was tested. If something is unfinished or risky, say so plainly.
+- **No surprise changes** (`docs/CHANGE_PROCESS.md`, "No surprise changes"). Every noticeable difference from the last approved build must be agreed and listed in the changelog and the chat message that shares the build. Before sharing a build, walk the agreed screens and compare with the last approved one. Anything Keerthi has approved that could silently break (animations, layouts, wording) gets a test that fails if it goes missing. When Keerthi reports a difference, find the exact cause first and report it plainly.
