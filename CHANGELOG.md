@@ -11,6 +11,8 @@ What changed in each version of PLOP, in plain words. Newest first.
 - Settings file format version 3 (older settings upgrade automatically).
 - **Ctrl+S** (Cmd+S on Mac) saves on demand and shows "Saved ✓".
 - If plop. crashes or the power goes, it reopens the project you had open.
+- A **Storage** section in Settings: how much space your photos, design files, backups and downloads take, and a **Clear cache** button.
+- A project made by a newer version of plop. shows "Made with a newer plop." and is left untouched.
 - **Backups** on each project: a copy of the design is kept every time it changes (last 10, plus one a day for a week, text only). Restore any of them; what you had is backed up first.
 
 ### 0.2.0 (Phase 1 step 2: projects)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newProjectFile, projectFileSchema, sortAndFilterProjects, type ProjectSummary } from './project';
 
-const card = (name: string, lastOpenedAt: string): ProjectSummary => ({ folder: `/p/${name}`, name, rooms: 0, lastOpenedAt, cardColour: 0, missing: false, unitSystem: 'metric', currency: 'INR' });
+const card = (name: string, lastOpenedAt: string): ProjectSummary => ({ folder: `/p/${name}`, name, rooms: 0, lastOpenedAt, cardColour: 0, missing: false, tooNew: false, unitSystem: 'metric', currency: 'INR' });
 
 describe('APP-01.2 Home lists projects newest opened first, with search', () => {
   const list = [card('Studio', '2026-12-01T10:00:00Z'), card('Our flat', '2026-12-10T09:00:00Z'), card("Amma's house", '2026-12-05T09:00:00Z')];

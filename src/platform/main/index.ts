@@ -5,6 +5,7 @@ import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject } from '../../core/bridge';
 import { ProjectStore } from './projectStore';
 import { SessionStore } from './sessionStore';
+import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
 
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
@@ -132,6 +133,18 @@ void app.whenReady().then(() => {
   ipcMain.handle('session:reopenProject', () => sessionStore.reopen);
   ipcMain.handle('session:setOpenProject', (_e, folder: unknown) => sessionStore.setOpenProject(folder === null ? null : text(folder)));
   ipcMain.handle('app:saveNow', () => store.idle());
+  // APP-09.2: PLOP's own cache lives in app data, never in projects.
+  const ownCache = join(app.getPath('userData'), 'plop-cache');
+  const cacheFolders = () => ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'].map((n) => join(app.getPath('userData'), n)).concat(ownCache);
+  ipcMain.handle('storage:report', async () => {
+    const folders = (await store.list()).filter((p) => !p.missing).map((p) => p.folder);
+    return storageReport(folders, cacheFolders());
+  });
+  ipcMain.handle('storage:clearCache', async () => {
+    await session.defaultSession.clearCache();
+    await session.defaultSession.clearCodeCaches({});
+    await fs.rm(ownCache, { recursive: true, force: true });
+  });
   ipcMain.handle('projects:list', () => store.list());
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));

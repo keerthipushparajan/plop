@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
-import { newProjectFile, PROJECT_FILE, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectFile, type ProjectSummary } from '../../core/project';
+import { newProjectFile, PROJECT_FILE, PROJECT_SCHEMA_VERSION, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectFile, type ProjectSummary } from '../../core/project';
 import type { UnitSystem } from '../../core/settings';
 import { writeFileAtomic } from './atomicWrite';
 import { listBackups, restoreBackup, takeBackup, type BackupInfo } from './backupStore';
@@ -136,17 +136,31 @@ export class ProjectStore {
       const folder = join(this.options.projectsRoot(), name);
       if (registry.projects.some((p) => samePath(p.folder, folder))) continue;
       const file = await this.readProject(folder);
-      if (!file) continue;
-      registry.projects.push({ folder, lastOpenedAt: file.createdAt });
+      if (!file && !(await this.isTooNew(folder))) continue;
+      registry.projects.push({ folder, lastOpenedAt: file?.createdAt ?? this.now().toISOString() });
       changed = true;
     }
     return changed;
   }
 
+  /** PROJ-05.3: a project file written by a newer plop. (its format version is higher). */
+  private async isTooNew(folder: string): Promise<boolean> {
+    try {
+      const raw = JSON.parse(await fs.readFile(join(folder, PROJECT_FILE), 'utf8')) as { schemaVersion?: unknown };
+      return typeof raw.schemaVersion === 'number' && raw.schemaVersion > PROJECT_SCHEMA_VERSION;
+    } catch {
+      return false;
+    }
+  }
+
   private async summarise(entry: RegistryEntry): Promise<ProjectSummary> {
     const file = await this.readProject(entry.folder);
-    if (!file) return { folder: entry.folder, name: basename(entry.folder), rooms: 0, lastOpenedAt: entry.lastOpenedAt, cardColour: 0, missing: true, unitSystem: 'metric', currency: 'USD' };
-    return { folder: entry.folder, name: file.name, rooms: file.rooms.length, lastOpenedAt: entry.lastOpenedAt, cardColour: file.cardColour, missing: false, unitSystem: file.unitSystem, currency: file.currency };
+    const base = { folder: entry.folder, lastOpenedAt: entry.lastOpenedAt };
+    if (!file) {
+      const tooNew = await this.isTooNew(entry.folder);
+      return { ...base, name: basename(entry.folder), rooms: 0, cardColour: 0, missing: !tooNew, tooNew, unitSystem: 'metric', currency: 'USD' };
+    }
+    return { ...base, name: file.name, rooms: file.rooms.length, cardColour: file.cardColour, missing: false, tooNew: false, unitSystem: file.unitSystem, currency: file.currency };
   }
 
   list(): Promise<ProjectSummary[]> {
@@ -186,6 +200,7 @@ export class ProjectStore {
       const registry = await this.readRegistry();
       const entry = registry.projects.find((p) => p.folder === folder);
       if (!entry) throw new Error('Unknown project');
+      if (await this.isTooNew(folder)) throw new Error('Made with a newer plop.');
       entry.lastOpenedAt = this.now().toISOString();
       await this.writeRegistry(registry);
       return this.summarise(entry);

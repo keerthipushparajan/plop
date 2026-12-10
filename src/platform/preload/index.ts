@@ -11,6 +11,10 @@ const bridge: PlopBridge = {
   pickProjectsFolder: () => call('settings:pickProjectsFolder'),
   projectsFolderShown: () => call('settings:projectsFolderShown'),
   saveNow: () => call('app:saveNow'),
+  storage: {
+    report: () => call('storage:report'),
+    clearCache: () => call('storage:clearCache'),
+  },
   session: {
     reopenProject: () => call('session:reopenProject'),
     setOpenProject: (folder) => call('session:setOpenProject', folder),

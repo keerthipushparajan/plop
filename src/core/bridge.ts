@@ -22,6 +22,11 @@ export interface PlopBridge {
   pickProjectsFolder(): Promise<string | null>;
   /** Where new projects go right now, for people to read. */
   projectsFolderShown(): Promise<string>;
+  storage: {
+    /** APP-09.4: bytes used, by group. */
+    report(): Promise<Record<'photos' | 'design' | 'backups' | 'deliverables' | 'cache', number>>;
+    clearCache(): Promise<void>;
+  };
   /** APP-03.1: resolves once everything is safely on disk. */
   saveNow(): Promise<void>;
   session: {

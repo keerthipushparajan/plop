@@ -32,6 +32,8 @@ export interface ProjectSummary {
   cardColour: number;
   /** APP-01.3: the folder has gone missing. */
   missing: boolean;
+  /** PROJ-05.3: saved by a newer plop. than this one; shown but never changed. */
+  tooNew: boolean;
   unitSystem: ProjectFile['unitSystem'];
   currency: string;
 }

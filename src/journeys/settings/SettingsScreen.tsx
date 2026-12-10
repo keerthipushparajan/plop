@@ -7,6 +7,7 @@ import { Choice, Switch } from '../../ui/components/Choice';
 import { LengthField } from '../../ui/components/LengthField';
 import { SquiggleDivider } from '../../ui/components/Squiggle';
 import { Wordmark } from '../../ui/components/Wordmark';
+import { StorageSection } from './StorageSection';
 import { settingsStrings as t } from './strings';
 import '../home/home.css';
 import './settings.css';
@@ -99,6 +100,8 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
             onChange={(renderQuality) => void update({ renderQuality })}
           />
         </section>
+
+        <StorageSection />
       </main>
     </div>
   );

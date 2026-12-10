@@ -223,3 +223,27 @@ describe('APP-04 backups', () => {
     await expect(store.restore(p.folder, '../../settings.json')).rejects.toThrow();
   });
 });
+
+describe('PROJ-05 projects from other versions', () => {
+  it('PROJ-05.2 a project saved by this version (format 1, kept as a fixture forever) opens', async () => {
+    const folder = join(root, 'Fixture flat');
+    await mkdir(join(folder, 'rooms'), { recursive: true });
+    await writeFile(join(folder, PROJECT_FILE), await readFile(join(__dirname, '../../../tests/fixtures/projects/v1/project.plop.json'), 'utf8'));
+    const list = await store.list();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ name: 'Fixture flat', missing: false, tooNew: false, currency: 'INR' });
+    expect((await store.open(folder)).name).toBe('Fixture flat');
+  });
+
+  it('PROJ-05.3 a project from a newer plop. is shown, refused politely, and never changed', async () => {
+    const folder = join(root, 'From the future');
+    await mkdir(folder, { recursive: true });
+    const text = JSON.stringify({ schemaVersion: 99, name: 'From the future', somethingNew: true });
+    await writeFile(join(folder, PROJECT_FILE), text);
+    const [card] = await store.list();
+    expect(card).toMatchObject({ tooNew: true, missing: false });
+    await expect(store.open(folder)).rejects.toThrow('newer');
+    await expect(store.rename(folder, 'x')).rejects.toThrow();
+    expect(await readFile(join(folder, PROJECT_FILE), 'utf8')).toBe(text);
+  });
+});

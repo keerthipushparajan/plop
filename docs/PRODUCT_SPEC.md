@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.12 (10 December 2026: saving and backups details, APP-04.3)
+**Spec version:** 1.13 (10 December 2026: Storage page and newer-version projects)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -288,7 +288,7 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 - APP-04.2 Project overview lists backups by date and can restore one (the current version is backed up first, so restoring is itself undoable).
 - APP-04.3 A backup is taken each time a project's design changes (saving the same thing again makes none). Restoring keeps the project's current name, because the name and the folder always match (`PROJ-02.1`).
 
-#### APP-09 No clutter: storage rules. `Planned`
+#### APP-09 No clutter: storage rules. `Building`
 What PLOP keeps on disk, and nothing more: **your original photos** (room photos and product photos, kept untouched as reference), **the design files**, **a few text backups**, and **deliverables you chose to download**.
 - APP-09.1 The same picture is never stored twice. PLOP recognises identical files by their content (a "fingerprint"), so adding the same photo again, or using one product in ten rooms, stores it once.
 - APP-09.2 Renders and previews made while you work are temporary. They live in PLOP's cache, which is capped (500 MB by default) and cleared oldest-first. Only the before/after pictures you download are kept, in `deliverables/`.
@@ -344,10 +344,10 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 #### PROJ-04 Show in folder. `Building`
 - PROJ-04.1 Opens the project folder in Explorer (Windows) or Finder (Mac).
 
-#### PROJ-05 Portable projects and versions. `Planned`
+#### PROJ-05 Portable projects and versions. `Building`
 - PROJ-05.1 **Pack project** makes one folder (or zip) holding the project and every library product it uses. Opening a packed project on another computer (Windows or Mac) adds its products to that computer's library and opens with all pictures intact.
 - PROJ-05.2 A project saved by an older PLOP opens in a newer PLOP, upgraded automatically, with the original backed up first.
-- PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed.
+- PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed. On Home its card says "Made with a newer plop." and offers Show in folder only.
 
 ### Phase 2: Room builder
 

@@ -22,6 +22,8 @@ export const homeStrings = {
   missing: "Can't find this project",
   missingDetail: 'Folder moved or deleted',
   find: 'Find it…',
+  tooNew: 'Made with a newer plop.',
+  tooNewDetail: 'Update plop. to open it. It has not been changed.',
   forget: 'Remove from list',
   newTitle: 'New project',
   renameTitle: 'Rename project',

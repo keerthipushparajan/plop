@@ -35,6 +35,23 @@ export function ProjectCard({ project, now, fresh, onAction }: ProjectCardProps)
 
   const act = (action: CardAction) => { setMenuOpen(false); onAction(action, project); };
 
+  if (project.tooNew) {
+    return (
+      <article className="project-card project-card--missing" data-testid="project-card" data-name={project.name}>
+        <div className="project-card__art project-card__art--missing">
+          <span className="project-card__missing-label">{t.tooNew}</span>
+        </div>
+        <div className="project-card__info">
+          <span className="project-card__name">{project.name}</span>
+          <span className="label-caps">{t.tooNewDetail}</span>
+        </div>
+        <div className="project-card__fix">
+          <Button onClick={() => act('show')}>{t.menuShow}</Button>
+        </div>
+      </article>
+    );
+  }
+
   if (project.missing) {
     return (
       <article className="project-card project-card--missing" data-testid="project-card" data-name={project.name}>

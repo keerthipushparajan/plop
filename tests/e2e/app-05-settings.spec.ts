@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { freshSandbox, launchPlop, skipToHome } from './launch';
 
@@ -68,5 +68,35 @@ test('APP-05.1 a project keeps its own unit and currency', async () => {
   expect(file).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
   await page.getByRole('button', { name: '← All projects' }).click();
   await expect(page.getByTestId('units-chip')).toHaveText('mm · ₹ INR');
+  await app.close();
+});
+
+test('APP-09.4 the Storage page shows what plop. keeps, and Clear cache works', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByLabel("What's this place called?").fill('Our flat');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const storage = page.getByTestId('storage');
+  await expect(storage).toContainText('Design files');
+  await expect(storage.locator('.storage__row', { hasText: 'Design files' }).locator('dd')).toHaveText(/bytes|KB/);
+  await expect(storage.locator('.storage__row', { hasText: 'Your photos' }).locator('dd')).toHaveText('0 bytes');
+  await page.getByRole('button', { name: 'Clear cache' }).click();
+  await expect(page.getByText('Cache cleared.')).toBeVisible();
+  await app.close();
+});
+
+test('PROJ-05.3 a project from a newer plop. is shown but not opened or changed', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const folder = join(box.projects, 'From the future');
+  mkdirSync(folder, { recursive: true });
+  const text = JSON.stringify({ schemaVersion: 99, name: 'From the future' });
+  writeFileSync(join(folder, 'project.plop.json'), text);
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await expect(page.locator('[data-name="From the future"]')).toContainText('Made with a newer plop.');
+  expect(readFileSync(join(folder, 'project.plop.json'), 'utf8')).toBe(text);
   await app.close();
 });
