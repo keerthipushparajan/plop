@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.10 (10 December 2026: Phase 1 step 2 clarifications for projects; APP-01.4 proposed)
+**Spec version:** 1.10 (10 December 2026: Phase 1 step 2 clarifications for projects; APP-01.4 agreed)
 **Status:** Phase 1 (foundation) is being built. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -265,7 +265,7 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 - APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
 - APP-01.2 Projects are listed newest-opened first; a search box filters by name.
 - APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
-- APP-01.4 `Proposed` A project folder copied into the PLOP Projects folder by hand (for example from a USB stick) shows up on Home by itself.
+- APP-01.4 A project folder copied into the PLOP Projects folder by hand (for example from a USB stick) shows up on Home by itself.
 
 #### APP-08 Opening animation: plop plops into existence. `Building`
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
