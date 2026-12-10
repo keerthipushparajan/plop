@@ -1,0 +1,641 @@
+# PLOP product spec
+
+**Spec version:** 1.7 (agreed with Keerthi on 10 December 2026)
+**Status:** Nothing is built yet. Every item below is `Planned`.
+
+This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
+
+---
+
+## How to read and edit this document
+
+- **Journeys** (section 6) describe what a person does, step by step, in everyday words.
+- **Features** (section 7) describe how each piece works: what you see, the rules, and the **acceptance checks** that prove it works.
+- Every feature has an ID such as `ROOM-03`. Every check has an ID such as `ROOM-03.2`. Tests in the code carry the same IDs, so you can always trace a promise in this document to the test that proves it.
+- Each feature has a **status**: `Planned` (agreed, not started), `Building` (in progress), `Done` (built, tested, in the app), `Proposed` (suggested, not yet agreed by Keerthi; Claude always raises these in chat, Keerthi never has to find them here), `Later` (parked).
+- **To change anything**, follow `docs/CHANGE_PROCESS.md`: tell Claude in words, edit this file, or drop a note in `docs/REQUESTS.md`. Claude updates this spec first and shows you before touching code.
+
+---
+
+## 1. What PLOP is
+
+**In Keerthi's words:** PLOP lets people recreate their actual spaces and then see how the products they have been eyeing for months look in their rooms and houses. It helps them experiment with lighting, colours and different products. The experience should feel **intuitive, visual, playful and precise**. Nobody needs any interior design software knowledge to use it.
+
+In practice: you describe your home room by room with real measurements, PLOP builds an exact 2D floor plan and 3D model of each room, and then you step into the **design phase**, the heart of PLOP, where using the app feels like being inside the real room. You bring in the products you love, place them precisely (even on top of each other), play with paint, materials and light, and at the end you download two things: **before-and-after pictures** taken from exactly the same angle as your own room photos, and an **Excel cost sheet** listing every product and the total.
+
+PLOP is a free desktop app for Windows (Mac later). It works fully offline. No account, no subscription, no AI.
+
+### What PLOP is not
+
+- Not an AI image generator. Every picture comes from an accurate, measured 3D model.
+- Not a cloud service. No account, and it never needs the internet.
+- Not a professional CAD tool. No technical drawing knowledge needed.
+
+### Product principles (used to settle any design argument)
+
+1. **Feels like the real room.** You look around, touch surfaces, move things, as if you were standing there.
+2. **Precise without effort.** A sofa that fits in PLOP fits in the room, and getting it exactly right takes seconds, not fiddling.
+3. **Playful and visual.** Trying an idea is quick and fun; undoing it is one click.
+4. **Obvious over clever.** If a first-time user needs a tutorial, the design is wrong.
+5. **Your files, your computer.** Every house and room lives in normal folders you can see, copy and back up.
+6. **Nothing is ever lost.** Autosave, undo, backups.
+
+## 2. Who uses it
+
+- **Primary:** someone redesigning their own home: a tape measure, a phone camera, a list of products they've been saving for months, and no design software experience.
+- **Secondary:** someone helping friends or family with their homes, who keeps several projects.
+
+## 3. Words we use (glossary)
+
+| Word | Meaning in PLOP |
+|---|---|
+| Project | One home or space, for example "Our flat in Chennai". Holds all its rooms. Has its own folder on disk. |
+| Room | One space inside a project (Kitchen, Bathroom, Bedroom 1...) built from real measurements. Has its own folder inside the project folder. |
+| Room type | Kitchen, bathroom, bedroom, living room, dining room, study, kids' room, balcony, hallway, other. Helps PLOP suggest sensible defaults (for example, typical fixtures to ask about). |
+| Wall | One straight wall section between two corners. |
+| Opening | A door, window or open archway in a wall. |
+| Fixed feature | Something in the room you can't move: built-in cupboard, beam, column, radiator, AC unit, fireplace, sockets, switches. |
+| Socket / outlet | A power, TV, network or other wall point. Recorded with its position so products needing power can be placed realistically. |
+| Item | A product placed in a room. |
+| Product | The record behind an item: photos, name, size, price, notes on how it looks and behaves. Kept in the product library. One product can be placed many times. |
+| Product library | Your collection of products and finishes, shared by all projects. Add a product once, use it anywhere. |
+| Area (zone) | A part of a wall, floor or ceiling with its own finish, such as tiles around a sink. |
+| Finish | What covers a surface: paint, wallpaper, tiles, wood floor, carpet. |
+| Design phase | The main workspace where you design a room once it has been created. |
+| Photo match | Lining up PLOP's 3D camera with one of your room photos, so the "after" picture is taken from exactly the same angle as the "before". |
+| Design option | A saved variation of a room ("Option A: green sofa", "Option B: grey sofa"). |
+| Render | A high-quality picture of a 3D view, saved as an image. |
+| Clearance | Free space needed around or in front of something (walkways, door swings, drawer pull-out). |
+
+## 4. Rules that apply everywhere
+
+### 4.1 Measurements
+- You choose **metric** (mm, cm, m) or **imperial** (feet and inches) when you first open PLOP. You can change it any time in Settings and nothing is lost.
+- Any measurement box accepts what people naturally type: `3.2m`, `320 cm`, `3200` (uses your default unit), `10' 6"`, `10ft 6in`.
+- PLOP shows measurements to the nearest millimetre (metric) or nearest 1/8 inch (imperial). Behind the scenes everything is stored in millimetres, so switching units never causes rounding drift.
+- Each project can switch units at any time; every measurement in that project is then shown in the new unit straight away (nothing is lost, because PLOP stores millimetres underneath).
+- **Every measurement can be edited at any point in the project**, including after the room is furnished. Items stay where they are relative to the nearest walls.
+
+### 4.2 Saving, and keeping your computer tidy
+- PLOP saves automatically a moment after every change, **and** Ctrl+S (Cmd+S on Mac) saves on demand and shows a small "Saved ✓", for peace of mind.
+- What gets saved each time is only the small design file (text, typically well under 1 MB). **Pictures are never re-saved by autosave.**
+- Undo and redo (Ctrl+Z / Ctrl+Y) for every change, at least 200 steps. The undo history lives in the computer's memory while PLOP is open, not on disk.
+- Backups keep only a few copies of the small design file, never images. See `APP-09` for how PLOP avoids clutter.
+- After a crash, PLOP reopens where you left off.
+
+### 4.3 Money
+- You choose your currency when you first open PLOP. Each project can use a different one.
+- Changing a project's currency midway converts every price in it. PLOP works offline, so it asks you for the exchange rate ("1 USD = ? INR") and shows the result before applying. Undo works as usual.
+- Prices are stored exactly, so totals never show rounding errors.
+
+### 4.4 Look and feel
+**Direction: a retro editorial studio for your own rooms.** It's based on Keerthi's moodboard, and the full style sheet (colours, type, motifs) lives in the PLOP design system and in `src/ui/tokens`.
+- **Easy to navigate:** one bold `tomato` button per screen for the main action, so the important button is always easy to spot. Everything else is quieter.
+- **Wordmark:** **plop.** in lowercase with a full stop, set in Shrikhand, a bold, round retro display font. The letters are tomato and the full stop is cobalt, on oat paper. Colours can be changed in one place.
+- **Colours:** warm paper (oat) background, warm brown-black text, and retro accents (tomato, sage, butter, violet). Cobalt is used for selection and live measurements. Burnt orange is for hints and cherry is for clashes, and both always come with an icon and words.
+- **The room stays true:** the 2D plan and 3D room sit on a neutral background, so paint and fabric colours aren't tinted by the app's own colours.
+- **Fonts:** Fraunces (chunky retro serif) for titles, Space Grotesk for the interface, JetBrains Mono for every measurement and price. All are free and bundled, with nothing downloaded.
+- **Motifs:** stripes (progress, budget meter), squiggles (active tab, dividers, empty states, never on measurement lines), crop-mark corners (+) on selections and cards, numbered steps (01 to 06), and colour-block cards.
+- **Playful moments, subtle and never in the way:** products "plop" into place with a tiny squash-and-settle, snaps give a small butter flash, empty states get a hand-drawn squiggle, a "Room built ✓" stamp appears, and renders show a sliding candy-stripe progress bar. Each is under about 300 ms, never blocks input, and switches off with the computer's reduce-motion setting.
+- **The room view stays clear.** Hints, warnings and messages appear in a side hints panel, never on top of the 3D model or 2D plan. Only outlines, selection marks and live measurements while you drag appear on the room itself.
+- Works with mouse, touch and pen (Surface Pro 9). A dark theme is `Later`.
+
+### 4.5 Works offline, free
+- PLOP never connects to the internet. No account, no sign-in, no tracking.
+
+## 5. The app at a glance (screens)
+
+| Screen | What it is for |
+|---|---|
+| **Welcome** (first launch only) | Choose measurement unit and currency. |
+| **Home** | A big "New project" button and your existing projects as visual cards (picture of a room, name, number of rooms, last opened). Rename, duplicate, delete, edit from each card. |
+| **Project** | One home: its rooms as visual cards, plus "Add a room". Rename, duplicate, delete, edit each room. The project's deliverables (before/after pictures, cost sheet) are collected here too. |
+| **Add a room** (step-by-step) | Collects everything needed to build the room: name and type, shape and dimensions, doors, windows, fixed features, sockets and outlets, and photos. |
+| **Design phase** | The heart of PLOP. The room in 3D (or 2D plan, one click to toggle), with products, materials, lighting and view controls. |
+| **Product library** | Your products and finishes, shared by all projects, as visual cards: add from photos; search; see where each is used. |
+| **Deliverables** | Before-and-after pictures and the Excel cost sheet, ready to download. |
+| **Settings** | Units, currency, where projects are stored, default clearances, performance options. |
+
+## 5a. What a project looks like on disk
+
+A project is a folder, and **each room is a folder inside it**. By default projects live in `Documents/PLOP Projects/` and the shared library in `Documents/PLOP Library/` (both changeable in Settings).
+
+```
+PLOP Library/
+  products/
+    Linen Sofa/                product.plop.json and its photos
+  finishes/                    Paints, wallpapers, tiles, favourite colours
+
+PLOP Projects/
+  Our Flat/
+    project.plop.json          Project details: name, currency, list of rooms, shared products
+    deliverables/              Final before/after pictures and the Excel cost sheet, only when you download them
+    backups/                   A few copies of the small design files (text only, no images)
+    rooms/
+      Kitchen/
+        room.plop.json         The room's shape, openings, fixtures, items, finishes, lights
+        photos/                Your photos of the real room (the "before" pictures)
+        textures/              Wallpaper, floor and material images used here (each stored once)
+```
+
+```
+PLOP's own cache (in the computer's app-data folder, not in your projects)
+                               Thumbnails and render previews. Capped in size, cleared automatically,
+                               always safe to delete; PLOP rebuilds anything it needs.
+      Bedroom 1/
+        ...
+```
+
+- Renaming, duplicating or deleting a project or a room renames, copies or deletes its folder (deleting goes to the Recycle Bin / Trash, never permanently).
+- Products stay in the shared library and are not copied into every project, so pictures aren't duplicated. To move a project to another computer, use **Pack project** (`PROJ-05`), which bundles the project with the products it uses into one tidy folder.
+
+---
+
+## 6. User journeys
+
+Each journey lists the steps, the features it uses, and what "it works" means from the user's point of view. Each journey has an end-to-end test.
+
+### J1. First launch
+1. Open PLOP. The **plop** wordmark plops into existence (`APP-08`), then a welcome screen asks for your **measurement unit** and **currency**.
+2. You land on Home: a big **New project** button and (for now) no project cards.
+
+Uses: `APP-01`, `APP-05`, `APP-08`.
+**Done when:** a new user reaches Home in under a minute without reading any help.
+
+### J2. Start a project
+1. Press **New project** and type a name ("Our flat"). PLOP creates the project folder and opens the Project screen.
+2. The Project screen shows **Add a room** and, later, every room as a visual card.
+3. From Home, every project card has rename, duplicate, delete and edit. From the Project screen, every room card has the same.
+
+Uses: `PROJ-01` to `PROJ-06`.
+**Done when:** a project with three rooms shows as one card on Home and three room cards inside, with matching folders on disk.
+
+### J3. Add a room
+A friendly, step-by-step form. Each step shows a live 2D and 3D preview of the room building up, and every step can be revisited later.
+1. **Name and type:** "Kitchen", type Kitchen.
+2. **Shape and size:** pick Rectangle, L-shape or Custom, then type the wall lengths and ceiling height.
+3. **Doors and windows:** for each one, which wall, distance from the corner, width, height, and (for windows) height from the floor. Doors also have the hinge side and swing direction.
+4. **Fixed features:** built-in cupboards, beams, columns, AC units, radiators, fireplaces, niches, with sizes and positions.
+5. **Sockets and outlets:** how many, what kind (power, TV, network, switch), and where (wall, distance from corner, height). They appear in the room so you can place lamps, TVs and appliances realistically.
+6. **Photos:** add photos of the real room. These become the "before" pictures. PLOP shows tips for taking good ones (stand in a corner, phone at chest height, landscape, normal 1x lens, all lights on).
+7. **Done:** PLOP builds the 2D floor plan and 3D model and opens the design phase.
+
+Uses: `ROOM-00` to `ROOM-07`, `OPEN-01` to `OPEN-04`, `FIX-01`, `SOCK-01`.
+**Done when:** a typical rectangular room with a door, two windows and four sockets can be entered in under 5 minutes, and every dimension shown equals what was typed.
+
+### J4. Design phase: look around the room
+The design phase should feel like interacting with the actual room.
+1. Spin the room around, zoom in and out, and pan.
+2. Jump to ready-made views: **3D**, **from above** (floor plan), **looking at one wall** (pick a wall to face it straight on), **ceiling** (looking up), and **your photo angles**.
+3. Toggle between the **2D floor plan** and the **3D model** with one click. The 2D plan shows room boundaries, doors and door swings, windows, clearances and measurements.
+4. Click any surface (wall, floor, ceiling) or object to select it.
+5. Go back and change any room measurement at any time.
+
+Uses: `VIEW-01` to `VIEW-03`, `ROOM-05`.
+**Done when:** a first-time user can find each view and select a wall within a minute, and the 3D view stays smooth on the Surface Pro 9.
+
+### J5. Add products to the library
+1. Press **Add product** (from Home, the library or while designing).
+2. Add photos of the product from different angles (PLOP asks for side or top views if they'd help), then the dimensions, price and notes about what it's like ("warm light, soft scattered glow").
+3. The product is saved in the shared library as a card with all its information, ready for any project.
+
+Uses: `PROD-01` to `PROD-04`.
+**Done when:** a product can be added from photos in under 2 minutes and appears to scale in any room.
+
+### J6. Place products precisely
+1. In the design phase, type in the search box to find a library product, then drag it into the room or click where it should go.
+2. While dragging, PLOP shows the item's live position (room centre = 0,0) and the distances to the nearest walls, and snaps to walls, corners and other items. Release to place.
+3. Click any distance to type an exact number. Switch on the optional grid to place by eye.
+4. **Rotate and move** each product independently, including tilting.
+5. **Stack** products (a lamp on a table) and **layer** decor (a vase in front of a painting).
+6. Copy, paste, duplicate, lock, hide, delete, undo.
+
+Uses: `PROD-04`, `PLACE-01` to `PLACE-10`, `APP-07`.
+**Done when:** finding a product and placing it to the exact millimetre takes a few seconds.
+
+### J7. Check the design is practical
+A **Measure** button lets you quickly check any distance (sofa to wall) or find how much free space there is next to something, so you can shop for a product that fits. PLOP also flags collisions and overlaps, blocked doors and windows, too-narrow walking space, items poking outside the room, and clashes with beams, columns, built-ins or sockets. Warnings explain and suggest fixes, but never stop you.
+
+Uses: `FIT-01` to `FIT-07`.
+
+### J8. Experiment with colour, materials and lighting
+1. Click a wall, floor or ceiling in 3D. Pick a paint colour (colour picker or HEX code) and finish (chalk, matte, eggshell, satin, gloss). Save favourites and compare colours side by side.
+2. Paint all walls in one click, or each wall differently.
+3. Lay tiles, wood, wallpaper or other materials on a whole surface or just an area you draw (tiles around the sink, wallpaper on half a wall). Rugs sit on top.
+4. Repaint any product, DIY style (a green wooden bed).
+5. Add lights, switch each lamp on or off with its own button, and drag the time-of-day slider from morning to night to see how the light plays in the room.
+6. PLOP works out paint litres, wallpaper rolls and tiles needed.
+
+Uses: `FIN-01` to `FIN-08`, `LIGHT-01` to `LIGHT-03`.
+
+### J9. Before and after pictures (deliverable)
+1. Open one of your room photos and **match** it: PLOP lines up its 3D camera to the photo's exact angle (see `PHOTO-01`).
+2. Press **Render** to make a realistic "after" picture from that same angle.
+3. Compare with a slider, and download the before-and-after picture (side by side and as separate images).
+
+Uses: `PHOTO-01`, `REND-01` to `REND-03`.
+**Done when:** the room's corners, doors and windows in the "after" render line up with the "before" photo to within a few pixels.
+
+### J10. Budget and cost sheet (deliverable)
+0. All the way through designing, a small running total shows in a corner of the screen: how much the room and the whole project cost so far and how much of your budget is used. You never need to wait for the Excel file to know where you stand.
+1. Every product placed in every room is listed one by one with its price and quantity, then added up, room by room and for the whole project.
+2. Download it as an Excel file.
+
+Uses: `COST-01` to `COST-05`, `OPT-01`.
+**Done when:** the Excel totals exactly equal PLOP's totals, and the file opens in Excel.
+
+### J11. Manage projects and rooms
+1. Rename, duplicate, delete (to the Recycle Bin / Trash), and edit any project or room.
+2. Restore from a backup.
+3. Copy a project folder to another computer, including a Mac, and open it there.
+
+Uses: `PROJ-01` to `PROJ-06`, `APP-04`.
+
+---
+
+## 7. Features
+
+Grouped by build phase. Phase 1 lays the foundation, every later phase adds to it.
+
+### Phase 1: Foundation
+
+#### APP-01 App shell and Home screen. `Planned`
+What you see: the PLOP window with the Home screen listing projects as cards (name, last opened, a thumbnail of the room).
+- APP-01.1 The app opens to Home in under 5 seconds on the Surface Pro 9.
+- APP-01.2 Projects are listed newest-opened first; a search box filters by name.
+- APP-01.3 A project folder that has gone missing shows as "Can't find this project" with options to locate it or remove it from the list.
+
+#### APP-08 Opening animation: plop plops into existence. `Planned`
+When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
+- APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
+- APP-08.2 A click or any key skips it straight away.
+- APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
+
+#### APP-02 Undo and redo. `Planned`
+- APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
+- APP-02.2 Undo history survives switching between 2D and 3D views.
+
+#### APP-03 Saving and crash recovery. `Planned`
+- APP-03.1 Changes are saved within 2 seconds after you stop editing; Ctrl+S / Cmd+S saves immediately and shows "Saved ✓".
+- APP-03.2 Saving never leaves a half-written file, even if the power is cut mid-save.
+- APP-03.3 After a crash, reopening PLOP restores the last saved state.
+- APP-03.4 Autosave writes only the design files (text). It never writes a picture.
+
+#### APP-04 Backups. `Planned`
+- APP-04.1 Each project keeps its last 10 saves of the design files, plus one per day for the last 7 days, all text only. A typical project's backups take a few MB at most.
+- APP-04.2 Project overview lists backups by date and can restore one (the current version is backed up first, so restoring is itself undoable).
+
+#### APP-09 No clutter: storage rules. `Planned`
+What PLOP keeps on disk, and nothing more: **your original photos** (room photos and product photos, kept untouched as reference), **the design files**, **a few text backups**, and **deliverables you chose to download**.
+- APP-09.1 The same picture is never stored twice. PLOP recognises identical files by their content (a "fingerprint"), so adding the same photo again, or using one product in ten rooms, stores it once.
+- APP-09.2 Renders and previews made while you work are temporary. They live in PLOP's cache, which is capped (500 MB by default) and cleared oldest-first. Only the before/after pictures you download are kept, in `deliverables/`.
+- APP-09.3 Downloading a deliverable again replaces the previous file with the same name rather than piling up copies (unless you choose "keep both").
+- APP-09.4 Settings has a **Storage** page: how much space PLOP uses (photos, design files, cache) and a one-click "Clear cache".
+- APP-09.5 Deleting a room, project or product also removes pictures that nothing else uses (via the Recycle Bin / Trash).
+
+#### APP-05 Settings. `Planned`
+Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality.
+- APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
+- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product.
+- APP-05.2 Settings persist across restarts.
+
+#### APP-06 Design system. `Planned`
+- APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
+- APP-06.2 All controls are usable by keyboard, with visible focus and AA contrast.
+
+#### APP-07 Everyday actions everywhere. `Planned`
+- APP-07.1 Copy, paste, cut, duplicate, delete, undo, redo and search work wherever they make sense: projects, rooms, products, items in the room, finishes and areas, with the usual shortcuts and a right-click menu.
+- APP-07.2 Delete always has undo (in the design) or goes to the Recycle Bin / Trash (for projects and rooms).
+
+#### PROJ-01 Create a project. `Planned`
+- PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
+- PROJ-01.2 Two projects can't end up with the same folder; PLOP adds " (2)" and so on.
+
+#### PROJ-02 Open, rename, duplicate, edit. `Planned`
+- PROJ-02.1 Renaming updates the project's name and folder name together.
+- PROJ-02.2 Duplicating copies everything except backups.
+- PROJ-02.3 Home shows projects as visual cards with a picture of one of its rooms, the name, the number of rooms and when it was last opened.
+
+#### PROJ-03 Delete. `Planned`
+- PROJ-03.1 Delete asks for confirmation and moves the folder to the Recycle Bin / Trash; it is never permanently deleted by PLOP.
+
+#### PROJ-06 Rooms inside a project. `Planned`
+- PROJ-06.1 A project holds any number of rooms; each room is its own folder inside the project's `rooms/` folder.
+- PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
+- PROJ-06.3 Products added in one room are available to every room in the same project.
+
+#### PROJ-04 Show in folder. `Planned`
+- PROJ-04.1 Opens the project folder in Explorer (Windows) or Finder (Mac).
+
+#### PROJ-05 Portable projects and versions. `Planned`
+- PROJ-05.1 **Pack project** makes one folder (or zip) holding the project and every library product it uses. Opening a packed project on another computer (Windows or Mac) adds its products to that computer's library and opens with all pictures intact.
+- PROJ-05.2 A project saved by an older PLOP opens in a newer PLOP, upgraded automatically, with the original backed up first.
+- PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed.
+
+### Phase 2: Room builder
+
+#### ROOM-00 Add-a-room steps. `Planned`
+Steps: name and type, shape and size, doors and windows, fixed features, sockets and outlets, photos. Live 2D and 3D preview throughout.
+- ROOM-00.1 Only the name, shape and size are required; every other step can be skipped and filled in later.
+- ROOM-00.2 Back and Next never lose what was typed.
+- ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
+
+#### ROOM-01 Rectangle room. `Planned`
+Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
+- ROOM-01.1 A 4200 × 3600 mm room with 2400 mm ceiling shows exactly those dimensions on the plan and in 3D.
+- ROOM-01.2 Values under 500 mm or over 50 m for a wall, or a ceiling under 1800 mm or over 10 m, ask "Are you sure?" (not blocked, as rooms can be unusual).
+
+#### ROOM-02 L-shaped room. `Planned`
+- ROOM-02.1 The six lengths are entered against a labelled diagram; PLOP checks the opposite sides add up and highlights any that don't.
+
+#### ROOM-03 Custom room by walls and angles. `Planned`
+Walk round the room clockwise: wall length, then the corner angle (90° default).
+- ROOM-03.1 Any number of walls from 3 to 40.
+- ROOM-03.2 A wall shorter than 100 mm is rejected with an explanation.
+- ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user.
+- ROOM-03.4 Walls cannot cross each other.
+
+#### ROOM-04 Draw a room on the grid. `Planned`
+- ROOM-04.1 Clicking corners on the grid draws walls; corners snap to the grid (100 mm by default) and to 90° / 45° angles. Holding Alt turns snapping off.
+- ROOM-04.2 After drawing, every wall length can be typed exactly, and the shape updates.
+
+#### ROOM-05 Edit a room. `Planned`
+- ROOM-05.1 Clicking a wall shows its length, height and thickness; typing a new length moves the corner and keeps the other walls' angles.
+- ROOM-05.2 Sloped ceilings: a wall can have a different height at each end (`Later` for complex roofs).
+- ROOM-05.3 Wall thickness (default 100 mm) affects only the outside view; inside dimensions never change.
+
+#### ROOM-06 Room photos. `Planned`
+- ROOM-06.1 Photos added to a room are copied into the room's `photos/` folder and shown in a strip; the originals are untouched.
+- ROOM-06.2 While adding photos, PLOP shows short tips for photos that work well for before-and-after (corner position, chest height, landscape, 1x lens).
+
+#### ROOM-07 Edit measurements any time. `Planned`
+- ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
+- ROOM-07.2 After a change, items keep their distance from their nearest wall; anything that now clashes or ends up outside the room is highlighted, never silently moved or deleted.
+
+#### SOCK-01 Sockets and outlets. `Planned`
+Kind (power, TV, network, phone, switch, other), how many points, which wall, distance from corner, height from floor.
+- SOCK-01.1 Sockets show on the walls in 3D and as symbols on the 2D plan.
+- SOCK-01.2 Products can be marked "needs power"; when such an item is more than a set distance (1.5 m default) from any power socket, PLOP shows a gentle hint in the hints panel.
+
+#### OPEN-01 Doors. `Planned`
+Width, height, hinge side, swing direction (in/out), distance from a corner.
+- OPEN-01.1 A door placed 300 mm from a corner sits exactly 300 mm from that corner's inside face.
+- OPEN-01.2 The swing arc shows on the plan.
+
+#### OPEN-02 Windows. `Planned`
+Width, height, height of the sill from the floor, distance from a corner.
+- OPEN-02.1 Window sits at the typed sill height in 3D.
+
+#### OPEN-03 Archways and openings. `Planned`
+- OPEN-03.1 An opening has no door leaf and shows as a gap in the wall.
+
+#### OPEN-04 Opening rules. `Planned`
+- OPEN-04.1 Openings can't overlap each other or extend past the wall's ends or above the ceiling; PLOP shows why when you try.
+- OPEN-04.2 Changing a wall's length keeps each opening at its distance from the chosen corner.
+
+#### FIX-01 Fixed features. `Planned`
+Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, sockets and switches.
+- FIX-01.1 Each has a size and position typed like an item; they count for clash checks but can't be dragged by accident (they're locked by default).
+
+#### VIEW-01 2D plan and 3D view. `Planned`
+- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other.
+- VIEW-01.2 2D shows room boundaries, doors and door swings, windows, sockets, clearances, wall lengths and item dimensions; labels never overlap unreadably.
+- VIEW-01.3 3D: orbit, pan, zoom with mouse, touch or pen; a "walk" mode at eye height (1600 mm default).
+- VIEW-01.4 The near walls fade out automatically in 3D so you can see inside the room.
+
+#### VIEW-02 Ready-made views. `Planned`
+- VIEW-02.1 One click to: 3D overview, from above, facing a chosen wall straight on, looking up at the ceiling, and each matched photo angle.
+- VIEW-02.2 Moving between views is a short smooth animation, so you never lose your bearings.
+
+#### VIEW-03 Select surfaces and objects. `Planned`
+- VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
+
+#### VIEW-04 Room contents list. `Planned`
+- VIEW-04.1 A side list shows everything in the room grouped as Walls, Floor, Ceiling, Doors and windows, Fixed features, Sockets, Products and Lights. Clicking an entry selects it and turns the view towards it.
+- VIEW-04.2 Each entry can be shown/hidden and locked.
+
+### Phase 3: Furniture and fit
+
+#### PROD-01 Add product. `Planned`
+One **Add product** button, available on Home, in the library and in the design phase. It asks, step by step:
+1. **Photos from different angles:** front, plus side, back and top when available. PLOP asks for more angles when they would help (for example, a sofa side view). Photos are the only way products come in, so this step is designed to be quick and pleasant.
+2. **Dimensions:** width, depth, height (required). For L-shapes and similar, a simple diagram to fill in.
+3. **Price**, category, and optionally where it's from (a shop name or web address, saved only as a reminder; PLOP never opens it).
+4. **Notes on how it looks and behaves:** free notes ("warm light, soft scattered glow, not harsh"). PLOP turns notes into settings that change how the product looks in the room: it spots everyday words (warm, cool, soft, diffused, harsh, bright, dim, glossy, matte, needs power...) and pre-selects the matching settings, which you can see and adjust. For lights: warmth, brightness, soft or focused. For furniture: needs power, front clearance (doors, drawers), can hold things on top.
+- PROD-01.1 A product needs a name, one picture or a chosen shape, and three dimensions; everything else is optional and can be added later.
+- PROD-01.2 Pictures are copied into the library; originals are untouched.
+- PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
+- PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
+
+#### PROD-02 Product in 2D and 3D, always to scale. `Planned`
+How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others.
+- PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
+- PROD-02.2 Background removal and shape choice are previewed live before saving.
+- PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
+
+#### PROD-03 Product library, shared across all projects. `Planned`
+The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
+- PROD-03.1 The library shows each product as a card with its picture, name, dimensions, price, notes, and which projects and rooms use it.
+- PROD-03.2 Search by name, category, colour, price or notes, and filter by category.
+- PROD-03.3 Every product in the library can be added to any project. Projects point to library products instead of copying them, so pictures are never duplicated; `PROJ-05.1` handles moving a project to another computer.
+- PROD-03.4 Editing a library product asks whether to update it in projects that already use it.
+- PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
+
+#### PROD-04 Quick add while designing. `Planned`
+- PROD-04.1 In the design phase, a search box (always visible, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
+- PROD-04.2 Recently used products appear first.
+
+#### PLACE-01 Place an item. `Planned`
+- PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).
+
+#### PLACE-02 Move by dragging, with smart snapping. `Planned`
+- PLACE-02.0 While dragging, until the mouse is released, PLOP shows the item's live position as coordinates of its centre, measured from the **centre of the room as 0,0**, along with the distances to the nearest walls.
+- PLACE-02.1 Items snap flush to walls, into corners, and to other items' edges and centres when close; guide lines show what it snapped to. Alt turns snapping off.
+- PLACE-02.2 While dragging, live measurements show the distance to the nearest walls (and to the nearest item) on each side.
+- PLACE-02.3 Arrow keys nudge 10 mm; Shift+arrow nudges 100 mm.
+
+#### PLACE-03 Rotate in any direction. `Planned`
+- PLACE-03.1 Each item rotates on its own. Spinning around (as seen from above) snaps every 15°; Shift for free rotation; the angle can be typed.
+- PLACE-03.2 Items can also be tilted forwards/backwards and sideways (for example a mirror leaning on a wall), from the side panel or with tilt handles.
+
+#### PLACE-04 Exact position. `Planned`
+- PLACE-04.1 Clicking any live measurement lets you type an exact distance, and the item moves exactly there.
+- PLACE-04.2 The side panel shows position, height off the floor and angles, all editable.
+
+#### PLACE-08 Optional floor grid. `Planned`
+- PLACE-08.1 A grid can be switched on over the floor (and over a wall when facing it), with a size you choose (5 cm, 10 cm, 25 cm, 50 cm, or imperial equivalents). Items then also snap to the grid.
+
+#### PLACE-09 Stack products. `Planned`
+- PLACE-09.1 Dragging an item over another item's top surface (table, sideboard, shelf, bed) drops it onto that surface.
+- PLACE-09.2 A stacked item moves, rotates, duplicates and deletes with what it sits on (with a choice to keep it when the item below is deleted).
+- PLACE-09.3 Stacked items do not count as clashes.
+
+#### PLACE-10 Layer decor. `Planned`
+- PLACE-10.1 Decor can sit in front of other decor or wall items (a vase in front of a painting, partly covering it) and shows correctly overlapped in 2D, 3D and renders.
+- PLACE-10.2 "Bring forward" and "Send back" (nudge towards or away from the wall) adjust layering precisely.
+
+#### PLACE-05 Height and wall items. `Planned`
+- PLACE-05.1 Items can be raised off the floor (shelves, wall lights, pictures) by typing a height.
+
+#### PLACE-06 Duplicate, align, lock, hide, delete. `Planned`
+- PLACE-06.1 Duplicate places a copy 100 mm offset; align lines selected items up by edge or centre; locked items can't be moved by dragging.
+
+#### PLACE-07 Multi-select and group. `Planned`
+- PLACE-07.1 Select several items (drag a box, or Ctrl/Cmd+click) and move or rotate them together.
+
+Fit warnings are **helpful, never restrictive**: PLOP explains the problem and suggests a fix, but never stops you placing anything. Each warning can be dismissed ("I know, that's fine") and stays dismissed for that item.
+
+#### FIT-01 Collisions and overlaps. `Planned`
+- FIT-01.1 Items overlapping each other, walls, or fixed features are outlined, with the reason shown in the hints panel (`FIT-06`). Rugs, stacked items (`PLACE-09`) and layered decor (`PLACE-10`) don't count.
+
+#### FIT-02 Walking space. `Planned`
+- FIT-02.1 Paths narrower than the minimum walkway (900 mm default, set in Settings) between items or between items and walls are shaded.
+
+#### FIT-03 Blocked doors, windows and pull-outs. `Planned`
+- FIT-03.1 Door swings, windows (anything taller than the sill standing in front of a window), and front clearance set on a product (wardrobe doors, drawers) are shaded when blocked.
+
+#### FIT-04 Outside the room. `Planned`
+- FIT-04.1 Any part of an item extending through a wall, below the floor or above the ceiling is highlighted.
+
+#### FIT-05 Architectural conflicts. `Planned`
+- FIT-05.1 Items clashing with beams, columns, built-ins, sloped ceilings, radiators or sockets (for example a tall wardrobe under a low beam, a sofa covering the only socket) are highlighted.
+
+#### FIT-06 Practicality panel. `Planned`
+- FIT-06.0 Hints and warnings **never cover the room view**. They live in their own hints panel at the side of the screen. In the room itself, PLOP only adds a thin outline or a small marker on the item concerned.
+- FIT-06.1 One panel lists every warning in the room in plain words with a "Show me" button and a suggested fix ("Move the bed 120 mm left to clear the door").
+- FIT-06.2 A simple summary ("This layout works" / "3 things to check") is always visible.
+
+#### FIT-07 Measure mode. `Planned`
+A **Measure** button (shortcut M) for quick checks, without changing anything.
+- FIT-07.1 Click two points to measure between them; points snap to walls, corners, floor, ceiling and product edges. Example: the gap between the sofa and the wall.
+- FIT-07.2 Select two items to see the shortest gap between them.
+- FIT-07.3 **Space finder:** click any empty spot (for example next to the sofa) and PLOP shows how much free width, depth and height there is before hitting a wall, item or opening. This helps you shop for a product that will actually fit.
+- FIT-07.4 Measurements can be pinned with a label ("space for side table: 450 × 400 mm") and stay visible until removed; they're saved with the room and can be hidden.
+
+### Phase 4: Finishes and lighting
+
+#### FIN-01 Paint colours. `Planned`
+- FIN-01.1 Pick a colour with a colour picker or by typing its HEX code. Colours can be given a name of your choice.
+- FIN-01.2 **Favourite colours** are saved across all projects.
+- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours).
+- FIN-01.4 **All walls in one click**, or a different paint on each wall.
+
+#### FIN-02 Paint finish. `Planned`
+- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss. The finish changes how the wall reflects light in 3D and renders.
+- FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste, rounded up to the tin sizes entered.
+
+#### FIN-03 Wallpaper. `Planned`
+- FIN-03.1 Wallpapers have a pattern image, texture and finish, roll width and length, and pattern repeat.
+- FIN-03.2 Apply to all walls, one full wall, or part of a wall (`FIN-05`).
+- FIN-03.3 Rolls needed are calculated drop by drop, accounting for pattern repeat and openings.
+
+#### FIN-04 Tiles, flooring and other materials. `Planned`
+Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, grout colour and width, and laying pattern (straight, brick, herringbone, diagonal).
+- FIN-04.1 Tiles show at their true size and pattern on floors and walls.
+- FIN-04.2 Area plus waste (10% default, 15% for diagonal or herringbone) and number of tiles or boxes are shown.
+
+#### FIN-05 Partial areas (zones). `Planned`
+- FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish: tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
+- FIN-05.2 Any number of areas per surface; areas can be moved, resized, duplicated and deleted.
+- FIN-05.3 Rugs and other products sit on top of any floor finish.
+
+#### FIN-06 Ceiling and trim. `Planned`
+- FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.
+
+#### FIN-07 Paint a product (DIY). `Planned`
+- FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.
+
+#### FIN-08 Finishes library. `Planned`
+- FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products.
+
+#### LIGHT-01 Light fittings. `Planned`
+Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens) and warmth (2700K to 6500K).
+- LIGHT-01.1 Lights show their glow in 3D.
+- LIGHT-01.2 Every light product (lamps, pendants, spots) has its own **on/off button**, right on the item when selected and in the room contents list, plus "all lights on/off".
+- LIGHT-01.3 How a light looks depends on the time of day: a warm lamp barely shows at bright midday and glows strongly at night, so you see how light really plays in the room.
+
+#### LIGHT-02 Day and night. `Planned`
+- LIGHT-02.1 A time-of-day slider (and quick buttons: morning, midday, evening, night) changes daylight through the windows; which way the room faces (compass direction) is set once per room.
+- LIGHT-02.2 At night only the room's own lights light the room, so you can see how it really feels after dark.
+
+#### LIGHT-03 Performance. `Planned`
+- LIGHT-03.1 With up to 12 lights on, the 3D view stays smooth on the Surface Pro 9 (lower-quality live shadows are used automatically if needed).
+
+### Phase 5: Costs and design options
+
+#### COST-01 Cost sheet. `Planned`
+- COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
+- COST-01.2 Missing prices are shown clearly as "No price yet", not as zero.
+
+#### COST-02 Budget, kept simple. `Planned`
+- COST-02.1 Set a budget for the project and see how much is used and what's left.
+- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "Delivery, installation and labour are not included. Include delivery in a product's price if it applies."
+
+#### COST-05 Running total. `Planned`
+- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
+- COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
+- COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.
+
+#### COST-03 Excel export. `Planned`
+- COST-03.1 Exports a formatted `.xlsx` into the project's `deliverables/` folder with a summary sheet (totals per room) and a detail sheet (every product listed one by one, then added up); totals in Excel match PLOP's exactly.
+
+#### COST-04 Compare options. `Planned`
+- COST-04.1 Costs of two design options shown side by side with the difference.
+
+#### PHOTO-02 Use room photos to make the 3D room more real (no AI, no internet). `Planned`
+Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo shows which wall, floor area and window, using plain geometry. That makes these possible:
+- PHOTO-02.1 **Real-room look:** the "Original" finish projects your photo onto the walls, floor and ceiling, so the 3D room shows your actual floor, wall colour and window views until you change them.
+- PHOTO-02.2 **Colour picker from photos:** pick a colour straight off your photo (for example, the current wall paint or the floor) to use as a finish.
+- PHOTO-02.3 **Measurement check:** with the photo see-through over the 3D view, any wall, door or window that doesn't line up shows clearly, so you can fix a mistyped measurement.
+
+#### OPT-01 Design options. `Planned`
+- OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
+- OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
+
+### Phase 6: Photo match and before-and-after
+
+#### PHOTO-01 Photo match (same angle for before and after). `Planned`
+How it works: the user marks 4 to 6 room points PLOP already knows on the photo (for example floor corners, ceiling corners, door edges). Because PLOP knows exactly where those points are in the room, it calculates the camera's position, angle and lens from them. This is straightforward geometry, not AI. The user can fine-tune by dragging with the photo shown see-through over the 3D view.
+- PHOTO-01.1 After matching, the room's edges in 3D line up with the photo within a few pixels for a photo taken with a normal (1x) phone lens.
+- PHOTO-01.2 Each matched photo becomes a saved view you can jump to.
+- PHOTO-01.3 If the points don't fit well (for example, the measurements or the points marked are off), PLOP says which point looks wrong.
+
+#### REND-01 Saved camera views. `Planned`
+- REND-01.1 Save, name, and return to 3D camera views.
+
+#### REND-02 High-quality render. `Planned`
+- REND-02.1 Renders a saved view with realistic light and soft shadows, progressively improving, with progress and a cancel button; saves a PNG to `renders/`.
+- REND-02.2 The app remains usable while rendering.
+
+#### REND-03 Before and after (deliverable). `Planned`
+- REND-03.1 For each matched photo, PLOP renders the "after" from exactly the same angle, at the same size and shape as the photo.
+- REND-03.2 A slider compares before and after on screen.
+- REND-03.3 Downloads: the before and after as separate images, and one combined side-by-side image, saved into the project's `deliverables/` folder.
+
+---
+
+## 7a. Build order
+
+Agreed with Keerthi. Each step ends with something usable.
+
+1. **Foundation:** app basics, opening animation, projects and rooms as folders, settings, saving, backups and storage rules.
+2. **Rooms:** add a room step by step, 2D plan and 3D views.
+3. **Products and placement:** product library from photos, placing, stacking, layering, fit checks.
+4. **Finishes and lighting:** paint, tiles, wallpaper, partial areas, lights, day and night.
+5. **Costs and options:** running total, budget, cost sheet, Excel, design options and comparison.
+6. **Before and after:** photo match, renders and before-and-after downloads.
+
+## 8. Not in scope for now (`Later`)
+
+- Measuring a room from photos.
+- Typing instructions like "put the sofa against the long wall" (natural-language placement).
+- A combined view of all rooms in a home together (rooms stay separate for now).
+- Dark theme.
+- AI-generated images or 3D models.
+- Reading product details from shop web links (decided against: products come in from photos).
+- Attaching ready-made 3D model files for products.
+- Shared/online projects.
+
+## 9. Open questions for Keerthi
+
+- None right now. New ideas go in `docs/REQUESTS.md`.
