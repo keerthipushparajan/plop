@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { freshSandbox, launchPlop, skipToHome } from './launch';
+
+// J3 step 2 with the other shapes: L-shaped (ROOM-02) and wall by wall (ROOM-03).
+
+const roomFile = (projects: string, room: string) => JSON.parse(readFileSync(join(projects, 'Flat', 'rooms', room, 'room.plop.json'), 'utf8'));
+
+async function toShapeStep(page: Page, name: string) {
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByLabel("What's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Add a room' }).click();
+  await page.getByLabel('Room name').fill(name);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+}
+
+async function type(page: Page, label: string, value: string) {
+  await page.getByRole('textbox', { name: label, exact: true }).fill(value);
+  await page.getByRole('textbox', { name: label, exact: true }).press('Tab');
+}
+
+test('ROOM-02.1 an L-shaped room: the sides must add up before it can be made', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Lounge');
+  await page.getByRole('button', { name: /L-shaped/ }).click();
+  await expect(page.getByTestId('length-F')).toBeVisible();
+  await type(page, 'Wall A', '3000');
+  // A + C no longer equals E, so E is flagged and nothing can be made yet.
+  await expect(page.getByText('Wall E should be A + C')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await type(page, 'Wall E', '4680');
+  await expect(page.getByText('Wall E should be A + C')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  expect(roomFile(box.projects, 'Lounge').shape).toEqual({ kind: 'l-shape', wallsMm: [3000, 1440, 1680, 2160, 4680, 3600] });
+  // On the room screen, E follows A + C (ROOM-05.1).
+  await page.getByTestId('wall-A').click();
+  await page.getByLabel('Length').fill('3500');
+  await page.getByLabel('Length').press('Enter');
+  await expect.poll(() => roomFile(box.projects, 'Lounge').shape.wallsMm, { timeout: 5000 }).toEqual([3500, 1440, 1680, 2160, 5180, 3600]);
+  await app.close();
+});
+
+test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing walls', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Bay room');
+  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  // It starts from the rectangle that was there: four walls, square corners (ROOM-00.2).
+  await expect(page.getByTestId('wall-row')).toHaveCount(4);
+  await expect(page.getByRole('textbox', { name: 'Wall B length' })).toHaveValue('3600 mm');
+  await expect(page.getByRole('textbox', { name: 'Corner A–B' })).toHaveValue('90°');
+
+  // ROOM-03.3 a small gap can be closed in one click.
+  await type(page, 'Wall D length', '3590');
+  await expect(page.getByText('short of the first corner')).toBeVisible();
+  await page.getByRole('button', { name: 'Close the gap' }).click();
+  await expect(page.getByRole('textbox', { name: 'Wall D length' })).toHaveValue('3600 mm');
+
+  // ROOM-03.3 a bigger gap must be fixed by hand; ROOM-03.1 walls can be added and removed.
+  await page.getByRole('button', { name: 'Add a wall' }).click();
+  await expect(page.getByTestId('wall-row')).toHaveCount(5);
+  await expect(page.getByText('away from the first corner')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Remove wall E' }).click();
+  await expect(page.getByText('away from the first corner')).toHaveCount(0);
+
+  // ROOM-03.2 walls under 100 mm are refused with a reason.
+  await type(page, 'Wall A length', '50');
+  await expect(page.getByText('Choose between')).toBeVisible();
+  await type(page, 'Wall A length', '4200');
+
+  // A five-sided room with a 135° corner cut across one corner.
+  await page.getByRole('button', { name: 'Add a wall' }).click();
+  await type(page, 'Wall A length', '3000');
+  await type(page, 'Corner A–B', '135');
+  await type(page, 'Wall B length', '1697.06');
+  await type(page, 'Corner B–C', '135');
+  await type(page, 'Wall C length', '2400');
+  await type(page, 'Wall D length', '4200');
+  await type(page, 'Wall E length', '3600');
+  await expect(page.getByText('first corner')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  const shape = roomFile(box.projects, 'Bay room').shape;
+  expect(shape.kind).toBe('walls');
+  expect(shape.walls).toHaveLength(5);
+  expect(shape.walls[1]).toEqual({ lengthMm: 1697.1, cornerDeg: 135 });
+  await app.close();
+});

@@ -1,0 +1,22 @@
+// Words for the room shapes (ROOM-01, ROOM-02, ROOM-03).
+export const shapeStrings = {
+  length: 'Length (walls A and C)',
+  width: 'Width (walls B and D)',
+  unusualWall: 'Are you sure? That is an unusual length for a wall. You can keep it.',
+  lLede: 'Walk round clockwise from the top-left corner. The preview labels each wall.',
+  wall: (letter: string) => `Wall ${letter}`,
+  lDoesntAddUp: "These walls don't add up yet.",
+  lShouldBe: (e: string, a: string, c: string, total: string) => `Wall ${e} should be ${a} + ${c} = ${total}. Change ${a}, ${c} or ${e} so they match.`,
+  wallsLede: 'Walk round the room clockwise from the top-left corner: type each wall, then the inside angle of the corner after it (90° for a square corner).',
+  wallLength: (letter: string) => `Wall ${letter} length`,
+  cornerAfter: (letter: string, next: string) => `Corner ${letter}–${next}`,
+  removeWall: (letter: string) => `Remove wall ${letter}`,
+  addWall: 'Add a wall',
+  gapSmall: (gap: string) => `The walls end ${gap} short of the first corner. plop. can stretch the last wall to close it.`,
+  closeGap: 'Close the gap',
+  gapBig: (gap: string) => `The walls end ${gap} away from the first corner, shown dotted on the plan. Check the lengths and angles.`,
+  crossing: (a: string, b: string) => `Walls ${a} and ${b} cross each other. Check the lengths and angles.`,
+  lNote: 'Wall E always equals A + C, and F equals B + D, so they change together.',
+  wallsNote: 'Changing one wall can leave a gap at the first corner; plop. will show it.',
+  corner: (next: string) => `Corner with wall ${next}`,
+};

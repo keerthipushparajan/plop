@@ -4,6 +4,15 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.6.0 (Phase 2 step 6: L-shaped and wall-by-wall rooms)
+- **L-shaped rooms**: pick L-shaped and type the six walls A to F against the labelled preview. If the sides don't add up (E must be A + C, F must be B + D), plop. says which wall should be what, and waits until they match.
+- **Wall by wall**: walk round the room typing each wall's length and the angle of the corner after it. Add or remove walls (3 to 40). If the walls end up to 20 mm short of the first corner, **Close the gap** fixes it in one click; bigger gaps show dotted on the plan for you to fix. Walls that cross are pointed out.
+- Switching shapes keeps what you typed for each one, and wall by wall starts from the shape you had.
+- On the room screen, changing wall A or C of an L changes E with it (B or D changes F). A wall-by-wall room's wall also shows its corner angle, which you can change.
+- Length labels on the plan no longer sit on top of each other at an inside corner: the crowded one moves inside the room.
+- Small layout fix: on Shape and size, the measurement boxes now fill their column, so six L-shape boxes fit without scrolling sideways.
+- Draw on the grid is still to come.
+
 - Spec 1.16: Keerthi agreed "Create room now", new items starting at the next free spot, "Add to the room" on the room screen, and removing photos from the list (ROOM-00.4, ROOM-08.6, ROOM-07.3, ROOM-07.4). The opening's striped splash is now written into the spec (APP-08.4) with a test, and a "No surprise changes" rule joins the change process and CLAUDE.md. No change to the app itself.
 
 ### 0.5.0 (Phase 2 step 5: doors, windows, features, sockets, lights and photos)

@@ -140,11 +140,14 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - Share documents as files Keerthi can open in the project, not GitHub links.
 - `docs/VISION_NOTES.md` keeps Keerthi's own words from brainstorming. Re-read it when a decision touches the vision.
 
+**"Wrap up" ends the day.** When Keerthi says **wrap up** (or "EOD"), Claude does the end-of-day routine in `docs/CHANGE_PROCESS.md` ("Wrap up") without needing more instructions.
+
 **Learnings become rules.** Whenever a session agrees a lasting way of working, a principle or a standing preference, Claude writes it down in the session's running notes. **Before the session ends**, Claude updates `CLAUDE.md`, `docs/CHANGE_PROCESS.md` or the spec to match, so later sessions keep it.
 
 
 - Lead with what Keerthi will see or needs to decide. Keep the technical detail in the code and the PR's "for the record" section.
 - Offer at most two or three clear options when a choice is needed, with a recommendation.
+- When a build covers only part of an approved mockup, say up front, in the chat message with the build, which parts of the mockup are not in it yet and when they come (Keerthi expected the whole add-a-room mockup in 0.4.0).
 - Before building a new phase or a big screen, show a clickable mockup (an artifact, copy in `design/mockups/`) and get Keerthi's OK. Keerthi's feedback on mockups goes into the spec before code.
 - Calm by default: no unsolicited information, unexplained icons or general reminders on screen. Details show when something is clicked; hints only when something is actually wrong.
 - Test versions go to Keerthi as a zipped portable `.exe` attached in chat (a bare `.exe` couldn't be downloaded).
