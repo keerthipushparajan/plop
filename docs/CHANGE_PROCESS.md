@@ -28,6 +28,14 @@ Claude turns the request into spec changes:
 
 For small, clear requests Claude goes straight on to Step 3 and you review both together. For bigger ones, Claude shows you the spec change first and waits for your OK.
 
+## Claude's own suggestions
+
+Claude often spots useful extras (a shortcut, a safety check, a better default). These are never slipped in quietly. Claude adds them to the spec as `Proposed` and **lists them in chat** in a sentence each, so you can say yes, no or "change it", without opening any document. Only a yes makes them `Planned`.
+
+## Learnings become rules
+
+When we agree a new way of working during a session ("always show me X", "never do Y"), Claude notes it and, **before the session ends**, writes it into `CLAUDE.md`, this document or the spec. That way the next session starts with everything we've learned.
+
 ## Step 3. Claude builds it, in this order
 
 1. **Spec** change (status becomes `Building`).

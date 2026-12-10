@@ -16,6 +16,7 @@ This file is read at the start of every Claude session that works on PLOP. Every
 | `docs/REQUESTS.md` | Keerthi's inbox of ideas and change requests, in any wording. | Keerthi freely; Claude moves items out when they are handled |
 | `docs/DECISIONS.md` | Short log of important technical and product decisions and why. | Claude (Keerthi can veto) |
 | `CHANGELOG.md` | What changed in each version, written for Keerthi. | Claude, in every PR that changes behaviour |
+| `docs/VISION_NOTES.md` | Keerthi's own brainstorm words, kept exactly. | Claude adds new brainstorms; never rewrites old ones |
 | `CLAUDE.md` | This file. Engineering rules. | Claude, with Keerthi's OK |
 
 **Start of every session:** read this file, then `docs/CHANGE_PROCESS.md`, then the parts of `docs/PRODUCT_SPEC.md` that the task touches, then the latest `CHANGELOG.md` entry and any open items in `docs/REQUESTS.md`.
@@ -34,6 +35,7 @@ This file is read at the start of every Claude session that works on PLOP. Every
 3. **Never lose the user's work.** Saving is atomic (write to a temporary file, then rename over the old one), automatic, and backed up. Opening an old project must always work (see section 7).
 4. **Geometry is exact.** All lengths are stored in **millimetres**. The room model is the only truth. The 2D plan, the 3D view, renders and cost quantities are all *computed from* the model and never edited directly.
 5. **Windows first, Mac ready.** Nothing may assume Windows. See section 6.
+6. **No clutter on the user's computer.** Keep only original photos, design files, a few text-only backups and the deliverables the user downloads. Never store the same picture twice (deduplicate by content fingerprint). Autosave and backups never write images. Temporary renders and thumbnails go in a capped, self-clearing cache outside the project. See spec `APP-09`.
 
 ## 5. How the code is organised (so features are easy to add, change or remove)
 
@@ -131,6 +133,15 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 5. A change is **done** only when: the spec says what it does, tests for its acceptance checks pass on CI, it works on a real build, the changelog is updated, and nothing else broke.
 
 ## 14. Talking to Keerthi
+
+**Keerthi does not re-read the docs often. Claude brings things to Keerthi, not the other way round.**
+- Any idea Claude adds that Keerthi didn't ask for goes into the spec as `Proposed` **and** is raised in chat as a short list for a yes/no. It doesn't become `Planned` until Keerthi agrees.
+- When a spec change is made, Claude summarises it in chat in a few lines. Keerthi should never have to open a document to find out what changed.
+- Share documents as files Keerthi can open in the project, not GitHub links.
+- `docs/VISION_NOTES.md` keeps Keerthi's own words from brainstorming. Re-read it when a decision touches the vision.
+
+**Learnings become rules.** Whenever a session agrees a lasting way of working, a principle or a standing preference, Claude writes it down in the session's running notes. **Before the session ends**, Claude updates `CLAUDE.md`, `docs/CHANGE_PROCESS.md` or the spec to match, so later sessions keep it.
+
 
 - Lead with what Keerthi will see or needs to decide. Keep the technical detail in the code and the PR's "for the record" section.
 - Offer at most two or three clear options when a choice is needed, with a recommendation.
