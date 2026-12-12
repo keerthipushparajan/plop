@@ -13,6 +13,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ## Closed
 
+### Windows check failed on PR 8 (closed 12 Dec 2026)
+- 12 Dec: one test caught a real but tiny timing gap. If plop. was closed at the very moment a room was being moved to the Recycle Bin, it might not wait for the move to finish. Fixed so closing always waits; a new test proves it.
+
 ### Rounder boop on main buttons (closed 12 Dec 2026)
 - 12 Dec: Keerthi said yes to APP-10.7 ("i like the rounder boop noise for the tomato buttons"). Spec 1.21.
 

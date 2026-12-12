@@ -46,6 +46,8 @@ export class RoomStore {
   private readonly newId: () => string;
   /** Rooms on their way to the Recycle Bin, by project folder + room folder, while Undo is offered. */
   private readonly pendingTrash = new Map<string, { project: string; folder: string; timer: NodeJS.Timeout }>();
+  /** Recycle Bin moves already under way, so closing plop. waits for them too. */
+  private readonly trashing = new Set<Promise<void>>();
 
   constructor(private readonly options: RoomStoreOptions) {
     this.now = options.now ?? (() => new Date());
@@ -209,16 +211,20 @@ export class RoomStore {
     clearTimeout(pending.timer);
     this.pendingTrash.delete(key);
     const { project, folder } = pending;
-    return this.options.serial(async () => {
+    const work = this.options.serial(async () => {
       const file = await this.readProject(project);
       await takeBackup(project, this.now());
       await this.writeProject(project, { ...file, rooms: file.rooms.filter((r) => r !== folder) });
       await (this.options.trash ?? (() => Promise.resolve()))(join(project, 'rooms', folder));
     });
+    // Remembered until done, so closing plop. mid-move still waits for it (flushTrash).
+    this.trashing.add(work);
+    void work.finally(() => this.trashing.delete(work)).catch(() => undefined);
+    return work;
   }
 
   /** Called when plop. closes, so a pending Recycle Bin move still happens. */
   async flushTrash(): Promise<void> {
-    await Promise.all([...this.pendingTrash.keys()].map((key) => this.trashNow(key)));
+    await Promise.all([...[...this.pendingTrash.keys()].map((key) => this.trashNow(key)), ...this.trashing]);
   }
 }

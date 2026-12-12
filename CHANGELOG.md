@@ -8,6 +8,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 - **The opening is a little slower**: about 2.5 seconds instead of about 1.5, so each sound is heard on its own instead of one blur of noise. The letters, full stop and splash look exactly the same, just spaced out.
 - **The opening sounds are a little tune**: the four letters climb a cheerful scale (do, mi, so, high do), the full stop lands with a deeper plop that bounces back up, and the splash sparkles up four high notes as the rings spread.
 - **Click the "plop." wordmark on Home** to play the opening again. Home refreshes behind it (the project list reloads and the search box clears).
+- Fixed a rare gap: closing plop. at the exact moment a room is moving to the Recycle Bin now always waits for the move to finish.
 - Your yes to the rounder "boop" on the main tomato buttons is recorded (spec 1.21). The boop itself is unchanged.
 
 ### 0.9.0 (playful sounds and the Show ceiling switch)
