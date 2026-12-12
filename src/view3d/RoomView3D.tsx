@@ -283,15 +283,17 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     <div className="view3d" ref={host} role="group" aria-label={label} data-testid="view3d" data-facing={wallLetter(facing)}>
       {failed && <p className="view3d__failed">{t.noGraphics}</p>}
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
-      <div className="view3d__turn">
-        <button type="button" aria-label={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        </button>
-        <span data-testid="facing">{t.facing(wallLetter(facing))}</span>
-        <button type="button" aria-label={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </button>
-      </div>
+      {!failed && (
+        <div className="view3d__turn">
+          <button type="button" aria-label={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <span data-testid="facing">{t.facing(wallLetter(facing))}</span>
+          <button type="button" aria-label={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -440,7 +440,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.
 - VIEW-01.4 The wall between you and the room is cut away in 3D so you can see inside.
 - VIEW-01.5 The add-a-room preview has the same switch and 3D view, so doors, windows, features and sockets can be checked and dragged in 3D while the room is being set up.
-- VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line and the 2D plan carries on working.
+- VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line (no turn arrows) and the 2D plan carries on working.
 - VIEW-01.7 `Proposed` When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
 - VIEW-01.8 `Proposed` Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 

@@ -89,7 +89,7 @@ test('VIEW-03.1 click a window in 3D to select it; ROOM-08.2 drag it in 3D to ch
   await expect(card.getByLabel('From the corner')).toHaveValue(`${saved.fromCornerMm} mm`);
 
   // APP-02.1: a 3D drag undoes in one step.
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => roomFile(box.projects, 'Flat', 'Living room').openings[0].fromCornerMm, { timeout: 5000 }).toBe(1350);
   await app.close();
 });

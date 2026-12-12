@@ -11,7 +11,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 - **Add a room**: the live preview gets the same switch and the 3D view, and also opens side by side. Because the preview is tall and narrow, the plan sits above the 3D there (proposed, see below). The plan is otherwise unchanged.
 - **Click in 3D** to select a wall, the floor, the ceiling or anything in the room; it is outlined in blue and its details open, exactly as when you click it in the plan or the list. Selecting something in the list or the plan turns the 3D view to face its wall.
 - **Drag in 3D**: drag a window, socket or feature on its wall to change its distance from the corner and its height (doors and archways only slide along). The numbers show in the corner of the 3D view while you drag, the typed fields follow, and each drag is one undo step. Ceiling lights slide across the ceiling.
-- If a computer's graphics can't draw 3D, the 3D pane says so and the plan keeps working.
+- If a computer's graphics can't draw 3D, the 3D pane says so (without turn arrows) and the plan keeps working.
 - Proposed (not agreed yet): the ceiling is cut away when you turn to look down from above; in tall, narrow spaces "side by side" stacks the plan above the 3D.
 - Spec 1.18. No change to the room file format.
 
