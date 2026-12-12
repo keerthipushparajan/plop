@@ -1,0 +1,7 @@
+/* PROJ-06.8: the room's specification, as a calm two-column list that scrolls if it is long. */
+.room-spec { margin: 0; max-height: min(60vh, 520px); overflow: auto; display: flex; flex-direction: column; }
+.room-spec__row { display: grid; grid-template-columns: 11em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--hairline); }
+.room-spec__row:last-child { border-bottom: 0; }
+.room-spec dt { padding-top: 3px; }
+.room-spec dd { margin: 0; overflow-wrap: anywhere; }
+.room-spec ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }

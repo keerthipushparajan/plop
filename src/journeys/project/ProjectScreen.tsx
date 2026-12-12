@@ -3,7 +3,8 @@ import { CURRENCIES, findCurrency } from '../../core/currencies';
 import type { ProjectSummary } from '../../core/project';
 import type { RoomSummary } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
-import { RoomCard } from './RoomCard';
+import { RoomCard, type RoomCardAction } from './RoomCard';
+import { RoomBinDialog, RoomDetailsDialog, RoomNameDialog } from './RoomDialogs';
 import { Button, PlusIcon } from '../../ui/components/Button';
 import { Choice } from '../../ui/components/Choice';
 import { Dialog } from '../../ui/components/Dialog';
@@ -32,6 +33,27 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onAddRoom
     return () => { alive = false; };
   }, [project.folder]);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [roomDialog, setRoomDialog] = useState<{ kind: 'details' | 'rename' | 'bin'; room: RoomSummary } | null>(null);
+
+  // PROJ-06.4 to 06.8: the room card's ⋯ menu. The room count in the heading follows the list.
+  const reload = async () => {
+    const list = await window.plop.rooms.list(project.folder);
+    setRooms(list);
+    if (list.length !== project.rooms) onChange({ ...project, rooms: list.length });
+  };
+  const attempt = async (work: () => Promise<void>) => {
+    try { await work(); } catch { setToast({ id: Date.now(), text: t.failed }); await reload().catch(() => undefined); }
+  };
+  const onRoomAction = (action: RoomCardAction, room: RoomSummary) => {
+    if (action === 'open') onOpenRoom(room);
+    else if (action === 'duplicate') {
+      void attempt(async () => {
+        const copy = await window.plop.rooms.duplicate(project.folder, room.folder);
+        await reload();
+        setToast({ id: Date.now(), text: t.roomDuplicated(copy.name) });
+      });
+    } else setRoomDialog({ kind: action, room });
+  };
   const [editing, setEditing] = useState(false);
   const [showBackups, setShowBackups] = useState(false);
   const dismiss = useCallback(() => setToast(null), []);
@@ -62,7 +84,7 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onAddRoom
         <SquiggleDivider />
         {rooms && rooms.length > 0 && (
           <div className="room-cards" data-testid="room-cards">
-            {rooms.map((room) => <RoomCard key={room.folder} room={room} unitSystem={project.unitSystem} onOpen={() => onOpenRoom(room)} />)}
+            {rooms.map((room) => <RoomCard key={room.folder} room={room} unitSystem={project.unitSystem} onAction={onRoomAction} />)}
           </div>
         )}
         {rooms && rooms.length === 0 && (
@@ -93,6 +115,48 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onAddRoom
           project={project}
           onClose={() => setShowBackups(false)}
           onRestored={(restored) => { setShowBackups(false); onChange(restored); setToast({ id: Date.now(), text: t.restored }); }}
+        />
+      )}
+      {roomDialog?.kind === 'details' && (
+        <RoomDetailsDialog
+          project={project.folder}
+          room={roomDialog.room}
+          unitSystem={project.unitSystem}
+          onClose={() => setRoomDialog(null)}
+          onEdit={() => { const room = roomDialog.room; setRoomDialog(null); onOpenRoom(room); }}
+        />
+      )}
+      {roomDialog?.kind === 'rename' && (
+        <RoomNameDialog
+          name={roomDialog.room.name}
+          onCancel={() => setRoomDialog(null)}
+          onSubmit={(name) => {
+            const room = roomDialog.room;
+            setRoomDialog(null);
+            void attempt(async () => {
+              await window.plop.rooms.rename(project.folder, room.folder, name);
+              await reload();
+              setToast({ id: Date.now(), text: t.roomRenamed });
+            });
+          }}
+        />
+      )}
+      {roomDialog?.kind === 'bin' && (
+        <RoomBinDialog
+          name={roomDialog.room.name}
+          onCancel={() => setRoomDialog(null)}
+          onConfirm={() => {
+            const room = roomDialog.room;
+            setRoomDialog(null);
+            void attempt(async () => {
+              await window.plop.rooms.moveToBin(project.folder, room.folder);
+              await reload();
+              setToast({
+                id: Date.now(), text: t.roomBinned(room.name), undoLabel: t.undo,
+                onUndo: () => void attempt(async () => { await window.plop.rooms.undoMoveToBin(project.folder, room.folder); await reload(); }),
+              });
+            });
+          }}
         />
       )}
       {toast && <Toast message={toast} onDismiss={dismiss} />}

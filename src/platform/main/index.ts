@@ -101,6 +101,7 @@ async function moveToRecycleBin(folder: string): Promise<void> {
 
 let projects: ProjectStore | undefined;
 let sessionState: SessionStore | undefined;
+let roomsForQuit: RoomStore | undefined;
 let quitting = false;
 
 void app.whenReady().then(() => {
@@ -121,7 +122,8 @@ void app.whenReady().then(() => {
   });
   void settings.load().then(remember);
   const store = projects;
-  const rooms = new RoomStore({ serial: (work) => store.serial(work), wallThicknessMm: () => wallThicknessMm });
+  const rooms = new RoomStore({ serial: (work) => store.serial(work), wallThicknessMm: () => wallThicknessMm, trash: moveToRecycleBin });
+  roomsForQuit = rooms;
   const sessionStore = new SessionStore(app.getPath('userData'));
   sessionState = sessionStore;
 
@@ -162,6 +164,10 @@ void app.whenReady().then(() => {
   ipcMain.handle('rooms:list', (_e, project: unknown) => rooms.list(text(project)));
   ipcMain.handle('rooms:create', (_e, project: unknown, room: NewRoom) => rooms.create(text(project), room));
   ipcMain.handle('rooms:load', (_e, project: unknown, room: unknown) => rooms.load(text(project), text(room)));
+  ipcMain.handle('rooms:rename', (_e, project: unknown, room: unknown, name: unknown) => rooms.rename(text(project), text(room), text(name)));
+  ipcMain.handle('rooms:duplicate', (_e, project: unknown, room: unknown) => rooms.duplicate(text(project), text(room)));
+  ipcMain.handle('rooms:moveToBin', (_e, project: unknown, room: unknown) => rooms.scheduleTrash(text(project), text(room)));
+  ipcMain.handle('rooms:undoMoveToBin', (_e, project: unknown, room: unknown) => rooms.cancelTrash(text(project), text(room)));
   ipcMain.handle('rooms:save', (_e, project: unknown, room: unknown, file: unknown) => rooms.save(text(project), text(room), file));
   ipcMain.handle('rooms:importPhotos', (_e, project: unknown, room: unknown, paths: unknown) => rooms.importPhotos(text(project), text(room), paths));
   ipcMain.handle('rooms:photoThumbs', (_e, project: unknown, room: unknown, files: unknown) => {
@@ -221,12 +227,12 @@ void app.whenReady().then(() => {
   });
 });
 
-// A project waiting out its Undo window still goes to the Recycle Bin when plop. closes.
+// A project or room waiting out its Undo window still goes to the Recycle Bin when plop. closes.
 app.on('before-quit', (event) => {
   if (quitting || !projects) return;
   event.preventDefault();
   quitting = true;
-  void projects.flushTrash().then(() => sessionState?.closedNormally()).finally(() => app.quit());
+  void Promise.all([projects.flushTrash(), roomsForQuit?.flushTrash()]).then(() => sessionState?.closedNormally()).finally(() => app.quit());
 });
 
 app.on('window-all-closed', () => {

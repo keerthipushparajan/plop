@@ -4,6 +4,16 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.8.0 (room card menu and room details)
+- Every **room card** on the Project screen now has a **⋯** button (bottom right, like project cards on Home). Its menu has:
+  - **Edit**: opens the room, where you can change anything about it.
+  - **Details**: the room's specification in one place: type, shape, every wall's length, ceiling height, floor area, distance round the walls, doors and windows with their sizes, fixed features, sockets and lights, photos, and when it was made. **Edit room** takes you in.
+  - **Rename**: the room's folder is renamed too.
+  - **Duplicate**: a full copy called "Living room (2)", placed next to the original.
+  - **Move to Recycle Bin**: asks first, then **Undo** brings it back. Otherwise the room's folder goes to the Recycle Bin a few seconds later. plop. never deletes it for good.
+- Clicking the card itself still opens the room, as before. The room's name on the card now leaves room for the ⋯ button, so a very long name wraps a little sooner.
+- Spec 1.19 (PROJ-06.4 to 06.8). Also records Keerthi's yes to the two 0.7.0 ideas, and that Pack project moves into the products phase. No change to the room file format.
+
 ### 0.7.0 (Phase 2 step 7: the 3D view)
 - **3D view**, drawn like the room builder mockup: you stand in the room at eye height facing a wall, floor below, ceiling above, and the wall behind you is cut away so you can see in. Flat colours with ink outlines. Doors, windows, archways, fixed features, sockets and ceiling lights all show.
 - **Turn to face a wall**: the ◀ ▶ arrows under the 3D view turn smoothly to the next wall, and the label says which one ("Facing wall B"). You can also turn, zoom and pan with the mouse, touch or pen; the room always stays upright.
@@ -12,7 +22,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 - **Click in 3D** to select a wall, the floor, the ceiling or anything in the room; it is outlined in blue and its details open, exactly as when you click it in the plan or the list. Selecting something in the list or the plan turns the 3D view to face its wall.
 - **Drag in 3D**: drag a window, socket or feature on its wall to change its distance from the corner and its height (doors and archways only slide along). The numbers show in the corner of the 3D view while you drag, the typed fields follow, and each drag is one undo step. Ceiling lights slide across the ceiling.
 - If a computer's graphics can't draw 3D, the 3D pane says so (without turn arrows) and the plan keeps working.
-- Proposed (not agreed yet): the ceiling is cut away when you turn to look down from above; in tall, narrow spaces "side by side" stacks the plan above the 3D.
+- The ceiling is cut away when you turn to look down from above, and in tall, narrow spaces "side by side" stacks the plan above the 3D (both agreed by Keerthi on 12 December).
 - Spec 1.18. No change to the room file format.
 
 ### 0.6.0 (Phase 2 step 6: L-shaped and wall-by-wall rooms)

@@ -61,6 +61,11 @@ export interface PlopBridge {
     create(project: string, room: NewRoom): Promise<RoomSummary>;
     load(project: string, room: string): Promise<RoomFile>;
     save(project: string, room: string, file: RoomFile): Promise<RoomFile>;
+    /** PROJ-06.5 to 06.7: rename, duplicate, and Recycle Bin with Undo. */
+    rename(project: string, room: string, name: string): Promise<RoomSummary>;
+    duplicate(project: string, room: string): Promise<RoomSummary>;
+    moveToBin(project: string, room: string): Promise<void>;
+    undoMoveToBin(project: string, room: string): Promise<boolean>;
     /** ROOM-06.1: copies chosen photos into the room's photos/ folder. */
     importPhotos(project: string, room: string, paths: string[]): Promise<{ file: string }[]>;
     /** Small previews of the room's own photos, by file. */
