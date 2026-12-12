@@ -19,7 +19,7 @@ This file is read at the start of every Claude session that works on PLOP. Every
 | `docs/VISION_NOTES.md` | Keerthi's own brainstorm words, kept exactly. | Claude adds new brainstorms; never rewrites old ones |
 | `CLAUDE.md` | This file. Engineering rules. | Claude, with Keerthi's OK |
 
-**Start of every session:** read this file, then `docs/CHANGE_PROCESS.md`, then the parts of `docs/PRODUCT_SPEC.md` that the task touches, then the latest `CHANGELOG.md` entry and any open items in `docs/REQUESTS.md`.
+**Start of every session:** read this file, then `docs/CHANGE_PROCESS.md`, then the parts of `docs/PRODUCT_SPEC.md` that the task touches, then the latest `CHANGELOG.md` entry and any open items in `docs/REQUESTS.md`. Also fetch the latest `main` and make sure the working branch contains it. Then tell Keerthi in the first message of the session that this was done (Keerthi asked on 12 December 2026; it was only partly done that morning).
 
 ## 3. Spec first, always
 
