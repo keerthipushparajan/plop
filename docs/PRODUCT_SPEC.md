@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.17 (11 December 2026: L-shaped and wall-by-wall rooms)
+**Spec version:** 1.18 (12 December 2026: the 3D view)
 **Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -435,19 +435,23 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
 
 #### VIEW-01 2D plan and 3D view. `Building`
-- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other.
+- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other. The room screen and the add-a-room preview open side by side, as in the room builder mockup.
 - VIEW-01.2 2D shows room boundaries, wall letters, doors and door swings, windows, sockets, lights and clearances. On the room screen a wall's length shows when that wall is selected; in the add-a-room preview every length shows. Labels never overlap unreadably.
 - VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.
 - VIEW-01.4 The wall between you and the room is cut away in 3D so you can see inside.
+- VIEW-01.5 The add-a-room preview has the same switch and 3D view, so doors, windows, features and sockets can be checked and dragged in 3D while the room is being set up.
+- VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line and the 2D plan carries on working.
+- VIEW-01.7 `Proposed` When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
+- VIEW-01.8 `Proposed` Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 
-#### VIEW-02 Turn to face a wall. `Planned`
+#### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
 - VIEW-02.1 Left and right arrows under the 3D view turn to face the next or previous wall. A label says which wall you face ("Facing wall B").
 - VIEW-02.2 Selecting an item turns the 3D view to face its wall.
 - VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
 - VIEW-02.4 Matched photo angles join as extra views in Phase 6.
 
-#### VIEW-03 Select surfaces and objects. `Planned`
+#### VIEW-03 Select surfaces and objects. `Building`
 - VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
 
 #### VIEW-04 Room contents list. `Building`

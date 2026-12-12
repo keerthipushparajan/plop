@@ -8,7 +8,9 @@ import { asWallByWall, shapeProblem, startShape } from '../../core/room/shapes';
 import { keepOnWalls } from '../../core/room/items';
 import { walls } from '../../core/room/geometry';
 import { ROOM_TYPES, type FixedFeature, type Opening, type RoomShape, type RoomSummary, type RoomType, type Socket } from '../../core/room/schema';
-import { PlanView, type PlanSelection } from '../../plan2d/PlanView';
+import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
+import type { Drag3DTarget } from '../../view3d/RoomView3D';
+import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
@@ -47,6 +49,8 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   const [items, setItems] = useState<{ openings: Opening[]; fixed: FixedFeature[]; sockets: Socket[] }>({ openings: [], fixed: [], sockets: [] });
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [selected, setSelected] = useState<ItemRef | null>(null);
+  const [dragging, setDragging] = useState<ItemRef | null>(null);
+  const views = useRoomViews();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const shape = shapes[kind]!;
@@ -71,7 +75,18 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
       return { openings: moved.openings, fixed: moved.fixed, sockets: moved.sockets };
     });
   };
-  const selectInPlan = (s: PlanSelection) => setSelected(s?.kind === 'item' ? s.ref : null);
+  const drag3D = (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => {
+    setItems((cur) => {
+      const moved = dragIn3D({ shape, ceilingMm, ...cur }, ref, target);
+      return { openings: moved.openings, fixed: moved.fixed, sockets: moved.sockets };
+    });
+    setDragging(phase === 'end' ? null : ref);
+  };
+  const selectInPlan = (s: PlanSelection) => {
+    setSelected(s?.kind === 'item' ? s.ref : null);
+    if (s?.kind === 'item') views.faceFor(room, s);
+  };
+  const selectItem = (ref: ItemRef | null) => { setSelected(ref); if (ref) views.faceFor(room, { kind: 'item', ref }); };
   const addPhotos = (picked: PickedPhoto[]) => setPhotos((cur) => [...cur, ...picked.filter((p) => !cur.some((c) => c.path === p.path))]);
 
   const create = async () => {
@@ -142,7 +157,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
             <LengthField label={t.ceiling} mm={ceilingMm} unitSystem={project.unitSystem} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} live onChange={setCeiling} warn={(v) => (unusualCeiling(v) ? t.unusualCeiling : null)} />
           </>
         ) : itemStep ? (
-          <ItemStep kind={itemStep} room={room} unitSystem={project.unitSystem} selected={selected} onSelect={setSelected}
+          <ItemStep kind={itemStep} room={room} unitSystem={project.unitSystem} selected={selected} onSelect={selectItem}
             onRoomChange={(r) => setItems({ openings: r.openings, fixed: r.fixed, sockets: r.sockets })} />
         ) : (
           <>
@@ -163,11 +178,10 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
       </form>
 
       <section className="add-room__preview" aria-label={t.preview}>
-        <span className="label-caps">{step >= 2 && step <= 4 ? t.previewDrag : t.preview}</span>
-        <div className="add-room__plan">
-          <PlanView shape={shape} unitSystem={project.unitSystem} lengths="all" label={t.previewLabel(name || t.title)} contents={room}
-            selection={selected ? { kind: 'item', ref: selected } : null} onSelect={selectInPlan} itemName={(ref) => itemName(room, ref)} onDragItem={drag} />
-        </div>
+        <RoomViews room={room} views={views} unitSystem={project.unitSystem} lengths="all" label={t.previewLabel(name || t.title)}
+          caption={step >= 2 && step <= 4 ? t.previewDrag : t.preview}
+          selection={selected ? { kind: 'item', ref: selected } : null} onSelect={selectInPlan} itemName={(ref) => itemName(room, ref)}
+          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null} />
       </section>
     </div>
   );

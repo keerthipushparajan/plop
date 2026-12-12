@@ -4,6 +4,17 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.7.0 (Phase 2 step 7: the 3D view)
+- **3D view**, drawn like the room builder mockup: you stand in the room at eye height facing a wall, floor below, ceiling above, and the wall behind you is cut away so you can see in. Flat colours with ink outlines. Doors, windows, archways, fixed features, sockets and ceiling lights all show.
+- **Turn to face a wall**: the ◀ ▶ arrows under the 3D view turn smoothly to the next wall, and the label says which one ("Facing wall B"). You can also turn, zoom and pan with the mouse, touch or pen; the room always stays upright.
+- **2D plan / 3D / Side by side** switch above the view. **The room screen now opens side by side** (it showed only the plan before), as in the mockup.
+- **Add a room**: the live preview gets the same switch and the 3D view, and also opens side by side. Because the preview is tall and narrow, the plan sits above the 3D there (proposed, see below). The plan is otherwise unchanged.
+- **Click in 3D** to select a wall, the floor, the ceiling or anything in the room; it is outlined in blue and its details open, exactly as when you click it in the plan or the list. Selecting something in the list or the plan turns the 3D view to face its wall.
+- **Drag in 3D**: drag a window, socket or feature on its wall to change its distance from the corner and its height (doors and archways only slide along). The numbers show in the corner of the 3D view while you drag, the typed fields follow, and each drag is one undo step. Ceiling lights slide across the ceiling.
+- If a computer's graphics can't draw 3D, the 3D pane says so and the plan keeps working.
+- Proposed (not agreed yet): the ceiling is cut away when you turn to look down from above; in tall, narrow spaces "side by side" stacks the plan above the 3D.
+- Spec 1.18. No change to the room file format.
+
 ### 0.6.0 (Phase 2 step 6: L-shaped and wall-by-wall rooms)
 - **L-shaped rooms**: pick L-shaped and type the six walls A to F against the labelled preview. If the sides don't add up (E must be A + C, F must be B + D), plop. says which wall should be what, and waits until they match.
 - **Wall by wall**: walk round the room typing each wall's length and the angle of the corner after it. Add or remove walls (3 to 40). If the walls end up to 20 mm short of the first corner, **Close the gap** fixes it in one click; bigger gaps show dotted on the plan for you to fix. Walls that cross are pointed out.

@@ -1,0 +1,10 @@
+export const viewStrings = {
+  switchLabel: 'View',
+  modes: { '2d': '2D plan', '3d': '3D', both: 'Side by side' } as const,
+  plan: '2D plan',
+  threeD: '3D',
+  label3d: (label: string) => `${label}, in 3D`,
+  readout: (from: string, height: string) => `From the corner ${from} · Height ${height}`,
+  readoutAlong: (from: string) => `From the corner ${from}`,
+  readoutCeiling: (along: string, out: string) => `Along wall A ${along} · Out from wall A ${out}`,
+};

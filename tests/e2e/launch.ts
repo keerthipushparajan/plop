@@ -30,7 +30,8 @@ export function freshSandbox(options: { welcomeDone?: boolean } = {}): Sandbox {
 export async function launchPlop(appDataOrSandbox: string | Sandbox, region = 'IN'): Promise<{ app: ElectronApplication; page: Page }> {
   const sandbox = typeof appDataOrSandbox === 'string' ? { appData: appDataOrSandbox, projects: join(appDataOrSandbox, 'PLOP Projects'), bin: join(appDataOrSandbox, 'bin') } : appDataOrSandbox;
   const app = await electron.launch({
-    args: [resolve(__dirname, '../../out/main/index.js')],
+    // Software graphics, so the 3D view draws on test machines without a graphics card.
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', resolve(__dirname, '../../out/main/index.js')],
     env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin, PLOP_TEST_PHOTOS: ('photos' in sandbox && sandbox.photos?.join(delimiter)) || '' },
   });
   const page = await app.firstWindow();

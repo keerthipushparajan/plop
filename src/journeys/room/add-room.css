@@ -26,7 +26,7 @@
 .add-room__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .add-room__foot { margin-top: auto; display: flex; align-items: center; gap: var(--space-3); padding-top: var(--space-3); }
 .add-room__spacer { flex: 1; }
-.add-room__preview { display: flex; flex-direction: column; min-height: 0; padding: var(--space-3) var(--space-4); background: var(--canvas); }
+.add-room__preview { display: flex; flex-direction: column; min-height: 0; background: var(--canvas); }
 .add-room__plan { flex: 1; min-height: 0; }
 .shape-walls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .shape-walls__row { display: grid; grid-template-columns: 28px 1fr 110px var(--target-min); gap: var(--space-2); align-items: end; }
