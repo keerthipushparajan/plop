@@ -7,7 +7,9 @@ import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS, withWallLengt
 import type { RoomFile } from '../../core/room/schema';
 import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
 import { formatLength, formatPlanLength } from '../../core/units';
-import { PlanView, type DragPhase, type PlanSelection } from '../../plan2d/PlanView';
+import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
+import type { Drag3DTarget } from '../../view3d/RoomView3D';
+import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
 import { LengthField } from '../../ui/components/LengthField';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
@@ -42,6 +44,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [dragged, setDragged] = useState<RoomFile | null>(null);
+  const [dragging, setDragging] = useState<ItemRef | null>(null);
+  const views = useRoomViews();
   const dragBlocked = useRef(false);
   const [showWalls, setShowWalls] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -116,13 +120,20 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
   const units = project.unitSystem;
   // While dragging, the plan and the typed numbers show where the item is going (ROOM-08.5).
   const shown = dragged ?? room;
-  const pick = (s: Selection) => setSelection((cur) => (cur && s && JSON.stringify(cur) === JSON.stringify(s) ? null : s));
-  const pickFromPlan = (s: PlanSelection) => (s?.kind === 'item' ? setSelection(s) : pick(s));
+  // Selecting something turns the 3D view to face it (VIEW-02.2); clicking it again lets go.
+  const pick = (s: Selection) => {
+    const again = !!selection && !!s && JSON.stringify(selection) === JSON.stringify(s);
+    setSelection(again ? null : s);
+    if (!again && s && s.kind !== 'photos') views.faceFor(room, s);
+  };
+  const pickFromView = (s: PlanSelection) => {
+    if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else pick(s);
+  };
   const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
   const nameOf = (ref: ItemRef) => itemName(room, ref);
 
   // ROOM-08: a drag is one undo step; FIX-01.2: a locked item says so and stays put.
-  const dragItem = (ref: ItemRef, p: Point, phase: DragPhase) => {
+  const dragWith = (ref: ItemRef, phase: DragPhase, move: (r: RoomFile) => RoomFile) => {
     if (phase === 'start') {
       dragBlocked.current = isLocked(room, ref);
       if (dragBlocked.current) setToast({ id: Date.now(), text: itemStrings.lockedDrag(nameOf(ref)) });
@@ -130,9 +141,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     if (dragBlocked.current) return;
     if (phase === 'end') {
       setDragged(null);
-      doCommand({ label: itemStrings.moved(nameOf(ref)), apply: (r) => dragItemTo(r, ref, p) });
-    } else setDragged(dragItemTo(room, ref, p));
+      setDragging(null);
+      doCommand({ label: itemStrings.moved(nameOf(ref)), apply: move });
+    } else { setDragged(move(room)); setDragging(ref); }
   };
+  const dragItem = (ref: ItemRef, p: Point, phase: DragPhase) => dragWith(ref, phase, (r) => dragItemTo(r, ref, p));
+  const dragItem3D = (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => dragWith(ref, phase, (r) => dragIn3D(r, ref, target));
   const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
   const removeItem = (ref: ItemRef) => (label: string) => {
     setSelection(null);
@@ -196,8 +210,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
         </nav>
 
         <section className="room-screen__view">
-          <PlanView shape={room.shape} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromPlan}
-            label={t.planLabel(room.name)} contents={shown} itemName={nameOf} onDragItem={dragItem} />
+          <RoomViews room={shown} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
+            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={dragging ? dragReadout(shown, dragging, units) : null} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">

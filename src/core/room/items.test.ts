@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { walls } from './geometry';
-import { ceilingPoint, freeSpot, dragItemTo, findItem, isLocked, nearestWall, newFixed, newOpening, newSocket, openingProblem, placeOnCeiling, placeOnWall, snap } from './items';
+import { ceilingPoint, dragOnWallTo, itemWall, freeSpot, dragItemTo, findItem, isLocked, nearestWall, newFixed, newOpening, newSocket, openingProblem, placeOnCeiling, placeOnWall, snap } from './items';
 import type { FixedFeature, Opening, RoomShape, Socket } from './schema';
 
 const rect: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 };
@@ -109,5 +109,32 @@ describe('new items never hide each other', () => {
   });
   it('freeSpot wraps round to the start of the wall when the far end is full', () => {
     expect(freeSpot(3000, 1000, 4000, [[2900, 4000]])).toBe(0);
+  });
+});
+
+describe('ROOM-08.2 dragging on a wall in 3D', () => {
+  const shape: RoomShape = { kind: 'rectangle', lengthMm: 4000, widthMm: 3000 };
+  const base = { shape, ceilingMm: 2400, openings: [] as Opening[], fixed: [] as FixedFeature[], sockets: [] as Socket[] };
+  it('a window moves along its wall and up and down; its middle follows the pointer', () => {
+    const room = { ...base, openings: [newOpening('w', 'window', shape)] };
+    const moved = dragOnWallTo(room, { kind: 'opening', id: 'w' }, 1000, 1700).openings[0]!;
+    expect(moved).toMatchObject({ wall: 0, fromCornerMm: 250, sillMm: 1100 });
+    // Never above the ceiling or below the floor.
+    expect(dragOnWallTo(room, { kind: 'opening', id: 'w' }, 1000, 9000).openings[0]!.sillMm).toBe(1200);
+    expect(dragOnWallTo(room, { kind: 'opening', id: 'w' }, 1000, -500).openings[0]!.sillMm).toBe(0);
+  });
+  it('doors stay on the floor', () => {
+    const room = { ...base, openings: [newOpening('d', 'door', shape)] };
+    expect(dragOnWallTo(room, { kind: 'opening', id: 'd' }, 1000, 1800).openings[0]).toMatchObject({ fromCornerMm: 550, sillMm: 0 });
+  });
+  it('a socket changes its height; a column keeps standing on the floor', () => {
+    const room = { ...base, sockets: [newSocket('s', 'power', { shape, type: 'living' })], fixed: [newFixed('c', 'column', shape)] };
+    expect(dragOnWallTo(room, { kind: 'socket', id: 's' }, 1234, 1103).sockets[0]!.place).toMatchObject({ fromCornerMm: 1230, fromFloorMm: 1100 });
+    expect(dragOnWallTo(room, { kind: 'fixed', id: 'c' }, 1000, 1800).fixed[0]).toMatchObject({ fromCornerMm: 800, fromFloorMm: 0 });
+  });
+  it('VIEW-02.2 knows which wall an item is on', () => {
+    const room = { ...base, sockets: [newSocket('l', 'light', { shape, type: 'living' })], openings: [newOpening('d', 'door', shape)] };
+    expect(itemWall(room, { kind: 'opening', id: 'd' })).toBe(2);
+    expect(itemWall(room, { kind: 'socket', id: 'l' })).toBeNull();
   });
 });

@@ -107,9 +107,9 @@ test('ROOM-05.1 and APP-02.1: change a wall length, then undo and redo it; the c
   await expect(page.getByTestId('length-C')).toHaveText('4.20 m');
   await expect.poll(() => roomFile(box.projects, 'Flat', 'Bedroom').shape.lengthMm, { timeout: 5000 }).toBe(4200);
 
-  await page.keyboard.press('Control+y');
+  await page.keyboard.press('ControlOrMeta+y');
   await expect(page.getByTestId('length-C')).toHaveText('5.00 m');
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await expect(page.getByTestId('length-C')).toHaveText('4.20 m');
   await app.close();
 });

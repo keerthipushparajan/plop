@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import type { Point } from '../../core/room/geometry';
+import { dragItemTo, dragOnWallTo, findItem, itemWall, type ItemRef } from '../../core/room/items';
+import type { RoomFile } from '../../core/room/schema';
+import type { UnitSystem } from '../../core/settings';
+import { formatLength } from '../../core/units';
+import { PlanView, type DragPhase, type PlanContents, type PlanSelection } from '../../plan2d/PlanView';
+import { RoomView3D, type Drag3DTarget } from '../../view3d/RoomView3D';
+import { viewStrings as t } from './viewStrings';
+import './views.css';
+
+export type ViewMode = '2d' | '3d' | 'both';
+type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
+
+/** The view switch and which wall the 3D view faces, kept by the screen that shows the views. */
+export function useRoomViews() {
+  // The room builder mockup opens side by side (VIEW-01.1).
+  const [view, setView] = useState<ViewMode>('both');
+  const [face, setFace] = useState({ index: 0, seq: 0 });
+  const faceWall = (index: number) => setFace((f) => ({ index, seq: f.seq + 1 }));
+  /** VIEW-02.2: selecting something turns the 3D view to face its wall. */
+  const faceFor = (room: ViewRoom, s: PlanSelection) => {
+    if (s?.kind === 'wall') faceWall(s.index);
+    if (s?.kind === 'item') { const w = itemWall(room, s.ref); if (w !== null) faceWall(w); }
+  };
+  return { view, setView, face, faceWall, faceFor };
+}
+
+/** ROOM-08.2 / 08.3: the room with an item dragged in 3D. */
+export function dragIn3D<R extends ViewRoom>(room: R, ref: ItemRef, target: Drag3DTarget): R {
+  return target.on === 'wall' ? dragOnWallTo(room, ref, target.alongMm, target.heightMm) : dragItemTo(room, ref, target.point as Point);
+}
+
+/** The numbers shown beside the 3D view while dragging (ROOM-08.2). */
+export function dragReadout(room: ViewRoom, ref: ItemRef, units: UnitSystem): string | null {
+  const item = findItem(room, ref);
+  if (!item) return null;
+  const f = (mm: number) => formatLength(mm, units);
+  if ('place' in item) {
+    return item.place.on === 'wall' ? t.readout(f(item.place.fromCornerMm), f(item.place.fromFloorMm)) : t.readoutCeiling(f(item.place.alongMm), f(item.place.outMm));
+  }
+  if ('sillMm' in item) return item.kind === 'window' ? t.readout(f(item.fromCornerMm), f(item.sillMm)) : t.readoutAlong(f(item.fromCornerMm));
+  return t.readout(f(item.fromCornerMm), f(item.fromFloorMm));
+}
+
+interface RoomViewsProps {
+  room: ViewRoom;
+  views: ReturnType<typeof useRoomViews>;
+  unitSystem: UnitSystem;
+  lengths: 'all' | 'selected' | 'none';
+  selection: PlanSelection;
+  onSelect: (s: PlanSelection) => void;
+  itemName: (ref: ItemRef) => string;
+  onDrag2D: (ref: ItemRef, p: Point, phase: DragPhase) => void;
+  onDrag3D: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
+  readout: string | null;
+  label: string;
+  /** Shown at the left of the switch bar, if any. */
+  caption?: string;
+}
+
+// VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
+// Both views show the same room and the same selection.
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption }: RoomViewsProps) {
+  const contents: PlanContents = room;
+  const { view, setView, face, faceWall } = views;
+  return (
+    <div className="room-views">
+      <div className="room-views__bar">
+        {caption && <span className="label-caps room-views__caption">{caption}</span>}
+        <div className="room-views__switch" role="group" aria-label={t.switchLabel}>
+          {(['2d', '3d', 'both'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t.modes[k]}</button>
+          ))}
+        </div>
+      </div>
+      <div className={`room-views__stage room-views__stage--${view}`}>
+        {view !== '3d' && (
+          <div className="room-views__pane">
+            <span className="label-caps room-views__label">{t.plan}</span>
+            <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D} />
+          </div>
+        )}
+        {view !== '2d' && (
+          <div className="room-views__pane">
+            <span className="label-caps room-views__label">{t.threeD}</span>
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

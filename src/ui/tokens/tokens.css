@@ -24,6 +24,16 @@
   --warning: #964A0A;      /* Burnt orange, always with an icon and words */
   --clash: #75070C;        /* Cherry, always with an icon and words */
   --scrim: rgba(58, 35, 10, 0.32);
+  /* The 3D room (VIEW-01.3), as in the room builder mockup Keerthi approved */
+  --room-floor: #DCC3A1;
+  --room-floor-selected: #C9D6EE;
+  --room-wall: #FAF5EE;    /* Walls facing you */
+  --room-wall-side: #EFE4D6;/* Walls seen at an angle, a touch darker so corners read */
+  --room-ceiling: #FDFAF5;
+  --room-window: #CFE0F7;
+  --room-door: #B98F63;
+  --room-archway: #E6DACB;
+  --room-fixed: #C9BCD3;
 
   /* Type */
   --font-wordmark: "Shrikhand", Georgia, serif;

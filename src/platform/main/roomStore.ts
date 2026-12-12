@@ -25,11 +25,17 @@ export interface RoomStoreOptions {
   /** Runs work one at a time, shared with the project store so files never race. */
   serial: <T>(work: () => Promise<T>) => Promise<T>;
   wallThicknessMm: () => number;
+  /** Moves a folder to the Recycle Bin / Trash. */
+  trash?: (folder: string) => Promise<void>;
+  /** How long Undo is offered before a binned room really goes (APP-07.3). */
+  undoWindowMs?: number;
   now?: () => Date;
   newId?: () => string;
 }
 
 /** A room folder name coming from the window must be a plain name, never a path. */
+const sameName = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+
 function safeRoomFolder(name: string): string {
   if (!name || cleanFolderName(name) !== name || name === '.' || name === '..') throw new Error('Not a room folder');
   return name;
@@ -38,6 +44,8 @@ function safeRoomFolder(name: string): string {
 export class RoomStore {
   private readonly now: () => Date;
   private readonly newId: () => string;
+  /** Rooms on their way to the Recycle Bin, by project folder + room folder, while Undo is offered. */
+  private readonly pendingTrash = new Map<string, { project: string; folder: string; timer: NodeJS.Timeout }>();
 
   constructor(private readonly options: RoomStoreOptions) {
     this.now = options.now ?? (() => new Date());
@@ -53,6 +61,14 @@ export class RoomStore {
     return roomFileSchema.parse(JSON.parse(await fs.readFile(path, 'utf8')));
   }
 
+  private async writeProject(project: string, file: ProjectFile): Promise<void> {
+    await writeFileAtomic(join(project, PROJECT_FILE), `${JSON.stringify(projectFileSchema.parse(file), null, 2)}\n`);
+  }
+
+  private async writeRoom(project: string, folder: string, room: RoomFile): Promise<void> {
+    await writeFileAtomic(join(project, 'rooms', safeRoomFolder(folder), ROOM_FILE), `${JSON.stringify(room, null, 2)}\n`);
+  }
+
   private summary(folder: string, room: RoomFile): RoomSummary {
     return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape) };
   }
@@ -63,6 +79,7 @@ export class RoomStore {
       const file = await this.readProject(project);
       const rooms: RoomSummary[] = [];
       for (const folder of file.rooms) {
+        if (this.pendingTrash.has(join(project, folder))) continue;
         const room = await this.readRoom(project, folder).catch(() => null);
         if (room) rooms.push(this.summary(folder, room));
       }
@@ -127,5 +144,81 @@ export class RoomStore {
       await writeFileAtomic(join(project, 'rooms', safeRoomFolder(folder), ROOM_FILE), `${JSON.stringify(room, null, 2)}\n`);
       return room;
     });
+  }
+
+  /** PROJ-06.5: the room's name and its folder change together. */
+  rename(project: string, folder: string, typedName: string): Promise<RoomSummary> {
+    return this.options.serial(async () => {
+      const room = await this.readRoom(project, folder);
+      const file = await this.readProject(project);
+      const roomsDir = join(project, 'rooms');
+      const others = (await fs.readdir(roomsDir)).filter((n) => !sameName(n, folder));
+      const target = uniqueFolderName(cleanFolderName(typedName, room.name), others);
+      if (target !== folder) {
+        // A change of upper/lower case only needs a stop in between on Windows and Mac.
+        const temp = `.${target}.renaming-${this.newId()}`;
+        await fs.rename(join(roomsDir, folder), join(roomsDir, temp));
+        await fs.rename(join(roomsDir, temp), join(roomsDir, target));
+      }
+      const renamed = roomFileSchema.parse({ ...room, name: typedName.trim() || room.name });
+      await takeBackup(project, this.now());
+      await this.writeRoom(project, target, renamed);
+      await this.writeProject(project, { ...file, rooms: file.rooms.map((r) => (r === folder ? target : r)) });
+      return this.summary(target, renamed);
+    });
+  }
+
+  /** PROJ-06.6: copies the whole room as "Name (2)", straight after the original. */
+  duplicate(project: string, folder: string): Promise<RoomSummary> {
+    return this.options.serial(async () => {
+      const room = await this.readRoom(project, folder);
+      const file = await this.readProject(project);
+      const roomsDir = join(project, 'rooms');
+      const base = cleanFolderName(room.name);
+      const target = uniqueFolderName(base, await fs.readdir(roomsDir));
+      await fs.cp(join(roomsDir, folder), join(roomsDir, target), { recursive: true, errorOnExist: true, force: false });
+      const copy = roomFileSchema.parse({ ...room, id: this.newId(), name: room.name + target.slice(base.length), createdAt: this.now().toISOString() });
+      await this.writeRoom(project, target, copy);
+      const at = file.rooms.indexOf(folder);
+      const list = [...file.rooms];
+      list.splice(at < 0 ? list.length : at + 1, 0, target);
+      await this.writeProject(project, { ...file, rooms: list });
+      return this.summary(target, copy);
+    });
+  }
+
+  /** PROJ-06.7: the card goes at once; the folder goes to the Recycle Bin when Undo is no longer offered. */
+  scheduleTrash(project: string, folder: string): void {
+    safeRoomFolder(folder);
+    this.cancelTrash(project, folder);
+    const key = join(project, folder);
+    const timer = setTimeout(() => void this.trashNow(key), this.options.undoWindowMs ?? 5000);
+    this.pendingTrash.set(key, { project, folder, timer });
+  }
+
+  cancelTrash(project: string, folder: string): boolean {
+    const key = join(project, folder);
+    const pending = this.pendingTrash.get(key);
+    if (pending) clearTimeout(pending.timer);
+    return this.pendingTrash.delete(key);
+  }
+
+  private trashNow(key: string): Promise<void> {
+    const pending = this.pendingTrash.get(key);
+    if (!pending) return Promise.resolve();
+    clearTimeout(pending.timer);
+    this.pendingTrash.delete(key);
+    const { project, folder } = pending;
+    return this.options.serial(async () => {
+      const file = await this.readProject(project);
+      await takeBackup(project, this.now());
+      await this.writeProject(project, { ...file, rooms: file.rooms.filter((r) => r !== folder) });
+      await (this.options.trash ?? (() => Promise.resolve()))(join(project, 'rooms', folder));
+    });
+  }
+
+  /** Called when plop. closes, so a pending Recycle Bin move still happens. */
+  async flushTrash(): Promise<void> {
+    await Promise.all([...this.pendingTrash.keys()].map((key) => this.trashNow(key)));
   }
 }

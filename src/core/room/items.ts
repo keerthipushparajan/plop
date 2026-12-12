@@ -199,3 +199,44 @@ export function dragItemTo<R extends ItemRoom>(room: R, ref: ItemRef, p: Point):
 export function isLocked(room: ItemRoom, ref: ItemRef): boolean {
   return findItem(room, ref)?.locked ?? false;
 }
+
+/**
+ * ROOM-08.2: an item dragged on its own wall in 3D, with the pointer at `alongMm` from the
+ * wall's start corner and `heightMm` from the floor. The item's middle follows the pointer.
+ * Windows change their sill height, sockets their height, wall-hung features their height
+ * from the floor; doors and archways stay on the floor; full-height features keep theirs.
+ */
+export function dragOnWallTo<R extends ItemRoom & Pick<RoomFile, 'ceilingMm'>>(room: R, ref: ItemRef, alongMm: number, heightMm: number): R {
+  const ws = walls(room.shape);
+  const ceiling = room.ceilingMm;
+  if (ref.kind === 'socket') {
+    return withItem(room, ref, (s: Socket) => {
+      if (s.place.on !== 'wall') return s;
+      const len = ws[s.place.wall]?.lengthMm ?? 0;
+      return { ...s, place: { ...s.place, fromCornerMm: placeOnWall(len, 0, alongMm), fromFloorMm: snap(clamp(heightMm, 0, ceiling)) } };
+    });
+  }
+  if (ref.kind === 'opening') {
+    return withItem(room, ref, (o: Opening) => {
+      const len = ws[o.wall]?.lengthMm ?? 0;
+      const fromCornerMm = placeOnWall(len, Math.min(o.widthMm, len), alongMm);
+      const sillMm = o.kind === 'window' ? snap(clamp(heightMm - o.heightMm / 2, 0, Math.max(0, ceiling - o.heightMm))) : o.sillMm;
+      return { ...o, fromCornerMm, sillMm };
+    });
+  }
+  return withItem(room, ref, (f: FixedFeature) => {
+    const len = ws[f.wall]?.lengthMm ?? 0;
+    const fromCornerMm = placeOnWall(len, Math.min(f.widthMm, len), alongMm);
+    const hangs = f.kind === 'radiator' || f.kind === 'cupboard' || f.kind === 'other';
+    const fromFloorMm = hangs ? snap(clamp(heightMm - f.heightMm / 2, 0, Math.max(0, ceiling - f.heightMm))) : f.fromFloorMm;
+    return { ...f, fromCornerMm, fromFloorMm };
+  });
+}
+
+/** The wall an item sits on, or null for ceiling items. VIEW-02.2 turns the 3D view to face it. */
+export function itemWall(room: ItemRoom, ref: ItemRef): number | null {
+  const item = findItem(room, ref);
+  if (!item) return null;
+  if ('place' in item) return item.place.on === 'wall' ? item.place.wall : null;
+  return item.wall;
+}

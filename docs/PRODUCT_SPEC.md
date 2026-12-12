@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.17 (11 December 2026: L-shaped and wall-by-wall rooms)
-**Status:** Phase 1 (foundation) is built and in testing. Phase 2 (room builder) is starting. Features show `Building` once work has started.
+**Spec version:** 1.19 (12 December 2026: room card menu and room details)
+**Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -340,14 +340,19 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 
 #### PROJ-06 Rooms inside a project. `Building`
 - PROJ-06.1 A project holds any number of rooms; each room is its own folder inside the project's `rooms/` folder.
-- PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash) and edited, from their card on the Project screen.
+- PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash), edited and their details seen, from their card on the Project screen (PROJ-06.4 to 06.8).
 - PROJ-06.3 Products added in one room are available to every room in the same project.
+- PROJ-06.4 Each room card has a ⋯ menu (Keerthi, 12 December 2026): **Edit**, **Details**, **Rename**, **Duplicate** and **Move to Recycle Bin**. Edit opens the room screen, where everything about the room can be changed. Clicking the card itself still opens the room.
+- PROJ-06.5 Rename changes the room's name and its folder together. Two rooms in a project can't share a folder; plop. adds " (2)".
+- PROJ-06.6 Duplicate copies the whole room (shape, doors and windows, fixed features, sockets and lights, photos) as "Living room (2)", placed straight after the original. "Without furniture" joins this when products arrive.
+- PROJ-06.7 Move to Recycle Bin asks first. The card goes at once and Undo puts it back; otherwise the room's folder goes to the Recycle Bin / Trash when the Undo message closes (as APP-07.3). plop. never deletes it for good.
+- PROJ-06.8 **Details** shows the room's specification without changing anything: name, type, shape, every wall's length (A, B, C...), ceiling height, floor area, distance round the walls, doors, windows and archways (wall, width, height, and sill height for windows), fixed features, sockets and lights (kind, how many, where), number of photos, and when it was made. An **Edit room** button opens the room.
 
 #### PROJ-04 Show in folder. `Building`
 - PROJ-04.1 Opens the project folder in Explorer (Windows) or Finder (Mac).
 
 #### PROJ-05 Portable projects and versions. `Building`
-- PROJ-05.1 **Pack project** makes one folder (or zip) holding the project and every library product it uses. Opening a packed project on another computer (Windows or Mac) adds its products to that computer's library and opens with all pictures intact.
+- PROJ-05.1 (built in Phase 3 with products, agreed by Keerthi 12 December 2026, because it bundles library products) **Pack project** makes one folder (or zip) holding the project and every library product it uses. Opening a packed project on another computer (Windows or Mac) adds its products to that computer's library and opens with all pictures intact.
 - PROJ-05.2 A project saved by an older PLOP opens in a newer PLOP, upgraded automatically, with the original backed up first.
 - PROJ-05.3 A project saved by a newer PLOP than the one installed shows a clear message asking to update PLOP, and is not changed. On Home its card says "Made with a newer plop." and offers Show in folder only.
 
@@ -435,19 +440,23 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
 
 #### VIEW-01 2D plan and 3D view. `Building`
-- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other.
+- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other. The room screen and the add-a-room preview open side by side, as in the room builder mockup.
 - VIEW-01.2 2D shows room boundaries, wall letters, doors and door swings, windows, sockets, lights and clearances. On the room screen a wall's length shows when that wall is selected; in the add-a-room preview every length shows. Labels never overlap unreadably.
 - VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.
 - VIEW-01.4 The wall between you and the room is cut away in 3D so you can see inside.
+- VIEW-01.5 The add-a-room preview has the same switch and 3D view, so doors, windows, features and sockets can be checked and dragged in 3D while the room is being set up.
+- VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line (no turn arrows) and the 2D plan carries on working.
+- VIEW-01.7 (agreed by Keerthi 12 December 2026) When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
+- VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 
-#### VIEW-02 Turn to face a wall. `Planned`
+#### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
 - VIEW-02.1 Left and right arrows under the 3D view turn to face the next or previous wall. A label says which wall you face ("Facing wall B").
 - VIEW-02.2 Selecting an item turns the 3D view to face its wall.
 - VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
 - VIEW-02.4 Matched photo angles join as extra views in Phase 6.
 
-#### VIEW-03 Select surfaces and objects. `Planned`
+#### VIEW-03 Select surfaces and objects. `Building`
 - VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
 
 #### VIEW-04 Room contents list. `Building`

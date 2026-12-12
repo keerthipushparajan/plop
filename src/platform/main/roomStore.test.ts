@@ -107,3 +107,70 @@ describe('ROOM-00 everything from the add-a-room steps is saved', () => {
     expect(() => rooms.photoPath(project, made.folder, 'photos/../../x.jpg')).toThrow();
   });
 });
+
+describe('PROJ-06.5 to 06.7 rename, duplicate and Recycle Bin', () => {
+  const projectRooms = async () => JSON.parse(await readFile(join(project, PROJECT_FILE), 'utf8')).rooms;
+
+  it('PROJ-06.5 rename changes the name and the folder together, and same names get (2)', async () => {
+    await rooms.create(project, living);
+    await rooms.create(project, { ...living, name: 'Bedroom' });
+    const renamed = await rooms.rename(project, 'Living room', 'Lounge');
+    expect(renamed).toMatchObject({ folder: 'Lounge', name: 'Lounge' });
+    expect(await projectRooms()).toEqual(['Lounge', 'Bedroom']);
+    expect(existsSync(join(project, 'rooms', 'Living room'))).toBe(false);
+    expect(JSON.parse(await readFile(join(project, 'rooms', 'Lounge', ROOM_FILE), 'utf8')).name).toBe('Lounge');
+    expect((await rooms.rename(project, 'Lounge', 'bedroom')).folder).toBe('bedroom (2)');
+  });
+
+  it('PROJ-06.5 a change of upper/lower case only renames the folder too', async () => {
+    await rooms.create(project, living);
+    expect((await rooms.rename(project, 'Living room', 'Living Room')).folder).toBe('Living Room');
+    expect(await readdir(join(project, 'rooms'))).toEqual(['Living Room']);
+  });
+
+  it('PROJ-06.6 duplicate copies everything as "Name (2)", straight after the original, with a new id', async () => {
+    await rooms.create(project, living);
+    await rooms.create(project, { ...living, name: 'Bedroom' });
+    const copy = await rooms.duplicate(project, 'Living room');
+    expect(copy).toMatchObject({ folder: 'Living room (2)', name: 'Living room (2)', areaMm2: 4200 * 3600 });
+    expect(await projectRooms()).toEqual(['Living room', 'Living room (2)', 'Bedroom']);
+    const a = JSON.parse(await readFile(join(project, 'rooms', 'Living room', ROOM_FILE), 'utf8'));
+    const b = JSON.parse(await readFile(join(project, 'rooms', 'Living room (2)', ROOM_FILE), 'utf8'));
+    expect(b.id).not.toBe(a.id);
+    expect(b.shape).toEqual(a.shape);
+    expect(existsSync(join(project, 'rooms', 'Living room (2)', 'photos'))).toBe(true);
+  });
+
+  it('PROJ-06.7 a binned room leaves the list at once, Undo brings it back, otherwise it goes to the bin', async () => {
+    const binned: string[] = [];
+    rooms = new RoomStore({ serial: (work) => projects.serial(work), wallThicknessMm: () => 120, trash: async (f) => { binned.push(f); }, undoWindowMs: 20 });
+    await rooms.create(project, living);
+    await rooms.create(project, { ...living, name: 'Bedroom' });
+
+    rooms.scheduleTrash(project, 'Bedroom');
+    expect((await rooms.list(project)).map((r) => r.name)).toEqual(['Living room']);
+    expect(rooms.cancelTrash(project, 'Bedroom')).toBe(true);
+    expect((await rooms.list(project)).map((r) => r.name)).toEqual(['Living room', 'Bedroom']);
+
+    rooms.scheduleTrash(project, 'Bedroom');
+    await new Promise((r) => setTimeout(r, 60));
+    await rooms.flushTrash();
+    expect(binned).toEqual([join(project, 'rooms', 'Bedroom')]);
+    expect(await projectRooms()).toEqual(['Living room']);
+  });
+
+  it('PROJ-06.7 closing plop. during the Undo window still bins the room', async () => {
+    const binned: string[] = [];
+    rooms = new RoomStore({ serial: (work) => projects.serial(work), wallThicknessMm: () => 120, trash: async (f) => { binned.push(f); }, undoWindowMs: 60_000 });
+    await rooms.create(project, living);
+    rooms.scheduleTrash(project, 'Living room');
+    await rooms.flushTrash();
+    expect(binned).toHaveLength(1);
+    expect(await projectRooms()).toEqual([]);
+  });
+
+  it('refuses a room folder that is really a path', async () => {
+    await expect(rooms.rename(project, '../x', 'y')).rejects.toThrow();
+    expect(() => rooms.scheduleTrash(project, '..')).toThrow();
+  });
+});
