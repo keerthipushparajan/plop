@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.20 (12 December 2026: playful sounds, show or hide the ceiling, ceiling products)
+**Spec version:** 1.21 (12 December 2026: slower, musical opening; replay it from the logo on Home)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -270,10 +270,11 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 
 #### APP-08 Opening animation: plop plops into existence. `Building`
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
-- APP-08.1 The whole animation lasts no more than about 1.5 seconds, and PLOP loads Home behind it, so it never adds waiting time.
+- APP-08.1 The whole animation lasts about 2.5 seconds (Keerthi, 12 December 2026: slower, so each letter's sound can be heard; it was about 1.5 seconds before), and PLOP loads Home behind it, so it never adds waiting time. The letters land about a fifth of a second apart, then the full stop, then the splash.
 - APP-08.2 A click or any key skips it straight away.
 - APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
 - APP-08.4 When the full stop lands, the striped cobalt ring (the splash) grows out from it and fades, while the opening is still on screen. Keerthi approved this; it must never go missing (see "No surprise changes" in the change process).
+- APP-08.5 (Keerthi, 12 December 2026) On Home, clicking the **plop.** wordmark plays the opening again, sounds and all, and refreshes Home underneath it.
 
 #### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
@@ -313,9 +314,9 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-10.2 Sounds are on by default. Settings (Look and sound) has a **Sounds** switch; turning it off silences every sound straight away, and the choice is remembered across restarts.
 - APP-10.3 A sound never blocks input or delays anything. A computer with no speakers or a muted sound device works exactly the same, just silently.
 - APP-10.4 Skipping the opening animation also skips its sound.
-- APP-10.5 (Keerthi, 12 December 2026: "more playful sound effects when the app opens and each letter plops into existence") In the opening, each of the four letters plays its own little plop as it lands, rising in pitch; the full stop lands with a deeper plop, and the striped splash makes a short sparkle. With reduce-motion on (APP-08.3) there is one soft plop only.
+- APP-10.5 (Keerthi, 12 December 2026: "more playful sound effects when the app opens and each letter plops into existence", then "playful progression in the notes") In the opening, each of the four letters plays its own clear note as it lands, climbing a cheerful scale; the full stop lands with a deeper, bouncy plop, and the striped splash plays a quick rising sparkle. Each sound is heard on its own, never merged into one noise. With reduce-motion on (APP-08.3) there is one soft plop only.
 - APP-10.6 (Keerthi, 12 December 2026: "more sound effects when pressing each button") Pressing any button makes a soft tap. Typing, dragging and keyboard shortcuts stay silent, so it never gets noisy.
-- APP-10.7 `Proposed` The main (tomato) button makes a rounder "boop" instead of the tap, so the main action sounds a little special.
+- APP-10.7 (agreed by Keerthi 12 December 2026) The main (tomato) button makes a rounder "boop" instead of the tap, so the main action sounds a little special.
 
 #### APP-06 Design system. `Building`
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.

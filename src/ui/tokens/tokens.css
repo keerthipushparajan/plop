@@ -74,10 +74,10 @@
   --ease-slide: cubic-bezier(0.6, 0, 0.4, 1);
   /* Opening animation (APP-08): about 1.5 s in total */
   --opening-letter-drop: 420ms;
-  --opening-letter-gap: 120ms;
-  --opening-dot-delay: 620ms;
-  --opening-splash-delay: 1000ms;
-  --opening-splash: 450ms;
+  --opening-letter-gap: 220ms;
+  --opening-dot-delay: 1150ms;
+  --opening-splash-delay: 1550ms;
+  --opening-splash: 500ms;
   --opening-slide: 300ms;
 
   /* Touch targets (Surface Pro: mouse, touch and pen) */

@@ -26,7 +26,8 @@ export function listenForButtonPresses(
 ): () => void {
   const onClick = (event: Event) => {
     const button = (event.target as Element | null)?.closest?.('button');
-    if (!button) return;
+    // A button that makes its own sound (the Home wordmark replays the opening) opts out.
+    if (!button || button.hasAttribute('data-own-sound')) return;
     play(button.classList.contains('button--main') ? 'boop' : 'tap');
   };
   target.addEventListener('click', onClick, true);

@@ -24,3 +24,5 @@
 .home__empty { display: grid; place-items: center; text-align: center; gap: var(--space-3); padding: var(--space-12) var(--space-4); }
 .home__empty-title { font: 650 var(--size-display-l) / 1.1 var(--font-display); margin: 0; }
 .home__empty-hint { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }
+/* APP-08.5: the wordmark is a quiet button that replays the opening. */
+.home__wordmark { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-sm); }

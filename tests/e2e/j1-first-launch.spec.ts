@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { freshAppData, launchPlop } from './launch';
+import { freshAppData, freshSandbox, launchPlop, skipToHome } from './launch';
 
 // J1 First launch, end to end: opening animation, Welcome, Home, and settings kept.
 test('J1 first launch reaches Home, and APP-05.2 keeps the choices after a restart', async () => {
@@ -39,14 +39,14 @@ test('APP-05.4 a United States computer starts with imperial and US dollars', as
   await app.close();
 });
 
-test('APP-08.1 the opening is over in about 1.5 seconds', async () => {
+test('APP-08.1 the opening is over in about 2.5 seconds', async () => {
   const { app, page } = await launchPlop(freshAppData());
   const opening = page.getByTestId('opening');
   await expect(opening).toBeVisible();
   const shownAt = Date.now();
   await expect(opening).toBeHidden({ timeout: 4000 });
-  // 1.5 s of animation, plus a little slack for a busy test computer.
-  expect(Date.now() - shownAt).toBeLessThan(2000);
+  // About 2.5 s of animation, plus a little slack for a busy test computer.
+  expect(Date.now() - shownAt).toBeLessThan(3000);
   await app.close();
 });
 
@@ -81,7 +81,7 @@ test('APP-08.4 the full stop sends out its striped splash while the opening is o
   // Sample the ring as it plays: it must be drawn, growing, and visible at some point.
   const seen = await splash.evaluate(async (el) => {
     const samples: { display: string; opacity: number; animation: string }[] = [];
-    for (let i = 0; i < 40 && el.isConnected; i += 1) {
+    for (let i = 0; i < 80 && el.isConnected; i += 1) {
       const c = getComputedStyle(el);
       samples.push({ display: c.display, opacity: Number(c.opacity), animation: c.animationName });
       await new Promise((r) => setTimeout(r, 40));
@@ -98,5 +98,15 @@ test('4.5 plop. makes no network requests', async () => {
   const { app, page } = await launchPlop(freshAppData());
   const result = await page.evaluate(() => fetch('https://example.com').then(() => 'reached', () => 'blocked'));
   expect(result).toBe('blocked');
+  await app.close();
+});
+
+test('APP-08.5 clicking the wordmark on Home plays the opening again and refreshes Home', async () => {
+  const { app, page } = await launchPlop(freshSandbox({ welcomeDone: true }));
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Play the opening again' }).click();
+  await expect(page.getByTestId('opening')).toBeVisible();
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 4000 });
+  await expect(page.getByTestId('home')).toBeVisible();
   await app.close();
 });

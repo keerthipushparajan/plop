@@ -90,7 +90,7 @@ export function App() {
       />
     );
   }
-  else if (settings) screen = <HomeScreen settings={settings} onOpenProject={setProject} onSettings={() => setShowSettings(true)} />;
+  else if (settings) screen = <HomeScreen settings={settings} onOpenProject={setProject} onSettings={() => setShowSettings(true)} onReplayOpening={() => setOpening(true)} />;
 
   return (
     <>

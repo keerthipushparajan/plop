@@ -13,25 +13,32 @@ export interface SoundNote {
   wave: 'sine' | 'triangle';
 }
 
-const letter = (hz: number): SoundNote[] => [{ fromHz: hz * 1.9, toHz: hz, attackMs: 5, durationMs: 120, peakGain: 0.09, wave: 'sine' }];
+// A bright, bouncy note: starts a little sharp and settles onto its pitch, like a ball landing.
+const letter = (hz: number): SoundNote[] => [
+  { fromHz: hz * 1.25, toHz: hz, attackMs: 6, durationMs: 170, peakGain: 0.1, wave: 'triangle' },
+];
 
 export const SOUNDS = {
-  /** APP-10.5: the four letters of the opening each land with a plop, rising in pitch. */
-  letter1: letter(330),
-  letter2: letter(392),
-  letter3: letter(440),
-  letter4: letter(523),
-  /** The cobalt full stop landing in the opening animation (APP-08): a deeper plop. */
-  plop: [{ fromHz: 620, toHz: 170, attackMs: 6, durationMs: 170, peakGain: 0.12, wave: 'sine' }],
-  /** APP-10.5: the striped splash, a short sparkle of three high notes. */
+  /** APP-10.5: the four letters climb a cheerful scale, C, E, G, high C, each heard on its own. */
+  letter1: letter(523),
+  letter2: letter(659),
+  letter3: letter(784),
+  letter4: letter(1047),
+  /** The cobalt full stop (APP-08): a deeper, rounder plop with a little bounce back up. */
+  plop: [
+    { fromHz: 392, toHz: 196, atMs: 0, attackMs: 6, durationMs: 150, peakGain: 0.13, wave: 'sine' },
+    { fromHz: 262, toHz: 330, atMs: 140, attackMs: 6, durationMs: 120, peakGain: 0.07, wave: 'sine' },
+  ],
+  /** APP-10.5: the striped splash, a quick sparkle running up four high notes as the rings spread. */
   splash: [
-    { fromHz: 1568, toHz: 1480, atMs: 0, attackMs: 4, durationMs: 90, peakGain: 0.04, wave: 'triangle' },
-    { fromHz: 2093, toHz: 1976, atMs: 55, attackMs: 4, durationMs: 90, peakGain: 0.035, wave: 'triangle' },
-    { fromHz: 2637, toHz: 2489, atMs: 110, attackMs: 4, durationMs: 120, peakGain: 0.03, wave: 'triangle' },
+    { fromHz: 1047, toHz: 1047, atMs: 0, attackMs: 4, durationMs: 110, peakGain: 0.045, wave: 'triangle' },
+    { fromHz: 1319, toHz: 1319, atMs: 60, attackMs: 4, durationMs: 110, peakGain: 0.04, wave: 'triangle' },
+    { fromHz: 1568, toHz: 1568, atMs: 120, attackMs: 4, durationMs: 110, peakGain: 0.035, wave: 'triangle' },
+    { fromHz: 2093, toHz: 2093, atMs: 180, attackMs: 4, durationMs: 120, peakGain: 0.03, wave: 'triangle' },
   ],
   /** APP-10.6: any button press, a soft tap. */
   tap: [{ fromHz: 900, toHz: 520, attackMs: 3, durationMs: 60, peakGain: 0.05, wave: 'sine' }],
-  /** APP-10.7 (Proposed): the main button, a rounder boop. */
+  /** APP-10.7: the main (tomato) button, a rounder boop. */
   boop: [{ fromHz: 300, toHz: 520, attackMs: 6, durationMs: 130, peakGain: 0.08, wave: 'sine' }],
 } satisfies Record<string, SoundNote[]>;
 

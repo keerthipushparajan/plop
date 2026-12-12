@@ -37,7 +37,7 @@ describe('APP-10 sound effects', () => {
 
   it('APP-10.2 plays when sounds are on', () => {
     const { audio, started } = fakeAudio();
-    createSoundPlayer(() => true, () => audio)('plop');
+    createSoundPlayer(() => true, () => audio)('tap');
     expect(started).toHaveLength(1);
   });
 
@@ -56,7 +56,7 @@ describe('APP-10 sound effects', () => {
   it('APP-10.5 the splash plays all of its notes, one after another', () => {
     const { audio, started } = fakeAudio();
     createSoundPlayer(() => true, () => audio)('splash');
-    expect(started).toEqual([0, 0.055, 0.11]);
+    expect(started).toEqual([0, 0.06, 0.12, 0.18]);
   });
 
   it('APP-10.5 the four letters rise in pitch', () => {

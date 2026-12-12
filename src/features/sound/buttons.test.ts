@@ -9,8 +9,8 @@ function fakeWindow() {
       addEventListener: (_: string, h: (e: Event) => void) => { handler = h; },
       removeEventListener: () => { handler = null; },
     } as unknown as Window,
-    click: (button: { main?: boolean } | null) => handler?.({
-      target: { closest: () => (button ? { classList: { contains: (c: string) => c === 'button--main' && !!button.main } } : null) },
+    click: (button: { main?: boolean; ownSound?: boolean } | null) => handler?.({
+      target: { closest: () => (button ? { classList: { contains: (c: string) => c === 'button--main' && !!button.main }, hasAttribute: (a: string) => a === 'data-own-sound' && !!button.ownSound } : null) },
     } as unknown as Event),
   };
 }
@@ -27,5 +27,13 @@ describe('APP-10.6 button presses', () => {
     stop();
     win.click({});
     expect(played).toHaveLength(2);
+  });
+
+  it('APP-08.5 a button that makes its own sound (the Home wordmark) does not also tap', () => {
+    const played: string[] = [];
+    const win = fakeWindow();
+    listenForButtonPresses(win.target, (name) => played.push(name));
+    win.click({ ownSound: true });
+    expect(played).toEqual([]);
   });
 });

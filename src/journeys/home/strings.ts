@@ -1,6 +1,7 @@
 export const homeStrings = {
   title: 'Your projects',
   search: 'Search projects',
+  replayOpening: 'Play the opening again',
   newProject: 'New project',
   count: (n: number) => `${n} project${n === 1 ? '' : 's'} · newest opened first`,
   emptyTitle: 'Your first room starts here',

@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.9.1 (slower opening with a tune, and replay from the wordmark)
+- **The opening is a little slower**: about 2.5 seconds instead of about 1.5, so each sound is heard on its own instead of one blur of noise. The letters, full stop and splash look exactly the same, just spaced out.
+- **The opening sounds are a little tune**: the four letters climb a cheerful scale (do, mi, so, high do), the full stop lands with a deeper plop that bounces back up, and the splash sparkles up four high notes as the rings spread.
+- **Click the "plop." wordmark on Home** to play the opening again. Home refreshes behind it (the project list reloads and the search box clears).
+- Your yes to the rounder "boop" on the main tomato buttons is recorded (spec 1.21). The boop itself is unchanged.
+
 ### 0.9.0 (playful sounds and the Show ceiling switch)
 - **Opening sounds**: each letter of "plop" now plays its own little plop as it lands, rising in pitch. The full stop lands with a deeper plop, and the striped splash sparkles. With "reduce motion" on in Windows, it's a single soft plop.
 - **Button sounds**: every button press makes a soft tap, and the main tomato buttons make a rounder "boop" (proposed, see below). Typing, dragging and keyboard shortcuts stay silent.
