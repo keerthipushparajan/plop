@@ -10,3 +10,9 @@
 .view3d__turn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.2; }
 .view3d__readout { position: absolute; top: var(--space-3); right: var(--space-3); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); font: 500 var(--size-label) / 1.3 var(--font-mono); pointer-events: none; }
 .view3d__failed { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; color: var(--ink-muted); }
+/* VIEW-01.9: the Show ceiling switch, a quiet pill in the bottom corner. */
+.view3d__ceiling { position: absolute; right: var(--space-3); bottom: var(--space-3); min-height: 36px; padding: 0 var(--space-3) 0 var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-size: var(--size-small); cursor: pointer; }
+.view3d__ceiling::before { content: ''; width: 16px; height: 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--ink); background: var(--paper); }
+.view3d__ceiling[aria-pressed='true']::before { background: var(--cobalt); border-color: var(--cobalt); box-shadow: inset 0 0 0 2px var(--paper); }
+.view3d__ceiling:hover { background: var(--sage-light); }
+.view3d__ceiling:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }

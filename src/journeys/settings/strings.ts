@@ -22,7 +22,7 @@ export const settingsStrings = {
   wallHint: 'You can change it for any wall later.',
   extras: 'Look and sound',
   sounds: 'Sounds',
-  soundsHint: 'Very soft sounds for a few playful moments.',
+  soundsHint: 'Playful little sounds when plop. opens and when you press buttons.',
   render: 'Picture quality for renders',
   renderHint: 'Higher quality takes longer.',
   draft: 'Quick',

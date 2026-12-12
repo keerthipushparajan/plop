@@ -3,7 +3,7 @@ import type { ProjectSummary } from '../core/project';
 import type { Settings } from '../core/settings';
 import { matchesShortcut, SHORTCUTS } from '../core/shortcuts';
 import { OpeningAnimation } from '../features/opening';
-import { setSoundsOn } from '../features/sound';
+import { listenForButtonPresses, setSoundsOn } from '../features/sound';
 import { Toast, type ToastMessage } from '../ui/components/Toast';
 import { HomeScreen } from './home/HomeScreen';
 import { flushPendingSaves } from './pendingSaves';
@@ -44,6 +44,7 @@ export function App() {
   useEffect(() => {
     if (settings) setSoundsOn(settings.sounds);
   }, [settings]);
+  useEffect(() => listenForButtonPresses(window), []);
   useEffect(() => {
     if (settings) void window.plop.session.setOpenProject(project?.folder ?? null);
   }, [project?.folder, settings]);

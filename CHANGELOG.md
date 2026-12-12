@@ -4,6 +4,14 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.9.0 (playful sounds and the Show ceiling switch)
+- **Opening sounds**: each letter of "plop" now plays its own little plop as it lands, rising in pitch. The full stop lands with a deeper plop, and the striped splash sparkles. With "reduce motion" on in Windows, it's a single soft plop.
+- **Button sounds**: every button press makes a soft tap, and the main tomato buttons make a rounder "boop" (proposed, see below). Typing, dragging and keyboard shortcuts stay silent.
+- The **Sounds** switch in Settings (Look and sound) turns all of these off. Its description now reads "Playful little sounds when plop. opens and when you press buttons."
+- **Show ceiling** switch in the bottom-right corner of the 3D view. It hides or shows the ceiling, starts on, and stays as you left it while you're on that screen.
+- Clicking the ceiling in 3D selects it, ready for ceiling lights and finishes when products arrive. (This already worked; it now has a test so it can't break.)
+- Spec 1.20: dropping ceiling lights, pendants, paint, wallpaper and moulding onto the ceiling is written into the products and finishes phases. Your three yeses from the products mockup are in too, and the mockup is marked approved.
+
 ### 0.8.0 (room card menu and room details)
 - Every **room card** on the Project screen now has a **⋯** button (bottom right, like project cards on Home). Its menu has:
   - **Edit**: opens the room, where you can change anything about it.

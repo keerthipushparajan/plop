@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.19 (12 December 2026: room card menu and room details)
+**Spec version:** 1.20 (12 December 2026: playful sounds, show or hide the ceiling, ceiling products)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -310,9 +310,12 @@ Units (metric/imperial), default currency, projects folder location, default wal
 #### APP-10 Sound effects. `Building`
 Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop" when the full stop lands in the opening (`APP-08`), a gentle pop when a product lands in the room (`PLACE-01`), a faint tick when something snaps (`PLACE-02`) and a small stamp for "Room built ✓" (`ROOM-00`). Each feature adds its sound when that feature is built.
 - APP-10.1 Every sound is short (under about 300 ms) and quiet, and is made by plop. itself: no sound files and nothing downloaded.
-- APP-10.2 Sounds are on by default. Settings has a **Sounds** switch; turning it off silences every sound straight away, and the choice is remembered across restarts.
+- APP-10.2 Sounds are on by default. Settings (Look and sound) has a **Sounds** switch; turning it off silences every sound straight away, and the choice is remembered across restarts.
 - APP-10.3 A sound never blocks input or delays anything. A computer with no speakers or a muted sound device works exactly the same, just silently.
 - APP-10.4 Skipping the opening animation also skips its sound.
+- APP-10.5 (Keerthi, 12 December 2026: "more playful sound effects when the app opens and each letter plops into existence") In the opening, each of the four letters plays its own little plop as it lands, rising in pitch; the full stop lands with a deeper plop, and the striped splash makes a short sparkle. With reduce-motion on (APP-08.3) there is one soft plop only.
+- APP-10.6 (Keerthi, 12 December 2026: "more sound effects when pressing each button") Pressing any button makes a soft tap. Typing, dragging and keyboard shortcuts stay silent, so it never gets noisy.
+- APP-10.7 `Proposed` The main (tomato) button makes a rounder "boop" instead of the tap, so the main action sounds a little special.
 
 #### APP-06 Design system. `Building`
 - APP-06.1 All colours, type, spacing and motion come from one tokens file; changing the accent colour there changes it everywhere.
@@ -448,6 +451,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line (no turn arrows) and the 2D plan carries on working.
 - VIEW-01.7 (agreed by Keerthi 12 December 2026) When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
 - VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
+- VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
 
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
@@ -458,12 +462,14 @@ Replaces the earlier list of ready-made views, which Keerthi found confusing.
 
 #### VIEW-03 Select surfaces and objects. `Building`
 - VIEW-03.1 Clicking a wall, floor, ceiling, opening, fixed feature or item in the 3D model selects it and shows its details and options in the side panel.
+- VIEW-03.2 Looking up in 3D, clicking the ceiling selects it, ready for ceiling lights and finishes (`PLACE-01.2`, `FIN-06.2`).
 
 #### VIEW-04 Room contents list. `Building`
 - VIEW-04.1 A calm side list of what's in the room, by name only (no measurements), grouped as The room (walls folded away, floor, ceiling), Doors and windows, Fixed features, Sockets and lights, Products and Lights. Empty groups don't show. Clicking an entry selects it and turns the view towards it.
 - VIEW-04.2 The selected item's details panel has labelled buttons "Hide for now" and "Lock in place" / "Unlock to move", with a one-line explanation. No unexplained icons in the list.
 
 ### Phase 3: Furniture and fit
+The clickable products mockup (library, Add product, placing in the room, fit warnings, running total) was approved by Keerthi on 12 December 2026.
 
 #### PROD-01 Add product. `Planned`
 One **Add product** button, available on Home, in the library and in the design phase. It asks, step by step:
@@ -481,6 +487,7 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
+- PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
 
 #### PROD-03 Product library, shared across all projects. `Planned`
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
@@ -496,6 +503,8 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 
 #### PLACE-01 Place an item. `Planned`
 - PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).
+- PLACE-01.2 (Keerthi, 12 December 2026) Ceiling products (pendant lights, ceiling lights, spotlights, fans) go on the ceiling: drop them onto the ceiling in 3D or onto the plan, or select the ceiling and press **Add product**. A pendant hangs down by its typed drop length.
+- PLACE-01.3 (agreed by Keerthi 12 December 2026, from the products mockup) When a product lands in the room, a short message says so and how much it adds to the total ("Velvet armchair added. ₹32,000 joins the total.").
 
 #### PLACE-02 Move by dragging, with smart snapping. `Planned`
 - PLACE-02.0 While dragging, until the mouse is released, PLOP shows the item's live position as coordinates of its centre, measured from the **centre of the room as 0,0**, along with the distances to the nearest walls.
@@ -553,6 +562,7 @@ Fit warnings are **helpful, never restrictive**: PLOP explains the problem and s
 - FIT-06.0 Hints and warnings **never cover the room view**. They live in their own hints panel at the side of the screen. In the room itself, PLOP only adds a thin outline or a small marker on the item concerned.
 - FIT-06.1 One panel lists every warning in the room in plain words with a "Show me" button and a suggested fix ("Move the bed 120 mm left to clear the door").
 - FIT-06.2 A simple summary ("This layout works" / "3 things to check") is always visible.
+- FIT-06.3 (agreed by Keerthi 12 December 2026, from the products mockup) In the room's contents list, a small dot marks any product that has something to check.
 
 #### FIT-07 Measure mode. `Planned`
 A **Measure** button (shortcut M) for quick checks, without changing anything.
@@ -590,6 +600,7 @@ Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, g
 
 #### FIN-06 Ceiling and trim. `Planned`
 - FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.
+- FIN-06.2 (Keerthi, 12 December 2026) Paint, wallpaper and moulding (cornice, coving, ceiling rose) can be dropped onto the ceiling, or added with the ceiling selected, the same way as on walls.
 
 #### FIN-07 Paint a product (DIY). `Planned`
 - FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.

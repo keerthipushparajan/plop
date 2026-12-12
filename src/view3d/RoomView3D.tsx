@@ -24,6 +24,8 @@ interface RoomView3DProps {
   /** Shown beside the view while dragging (ROOM-08.2). */
   readout?: string | null;
   label: string;
+  /** VIEW-01.9: the Show ceiling switch. Left out, the ceiling always shows and there is no switch. */
+  ceiling?: { shown: boolean; onToggle: () => void };
 }
 
 /** VIEW-02.3: turning to a wall is a short smooth animation. */
@@ -62,13 +64,14 @@ function fovFor(aspect: number): number {
   return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
 }
 
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
-  const latest = useRef({ room, onSelect, onDragItem });
-  latest.current = { room, onSelect, onDragItem };
+  const showCeiling = ceiling?.shown ?? true;
+  const latest = useRef({ room, onSelect, onDragItem, showCeiling });
+  latest.current = { room, onSelect, onDragItem, showCeiling };
   const shapeKey = JSON.stringify([room.shape, room.ceilingMm]);
 
   // Set up once: renderer, camera, controls, resizing and pointer handling.
@@ -113,7 +116,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
           }
         }
         // From above the ceiling you look down into the room, so the ceiling steps aside.
-        if (child.userData.ceiling) child.visible = camPlan[2] < latest.current.room.ceilingMm;
+        // VIEW-01.9: the Show ceiling switch can hide it too.
+        if (child.userData.ceiling) child.visible = latest.current.showCeiling && camPlan[2] < latest.current.room.ceilingMm;
       });
       renderer.render(scene, camera);
       const faced = nearestFacedWall(latest.current.room.shape, cam, [fromThree(controls.target)[0], fromThree(controls.target)[1]]);
@@ -229,6 +233,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     s.render();
   }, [room, selection]);
 
+  useEffect(() => { stage.current?.render(); }, [showCeiling]);
+
   // VIEW-02.1 / 02.3: face the asked-for wall, turning smoothly; a new room shape re-aims at once.
   const aimed = useRef<string | null>(null);
   // While a turn is under way, the next arrow press counts on from the wall being turned to.
@@ -283,6 +289,9 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     <div className="view3d" ref={host} role="group" aria-label={label} data-testid="view3d" data-facing={wallLetter(facing)}>
       {failed && <p className="view3d__failed">{t.noGraphics}</p>}
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
+      {!failed && ceiling && (
+        <button type="button" className="view3d__ceiling" aria-pressed={ceiling.shown} onClick={ceiling.onToggle}>{t.showCeiling}</button>
+      )}
       {!failed && (
         <div className="view3d__turn">
           <button type="button" aria-label={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>

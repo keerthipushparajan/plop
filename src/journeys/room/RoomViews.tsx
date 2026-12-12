@@ -17,13 +17,16 @@ export function useRoomViews() {
   // The room builder mockup opens side by side (VIEW-01.1).
   const [view, setView] = useState<ViewMode>('both');
   const [face, setFace] = useState({ index: 0, seq: 0 });
+  // VIEW-01.9: starts shown, and stays as left while on this screen.
+  const [ceilingShown, setCeilingShown] = useState(true);
+  const ceiling = { shown: ceilingShown, onToggle: () => setCeilingShown((v) => !v) };
   const faceWall = (index: number) => setFace((f) => ({ index, seq: f.seq + 1 }));
   /** VIEW-02.2: selecting something turns the 3D view to face its wall. */
   const faceFor = (room: ViewRoom, s: PlanSelection) => {
     if (s?.kind === 'wall') faceWall(s.index);
     if (s?.kind === 'item') { const w = itemWall(room, s.ref); if (w !== null) faceWall(w); }
   };
-  return { view, setView, face, faceWall, faceFor };
+  return { view, setView, face, faceWall, faceFor, ceiling };
 }
 
 /** ROOM-08.2 / 08.3: the room with an item dragged in 3D. */
@@ -84,7 +87,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} />
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} />
           </div>
         )}
       </div>

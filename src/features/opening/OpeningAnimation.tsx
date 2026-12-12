@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { openingStrings } from './strings';
 import { playSound } from '../sound';
-import { DOT_LANDS_MS, REDUCED_TOTAL_MS, SLIDE_MS, SLIDE_START_MS } from './timing';
+import { DOT_LANDS_MS, LETTER_LANDS_MS, REDUCED_TOTAL_MS, SLIDE_MS, SLIDE_START_MS, SPLASH_MS } from './timing';
 import './opening.css';
 
 interface OpeningAnimationProps {
@@ -29,8 +29,12 @@ export function OpeningAnimation({ onDone }: OpeningAnimationProps) {
     const leaveAt = reduced ? REDUCED_TOTAL_MS - SLIDE_MS : SLIDE_START_MS;
     const leaveTimer = window.setTimeout(() => setLeaving(true), leaveAt);
     const doneTimer = window.setTimeout(onDone, leaveAt + SLIDE_MS);
-    // APP-10: a soft plop as the full stop lands. Skipping clears this timer (APP-10.4).
-    const plopTimer = window.setTimeout(() => playSound('plop'), reduced ? 0 : DOT_LANDS_MS);
+    // APP-10.5: a plop for each letter, a deeper one for the full stop, and a sparkle for the
+    // splash. With reduce-motion on, one soft plop. Skipping clears these timers (APP-10.4).
+    const sounds: [number, Parameters<typeof playSound>[0]][] = reduced
+      ? [[0, 'plop']]
+      : [...LETTER_LANDS_MS.map((ms, i) => [ms, (['letter1', 'letter2', 'letter3', 'letter4'] as const)[i]!] as [number, Parameters<typeof playSound>[0]]), [DOT_LANDS_MS, 'plop'], [SPLASH_MS, 'splash']];
+    const soundTimers = sounds.map(([ms, name]) => window.setTimeout(() => playSound(name), ms));
     // APP-08.2: a click or any key skips it straight away.
     const skip = () => onDone();
     window.addEventListener('keydown', skip, { once: true });
@@ -38,7 +42,7 @@ export function OpeningAnimation({ onDone }: OpeningAnimationProps) {
     return () => {
       window.clearTimeout(leaveTimer);
       window.clearTimeout(doneTimer);
-      window.clearTimeout(plopTimer);
+      soundTimers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener('keydown', skip);
       window.removeEventListener('pointerdown', skip);
     };

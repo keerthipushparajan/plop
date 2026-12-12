@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSoundPlayer, type AudioLike } from './player';
-import { MAX_PEAK_GAIN, MAX_SOUND_MS, SOUNDS } from './recipes';
+import { MAX_PEAK_GAIN, MAX_SOUND_MS, SOUNDS, soundLength, type SoundNote } from './recipes';
 
 function fakeAudio() {
   const started: number[] = [];
@@ -26,10 +26,12 @@ function fakeAudio() {
 
 describe('APP-10 sound effects', () => {
   it('APP-10.1 every sound is short and quiet', () => {
-    for (const recipe of Object.values(SOUNDS)) {
-      expect(recipe.durationMs).toBeLessThanOrEqual(MAX_SOUND_MS);
-      expect(recipe.peakGain).toBeLessThanOrEqual(MAX_PEAK_GAIN);
-      expect(recipe.attackMs).toBeLessThan(recipe.durationMs);
+    for (const notes of Object.values(SOUNDS)) {
+      expect(soundLength(notes)).toBeLessThanOrEqual(MAX_SOUND_MS);
+      for (const note of notes) {
+        expect(note.peakGain).toBeLessThanOrEqual(MAX_PEAK_GAIN);
+        expect(note.attackMs).toBeLessThan(note.durationMs);
+      }
     }
   });
 
@@ -49,5 +51,17 @@ describe('APP-10 sound effects', () => {
     expect(() => createSoundPlayer(() => true, () => null)('plop')).not.toThrow();
     const broken = () => { throw new Error('no audio device'); };
     expect(() => createSoundPlayer(() => true, broken)('plop')).not.toThrow();
+  });
+
+  it('APP-10.5 the splash plays all of its notes, one after another', () => {
+    const { audio, started } = fakeAudio();
+    createSoundPlayer(() => true, () => audio)('splash');
+    expect(started).toEqual([0, 0.055, 0.11]);
+  });
+
+  it('APP-10.5 the four letters rise in pitch', () => {
+    const pitches = (['letter1', 'letter2', 'letter3', 'letter4'] as const).map((n) => (SOUNDS[n] as readonly SoundNote[])[0]!.toHz);
+    expect([...pitches].sort((a, b) => a - b)).toEqual(pitches);
+    expect(new Set(pitches).size).toBe(4);
   });
 });
