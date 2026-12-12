@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 1;
+export const ROOM_SCHEMA_VERSION = 2;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -81,6 +81,22 @@ export const socketSchema = z.object({
   ...viewState,
 });
 
+/**
+ * PLACE-01: a library product placed in the room. x and y are the centre of its footprint in
+ * plan coordinates (x right, y up, millimetres). turnDeg turns it anticlockwise as seen from
+ * above; at 0 its front faces down the plan (towards -y), so its back is against wall A.
+ */
+export const placedProductSchema = z.object({
+  id,
+  productId: z.string().min(1),
+  xMm: z.number().finite(),
+  yMm: z.number().finite(),
+  fromFloorMm: z.number().min(0).max(20000).default(0),
+  turnDeg: z.number().finite().default(0),
+  ...viewState,
+});
+export type PlacedProduct = z.infer<typeof placedProductSchema>;
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -95,6 +111,8 @@ export const roomFileSchema = z.object({
   sockets: z.array(socketSchema).default([]),
   /** ROOM-06: paths relative to the room folder, always with "/". */
   photos: z.array(z.object({ file: z.string().min(1) })).default([]),
+  /** PLACE-01 (schema 2): products from the library placed in this room. */
+  products: z.array(placedProductSchema).default([]),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -109,8 +127,10 @@ export interface RoomSummary {
   type: RoomType;
   shape: RoomShape;
   areaMm2: number;
+  /** Library products placed in the room (PLACE-01), for running totals and "used in". */
+  productIds: string[];
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], ...input };
 }

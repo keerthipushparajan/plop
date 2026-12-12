@@ -23,6 +23,7 @@ let toastId = 0;
 export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
+  const [usage, setUsage] = useState<Record<string, string[]>>({});
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<ProductCategory | 'All'>('All');
   const [wizard, setWizard] = useState<{ editing?: Product } | null>(null);
@@ -36,6 +37,7 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
     setProducts(list);
     const files = [...new Set(list.map((p) => p.photos.front).filter((f): f is string => !!f))];
     setThumbs(await window.plop.library.thumbs(files));
+    setUsage(await window.plop.library.usage().catch(() => ({})));
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -110,7 +112,7 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
         {visible.length > 0 && (
           <div className="project-grid library__grid">
             {visible.map((p) => (
-              <ProductCard key={p.id} product={p} thumb={p.photos.front ? thumbs[p.photos.front] ?? null : null} unitSystem={settings.unitSystem} fresh={p.id === fresh} usedIn={null} onAction={onAction} />
+              <ProductCard key={p.id} product={p} thumb={p.photos.front ? thumbs[p.photos.front] ?? null : null} unitSystem={settings.unitSystem} fresh={p.id === fresh} usedIn={usage[p.id]?.length ? t.usedIn(usage[p.id]!) : null} onAction={onAction} />
             ))}
           </div>
         )}

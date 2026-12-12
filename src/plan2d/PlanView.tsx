@@ -1,8 +1,10 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { bounds, onWall, outline, wallLetter, walls, type Point, type Wall } from '../core/room/geometry';
 import type { ItemRef } from '../core/room/items';
 import type { RoomFile, RoomShape } from '../core/room/schema';
 import { PlanItems } from './PlanItems';
+import { PlanProducts } from './PlanProducts';
+import type { ShownProduct } from '../core/room/products';
 import type { UnitSystem } from '../core/settings';
 import { formatPlanLength } from '../core/units';
 import './plan.css';
@@ -11,7 +13,9 @@ import './plan.css';
 // of its own (CLAUDE.md 5). Plan coordinates have y pointing up, SVG has y pointing down,
 // so every point is drawn at (x, -y). Everything is in millimetres; the viewBox scales it.
 
-export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | null;
+export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string } | null;
+/** PROD-04.1: what a product dragged in from the find box carries. */
+export const PRODUCT_DRAG_TYPE = 'application/x-plop-product';
 export type DragPhase = 'start' | 'move' | 'end';
 export type PlanContents = Pick<RoomFile, 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
 
@@ -31,6 +35,12 @@ interface PlanViewProps {
   itemName?: (ref: ItemRef) => string;
   /** ROOM-08.1: an item is being dragged to plan point `p` (millimetres, y up). */
   onDragItem?: (ref: ItemRef, p: Point, phase: DragPhase) => void;
+  /** PLACE-01: products placed in the room. */
+  products?: readonly ShownProduct[];
+  /** PLACE-02: a product is being dragged; `p` is where the pointer is on the plan. Alt turns snapping off. */
+  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean) => void;
+  /** PROD-04.1: a product from the find box was dropped at plan point `p`. */
+  onDropProduct?: (productId: string, p: Point) => void;
 }
 
 /** Pointer travel (in screen pixels) before a press on an item counts as a drag, not a click. */
@@ -39,9 +49,10 @@ const DRAG_START_PX = 4;
 const svg = (p: Point) => `${p[0]},${-p[1]}`;
 const WALL_DRAWN_MM = 200; // drawn twice as thick and half covered by the floor, so it sits outside
 
-export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem }: PlanViewProps) {
+export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem, products, onDragProduct, onDropProduct }: PlanViewProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ ref: ItemRef; x: number; y: number; started: boolean; pointer: number } | null>(null);
+  const drag = useRef<{ ref: ItemRef | { product: string }; x: number; y: number; started: boolean; pointer: number } | null>(null);
+  const [dropping, setDropping] = useState(false);
   const { corners, end, gapMm } = outline(shape);
   const ws = walls(shape);
   const box = bounds([...corners, end]);
@@ -57,7 +68,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
   const labelsInside = crowdedLabels(ws, font, (i) => lengths === 'all' || (lengths === 'selected' && isWall(i)));
 
   // Screen pixels to plan millimetres: SVG units are millimetres with y down, so flip y.
-  const toPlan = (e: PointerEvent): Point | null => {
+  const toPlan = (e: { clientX: number; clientY: number }): Point | null => {
     const matrix = svgRef.current?.getScreenCTM();
     if (!matrix) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
@@ -71,29 +82,56 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
     drag.current = { ref, x: e.clientX, y: e.clientY, started: false, pointer: e.pointerId };
     svgRef.current?.setPointerCapture?.(e.pointerId);
   };
+  const productDown = (id: string, e: PointerEvent<SVGElement>) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    onSelect?.({ kind: 'product', id });
+    if (!onDragProduct) return;
+    drag.current = { ref: { product: id }, x: e.clientX, y: e.clientY, started: false, pointer: e.pointerId };
+    svgRef.current?.setPointerCapture?.(e.pointerId);
+  };
+  const report = (d: NonNullable<typeof drag.current>, p: Point, phase: DragPhase, alt: boolean) => {
+    if ('product' in d.ref) onDragProduct?.(d.ref.product, p, phase, alt);
+    else onDragItem?.(d.ref, p, phase);
+  };
   const pointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const d = drag.current;
-    if (!d || d.pointer !== e.pointerId || !onDragItem) return;
+    if (!d || d.pointer !== e.pointerId) return;
     if (!d.started) {
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG_START_PX) return;
       d.started = true;
-      const p = toPlan(e);
-      if (p) onDragItem(d.ref, p, 'start');
+      // The drag starts from where the pointer went down, so the item keeps its grip point.
+      const p0 = toPlan({ clientX: d.x, clientY: d.y });
+      if (p0) report(d, p0, 'start', e.altKey);
     }
     const p = toPlan(e);
-    if (p) onDragItem(d.ref, p, 'move');
+    if (p) report(d, p, 'move', e.altKey);
   };
   const pointerUp = (e: PointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     drag.current = null;
     const p = toPlan(e);
-    if (d.started && p) onDragItem?.(d.ref, p, 'end');
+    if (d.started && p) report(d, p, 'end', e.altKey);
+  };
+  const dragOver = (e: DragEvent<SVGSVGElement>) => {
+    if (!onDropProduct || !e.dataTransfer.types.includes(PRODUCT_DRAG_TYPE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setDropping(true);
+  };
+  const drop = (e: DragEvent<SVGSVGElement>) => {
+    setDropping(false);
+    const id = e.dataTransfer.getData(PRODUCT_DRAG_TYPE);
+    const p = toPlan(e);
+    if (!id || !p || !onDropProduct) return;
+    e.preventDefault();
+    onDropProduct(id, p);
   };
 
   return (
     <svg
-      className={`plan${thumbnail ? ' plan--thumb' : ''}`}
+      className={`plan${thumbnail ? ' plan--thumb' : ''}${dropping ? ' plan--drop' : ''}`}
       viewBox={`${box.minX - margin} ${-box.maxY - margin} ${width} ${height}`}
       preserveAspectRatio="xMidYMid meet"
       role={thumbnail ? undefined : 'img'}
@@ -104,6 +142,9 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
       onPointerMove={thumbnail ? undefined : pointerMove}
       onPointerUp={thumbnail ? undefined : pointerUp}
       onPointerCancel={thumbnail ? undefined : pointerUp}
+      onDragOver={thumbnail ? undefined : dragOver}
+      onDragLeave={() => setDropping(false)}
+      onDrop={thumbnail ? undefined : drop}
     >
       {!thumbnail && <Grid x={box.minX - margin} y={-box.maxY - margin} width={width} height={height} />}
       {gapMm > 0.5
@@ -115,6 +156,10 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
         onClick={onSelect ? () => select({ kind: 'floor' }) : undefined}
       />
       {gapMm > 0.5 && <line x1={end[0]} y1={-end[1]} x2={corners[0]![0]} y2={-corners[0]![1]} className="plan__gap" />}
+      {!thumbnail && products && products.length > 0 && (
+        <PlanProducts products={products} selected={selection?.kind === 'product' ? selection.id : null}
+          onPointerDown={onSelect || onDragProduct ? productDown : undefined} onKeySelect={onSelect ? (id) => onSelect({ kind: 'product', id }) : undefined} />
+      )}
       {!thumbnail && ws.map((w) => (
         <WallMarks
           key={w.index}

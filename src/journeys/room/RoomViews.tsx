@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Point } from '../../core/room/geometry';
 import { dragItemTo, dragOnWallTo, findItem, itemWall, type ItemRef } from '../../core/room/items';
+import type { ShownProduct } from '../../core/room/products';
 import type { RoomFile } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
@@ -60,17 +61,26 @@ interface RoomViewsProps {
   label: string;
   /** Shown at the left of the switch bar, if any. */
   caption?: string;
+  /** PLACE-01: products placed in the room, and dragging or dropping them. */
+  products?: readonly ShownProduct[];
+  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean) => void;
+  onDropProduct?: (productId: string, p: Point) => void;
+  /** PLACE-02.0: shown on the plan while a product is dragged. */
+  planReadout?: string | null;
+  /** PROD-04.1: the find box, at the left of the switch bar. */
+  toolbar?: ReactNode;
 }
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
     <div className="room-views">
       <div className="room-views__bar">
         {caption && <span className="label-caps room-views__caption">{caption}</span>}
+        {toolbar}
         <div className="room-views__switch" role="group" aria-label={t.switchLabel}>
           {(['2d', '3d', 'both'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t.modes[k]}</button>
@@ -81,13 +91,16 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
         {view !== '3d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.plan}</span>
-            <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D} />
+            <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D}
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} />
+            {planReadout && <div className="room-views__readout" role="status">{planReadout}</div>}
           </div>
         )}
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} />
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} />
           </div>
         )}
       </div>

@@ -41,3 +41,13 @@
 .plan__socket.is-selected .plan__socket-text { fill: var(--cobalt); }
 .plan__readout { pointer-events: none; }
 .plan__item:focus-visible { outline: none; } .plan__item:focus-visible > :first-child { stroke: var(--cobalt); stroke-width: 60; }
+/* PROD-02.4 products on the plan. */
+.plan__product { cursor: grab; }
+.plan__product-shape { fill: var(--paper); fill-opacity: 0.92; stroke: var(--ink); stroke-width: 18; }
+.plan__product.is-flat .plan__product-shape { fill: var(--butter); fill-opacity: 0.6; stroke-dasharray: 60 40; }
+.plan__product.is-selected .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
+.plan__product-front { stroke: var(--ink); stroke-width: 36; stroke-linecap: round; opacity: 0.5; }
+.plan__product-name { fill: var(--ink); font-family: var(--font-sans); pointer-events: none; }
+.plan__product:focus-visible { outline: none; }
+.plan__product:focus-visible .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
+.plan--drop { outline: 3px dashed var(--cobalt); outline-offset: -6px; }

@@ -4,6 +4,20 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.11.0 (products in the room)
+- **Find a product** box above the room views (or press **/**). Click a product to put it in the middle of the room, or drag it straight onto the plan or the 3D floor. Recently used products come first.
+- A short message says what was added and how much it adds to the total ("Linen sofa added. ₹84,000.00 joins the total.").
+- **Products show to scale** on the 2D plan (as their footprint, with a line along the front) and in 3D (as a box, or a cylinder for Round and Lamp, with the front photo on the front and other photos on their sides).
+- **Drag a product** in the plan or in 3D. While dragging, a dark label shows its position from the room's centre and the gaps to the two nearest walls. It snaps to 10 mm, flush to a wall when close, and to the room's centre lines. Hold **Alt** to place freely. One drag is one Undo step.
+- **Details panel** for a selected product: picture, size and price, **x and y from the centre** (type exact numbers, minus allowed), **height off the floor**, **Turned** (type an angle, or the 15° turn buttons), **Duplicate** and **Remove from room**.
+- **Arrow keys** nudge the selected product 10 mm (Shift: 100 mm). **Delete** removes it (proposed).
+- New **Products** group in the room's contents list.
+- **Running total** at the top of the room screen: this room and the whole project.
+- Library cards now say where each product is used.
+- The 2D plan's wall letters now draw on top of products.
+- **Not in this build yet**: furniture shapes (boxes and cylinders for now), fit warnings, stacking, wall and ceiling products, tilt, snapping to other products, budget %.
+- Spec 1.23. Room files go up to schema 2 (they can hold products). Older rooms open as before; a backup is taken first.
+
 ### 0.10.0 (product library and Add product)
 - **Library button** in the top bar of Home and of every project, next to Settings. It opens **Your library**, shared by all your projects (kept in Documents › PLOP Library).
 - **Add product**, in 4 steps, as in the products mockup:

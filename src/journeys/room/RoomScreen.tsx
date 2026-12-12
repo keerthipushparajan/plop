@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { formatMoney } from '../../core/money';
+import type { Product } from '../../core/product/schema';
+import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
+import type { PlacedProduct } from '../../core/room/schema';
+import { FindProduct } from './products/FindProduct';
+import { ProductDetails } from './products/ProductDetails';
+import { roomProductStrings as pt } from './products/strings';
+import { markUsed, useLibrary } from './products/useLibrary';
+import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
 import { areaMm2, wallLetter, walls, type Point } from '../../core/room/geometry';
@@ -32,7 +41,13 @@ interface RoomScreenProps {
   roomFolder: string;
   onBackToProject: () => void;
   onHome: () => void;
+  /** PROD-04: opens the product library (from the find box when the library is empty). */
+  onLibrary: () => void;
 }
+
+/** Signed whole millimetres for the readout, e.g. "+450" or "−50" (shown in the project's units). */
+const signed = (mm: number, f: (mm: number) => string) => (Math.round(mm) > 0 ? `+${f(Math.round(mm))}` : Math.round(mm) < 0 ? `−${f(-Math.round(mm))}` : f(0));
+const newId = () => crypto.randomUUID();
 
 /** APP-03.1: changes are on disk within 2 seconds after you stop editing. */
 const AUTOSAVE_MS = 800;
@@ -40,7 +55,7 @@ const same = (a: RoomFile, b: RoomFile) => JSON.stringify(a) === JSON.stringify(
 
 // The room screen: what's in the room | 2D plan | details. Every edit is a command, so it
 // can be undone (APP-02) and is saved automatically (APP-03). The 3D view joins in step 7.
-export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: RoomScreenProps) {
+export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary }: RoomScreenProps) {
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [dragged, setDragged] = useState<RoomFile | null>(null);
@@ -52,6 +67,18 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
   const [loadFailed, setLoadFailed] = useState(false);
   const saved = useRef<RoomFile | null>(null);
   const dismiss = useCallback(() => setToast(null), []);
+  const library = useLibrary();
+  // PLACE-02: while a product is dragged, where it was grabbed and what to show.
+  const grab = useRef<{ dx: number; dy: number } | null>(null);
+  const [productReadout, setProductReadout] = useState<string | null>(null);
+  // COST-05: products placed in the project's other rooms, for the project total.
+  const [otherRooms, setOtherRooms] = useState<string[]>([]);
+  useEffect(() => {
+    void window.plop.rooms.list(project.folder).then(
+      (rooms) => setOtherRooms(rooms.filter((r) => r.folder !== roomFolder).flatMap((r) => r.productIds)),
+      () => setOtherRooms([]),
+    );
+  }, [project.folder, roomFolder]);
 
   useEffect(() => {
     let alive = true;
@@ -64,6 +91,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
 
   // Autosave shortly after the last change (APP-03.1). Ctrl+S waits for it via saveNow.
   const room = history?.present ?? null;
+  const { wantPictures } = library;
+  useEffect(() => { if (room) wantPictures(room.products); }, [room, wantPictures]);
   const unsaved = useRef<RoomFile | null>(null);
   const saveLatest = useCallback(async () => {
     const latest = unsaved.current;
@@ -113,6 +142,49 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     return () => window.removeEventListener('keydown', onKey);
   }, [doUndo, doRedo]);
 
+  // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
+  const selectedProduct = selection?.kind === 'product' ? selection.id : null;
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+      const step = e.shiftKey ? 100 : 10;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+      const move = moves[e.key];
+      if (move) {
+        e.preventDefault();
+        doCommand({ label: pt.moveLabel(productName(selectedProduct)), apply: (r) => ({ ...r, products: r.products.map((p) => (p.id === selectedProduct ? { ...p, xMm: p.xMm + move[0], yMm: p.yMm + move[1] } : p)) }) });
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        setSelection(null);
+        doCommand({ label: pt.removeLabel(productName(selectedProduct)), apply: (r) => ({ ...r, products: r.products.filter((p) => p.id !== selectedProduct) }) });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const productName = (placedId: string) => {
+    const pl = history?.present.products.find((p) => p.id === placedId);
+    return (pl && library.byId.get(pl.productId)?.name) ?? '?';
+  };
+
+  // COST-05: the running total for this room and the whole project, in the project's currency.
+  const totals = useMemo(() => {
+    const ids = history?.present.products.map((p) => p.productId) ?? [];
+    let other = 0;
+    const sum = (list: string[]) => list.reduce((n, id) => {
+      const price = library.byId.get(id)?.price;
+      if (!price) return n;
+      if (price.currency !== project.currency) { other += 1; return n; }
+      return n + price.minor;
+    }, 0);
+    const roomMinor = sum(ids);
+    const projectMinor = roomMinor + sum(otherRooms);
+    return { room: roomMinor, project: projectMinor, other };
+  }, [history, library.byId, otherRooms, project.currency]);
+
   if (loadFailed) return <div className="room-screen__failed"><p>{t.loadFailed}</p><Button onClick={onBackToProject}>{project.name}</Button></div>;
   if (!history || !room) return <div className="room-screen" aria-busy="true" />;
 
@@ -127,7 +199,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     if (!again && s && s.kind !== 'photos') views.faceFor(room, s);
   };
   const pickFromView = (s: PlanSelection) => {
-    if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else pick(s);
+    if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else if (s?.kind === 'product') setSelection(s); else pick(s);
   };
   const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
   const nameOf = (ref: ItemRef) => itemName(room, ref);
@@ -152,6 +224,68 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
     setSelection(null);
     doCommand({ label, apply: (r) => ({ ...r, [listOf(ref.kind)]: (r[listOf(ref.kind)] as { id: string }[]).filter((i) => i.id !== ref.id) }) });
   };
+  // PLACE-01 to PLACE-04: products in the room.
+  const footprint = (pl: PlacedProduct): Footprint => {
+    const p = library.byId.get(pl.productId);
+    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' };
+  };
+  const units2 = (mm: number) => formatLength(mm, units);
+  const readoutFor = (pl: PlacedProduct, snappedTo: string[]) => {
+    const [cx, cy] = fromCentre(room.shape, [pl.xMm, pl.yMm]);
+    const gaps = wallGaps(room.shape, [pl.xMm, pl.yMm], pl.turnDeg, footprint(pl)).slice(0, 2)
+      .map((g) => (g.mm < -0.5 ? pt.through(units2(Math.round(-g.mm)), g.wall) : pt.gap(units2(Math.max(0, Math.round(g.mm))), g.wall)));
+    const lines = [pt.readout(productName(pl.id), signed(cx, units2), signed(cy, units2)), pt.gaps(gaps)];
+    if (snappedTo.length) lines.push(pt.snappedTo(snappedTo.join(' and ')));
+    return lines.join('\n');
+  };
+  const priceText = (p: Product) => (p.price ? formatMoney(p.price) : null);
+  const placeProduct = (product: Product, at?: Point) => {
+    const base = newPlacement(newId(), product.id, room.shape, room.products, at);
+    const f = { widthMm: product.widthMm, depthMm: product.depthMm, round: product.shape === 'round' || product.shape === 'lamp' };
+    const placed = at ? { ...base, ...(([x, y]) => ({ xMm: x, yMm: y }))(snapPlacement(room.shape, at, 0, f).at) } : base;
+    markUsed(product.id);
+    doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
+    setSelection({ kind: 'product', id: placed.id });
+    // PLACE-01.3: say so, and what it adds to the total.
+    setToast({ id: Date.now(), text: pt.added(product.name, priceText(product)) });
+  };
+  const dropProduct = (productId: string, p: Point) => { const product = library.byId.get(productId); if (product) placeProduct(product, p); };
+  const dragProduct = (id: string, p: Point, phase: DragPhase, alt: boolean) => {
+    const pl = room.products.find((x) => x.id === id);
+    if (!pl) return;
+    if (phase === 'start') {
+      dragBlocked.current = pl.locked;
+      grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1] };
+      return;
+    }
+    if (dragBlocked.current || !grab.current) return;
+    const wanted: Point = [p[0] + grab.current.dx, p[1] + grab.current.dy];
+    const result = alt ? { at: [Math.round(wanted[0] / 10) * 10, Math.round(wanted[1] / 10) * 10] as Point, snapped: [] } : snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl));
+    const moved = { ...pl, xMm: result.at[0], yMm: result.at[1] };
+    const next = (r: RoomFile) => ({ ...r, products: r.products.map((x) => (x.id === id ? { ...x, xMm: moved.xMm, yMm: moved.yMm } : x)) });
+    if (phase === 'end') {
+      grab.current = null;
+      setDragged(null);
+      setProductReadout(null);
+      doCommand({ label: pt.moveLabel(productName(id)), apply: next });
+    } else {
+      setDragged(next(room));
+      setProductReadout(readoutFor(moved, result.snapped));
+    }
+  };
+  const changeProduct = (next: PlacedProduct, label: string) => doCommand({ label, apply: (r) => ({ ...r, products: r.products.map((x) => (x.id === next.id ? next : x)) }) });
+  const duplicateProduct = (pl: PlacedProduct) => {
+    const copy = duplicatePlacement(newId(), pl);
+    doCommand({ label: pt.duplicateLabel(productName(pl.id)), apply: (r) => ({ ...r, products: [...r.products, copy] }) });
+    setSelection({ kind: 'product', id: copy.id });
+  };
+  const removeProduct = (pl: PlacedProduct) => {
+    setSelection(null);
+    doCommand({ label: pt.removeLabel(productName(pl.id)), apply: (r) => ({ ...r, products: r.products.filter((x) => x.id !== pl.id) }) });
+  };
+  const shownProducts = library.shown(shown.products);
+  const selectedPlaced = selection?.kind === 'product' ? shown.products.find((p) => p.id === selection.id) : undefined;
+
   const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
     { title: itemStrings.doorsTitle, kind: 'opening', ids: room.openings },
     { title: itemStrings.fixedTitle, kind: 'fixed', ids: room.fixed },
@@ -177,6 +311,10 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
           <b>{room.name}</b>
         </nav>
         <span className="room-screen__spacer" />
+        <div className="running-total" aria-label={pt.total} data-testid="running-total" title={totals.other ? pt.otherCurrency(totals.other) : undefined}>
+          <span>{pt.room} <b>{formatMoney({ minor: totals.room, currency: project.currency })}</b></span>
+          <span>{pt.project} <b>{formatMoney({ minor: totals.project, currency: project.currency })}</b></span>
+        </div>
         <IconButton label={t.undo} title={t.undoWhat(undoLabel(history))} disabled={!canUndo(history)} onClick={doUndo} path="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" />
         <IconButton label={t.redo} title={t.redoWhat(redoLabel(history))} disabled={!canRedo(history)} onClick={doRedo} path="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" />
       </header>
@@ -207,11 +345,23 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
               })}
             </div>
           ))}
+          {room.products.length > 0 && (
+            <div role="group" aria-label={pt.productsTitle}>
+              <h2 className="label-caps">{pt.productsTitle}</h2>
+              {room.products.map((p) => (
+                <ListItem key={p.id} selected={isSel({ kind: 'product', id: p.id })} onClick={() => pick({ kind: 'product', id: p.id })}>
+                  {productName(p.id)}{p.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
+                </ListItem>
+              ))}
+            </div>
+          )}
         </nav>
 
         <section className="room-screen__view">
           <RoomViews room={shown} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
-            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={dragging ? dragReadout(shown, dragging, units) : null} />
+            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
+            products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
+            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} />} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
@@ -222,6 +372,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome }: Roo
               <p className="room-screen__note">{t.nothingSelected}</p>
               <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
             </>
+          )}
+          {selection?.kind === 'product' && selectedPlaced && (
+            <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
+              thumb={(() => { const f = library.byId.get(selectedPlaced.productId)?.photos.front; return f ? library.thumbs[f] ?? null : null; })()}
+              shape={room.shape} ceilingMm={room.ceilingMm} unitSystem={units} onChange={changeProduct}
+              onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)} />
           )}
           {selection?.kind === 'item' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />

@@ -1,0 +1,56 @@
+import type { PointerEvent } from 'react';
+import type { ShownProduct } from '../core/room/products';
+
+interface PlanProductsProps {
+  products: readonly ShownProduct[];
+  selected: string | null;
+  onPointerDown?: (id: string, e: PointerEvent<SVGElement>) => void;
+  onKeySelect?: (id: string) => void;
+}
+
+// PROD-02.4: each product shows on the plan as its real footprint, turned as it stands, with
+// its top photo when it has one. A thicker line marks its front. SVG y points down, so the
+// footprint is drawn at (x, -y) and turned by -turnDeg (anticlockwise on the plan).
+export function PlanProducts({ products, selected, onPointerDown, onKeySelect }: PlanProductsProps) {
+  // Rugs first, so everything else sits on top of them.
+  const ordered = [...products].sort((a, b) => Number(b.flat) - Number(a.flat));
+  return (
+    <g className="plan__products">
+      {ordered.map((p) => {
+        const w = p.widthMm;
+        const d = p.depthMm;
+        const font = Math.max(90, Math.min(180, w / 7));
+        const isSel = p.id === selected;
+        return (
+          <g
+            key={p.id}
+            className={`plan__product${isSel ? ' is-selected' : ''}${p.flat ? ' is-flat' : ''}`}
+            transform={`translate(${p.xMm} ${-p.yMm}) rotate(${-p.turnDeg})`}
+            onPointerDown={onPointerDown ? (e) => onPointerDown(p.id, e) : undefined}
+            onKeyDown={onKeySelect ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onKeySelect(p.id); } } : undefined}
+            tabIndex={onKeySelect ? 0 : undefined}
+            role={onKeySelect ? 'button' : undefined}
+            aria-label={p.name}
+            aria-pressed={onKeySelect ? isSel : undefined}
+            data-testid="plan-product"
+          >
+            {p.round
+              ? <ellipse rx={w / 2} ry={d / 2} className="plan__product-shape" />
+              : <rect x={-w / 2} y={-d / 2} width={w} height={d} rx={Math.min(40, w / 10)} className="plan__product-shape" />}
+            {p.pictures.top && <image href={p.pictures.top} x={-w / 2} y={-d / 2} width={w} height={d} preserveAspectRatio="xMidYMid slice" opacity={0.9} />}
+            {!p.round && <line x1={-w / 2 + 20} y1={d / 2 - 25} x2={w / 2 - 20} y2={d / 2 - 25} className="plan__product-front" />}
+            {!p.pictures.top && w > font * 3 && d > font * 1.4 && (
+              <text className="plan__product-name" fontSize={font} textAnchor="middle" dominantBaseline="middle">{shortName(p.name, w / (font * 0.6))}</text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** As much of the name as fits, ending with "…" if cut. */
+function shortName(name: string, maxChars: number): string {
+  const n = Math.max(3, Math.floor(maxChars));
+  return name.length <= n ? name : `${name.slice(0, n - 1).trimEnd()}…`;
+}

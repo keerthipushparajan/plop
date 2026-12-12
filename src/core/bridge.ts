@@ -84,6 +84,8 @@ export interface PlopBridge {
     thumbs(files: string[]): Promise<Record<string, string | null>>;
     /** A larger version of one library photo, for the 3D view. */
     picture(file: string): Promise<string | null>;
+    /** PROD-03.1: where each product is used, by product id: "Flat › Living room". */
+    usage(): Promise<Record<string, string[]>>;
   };
   /** ROOM-06.1: choosing photos from the computer, or dropping them in. */
   photos: {

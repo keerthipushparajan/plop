@@ -1,0 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { roomVersion, upgradeRoom } from './migrations';
+import { roomFileSchema } from './schema';
+
+describe('room file migrations (CLAUDE.md 7)', () => {
+  it('PROJ-05.2 a room saved by 0.4.0 to 0.10.0 (schema 1) opens, with no products and nothing else changed', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v1.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(1);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(2);
+    expect(room.products).toEqual([]);
+    expect(room.openings).toEqual(old.openings);
+    expect(room.sockets).toEqual(old.sockets);
+    expect(room.photos).toEqual(old.photos);
+  });
+
+  it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {
+    const newer = { schemaVersion: 99, name: 'x' };
+    expect(upgradeRoom(newer)).toBe(newer);
+    expect(roomFileSchema.safeParse(newer).success).toBe(false);
+  });
+});

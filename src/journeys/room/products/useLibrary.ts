@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PHOTO_ANGLES, type Product } from '../../../core/product/schema';
+import type { ShownProduct } from '../../../core/room/products';
+import type { PlacedProduct } from '../../../core/room/schema';
+
+/** PROD-04.2: products used most recently, first. Kept while plop. is open. */
+const recentlyUsed: string[] = [];
+export function markUsed(productId: string) {
+  const i = recentlyUsed.indexOf(productId);
+  if (i !== -1) recentlyUsed.splice(i, 1);
+  recentlyUsed.unshift(productId);
+}
+
+/** A product that is no longer in the library at all still shows, as a plain box. */
+const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: 'box' } as const;
+
+// The library as the room screen needs it: every product (deleted ones too, since rooms keep
+// them), small previews for lists, and larger pictures for the 3D view.
+export function useLibrary() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
+  const [pictures, setPictures] = useState<Record<string, string | null>>({});
+  const requested = useRef(new Set<string>());
+
+  const refresh = useCallback(async () => {
+    const list = await window.plop.library.list().catch(() => [] as Product[]);
+    setProducts(list);
+    const fronts = [...new Set(list.map((p) => p.photos.front).filter((f): f is string => !!f))];
+    setThumbs(await window.plop.library.thumbs(fronts).catch(() => ({})));
+  }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+
+  /** Loads the larger pictures of the products placed in the room, once each. */
+  const wantPictures = useCallback((placed: readonly PlacedProduct[]) => {
+    const files = new Set<string>();
+    for (const pl of placed) { const p = byId.get(pl.productId); if (p) for (const a of PHOTO_ANGLES) { const f = p.photos[a]; if (f) files.add(f); } }
+    const missing = [...files].filter((f) => !requested.current.has(f));
+    if (!missing.length) return;
+    missing.forEach((f) => requested.current.add(f));
+    void Promise.all(missing.map(async (f) => [f, await window.plop.library.picture(f).catch(() => null)] as const))
+      .then((got) => setPictures((now) => ({ ...now, ...Object.fromEntries(got) })));
+  }, [byId]);
+
+  const shown = useCallback((placed: readonly PlacedProduct[]): ShownProduct[] => placed.filter((pl) => !pl.hidden).map((pl) => {
+    const p = byId.get(pl.productId);
+    const look = p ?? UNKNOWN;
+    const pics: ShownProduct['pictures'] = {};
+    if (p) for (const a of PHOTO_ANGLES) { const f = p.photos[a]; const url = f ? pictures[f] : null; if (url) pics[a] = url; }
+    return {
+      id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg,
+      widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
+      round: look.shape === 'round' || look.shape === 'lamp', flat: look.shape === 'rug' || look.heightMm <= 30, pictures: pics,
+    };
+  }), [byId, pictures]);
+
+  return { products, byId, thumbs, refresh, wantPictures, shown, recent: recentlyUsed };
+}

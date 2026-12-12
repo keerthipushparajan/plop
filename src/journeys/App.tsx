@@ -81,7 +81,7 @@ export function App() {
       />
     );
   } else if (settings && project && room) {
-    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} />;
+    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} />;
   } else if (settings && project) {
     screen = (
       <ProjectScreen

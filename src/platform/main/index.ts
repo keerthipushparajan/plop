@@ -193,6 +193,16 @@ void app.whenReady().then(() => {
       try { return [f, thumbnail(library.photoPath(f))]; } catch { return [f, null]; }
     }));
   });
+  // PROD-03.1: which projects and rooms use each product, e.g. "Flat › Living room".
+  ipcMain.handle('library:usage', async () => {
+    const used: Record<string, string[]> = {};
+    for (const p of await store.list()) {
+      if (p.missing || p.tooNew) continue;
+      const list = await rooms.list(p.folder).catch(() => []);
+      for (const r of list) for (const id of new Set(r.productIds)) (used[id] ??= []).push(`${p.name} › ${r.name}`);
+    }
+    return used;
+  });
   ipcMain.handle('library:picture', (_e, file: unknown) => {
     try { return thumbnail(library.photoPath(text(file)), 1024); } catch { return null; }
   });

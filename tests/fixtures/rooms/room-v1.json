@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "6f1c2a7e-3b9d-4c1e-9a55-2d4b8f0e1a11",
+  "name": "Living room",
+  "type": "living",
+  "shape": { "kind": "rectangle", "lengthMm": 4200, "widthMm": 3600 },
+  "ceilingMm": 2400,
+  "wallThicknessMm": 100,
+  "openings": [
+    { "id": "d1", "kind": "door", "wall": 2, "fromCornerMm": 300, "widthMm": 900, "heightMm": 2100, "sillMm": 0, "hinge": "left", "swing": "in", "hidden": false, "locked": false }
+  ],
+  "fixed": [],
+  "sockets": [
+    { "id": "s1", "kind": "light", "count": 1, "place": { "on": "ceiling", "alongMm": 2100, "outMm": 1800 }, "hidden": false, "locked": false }
+  ],
+  "photos": [{ "file": "photos/Living room 1.jpg" }],
+  "createdAt": "2026-12-10T18:00:00.000Z"
+}

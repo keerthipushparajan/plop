@@ -15,6 +15,7 @@ export const libraryStrings = {
   noMatch: 'Nothing matches. Try another word.',
   noPrice: 'No price yet',
   notUsed: 'Not used yet',
+  usedIn: (places: string[]) => (places.length <= 2 ? places.join(', ') : `${places.slice(0, 2).join(', ')} and ${places.length - 2} more`),
   menu: (name: string) => `More for ${name}`,
   edit: 'Edit',
   duplicate: 'Duplicate',

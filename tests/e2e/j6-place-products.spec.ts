@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+
+// J6 Place products precisely: find a product, put it in the room, drag it, turn it, type
+// exact numbers, duplicate and remove it, and see the running total.
+
+const at = '2026-12-12T09:00:00.000Z';
+const product = (id: string, name: string, w: number, d: number, h: number, rupees: number) => ({
+  id, name, category: 'Seating', shape: 'box', widthMm: w, depthMm: d, heightMm: h, price: { minor: rupees * 100, currency: 'INR' },
+  from: '', notes: '', settings: [], photos: {}, createdAt: at, updatedAt: at, deleted: false,
+});
+
+function seedLibrary(box: Sandbox) {
+  const lib = join(box.projects, '..', 'PLOP Library');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'library.plop.json'), JSON.stringify({ schemaVersion: 1, products: [
+    product('sofa', 'Linen sofa', 2000, 900, 820, 84000),
+    product('chair', 'Velvet armchair', 800, 820, 780, 32000),
+  ] }));
+}
+
+const roomFile = (box: Sandbox) => JSON.parse(readFileSync(join(box.projects, 'Flat', 'rooms', 'Living room', 'room.plop.json'), 'utf8'));
+
+async function emptyRoom(page: Page) {
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByLabel("What's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Add a room' }).click();
+  await page.getByLabel('Room name').fill('Living room');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByLabel('Length (walls A and C)').fill('4200');
+  await page.getByLabel('Width (walls B and D)').fill('3600');
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+}
+
+test('J6 PROD-04.1 find and place; PLACE-01.3 says so; COST-05 running total; PLACE-04.2 exact position; PLACE-03.1 turn; PLACE-06.1 duplicate; remove', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const total = page.getByTestId('running-total');
+  await expect(total).toContainText('Room ₹0.00');
+
+  // "/" jumps to the find box (PROD-04.1).
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Find a product in your library', { exact: true }).first()).toBeFocused();
+  await page.keyboard.type('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  await expect(page.getByText('Linen sofa added. ₹84,000.00 joins the total.')).toBeVisible();
+  await expect(total).toContainText('Room ₹84,000.00');
+  await expect(total).toContainText('Project ₹84,000.00');
+  await expect(page.getByTestId('plan-product')).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Products' }).getByRole('button', { name: 'Linen sofa' })).toBeVisible();
+
+  // It lands in the middle of the room, selected, with its details (PLACE-04.2).
+  const details = page.getByTestId('product-details');
+  await expect(details.getByLabel('x from centre')).toHaveValue('0 mm');
+  await details.getByLabel('y from centre').fill('1350');
+  await details.getByLabel('y from centre').press('Enter');
+  await details.getByRole('button', { name: 'Turn 15° left' }).click();
+  await expect(details.getByLabel('Turned')).toHaveValue('15°');
+  await details.getByLabel('Turned').fill('0');
+  await details.getByLabel('Turned').press('Enter');
+
+  await expect.poll(() => roomFile(box).products?.[0]).toMatchObject({ productId: 'sofa', xMm: 2100, yMm: -450, turnDeg: 0 });
+
+  // PLACE-02.3: arrow keys nudge it.
+  await page.getByTestId('plan-product').click();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(details.getByLabel('x from centre')).toHaveValue('−110 mm');
+
+  // PLACE-06.1 duplicate, then remove.
+  await details.getByRole('button', { name: 'Duplicate' }).click();
+  await expect(page.getByTestId('plan-product')).toHaveCount(2);
+  await expect(total).toContainText(/Room ₹1,?68,000.00/);
+  await page.getByTestId('product-details').getByRole('button', { name: 'Remove from room' }).click();
+  await expect(page.getByTestId('plan-product')).toHaveCount(1);
+  await expect(total).toContainText('Room ₹84,000.00');
+
+  // PROD-03.1: the library card says where the product is used.
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Library' }).click();
+  await expect(page.getByTestId('product-card').filter({ hasText: 'Linen sofa' })).toContainText('Flat › Living room');
+  await expect(page.getByTestId('product-card').filter({ hasText: 'Velvet armchair' })).toContainText('Not used yet');
+  await app.close();
+});
+
+test('PLACE-02.0 dragging shows the position from the room centre and the gaps to the walls; PLACE-02.1 it snaps flush to a wall; one undo step', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
+  await page.getByLabel('Find a product in your library', { exact: true }).first().click();
+  await page.getByRole('option', { name: /Velvet armchair/ }).click();
+
+  const chair = page.getByTestId('plan-product');
+  const b = (await chair.boundingBox())!;
+  const wallA = (await page.getByTestId('wall-A').boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 20, { steps: 3 });
+  // Drag up until the chair's back is close to wall A (within the snap distance).
+  const target = wallA.y + wallA.height / 2 + b.height / 2 + 4;
+  await page.mouse.move(b.x + b.width / 2, target, { steps: 6 });
+  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('to wall A');
+  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('Snapped to wall A');
+  await page.mouse.up();
+
+  await expect.poll(() => roomFile(box).products?.[0]?.yMm).toBe(-410);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => roomFile(box).products?.[0]?.yMm).toBe(-1800);
+  await app.close();
+});

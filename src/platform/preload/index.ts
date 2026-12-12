@@ -56,6 +56,7 @@ const bridge: PlopBridge = {
     setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),
     thumbs: (files) => call('library:thumbs', files),
     picture: (file) => call('library:picture', file),
+    usage: () => call('library:usage'),
   },
   photos: {
     pick: (purpose) => call('photos:pick', purpose),

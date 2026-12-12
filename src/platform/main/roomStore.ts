@@ -5,7 +5,8 @@ import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import { PROJECT_FILE, projectFileSchema, type ProjectFile } from '../../core/project';
 import { areaMm2 } from '../../core/room/geometry';
 import { z } from 'zod';
-import { fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
+import { roomVersion, upgradeRoom } from '../../core/room/migrations';
+import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
 import type { NewRoom } from '../../core/bridge';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
@@ -60,7 +61,12 @@ export class RoomStore {
 
   private async readRoom(project: string, room: string): Promise<RoomFile> {
     const path = join(project, 'rooms', safeRoomFolder(room), ROOM_FILE);
-    return roomFileSchema.parse(JSON.parse(await fs.readFile(path, 'utf8')));
+    const raw: unknown = JSON.parse(await fs.readFile(path, 'utf8'));
+    const version = roomVersion(raw);
+    // CLAUDE.md 7.4: an older room is backed up before it is upgraded. A newer one fails to
+    // parse below, so it is never written over.
+    if (version !== null && version < ROOM_SCHEMA_VERSION) await takeBackup(project, this.now());
+    return roomFileSchema.parse(upgradeRoom(raw));
   }
 
   private async writeProject(project: string, file: ProjectFile): Promise<void> {
@@ -72,7 +78,7 @@ export class RoomStore {
   }
 
   private summary(folder: string, room: RoomFile): RoomSummary {
-    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape) };
+    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), productIds: room.products.map((p) => p.productId) };
   }
 
   /** PROJ-06.1: the project's rooms in order. A room whose folder has gone is skipped. */
