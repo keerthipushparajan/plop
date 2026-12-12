@@ -93,3 +93,29 @@ test('VIEW-03.1 click a window in 3D to select it; ROOM-08.2 drag it in 3D to ch
   await expect.poll(() => roomFile(box.projects, 'Flat', 'Living room').openings[0].fromCornerMm, { timeout: 5000 }).toBe(1350);
   await app.close();
 });
+
+test('VIEW-03.2 clicking the ceiling in 3D selects it; VIEW-01.9 the Show ceiling switch hides it', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await roomWithWindow(page);
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '3D', exact: true }).click();
+  await page.waitForTimeout(600);
+
+  // From eye height the ceiling shows just above the far wall, a little above the middle.
+  const canvas = (await page.getByTestId('view3d-canvas').boundingBox())!;
+  const top = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height * 0.37 };
+  await page.mouse.click(top.x, top.y);
+  await expect(page.getByTestId('details').getByRole('heading', { name: 'Ceiling', exact: true })).toBeVisible();
+
+  const toggle = page.getByRole('button', { name: 'Show ceiling' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  // With the ceiling hidden, the same spot is just open air: nothing is selected there.
+  await page.keyboard.press('Escape');
+  await page.mouse.click(top.x, top.y);
+  await expect(page.getByTestId('details').getByRole('heading', { name: 'Ceiling', exact: true })).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await app.close();
+});

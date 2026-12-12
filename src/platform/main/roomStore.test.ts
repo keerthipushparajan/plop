@@ -169,6 +169,17 @@ describe('PROJ-06.5 to 06.7 rename, duplicate and Recycle Bin', () => {
     expect(await projectRooms()).toEqual([]);
   });
 
+  it('PROJ-06.7 closing plop. while a Recycle Bin move is under way waits for it to finish', async () => {
+    const binned: string[] = [];
+    const slowTrash = async (f: string) => { await new Promise((r) => setTimeout(r, 80)); binned.push(f); };
+    rooms = new RoomStore({ serial: (work) => projects.serial(work), wallThicknessMm: () => 120, trash: slowTrash, undoWindowMs: 5 });
+    await rooms.create(project, living);
+    rooms.scheduleTrash(project, 'Living room');
+    await new Promise((r) => setTimeout(r, 30)); // the Undo window has ended and the move has started
+    await rooms.flushTrash();
+    expect(binned).toHaveLength(1);
+  });
+
   it('refuses a room folder that is really a path', async () => {
     await expect(rooms.rename(project, '../x', 'y')).rejects.toThrow();
     expect(() => rooms.scheduleTrash(project, '..')).toThrow();

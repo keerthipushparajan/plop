@@ -4,6 +4,21 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.9.1 (slower opening with a tune, and replay from the wordmark)
+- **The opening is a little slower**: about 2.5 seconds instead of about 1.5, so each sound is heard on its own instead of one blur of noise. The letters, full stop and splash look exactly the same, just spaced out.
+- **The opening sounds are a little tune**: the four letters climb a cheerful scale (do, mi, so, high do), the full stop lands with a deeper plop that bounces back up, and the splash sparkles up four high notes as the rings spread.
+- **Click the "plop." wordmark on Home** to play the opening again. Home refreshes behind it (the project list reloads and the search box clears).
+- Fixed a rare gap: closing plop. at the exact moment a room is moving to the Recycle Bin now always waits for the move to finish.
+- Your yes to the rounder "boop" on the main tomato buttons is recorded (spec 1.21). The boop itself is unchanged.
+
+### 0.9.0 (playful sounds and the Show ceiling switch)
+- **Opening sounds**: each letter of "plop" now plays its own little plop as it lands, rising in pitch. The full stop lands with a deeper plop, and the striped splash sparkles. With "reduce motion" on in Windows, it's a single soft plop.
+- **Button sounds**: every button press makes a soft tap, and the main tomato buttons make a rounder "boop" (proposed, see below). Typing, dragging and keyboard shortcuts stay silent.
+- The **Sounds** switch in Settings (Look and sound) turns all of these off. Its description now reads "Playful little sounds when plop. opens and when you press buttons."
+- **Show ceiling** switch in the bottom-right corner of the 3D view. It hides or shows the ceiling, starts on, and stays as you left it while you're on that screen.
+- Clicking the ceiling in 3D selects it, ready for ceiling lights and finishes when products arrive. (This already worked; it now has a test so it can't break.)
+- Spec 1.20: dropping ceiling lights, pendants, paint, wallpaper and moulding onto the ceiling is written into the products and finishes phases. Your three yeses from the products mockup are in too, and the mockup is marked approved.
+
 ### 0.8.0 (room card menu and room details)
 - Every **room card** on the Project screen now has a **⋯** button (bottom right, like project cards on Home). Its menu has:
   - **Edit**: opens the room, where you can change anything about it.

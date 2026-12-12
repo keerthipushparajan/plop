@@ -4,8 +4,7 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## New
 
-- **Adjust the sound effects** (Keerthi, 10 Dec 2026, after trying 0.1.1): "i would like some changes in the sound but we'll do those later as part of final touches". Parked for the final-touches pass; ask Keerthi what to change then. Relates to `APP-10`.
 
 ## Handled
 
-- (none yet)
+- **Adjust the sound effects** (Keerthi, 10 Dec 2026, after trying 0.1.1): "i would like some changes in the sound but we'll do those later as part of final touches". Parked for the final-touches pass; ask Keerthi what to change then. Relates to `APP-10`. → Handled 12 Dec 2026: Keerthi asked for more playful opening sounds and button sounds; spec APP-10.5 to 10.7, built in 0.9.0.
