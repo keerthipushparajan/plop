@@ -44,3 +44,22 @@ export function formatMoney(money: Money, locale?: string): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: money.currency, minimumFractionDigits: digits, maximumFractionDigits: digits })
     .format(money.minor / 10 ** digits);
 }
+
+/**
+ * PROD-01: reads a typed price such as "32,000", "₹ 32,000.50" or "1.299,00" into minor units.
+ * Commas and spaces are thousands separators unless a comma is followed by exactly two
+ * digits at the end (European decimals). Empty text means "no price yet" (null).
+ */
+export function parsePrice(typed: string, currency: string): Money | null | 'invalid' {
+  let text = typed.replace(/[^\d.,]/g, '');
+  if (!text) return typed.trim() === '' ? null : 'invalid';
+  if (/,\d{2}$/.test(text) && !/\.\d+$/.test(text)) text = text.replace(/\./g, '').replace(',', '.');
+  text = text.replace(/,/g, '');
+  const match = text.match(/^(\d+)(?:\.(\d*))?$/);
+  if (!match) return 'invalid';
+  const digits = findCurrency(currency)?.minorUnits ?? 2;
+  const fraction = (match[2] ?? '').padEnd(digits, '0');
+  if (fraction.length > digits && /[1-9]/.test(fraction.slice(digits))) return 'invalid';
+  const minor = Number(match[1]) * 10 ** digits + Number(fraction.slice(0, digits) || '0');
+  return Number.isSafeInteger(minor) ? { minor, currency } : 'invalid';
+}

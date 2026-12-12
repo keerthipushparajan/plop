@@ -1,0 +1,127 @@
+import { randomUUID } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+import {
+  emptyLibrary, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  type LibraryFile, type PhotoAngle, type Product,
+} from '../../core/product/schema';
+import { writeFileAtomic } from './atomicWrite';
+import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
+
+// PROD-03: one library on the computer (Documents/PLOP Library by default), shared by every
+// project. library.plop.json lists the products; photos/ holds their pictures, each stored
+// once however many products use it (APP-09.3). Saving is atomic (CLAUDE.md 4.3), and a few
+// text-only copies are kept in backups/ (never pictures, APP-09).
+
+const KEEP_BACKUPS = 5;
+
+export class LibraryStore {
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(private readonly root: () => string, private readonly now: () => Date = () => new Date()) {}
+
+  /** One change at a time, so two quick edits never overwrite each other. */
+  private serial<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.queue.then(work, work);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private async read(): Promise<LibraryFile> {
+    const text = await fs.readFile(join(this.root(), LIBRARY_FILE), 'utf8').catch(() => null);
+    if (text === null) return emptyLibrary();
+    return libraryFileSchema.parse(JSON.parse(text));
+  }
+
+  private async write(file: LibraryFile): Promise<void> {
+    const root = this.root();
+    const path = join(root, LIBRARY_FILE);
+    const old = await fs.readFile(path, 'utf8').catch(() => null);
+    if (old !== null) {
+      const dir = join(root, 'backups');
+      await fs.mkdir(dir, { recursive: true });
+      await writeFileAtomic(join(dir, `library ${this.now().toISOString().replace(/[:.]/g, '-')}.plop.json`), old);
+      const names = (await fs.readdir(dir)).filter((n) => n.startsWith('library ')).sort();
+      for (const extra of names.slice(0, Math.max(0, names.length - KEEP_BACKUPS))) await fs.rm(join(dir, extra), { force: true });
+    }
+    await writeFileAtomic(path, JSON.stringify(libraryFileSchema.parse(file), null, 2));
+  }
+
+  /** Every product, including deleted ones (rooms may still use them). */
+  async list(): Promise<Product[]> {
+    return (await this.read()).products;
+  }
+
+  /** Copies new photos (absolute paths) in; keeps ones already in the library. */
+  private async photos(input: Partial<Record<PhotoAngle, string>>): Promise<Partial<Record<PhotoAngle, string>>> {
+    const root = this.root();
+    const result: Partial<Record<PhotoAngle, string>> = {};
+    for (const angle of PHOTO_ANGLES) {
+      const value = input[angle];
+      if (!value) continue;
+      if (isAbsolute(value)) {
+        const [checked] = await checkPhotoPaths([value]);
+        if (!checked) continue;
+        const [copied] = await copyPhotosInto(root, [checked]);
+        if (copied) result[angle] = copied.file;
+      } else {
+        photoPath(root, value); // throws for anything outside photos/
+        result[angle] = value;
+      }
+    }
+    return result;
+  }
+
+  /** PROD-01: saves a new product. PROD-01.2: pictures are copied; originals untouched. */
+  add(input: unknown): Promise<Product> {
+    return this.serial(async () => {
+      const parsed = productInputSchema.parse(input);
+      const file = await this.read();
+      const at = this.now().toISOString();
+      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), createdAt: at, updatedAt: at, deleted: false };
+      await this.write({ ...file, products: [product, ...file.products] });
+      return product;
+    });
+  }
+
+  /** PROD-03.5: edit a product. */
+  update(id: string, input: unknown): Promise<Product> {
+    return this.serial(async () => {
+      const parsed = productInputSchema.parse(input);
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const product: Product = { ...old, ...parsed, photos: await this.photos(parsed.photos), updatedAt: this.now().toISOString() };
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
+      return product;
+    });
+  }
+
+  /** PROD-03.5: "Velvet armchair (copy)", sharing the same pictures (never stored twice). */
+  duplicate(id: string): Promise<Product> {
+    return this.serial(async () => {
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const at = this.now().toISOString();
+      const copy: Product = { ...old, id: randomUUID(), name: `${old.name} (copy)`.slice(0, 120), createdAt: at, updatedAt: at, deleted: false };
+      const index = file.products.indexOf(old);
+      await this.write({ ...file, products: [...file.products.slice(0, index), copy, ...file.products.slice(index)] });
+      return copy;
+    });
+  }
+
+  /** PROD-03.5: deleting hides it from the library; rooms that use it keep it. `deleted: false` undoes. */
+  setDeleted(id: string, deleted: boolean): Promise<void> {
+    return this.serial(async () => {
+      const file = await this.read();
+      if (!file.products.some((p) => p.id === id)) throw new Error('No such product');
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? { ...p, deleted } : p)) });
+    });
+  }
+
+  /** Where one of the library's photos is on disk. Throws for anything outside photos/. */
+  photoPath(file: string): string {
+    return photoPath(this.root(), file);
+  }
+}

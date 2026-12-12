@@ -34,6 +34,8 @@
   --room-door: #B98F63;
   --room-archway: #E6DACB;
   --room-fixed: #C9BCD3;
+  --product-top: #E7DCEB; /* Product preview shape, lit from above */
+  --product-side: #D9CDE2;
 
   /* Type */
   --font-wordmark: "Shrikhand", Georgia, serif;

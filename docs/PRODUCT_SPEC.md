@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.21 (12 December 2026: slower, musical opening; replay it from the logo on Home)
+**Spec version:** 1.22 (12 December 2026: product library and Add product, built in 0.10.0)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -472,7 +472,7 @@ Replaces the earlier list of ready-made views, which Keerthi found confusing.
 ### Phase 3: Furniture and fit
 The clickable products mockup (library, Add product, placing in the room, fit warnings, running total) was approved by Keerthi on 12 December 2026.
 
-#### PROD-01 Add product. `Planned`
+#### PROD-01 Add product. `Building` (0.10.0: steps 1 to 4, notes pick settings; light settings change the 3D view in Phase 4)
 One **Add product** button, available on Home, in the library and in the design phase. It asks, step by step:
 1. **Photos from different angles:** front, plus side, back and top when available. PLOP asks for more angles when they would help (for example, a sofa side view). Photos are the only way products come in, so this step is designed to be quick and pleasant.
 2. **Dimensions:** width, depth, height (required). For L-shapes and similar, a simple diagram to fill in.
@@ -481,6 +481,10 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.1 A product needs a name, one picture or a chosen shape, and three dimensions; everything else is optional and can be added later.
 - PROD-01.2 Pictures are copied into the library; originals are untouched.
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
+- PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
+- PROD-01.6 (0.10.0) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
+- PROD-01.7 (Proposed, 0.10.0) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
+- PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
 #### PROD-02 Product in 2D and 3D, always to scale. `Planned`
@@ -490,12 +494,13 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
 - PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
 
-#### PROD-03 Product library, shared across all projects. `Planned`
+#### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
 - PROD-03.1 The library shows each product as a card with its picture, name, dimensions, price, notes, and which projects and rooms use it.
 - PROD-03.2 Search by name, category, colour, price or notes, and filter by category.
 - PROD-03.3 Every product in the library can be added to any project. Projects point to library products instead of copying them, so pictures are never duplicated; `PROJ-05.1` handles moving a project to another computer.
 - PROD-03.4 Editing a library product asks whether to update it in projects that already use it.
+- PROD-03.6 (0.10.0) The library is one file, `library.plop.json`, plus a `photos/` folder where each picture is stored once. Five text-only backups of the library file are kept in `backups/`.
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 
 #### PROD-04 Quick add while designing. `Planned`

@@ -20,12 +20,14 @@ interface ProjectScreenProps {
   onChange: (project: ProjectSummary) => void;
   onBack: () => void;
   onSettings: () => void;
+  /** PROD-03: opens the product library. */
+  onLibrary: () => void;
   onAddRoom: () => void;
   onOpenRoom: (room: RoomSummary) => void;
 }
 
 // J2 step 2 and PROJ-06: the Project screen, with a card for each room and Add a room (ROOM-00).
-export function ProjectScreen({ project, onChange, onBack, onSettings, onAddRoom, onOpenRoom }: ProjectScreenProps) {
+export function ProjectScreen({ project, onChange, onBack, onSettings, onLibrary, onAddRoom, onOpenRoom }: ProjectScreenProps) {
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   useEffect(() => {
     let alive = true;
@@ -64,6 +66,7 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onAddRoom
       <header className="home__bar">
         <Wordmark size="small" />
         <span style={{ marginLeft: 'auto' }} />
+        <Button variant="quiet" onClick={onLibrary}>{t.library}</Button>
         <Button variant="quiet" onClick={onSettings}>{t.settings}</Button>
       </header>
       <main className="home__main">
