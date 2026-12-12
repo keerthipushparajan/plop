@@ -48,6 +48,7 @@ When you say **wrap up** (or "EOD"), Claude does all of this without you typing 
 
 1. Writes any ways of working or principles agreed today into `CLAUDE.md`, this document or the spec.
 2. Makes sure the spec, changelog and decisions match what was built, and Proposed ideas are listed.
+   Brings `docs/STATUS.md` up to date: every open problem (failing checks, bugs you reported, questions waiting for you) with where it stands today.
 3. Commits and pushes all of today's work, and puts the latest build's pull request in front of you to merge into main (checks must pass on Windows; the Mac machine is optional, as agreed).
 4. Updates the readable copies of the spec and this document in the project files.
 5. Sends one short summary: what's done, what's waiting on you (yes/no questions, builds to try), and what comes next.
