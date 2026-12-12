@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 12 Dec: APP-10.7 (main buttons make a rounder "boop"), in the 0.9.0 build.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
 ### Opening splash reported missing in 0.5.0
