@@ -1,9 +1,10 @@
-import { BoxGeometry, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, type Texture, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, type Material, type Object3D } from 'three';
+import { BoxGeometry, BufferGeometry, CircleGeometry, DoubleSide, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, type Material, type Object3D } from 'three';
 import { onWall, outline, walls, type Point, type Wall } from '../core/room/geometry';
 import { ceilingPoint, fixedHeights, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
 import type { RoomFile } from '../core/room/schema';
 import { toThree } from './adapter';
+import { cartoonProduct, type ProductLook } from './cartoonProduct';
 
 // Builds the 3D room from the model (VIEW-01.3): floor, ceiling, walls, and on them the doors,
 // windows, fixed features, sockets and lights. A flat, drawn look with ink outlines, like the
@@ -40,10 +41,10 @@ function flat(points: Point[], heightMm: number): BufferGeometry {
   return g;
 }
 
-/** Products and how to get a picture onto them; left out, the room is drawn empty. */
+/** Products and what PLOP learned from their photos; left out, the room is drawn empty. */
 export interface Products3D {
   list: readonly ShownProduct[];
-  texture: (url: string) => Texture;
+  look: (p: ShownProduct) => ProductLook | null;
 }
 
 export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D | null, products?: Products3D): Group {
@@ -133,39 +134,19 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     l.userData = { pick: null, ceiling: true };
     group.add(l);
   }
-  if (products) for (const p of products.list) group.add(buildProduct(p, colours, same({ kind: 'product', id: p.id }), products.texture));
+  if (products) for (const p of products.list) group.add(buildProduct(p, colours, same({ kind: 'product', id: p.id }), products.look(p)));
   return group;
 }
 
 /**
- * PROD-02.1: a product as a shape of exactly its size, with its photos on it: front photo on
- * the front, side photos on both sides, back on the back, top on top. At turn 0 the front
- * faces down the plan (plan -y), which is three.js +z (see adapter.ts).
+ * PROD-02.1 / VIEW-05: a product as a cartoon of itself, exactly its size, standing at its
+ * height off the floor. Its outline is blue when selected and orange when it has something to
+ * check. At turn 0 its front faces down the plan (plan -y), which is three.js +z (adapter.ts).
  */
-function buildProduct(p: ShownProduct, colours: RoomColours, isSelected: boolean, texture: (url: string) => Texture): Group {
-  const g = new Group();
-  const h = Math.max(5, p.heightMm);
-  const face = (url: string | undefined) => new MeshBasicMaterial(url ? { map: texture(url), color: '#ffffff' } : { color: colours.paper });
-  const pick = { kind: 'product', id: p.id } as const;
-  let geometry: BufferGeometry;
-  let materials: Material[];
-  if (p.round) {
-    geometry = new CylinderGeometry(0.5, 0.5, 1, 40);
-    geometry.scale(p.widthMm, h, p.depthMm);
-    // Cylinder groups: side, top, bottom.
-    materials = [face(p.pictures.front), face(p.pictures.top), face(undefined)];
-  } else {
-    geometry = new BoxGeometry(p.widthMm, h, p.depthMm);
-    // Box faces: +x (its left side seen from the front is -x), -x, +y top, -y bottom, +z front, -z back.
-    materials = [face(p.pictures.side), face(p.pictures.side), face(p.pictures.top), face(undefined), face(p.pictures.front), face(p.pictures.back ?? p.pictures.front)];
-  }
-  const mesh = new Mesh(geometry, materials);
-  mesh.userData = { pick };
-  g.add(mesh);
-  const line = new LineSegments(new EdgesGeometry(geometry, 30), new LineBasicMaterial({ color: isSelected ? colours.cobalt : p.warned ? colours.warning : colours.ink }));
-  line.userData = { pick: null };
-  g.add(line);
-  const at = toThree([p.xMm, p.yMm], p.fromFloorMm + h / 2);
+function buildProduct(p: ShownProduct, colours: RoomColours, isSelected: boolean, look: ProductLook | null): Group {
+  const outline = isSelected ? colours.cobalt : p.warned ? colours.warning : colours.ink;
+  const g = cartoonProduct(p, look, outline, { kind: 'product', id: p.id });
+  const at = toThree([p.xMm, p.yMm], p.fromFloorMm);
   g.position.set(at.x, at.y, at.z);
   g.rotation.y = (p.turnDeg * Math.PI) / 180;
   g.userData = { product: p.id };

@@ -12,7 +12,7 @@ export function markUsed(productId: string) {
 }
 
 /** A product that is no longer in the library at all still shows, as a plain box. */
-const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: 'box' } as const;
+const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: 'box', category: 'Other' } as const;
 
 // The library as the room screen needs it: every product (deleted ones too, since rooms keep
 // them), small previews for lists, and larger pictures for the 3D view.
@@ -51,6 +51,7 @@ export function useLibrary() {
     return {
       id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg,
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
+      shape: look.shape, category: look.category,
       round: look.shape === 'round' || look.shape === 'lamp', flat: look.shape === 'rug' || look.heightMm <= 30, pictures: pics,
     };
   }), [byId, pictures]);

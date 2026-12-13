@@ -455,10 +455,16 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
 - VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
 
-#### VIEW-05 Cartoon look while designing. `Planned` (Keerthi's idea, agreed 13 December 2026)
+#### VIEW-05 Cartoon look while designing. `Building` (0.13.0: cartoon products; Keerthi's idea, agreed 13 December 2026)
 - VIEW-05.1 While a room is being designed, the 3D view uses a simple, cute, playful cartoon look: soft flat colours, clean outlines, and each product drawn as a cartoon version of itself. Without AI a photo can't become a 3D shape by itself, so PLOP picks a rounded furniture shape (sofa, armchair, chair, table, bed, shelf, lamp, rug and more, from the product's category and shape), stretches it to the product's exact size, and colours it from the product's photos (main colours, and the pattern for fabrics and rugs). It is quick to draw on the Surface Pro 9, and nobody expects it to look like a photo.
 - VIEW-05.2 The realistic picture comes from the **Reveal** button (`REND-04`), never from the live view.
-- VIEW-05.3 A clickable mockup of the cartoon furniture shapes is agreed with Keerthi before building.
+- VIEW-05.3 A clickable mockup of the cartoon furniture shapes is agreed with Keerthi before building (approved 13 December 2026).
+- VIEW-05.4 (Keerthi, 13 December 2026) Bright, cheerful colours with a colour grade that suits PLOP's retro look: a gentle lift in brightness and colour, never changing a product into a different colour.
+- VIEW-05.5 (Keerthi) Colours stay as true to the real product as possible: the main colour, a second colour and a darker trim colour are taken from the product's front photo (its background, the near-white around the product, is ignored).
+- VIEW-05.6 (Keerthi) Patterns stay similar: when the middle of the product's photo is patterned (stripes, prints, weaves), that patch of the photo is repeated over the main fabric. Rugs show their whole top photo (or front photo) on top.
+- VIEW-05.7 (Keerthi) Always true to size: every cartoon fits exactly the product's typed width, depth and height.
+- VIEW-05.8 Cartoon shapes, from the product's shape: **sofa** (seat, back, arms, cushions, legs), **chair** (an armchair when it is deep and low, otherwise a dining chair), **table** (top and legs), **bed** (frame, mattress, duvet, pillows, headboard), **shelf** (sides, shelves), **lamp** (base, pole, shade), **rug** (a soft flat mat), **round** (a rounded drum) and **box** (a rounded block). A product without photos uses a cheerful colour for its category.
+- VIEW-05.9 Products have soft shading and an ink outline; the outline turns blue when selected and orange when it has something to check (`FIT-06`). The room itself keeps its current drawn look for now; it gets real paint and floors with finishes (Phase 4).
 
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
@@ -493,7 +499,7 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
-#### PROD-02 Product in 2D and 3D, always to scale. `Building` (0.11.0: every shape is a box, or a cylinder for Round and Lamp, with photos on its faces; furniture shapes and background removal later)
+#### PROD-02 Product in 2D and 3D, always to scale. `Building` (0.13.0: in 3D every product is a cartoon furniture shape coloured from its photo, see `VIEW-05`; background removal later)
 How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others.
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.

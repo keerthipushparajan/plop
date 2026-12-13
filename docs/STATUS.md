@@ -6,7 +6,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ### Builds waiting for Keerthi to try
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
-- 13 Dec: 0.12.0 (fit checks) and 0.12.1 (quieter 3D controls, Keerthi's ask) on PR 10, zip shared. Waiting for Keerthi to try it and pick the merge card.
+- 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) and 0.13.0 (cartoon products) on PR 10, zips shared. Waiting for Keerthi to try 0.13.0 and pick the merge card.
 
 ### Proposed ideas waiting for Keerthi's yes or no
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.

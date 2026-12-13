@@ -4,6 +4,19 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.13.0 (cartoon products, Keerthi's idea)
+- **Products in 3D are now cute cartoon versions of themselves** instead of boxes with photos stuck on: rounded shapes with soft shading and an ink outline, like the approved mockup.
+- Each shape is built for the product's shape: **sofa** (seat, back, arms, cushions, an accent cushion, legs), **chair** (an armchair when deep and low, otherwise a dining chair), **table**, **bed** (headboard, mattress, duvet, pillows), **shelf**, **floor lamp**, **rug**, **round** and **box**.
+- **Always true to size:** every cartoon fills exactly the product's typed width, depth and height.
+- **True colours:** the main colour, a second colour, the dark trim (legs) and the light colour (shades, bedding) are read from the product's front photo, ignoring its white background. Shelf frames take the colour round the photo's edge.
+- **Patterns:** if the middle of the photo is patterned (stripes, dots, prints), that patch is repeated over the fabric. Rugs show their own top photo (or front photo).
+- **Retro colour grade:** colours get a gentle lift in brightness and colour, but stay the same colour.
+- Products without photos get a cheerful colour for their category.
+- The outline turns blue when a product is selected and orange when it has something to check.
+- The room itself (walls, floor) looks as before; real paint and floors come with finishes.
+- **Not in this build yet**: changing a product's cartoon colours by hand, background removal, Reveal.
+- Spec 1.29 (VIEW-05).
+
 ### 0.12.1 (quieter 3D controls, Keerthi's ask)
 - The **"Facing wall" banner** under the 3D view is now a small button in the **bottom right corner**: two rotate arrows with the wall letter between them.
 - **Show ceiling** sits right beside it as a small **Ceiling** switch.

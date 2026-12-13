@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Group, type Mesh, type Texture } from 'three';
+import { DirectionalLight, HemisphereLight, PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
 import { itemWall, type ItemRef } from '../core/room/items';
@@ -7,6 +7,8 @@ import type { ShownProduct } from '../core/room/products';
 import { fromThree, toThree } from './adapter';
 import { buildRoom, disposeRoom, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
+import type { ProductLook } from './cartoonProduct';
+import { lookKey, lookOf } from './productLook';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
@@ -84,10 +86,11 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
   const showCeiling = ceiling?.shown ?? true;
   const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct });
   latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct };
-  // Product photos as textures, made once per picture and kept while the view is open.
-  const textures = useRef(new Map<string, Texture>());
+  // VIEW-05.5: what each product's photo says about its colours, worked out once per photo and
+  // kept while the view is open. 'reading' while the photo is still being read.
+  const looks = useRef(new Map<string, ProductLook | null | 'reading'>());
+  const [lookVersion, setLookVersion] = useState(0);
   const shapeKey = JSON.stringify([room.shape, room.ceilingMm]);
-  const textureFor = useRef<((url: string) => Texture) | null>(null);
 
   // Set up once: renderer, camera, controls, resizing and pointer handling.
   useEffect(() => {
@@ -139,17 +142,12 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       setFacing((cur) => (cur === faced ? cur : faced));
     };
     stage.current = { renderer, scene, camera, controls, group: null, colours: readColours(), render };
-    const loader = new TextureLoader();
-    const made = textures.current;
-    textureFor.current = (url: string) => {
-      let tex = textures.current.get(url);
-      if (!tex) {
-        tex = loader.load(url, () => stage.current?.render());
-        tex.colorSpace = SRGBColorSpace;
-        textures.current.set(url, tex);
-      }
-      return tex;
-    };
+    // VIEW-05: soft light for the cartoon products (the room itself is drawn flat and unlit).
+    scene.add(new HemisphereLight('#fff8ee', '#e0cdb0', 2.0));
+    const sun = new DirectionalLight('#ffffff', 1.3);
+    sun.position.set(2500, 6000, 3500);
+    scene.add(sun);
+    const made = looks.current;
     controls.addEventListener('change', render);
 
     const resize = () => {
@@ -281,7 +279,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       el.removeEventListener('pointercancel', up);
       controls.dispose();
       if (stage.current?.group) disposeRoom(stage.current.group);
-      made.forEach((tex) => tex.dispose());
+      for (const l of made.values()) if (l && l !== 'reading') { l.pattern?.dispose(); l.photo?.dispose(); }
       made.clear();
       renderer.dispose();
       renderer.domElement.remove();
@@ -294,11 +292,23 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     const s = stage.current;
     if (!s) return;
     if (s.group) { s.scene.remove(s.group); disposeRoom(s.group); }
-    const texture = textureFor.current;
-    s.group = buildRoom(room, s.colours, selection, products && texture ? { list: products, texture } : undefined);
+    const look = (p: ShownProduct) => { const l = looks.current.get(lookKey(p)); return l && l !== 'reading' ? l : null; };
+    s.group = buildRoom(room, s.colours, selection, products ? { list: products, look } : undefined);
     s.scene.add(s.group);
     s.render();
-  }, [room, selection, products]);
+  }, [room, selection, products, lookVersion]);
+
+  // VIEW-05.5: read each new product photo once; the room is redrawn when its look is ready.
+  useEffect(() => {
+    let live = true;
+    for (const p of products ?? []) {
+      const key = lookKey(p);
+      if (looks.current.has(key)) continue;
+      looks.current.set(key, 'reading');
+      void lookOf(p).then((l) => { looks.current.set(key, l); if (live) setLookVersion((v) => v + 1); });
+    }
+    return () => { live = false; };
+  }, [products]);
 
   useEffect(() => { stage.current?.render(); }, [showCeiling]);
 
