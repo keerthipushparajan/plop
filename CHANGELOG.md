@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.14.0 (pick cartoon colours; the name chooses the shape)
+- **Your side table is a table now:** when a product's shape is left on Box, PLOP reads its **name** (then its notes) for words like "side table", "sofa", "lamp", "rug", "bookcase" and uses that cartoon shape. Before, a Box product took its shape from the category, which starts on Seating, so your leopard side table became a chair. Products already in your library are fixed too, nothing to redo. A shape you pick yourself always wins.
+- **Add product picks the category from the name** as you type it ("Leopard side table" sets Tables), until you choose a category yourself.
+- **Cartoon colours:** select a product in the room and its details show its cartoon colours as round swatches (only the ones its shape uses: Main, Second, Trim, Light, Frame). Click one to pick a colour; the 3D cartoon changes as you pick. **Use photo colours** goes back. Picked colours are saved with the product in your library, so every room shows them. A picked Main colour replaces the photo's pattern.
+- The library file moves to version 2 (to keep picked colours). Older libraries open as before and are upgraded the next time something is saved, with the old file kept in the library's backups.
+- Spec 1.31 (VIEW-05.12, VIEW-05.13; VIEW-05.14 pedestal table and VIEW-05.15 Add product preview are Proposed, waiting for your yes/no).
+
 ### 0.13.1 (Keerthi's asks: new products from the room, better cartoons)
 - **New product from the room:** a small **+** inside the Add a product box (and **Add a new product** at the bottom of its list) opens the Add product steps without leaving the room. When you save, the product goes into your library and straight into the middle of the room, selected. Cancel takes you back to the room as it was.
 - In narrow spaces the Add a product box hides its magnifying glass and "/" hint so the words fit.

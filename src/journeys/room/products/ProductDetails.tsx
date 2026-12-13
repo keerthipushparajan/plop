@@ -7,6 +7,9 @@ import type { UnitSystem } from '../../../core/settings';
 import { formatLength } from '../../../core/units';
 import { Button } from '../../../ui/components/Button';
 import { LengthField } from '../../../ui/components/LengthField';
+import type { CartoonColours as Picked } from '../../../core/product/schema';
+import type { ShownProduct } from '../../../core/room/products';
+import { CartoonColours } from './CartoonColours';
 import { roomProductStrings as t } from './strings';
 
 interface ProductDetailsProps {
@@ -19,13 +22,16 @@ interface ProductDetailsProps {
   onChange: (next: PlacedProduct, label: string) => void;
   onDuplicate: () => void;
   onRemove: () => void;
+  /** VIEW-05.12: the product as the 3D view draws it, and saving hand-picked colours. */
+  shown?: ShownProduct;
+  onColours?: (colours: Picked) => void;
 }
 
 const FAR_MM = 50000;
 
 // PLACE-04.2: the side panel shows position (from the room's centre), height off the floor
 // and the angle, all editable; PLACE-03.1 turn buttons step 15°.
-export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove }: ProductDetailsProps) {
+export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours }: ProductDetailsProps) {
   const name = product?.name ?? '?';
   const [x, y] = fromCentre(shape, [placed.xMm, placed.yMm]);
   const [turnText, setTurnText] = useState(`${placed.turnDeg}°`);
@@ -70,6 +76,7 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
           </div>
         </div>
       </div>
+      {product && !product.deleted && shown && onColours && <CartoonColours shown={shown} onChange={onColours} />}
       <div className="product-details__buttons">
         <Button onClick={onDuplicate}>{t.duplicate}</Button>
         <Button onClick={onRemove}>{t.remove}</Button>

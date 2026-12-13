@@ -1,5 +1,6 @@
 import { BackSide, BoxGeometry, type BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
-import { CATEGORY_COLOURS, cartoonParts, type CartoonPart, type PartRole } from '../core/product/cartoon';
+import type { CartoonColourRole } from '../core/product/schema';
+import { CATEGORY_COLOURS, cartoonParts, type CartoonPart } from '../core/product/cartoon';
 import { retroGrade, type Palette } from '../core/product/palette';
 import type { ShownProduct } from '../core/room/products';
 
@@ -72,7 +73,13 @@ function outlineOf(part: CartoonPart, geometry: BufferGeometry, colour: string):
 }
 
 /** The colours a product is drawn in: from its photo, or its category's cheerful colour. */
-export function coloursFor(p: Pick<ShownProduct, 'category'>, look: ProductLook | null): Record<Exclude<PartRole, 'photo'>, string> {
+// VIEW-05.12: colours picked by hand win, exactly as picked (no retro grade on top).
+export function coloursFor(p: Pick<ShownProduct, 'category' | 'colours'>, look: ProductLook | null): Record<CartoonColourRole, string> {
+  return { ...photoColoursFor(p, look), ...p.colours };
+}
+
+/** The colours from the photo alone (or the category's colour), before any picked by hand. */
+export function photoColoursFor(p: Pick<ShownProduct, 'category'>, look: ProductLook | null): Record<CartoonColourRole, string> {
   if (look) {
     const { main, accent, trim, light, edge } = look.palette;
     return { main: retroGrade(main), accent: retroGrade(accent), trim: retroGrade(trim), light: retroGrade(light), edge: retroGrade(edge) };
@@ -88,13 +95,15 @@ export function coloursFor(p: Pick<ShownProduct, 'category'>, look: ProductLook 
 export function cartoonProduct(p: ShownProduct, look: ProductLook | null, outline: string, pick: unknown): Group {
   const g = new Group();
   const colours = coloursFor(p, look);
-  const parts = cartoonParts({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm });
+  const parts = cartoonParts({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
   for (const part of parts) {
     const geometry = part.form === 'cylinder'
       ? new CylinderGeometry(0.5, 0.5, 1, 32).scale(part.size[0], part.size[1], part.size[2])
       : roundedBox(part.size, part.roundMm, PATTERN_TILE_MM, part.role === 'photo');
-    const photo = part.role === 'photo' ? look?.photo ?? null : null;
-    const pattern = part.patterned && look?.pattern ? look.pattern : null;
+    // A main colour picked by hand replaces the photo's pattern (and a rug's photo) with that colour.
+    const pickedMain = !!p.colours?.main;
+    const photo = part.role === 'photo' && !pickedMain ? look?.photo ?? null : null;
+    const pattern = part.patterned && look?.pattern && !pickedMain ? look.pattern : null;
     const material = new MeshToonMaterial({
       color: photo || pattern ? '#ffffff' : part.role === 'photo' ? colours.main : colours[part.role],
       map: photo ?? pattern, gradientMap: gradient,

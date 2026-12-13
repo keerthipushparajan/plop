@@ -38,6 +38,15 @@
 .product-details__turn .field__input { text-align: center; }
 .product-details__turn button { width: var(--target-min); height: var(--target-min); flex: none; display: grid; place-items: center; border: 1.5px solid var(--hairline); border-radius: 50%; background: var(--paper); cursor: pointer; }
 .product-details__turn svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; }
+.cartoon-colours { display: grid; gap: var(--space-2); justify-items: start; }
+.cartoon-colours__title { margin: 0; font-size: var(--size-body); font-weight: 600; }
+.cartoon-colours__swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.cartoon-colours__swatch { position: relative; display: grid; justify-items: center; gap: var(--space-1); cursor: pointer; }
+.cartoon-colours__dot { width: var(--target-min); height: var(--target-min); border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 1.5px var(--hairline); }
+.cartoon-colours__dot[data-picked] { box-shadow: 0 0 0 1.5px var(--ink); }
+.cartoon-colours__swatch input { position: absolute; top: 0; left: 50%; translate: -50% 0; width: var(--target-min); height: var(--target-min); opacity: 0; cursor: pointer; }
+.cartoon-colours__swatch:focus-within .cartoon-colours__dot { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.cartoon-colours__name { font-size: var(--size-small); color: var(--ink-muted); }
 .product-details__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .running-total { display: flex; align-items: center; gap: var(--space-3); padding: 4px var(--space-3); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font-size: var(--size-small); }

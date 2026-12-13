@@ -8,7 +8,7 @@ import { fromThree, toThree } from './adapter';
 import { buildRoom, disposeRoom, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
-import { lookKey, lookOf } from './productLook';
+import { lookKey, lookOnce } from './productLook';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
@@ -305,7 +305,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const key = lookKey(p);
       if (looks.current.has(key)) continue;
       looks.current.set(key, 'reading');
-      void lookOf(p).then((l) => { looks.current.set(key, l); if (live) setLookVersion((v) => v + 1); });
+      void lookOnce(p).then((l) => { looks.current.set(key, l); if (live) setLookVersion((v) => v + 1); });
     }
     return () => { live = false; };
   }, [products]);

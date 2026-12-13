@@ -4,7 +4,7 @@ import { z } from 'zod';
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 1;
+export const LIBRARY_SCHEMA_VERSION = 2;
 export const LIBRARY_FILE = 'library.plop.json';
 
 export const PRODUCT_CATEGORIES = ['Seating', 'Tables', 'Storage', 'Beds', 'Rugs', 'Lighting', 'Decor', 'Other'] as const;
@@ -16,6 +16,12 @@ export type ProductShape = (typeof PRODUCT_SHAPES)[number];
 
 export const PHOTO_ANGLES = ['front', 'side', 'back', 'top'] as const;
 export type PhotoAngle = (typeof PHOTO_ANGLES)[number];
+
+/** VIEW-05.12: the cartoon colours that can be picked by hand (main, second, trim, light, frame). */
+export const CARTOON_COLOUR_ROLES = ['main', 'accent', 'trim', 'light', 'edge'] as const;
+export type CartoonColourRole = (typeof CARTOON_COLOUR_ROLES)[number];
+export const cartoonColoursSchema = z.partialRecord(z.enum(CARTOON_COLOUR_ROLES), z.string().regex(/^#[0-9a-f]{6}$/i));
+export type CartoonColours = z.infer<typeof cartoonColoursSchema>;
 
 /** PROD-01.4: settings that notes can pre-select. */
 export const PRODUCT_SETTINGS = ['power', 'clear', 'top', 'warm', 'neutral', 'cool', 'soft', 'focused', 'bright', 'dim'] as const;
@@ -42,6 +48,8 @@ export const productSchema = z.object({
   notes: z.string().max(2000).default(''),
   settings: z.array(z.enum(PRODUCT_SETTINGS)).default([]),
   photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}),
+  /** VIEW-05.12: cartoon colours picked by hand; any role left out comes from the photo. */
+  colours: cartoonColoursSchema.default({}),
   createdAt: z.string(),
   updatedAt: z.string(),
   /** PROD-03.5: deleted from the library, but kept so rooms that use it still show it. */

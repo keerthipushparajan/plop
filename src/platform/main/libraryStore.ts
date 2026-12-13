@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  emptyLibrary, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, emptyLibrary, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
+import { upgradeLibrary } from '../../core/product/migrations';
 import { writeFileAtomic } from './atomicWrite';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 
@@ -30,7 +31,7 @@ export class LibraryStore {
   private async read(): Promise<LibraryFile> {
     const text = await fs.readFile(join(this.root(), LIBRARY_FILE), 'utf8').catch(() => null);
     if (text === null) return emptyLibrary();
-    return libraryFileSchema.parse(JSON.parse(text));
+    return libraryFileSchema.parse(upgradeLibrary(JSON.parse(text)));
   }
 
   private async write(file: LibraryFile): Promise<void> {
@@ -78,7 +79,7 @@ export class LibraryStore {
       const parsed = productInputSchema.parse(input);
       const file = await this.read();
       const at = this.now().toISOString();
-      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), createdAt: at, updatedAt: at, deleted: false };
+      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false };
       await this.write({ ...file, products: [product, ...file.products] });
       return product;
     });
@@ -117,6 +118,19 @@ export class LibraryStore {
       const file = await this.read();
       if (!file.products.some((p) => p.id === id)) throw new Error('No such product');
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? { ...p, deleted } : p)) });
+    });
+  }
+
+  /** VIEW-05.12: keeps cartoon colours picked by hand ({} goes back to the photo's colours). */
+  setColours(id: string, colours: unknown): Promise<Product> {
+    return this.serial(async () => {
+      const parsed = cartoonColoursSchema.parse(colours);
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const product: Product = { ...old, colours: parsed, updatedAt: this.now().toISOString() };
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
+      return product;
     });
   }
 

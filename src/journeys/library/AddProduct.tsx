@@ -1,3 +1,4 @@
+import { kindFromWords } from '../../core/product/words';
 import { useEffect, useMemo, useState } from 'react';
 import { findCurrency } from '../../core/currencies';
 import { formatMoney, parsePrice } from '../../core/money';
@@ -48,6 +49,13 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const [heightMm, setHeight] = useState(editing?.heightMm ?? 800);
   const [name, setName] = useState(editing?.name ?? '');
   const [category, setCategory] = useState<ProductCategory>(editing?.category ?? 'Seating');
+  // VIEW-05.13: until a category is picked by hand, the name's words choose it ("side table" is Tables).
+  const [categoryPicked, setCategoryPicked] = useState(!!editing);
+  const nameChanged = (value: string) => {
+    setName(value);
+    const kind = categoryPicked ? null : kindFromWords(value);
+    if (kind) setCategory(kind.category);
+  };
   const priceCurrency = editing?.price?.currency ?? currency;
   const [price, setPrice] = useState(priceText(editing));
   const [from, setFrom] = useState(editing?.from ?? '');
@@ -176,13 +184,13 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
             <p className="add-room__lede">{t.detailsLede}</p>
             <div className="field">
               <label htmlFor="product-name">{t.name}</label>
-              <input id="product-name" className="field__input" value={name} autoFocus maxLength={120} placeholder={t.namePlaceholder} onChange={(e) => setName(e.target.value)} aria-invalid={!named} />
+              <input id="product-name" className="field__input" value={name} autoFocus maxLength={120} placeholder={t.namePlaceholder} onChange={(e) => nameChanged(e.target.value)} aria-invalid={!named} />
               {!named && <span className="field__problem" role="alert">{t.nameNeeded}</span>}
             </div>
             <div className="add-room__row">
               <div className="field">
                 <label htmlFor="product-category">{t.category}</label>
-                <select id="product-category" className="field__input" value={category} onChange={(e) => setCategory(e.target.value as ProductCategory)}>
+                <select id="product-category" className="field__input" value={category} onChange={(e) => { setCategory(e.target.value as ProductCategory); setCategoryPicked(true); }}>
                   {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_NAMES[c]}</option>)}
                 </select>
               </div>

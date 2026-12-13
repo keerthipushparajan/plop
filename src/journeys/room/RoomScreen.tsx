@@ -407,7 +407,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
               thumb={(() => { const f = library.byId.get(selectedPlaced.productId)?.photos.front; return f ? library.thumbs[f] ?? null : null; })()}
               shape={room.shape} ceilingMm={room.ceilingMm} unitSystem={units} onChange={changeProduct}
-              onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)} />
+              onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)}
+              shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)} />
           )}
           {selection?.kind === 'item' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />

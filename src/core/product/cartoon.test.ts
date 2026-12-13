@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_SHAPES } from './schema';
-import { cartoonParts, partsBounds, shapeFor } from './cartoon';
+import { cartoonParts, colourRolesOf, partsBounds, shapeFor } from './cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels, retroGrade } from './palette';
 
 const sizes: [number, number, number][] = [[2100, 920, 820], [820, 840, 800], [450, 500, 900], [1100, 600, 420], [1600, 2000, 1100], [900, 320, 1800], [420, 420, 1500], [2000, 1400, 10], [60, 60, 60], [5000, 3000, 2400]];
@@ -115,5 +115,16 @@ describe('VIEW-05.4 retro colour grade', () => {
   it('VIEW-05.4 greys stay grey and bad input is left alone', () => {
     expect(retroGrade('#808080')).toMatch(/^#(8[0-9a-f])\1\1$/);
     expect(retroGrade('teal')).toBe('teal');
+  });
+});
+
+describe('VIEW-05.12 colours that can be picked', () => {
+  it('offers only the colours the cartoon uses', () => {
+    const base = { category: 'Seating' as const, widthMm: 2000, depthMm: 900, heightMm: 850 };
+    expect(colourRolesOf({ ...base, shape: 'sofa' })).toContain('main');
+    expect(colourRolesOf({ ...base, shape: 'sofa' })).toContain('trim');
+    expect(colourRolesOf({ ...base, shape: 'rug', category: 'Rugs', heightMm: 10 })).toEqual(['main']);
+    expect(colourRolesOf({ ...base, shape: 'box', category: 'Decor', widthMm: 100, heightMm: 100, depthMm: 50 })).toEqual(['main']);
+    expect(colourRolesOf({ ...base, shape: 'shelf', category: 'Storage', widthMm: 800, depthMm: 350, heightMm: 1800 })).toContain('edge');
   });
 });

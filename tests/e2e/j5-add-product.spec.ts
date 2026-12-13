@@ -33,7 +33,11 @@ test('J5 add a product from a photo; PROD-01.2 the photo is copied; PROD-01.4 no
 
   // Step 3: price and details
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  // VIEW-05.13: the name's words pick the category until one is picked by hand.
+  await page.getByLabel('Name').fill('Leopard side table');
+  await expect(page.getByLabel('Category')).toHaveValue('Tables');
   await page.getByLabel('Name').fill('Paper floor lamp');
+  await expect(page.getByLabel('Category')).toHaveValue('Lighting');
   await page.getByLabel('Category').selectOption('Lighting');
   await page.getByLabel('Price').fill('7,200');
   await page.getByRole('button', { name: 'Next' }).click();

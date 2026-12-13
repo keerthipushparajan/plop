@@ -1,4 +1,4 @@
-import type { Product, ProductInput } from './product/schema';
+import type { CartoonColours, Product, ProductInput } from './product/schema';
 import type { ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
@@ -80,6 +80,8 @@ export interface PlopBridge {
     update(id: string, input: ProductInput): Promise<Product>;
     duplicate(id: string): Promise<Product>;
     setDeleted(id: string, deleted: boolean): Promise<void>;
+    /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
+    setColours(id: string, colours: CartoonColours): Promise<Product>;
     /** Small previews of library photos, by file. */
     thumbs(files: string[]): Promise<Record<string, string | null>>;
     /** A larger version of one library photo, for the 3D view. */

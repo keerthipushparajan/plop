@@ -189,3 +189,30 @@ test('PROD-04.3 the + beside Add a product opens Add product from the room; the 
   await expect.poll(() => roomFile(box).products?.length).toBe(1);
   await app.close();
 });
+
+test('VIEW-05.12 a product\'s cartoon colours show as swatches; a picked colour is saved with the product; Use photo colours goes back', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const libraryFile = () => JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+
+  await page.keyboard.press('/');
+  await page.keyboard.type('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  const colours = page.getByTestId('cartoon-colours');
+  await expect(colours).toBeVisible();
+  // A sofa uses a main colour, a second colour (cushion) and a trim (legs).
+  for (const name of ['main', 'second', 'trim']) await expect(colours.getByLabel(`Change the ${name} colour`)).toBeVisible();
+  await expect(colours.getByRole('button', { name: 'Use photo colours' })).toHaveCount(0);
+
+  await colours.getByLabel('Change the main colour').fill('#2e6b4f');
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({ main: '#2E6B4F' });
+  // The old (version 1) library was upgraded when it was saved.
+  expect(libraryFile().schemaVersion).toBe(2);
+
+  await colours.getByRole('button', { name: 'Use photo colours' }).click();
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({});
+  await expect(colours.getByRole('button', { name: 'Use photo colours' })).toHaveCount(0);
+  await app.close();
+});

@@ -19,6 +19,30 @@ beforeEach(() => {
 });
 
 describe('PROD-03 the shared library', () => {
+  it('VIEW-05.12 hand-picked cartoon colours are saved with the product, and {} goes back to the photo colours', async () => {
+    const a = await library.add({ ...chair, photos: { front: photo } });
+    expect(a.colours).toEqual({});
+    await library.setColours(a.id, { main: '#2E6B4F', trim: '#3a230a' });
+    expect((await library.list())[0]!.colours).toEqual({ main: '#2E6B4F', trim: '#3a230a' });
+    await library.update(a.id, { ...chair, name: 'Green armchair', photos: { front: 'photos/chair front.jpg' } });
+    expect((await library.list())[0]!.colours.main).toBe('#2E6B4F');
+    expect((await library.duplicate(a.id)).colours.main).toBe('#2E6B4F');
+    await expect(library.setColours(a.id, { main: 'green' })).rejects.toThrow();
+    await library.setColours(a.id, {});
+    expect((await library.list()).find((p) => p.id === a.id)!.colours).toEqual({});
+  });
+
+  it('VIEW-05.12 a library saved by an older plop. (version 1) still opens and keeps a backup when saved', async () => {
+    const { mkdirSync } = await import('node:fs');
+    mkdirSync(root, { recursive: true });
+    writeFileSync(join(root, 'library.plop.json'), readFileSync(join(__dirname, '../../../tests/fixtures/library/library-v1.json'), 'utf8'));
+    const [old] = await library.list();
+    expect(old!.colours).toEqual({});
+    await library.setColours(old!.id, { main: '#123456' });
+    expect(readdirSync(join(root, 'backups')).length).toBe(1);
+    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).schemaVersion).toBe(2);
+  });
+
   it('PROD-01.2 saving a product copies its photo into the library and leaves the original alone', async () => {
     const saved = await library.add({ ...chair, photos: { front: photo } });
     expect(saved.photos.front).toBe('photos/chair front.jpg');

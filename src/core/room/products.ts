@@ -1,6 +1,6 @@
 import { bounds, outline, wallLetter, walls, type Point } from './geometry';
 import type { PlacedProduct, RoomShape } from './schema';
-import type { ProductCategory, ProductShape } from '../product/schema';
+import type { CartoonColours, ProductCategory, ProductShape } from '../product/schema';
 
 // PLACE-01 to PLACE-04: placing library products in a room. Plan coordinates (CLAUDE.md 9.3):
 // x right, y up, millimetres. A placed product's x/y is the centre of its footprint. People
@@ -141,6 +141,10 @@ export interface ShownProduct {
   /** VIEW-05.8: which cartoon shape it is drawn as, and its category (for its colour without photos). */
   shape: ProductShape;
   category: ProductCategory;
+  /** VIEW-05.12: cartoon colours picked by hand; these win over the photo's colours. */
+  colours?: CartoonColours;
+  /** VIEW-05.13: words in the notes can choose the cartoon shape too. */
+  notes?: string;
   round: boolean;
   /** Flat products (rugs) lie under everything else. */
   flat: boolean;

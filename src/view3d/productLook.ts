@@ -37,7 +37,7 @@ const texture = (canvas: HTMLCanvasElement): Texture => {
 };
 
 /** The look of a product from its pictures, or null when it has no usable photo. */
-export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm'>): Promise<ProductLook | null> {
+export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>): Promise<ProductLook | null> {
   const rug = shapeFor(p) === 'rug';
   const url = (rug ? p.pictures.top ?? p.pictures.front : p.pictures.front ?? p.pictures.side ?? p.pictures.top);
   if (!url) return null;
@@ -70,4 +70,13 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
 }
 
 /** A key that changes when the pictures that decide the look change. */
-export const lookKey = (p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm'>) => `${shapeFor(p)}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}`;
+export const lookKey = (p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>) => `${shapeFor(p)}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}`;
+
+const shared = new Map<string, Promise<ProductLook | null>>();
+/** lookOf, read once per set of pictures and shared by the 3D view and the details panel. */
+export function lookOnce(p: Parameters<typeof lookOf>[0]): Promise<ProductLook | null> {
+  const key = lookKey(p);
+  let found = shared.get(key);
+  if (!found) { found = lookOf(p); shared.set(key, found); }
+  return found;
+}

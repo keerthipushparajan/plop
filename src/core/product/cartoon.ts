@@ -1,4 +1,5 @@
-import type { ProductCategory, ProductShape } from './schema';
+import { kindFromWords } from './words';
+import { CARTOON_COLOUR_ROLES, type CartoonColourRole, type ProductCategory, type ProductShape } from './schema';
 
 // VIEW-05.8: the cartoon version of a product, as a list of simple rounded parts that together
 // fill exactly the product's typed size (VIEW-05.7). Pure data, in millimetres.
@@ -31,6 +32,9 @@ export interface CartoonInput {
   widthMm: number;
   depthMm: number;
   heightMm: number;
+  /** VIEW-05.13: the product's name and notes, whose words can choose a Box product's shape. */
+  name?: string;
+  notes?: string;
 }
 
 const box = (at: [number, number, number], rawSize: [number, number, number], role: PartRole, roundMm = 0, patterned = false): CartoonPart => {
@@ -144,8 +148,11 @@ function lamp(w: number, d: number, h: number): CartoonPart[] {
  * VIEW-05.8: a product left as a plain "Box" (the Add product default) still gets a furniture
  * shape, picked from its category and proportions.
  */
-export function shapeFor({ shape, category, widthMm: w, heightMm: h }: Pick<CartoonInput, 'shape' | 'category' | 'widthMm' | 'heightMm'>): ProductShape {
+export function shapeFor({ shape, category, widthMm: w, heightMm: h, name = '', notes = '' }: Pick<CartoonInput, 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>): ProductShape {
   if (shape !== 'box') return shape;
+  // VIEW-05.13: the product's own words come before its category ("side table" left on Seating).
+  const fromWords = kindFromWords(name, notes);
+  if (fromWords) return fromWords.shape === 'shelf' && h <= w ? 'box' : fromWords.shape;
   switch (category) {
     case 'Seating': return w > 1300 ? 'sofa' : 'chair';
     case 'Tables': return 'table';
@@ -164,7 +171,7 @@ export function cartoonParts(input: CartoonInput): CartoonPart[] {
   const h = Math.max(rawH, 5);
   // Too small or flat for its furniture shape to make sense: a plain rounded block of its size.
   const detailed = !['rug', 'round', 'box'].includes(shape);
-  if (detailed && (h < 150 || w < 150 || d < 100)) return cartoonParts({ shape: 'box', category, widthMm: w, depthMm: d, heightMm: h });
+  if (detailed && (h < 150 || w < 150 || d < 100)) return cartoonParts({ shape: 'box', category, widthMm: w, depthMm: d, heightMm: h, name: '', notes: '' });
   switch (shape) {
     case 'sofa': return sofa(w, d, h);
     case 'chair': return d > 650 && h < 1000 ? sofa(w, d, h) : diningChair(w, d, h);
@@ -196,3 +203,12 @@ export const CATEGORY_COLOURS: Record<ProductCategory, string> = {
   Seating: '#7FA37E', Tables: '#C9965C', Storage: '#9C6B45', Beds: '#E8B4A0', Rugs: '#E7C873',
   Lighting: '#F4E3B5', Decor: '#C46A42', Other: '#A8A29A',
 };
+
+/**
+ * VIEW-05.12: the colours a product's cartoon actually uses, in the order they are offered for
+ * picking. A rug's photo top counts as its main colour.
+ */
+export function colourRolesOf(input: CartoonInput): CartoonColourRole[] {
+  const used = new Set(cartoonParts(input).map((part) => (part.role === 'photo' ? 'main' : part.role)));
+  return CARTOON_COLOUR_ROLES.filter((role) => used.has(role));
+}

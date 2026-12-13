@@ -54,6 +54,7 @@ const bridge: PlopBridge = {
     update: (id, input) => call('library:update', id, input),
     duplicate: (id) => call('library:duplicate', id),
     setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),
+    setColours: (id, colours) => call('library:setColours', id, colours),
     thumbs: (files) => call('library:thumbs', files),
     picture: (file) => call('library:picture', file),
     usage: () => call('library:usage'),
