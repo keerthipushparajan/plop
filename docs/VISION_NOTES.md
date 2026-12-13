@@ -39,3 +39,13 @@ Keerthi's brainstorm messages from 10 December 2026, copied exactly (spelling ke
 ## 8. Realism and "Make it real" (13 December 2026)
 
 > currently the products dont look like the product which was uploaded at all. the aesthetics of the products and how they look in the space is super important. it has to look realistic. only then theres the kick of knowing that you are only these many products away from a transformation.. products and the room and their placements and the lighting has to look realistic... is this something that we plan to do later? we can also have that actually.. if we want to save resources.. we can have a cute cartoon version of all products and the room while the project is WIP.. and then we can have a button called "Make it Real!" or "Realize" idk we have to come up with some really catchy name for this call to action and they get these beautiful realistic before and after images of the room.. i think this is a very cute idea.. it has a certain whimsy to it.. :)
+
+## 9. Faster logging, hanging, stacking, harmony (13-14 December 2026)
+
+> is it possible to incorporate basic feng shui and vastu shastra as hints
+
+> there must be more shapes available in the add product screen.. there is no shape available for a mirror currently.. we should be able to add more room types there thru the interface
+
+> there should be an option to bulk upload product pictures and bulk add products.. for faster logging of products so we can get to the fun part of decorating.. and yes, lets add wall hanging stuff and cieling hanging stuff.. like lights etc. lets also build out keeping things on top of products.. for example.. should be able to place a vase or candles etc on the table
+
+> for the bulk upload of the products.. let the user upload 20+ product images.. each image corresponds to a different product and allow to enter dimensions.. all in one page.. one below the other.. allow entering more pics per product at this page.. but all products should be in one page.. one below the other.. and then hit one button to upload all those products to library..
