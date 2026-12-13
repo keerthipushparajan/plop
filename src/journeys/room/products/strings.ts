@@ -36,3 +36,30 @@ export const roomProductStrings = {
   otherCurrency: (n: number) => `${n} product${n === 1 ? ' is' : 's are'} priced in another currency and not counted.`,
   readoutInvalid: 'Type a distance such as 450 or -1.2 m',
 };
+
+/** FIT warnings, in plain words with a suggested fix (FIT-06.1). */
+export const fitStrings = {
+  words: {
+    wall: (n: string, w: string) => `${n} goes through wall ${w}.`,
+    wallFix: (mm: string) => `Move it ${mm} into the room.`,
+    ceiling: (n: string) => `${n} is taller than the ceiling.`,
+    ceilingFix: (mm: string) => `Lower it by ${mm}, or pick something shorter.`,
+    overlap: (n: string, o: string) => `${n} overlaps the ${o}.`,
+    overlapFix: 'Drag one of them apart.',
+    door: (n: string, w: string) => `${n} is in the way of the door on wall ${w}.`,
+    doorFix: (mm: string, w: string) => `Slide it about ${mm} along wall ${w} to clear the door.`,
+    window: (n: string, w: string) => `${n} is taller than the window sill and stands in front of the window on wall ${w}.`,
+    windowFix: (sill: string) => `Move it along the wall, or pick something lower than ${sill}.`,
+    fixed: (n: string, x: string) => `${n} clashes with the ${x}.`,
+    fixedFix: (x: string, radiator: boolean) => (radiator ? `Leave about 150 mm free in front of the ${x}.` : `Move it clear of the ${x}.`),
+    front: (n: string) => `${n} needs space in front for its doors or drawers.`,
+    frontFix: 'Leave about 500 mm free in front of it.',
+  },
+  allGood: 'This layout works',
+  toCheck: (n: number) => `${n} thing${n === 1 ? '' : 's'} to check`,
+  showMe: 'Show me',
+  dismiss: 'I know, that’s fine',
+  dismissLabel: (name: string) => `Keep ${name} where it is`,
+  dotLabel: 'something to check',
+  heading: 'Fit checks',
+};

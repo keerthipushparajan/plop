@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 2;
+export const ROOM_SCHEMA_VERSION = 3;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -93,6 +93,8 @@ export const placedProductSchema = z.object({
   yMm: z.number().finite(),
   fromFloorMm: z.number().min(0).max(20000).default(0),
   turnDeg: z.number().finite().default(0),
+  /** FIT (schema 3): warnings the person said are fine ("I know, that's fine"), by warning key. */
+  dismissed: z.array(z.string()).default([]),
   ...viewState,
 });
 export type PlacedProduct = z.infer<typeof placedProductSchema>;

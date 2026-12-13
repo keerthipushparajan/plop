@@ -9,11 +9,18 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v1.json'), 'utf8'));
     expect(roomVersion(old)).toBe(1);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(2);
+    expect(room.schemaVersion).toBe(3);
     expect(room.products).toEqual([]);
     expect(room.openings).toEqual(old.openings);
     expect(room.sockets).toEqual(old.sockets);
     expect(room.photos).toEqual(old.photos);
+  });
+
+  it('PROJ-05.2 a room saved by 0.11.0 (schema 2) opens with its products, none of their warnings dismissed', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v2.json'), 'utf8'));
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(3);
+    expect(room.products).toEqual([{ ...old.products[0], dismissed: [] }]);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

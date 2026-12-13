@@ -6,6 +6,8 @@ type Raw = Record<string, unknown>;
 const steps: Record<number, (old: Raw) => Raw> = {
   // 1 -> 2: rooms can hold products from the library (PLACE-01). Old rooms have none.
   1: (old) => ({ ...old, schemaVersion: 2, products: [] }),
+  // 2 -> 3: each placed product remembers the fit warnings the person dismissed (FIT).
+  2: (old) => ({ ...old, schemaVersion: 3, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, dismissed: [] })) }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

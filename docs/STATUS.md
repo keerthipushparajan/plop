@@ -5,10 +5,14 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Builds waiting for Keerthi to try
-- 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi is trying 0.11.0 with a real room; feedback goes into the next change.
+- 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
+- 13 Dec: 0.12.0 (fit checks) shared as a zip, PR 10. Waiting for Keerthi to try it and pick the merge card.
 
 ### Proposed ideas waiting for Keerthi's yes or no
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
+
+### Small layout bug spotted (not fixed yet)
+- 13 Dec: in Side by side at a 1280-wide window, the "Facing wall" turn control slightly overlaps the "Show ceiling" switch in the 3D pane. Found while taking 0.12.0 screenshots; it was already there in 0.11.0. To fix in the next change.
 
 ### Opening splash reported missing in 0.5.0
 - 11 Dec: the code has not changed since 0.1.1, and the splash plays in the built app and in the APP-08.4 test. The likely cause is Windows "Animation effects" being off (plop. then fades only, as agreed) or the splash being brief. Asked Keerthi whether the letters bounced or just faded. Waiting.

@@ -118,12 +118,12 @@ export function newPlacement(id: string, productId: string, shape: RoomShape, ex
   const c = roomCentre(shape);
   const n = existing.length % 6;
   const p = at ?? [c[0] + n * 150, c[1] - n * 150];
-  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, hidden: false, locked: false };
+  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, dismissed: [], hidden: false, locked: false };
 }
 
 /** PLACE-06.1: a copy 100 mm along and 100 mm down. */
 export function duplicatePlacement(id: string, p: PlacedProduct): PlacedProduct {
-  return { ...p, id, xMm: p.xMm + 100, yMm: p.yMm - 100, locked: false };
+  return { ...p, id, xMm: p.xMm + 100, yMm: p.yMm - 100, locked: false, dismissed: [] };
 }
 
 /** A placed product with what the views need to draw it: plain data, pictures as data: URLs. */
@@ -141,4 +141,6 @@ export interface ShownProduct {
   /** Flat products (rugs) lie under everything else. */
   flat: boolean;
   pictures: Partial<Record<'front' | 'side' | 'back' | 'top', string>>;
+  /** FIT-06.0: has something to check, so the views give it a warning outline. */
+  warned?: boolean;
 }

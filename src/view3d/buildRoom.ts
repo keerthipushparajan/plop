@@ -15,7 +15,7 @@ export type Pick3D = { kind: 'wall'; index: number } | { kind: 'floor' } | { kin
 export interface RoomColours {
   ink: string; cobalt: string; tomato: string; butter: string; paper: string;
   floor: string; floorSelected: string; wall: string; wallSide: string; ceiling: string;
-  window: string; door: string; archway: string; fixed: string;
+  window: string; door: string; archway: string; fixed: string; warning: string;
 }
 
 /** Small offsets so things on a wall draw just in front of it, never flickering through it. */
@@ -162,7 +162,7 @@ function buildProduct(p: ShownProduct, colours: RoomColours, isSelected: boolean
   const mesh = new Mesh(geometry, materials);
   mesh.userData = { pick };
   g.add(mesh);
-  const line = new LineSegments(new EdgesGeometry(geometry, 30), new LineBasicMaterial({ color: isSelected ? colours.cobalt : colours.ink }));
+  const line = new LineSegments(new EdgesGeometry(geometry, 30), new LineBasicMaterial({ color: isSelected ? colours.cobalt : p.warned ? colours.warning : colours.ink }));
   line.userData = { pick: null };
   g.add(line);
   const at = toThree([p.xMm, p.yMm], p.fromFloorMm + h / 2);

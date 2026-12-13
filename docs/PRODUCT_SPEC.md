@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.24 (13 December 2026: Keerthi agreed PROD-01.6, PROD-01.7 and PLACE-02.4)
+**Spec version:** 1.25 (13 December 2026: fit warnings building in 0.12.0)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -552,26 +552,31 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 
 Fit warnings are **helpful, never restrictive**: PLOP explains the problem and suggests a fix, but never stops you placing anything. Each warning can be dismissed ("I know, that's fine") and stays dismissed for that item.
 
-#### FIT-01 Collisions and overlaps. `Planned`
+#### FIT-01 Collisions and overlaps. `Building` (0.12.0: products against products and fixed features)
 - FIT-01.1 Items overlapping each other, walls, or fixed features are outlined, with the reason shown in the hints panel (`FIT-06`). Rugs, stacked items (`PLACE-09`) and layered decor (`PLACE-10`) don't count.
+- FIT-01.2 (0.12.0) Two products count as overlapping only when their footprints overlap by more than 1 mm **and** their heights overlap, so a lamp on a shelf above a sofa is fine. The warning is listed on the product placed later. Flat products (rugs) are never in an overlap.
 
 #### FIT-02 Walking space. `Planned`
 - FIT-02.1 Paths narrower than the minimum walkway (900 mm default, set in Settings) between items or between items and walls are shaded.
 
-#### FIT-03 Blocked doors, windows and pull-outs. `Planned`
+#### FIT-03 Blocked doors, windows and pull-outs. `Building` (0.12.0)
 - FIT-03.1 Door swings, windows (anything taller than the sill standing in front of a window), and front clearance set on a product (wardrobe doors, drawers) are shaded when blocked.
+- FIT-03.2 (0.12.0) A door that opens into the room needs a clear strip as deep as the door is wide. A window needs 300 mm clear in front of it for anything taller than its sill. A product with "front clearance" picked needs 500 mm clear in front of it (no wall, no other product). The suggested fix says how far to slide the product to clear the door.
 
-#### FIT-04 Outside the room. `Planned`
+#### FIT-04 Outside the room. `Building` (0.12.0)
 - FIT-04.1 Any part of an item extending through a wall, below the floor or above the ceiling is highlighted.
+- FIT-04.2 (0.12.0) The fix says which way and how far to move it back inside, or how much too tall it is.
 
-#### FIT-05 Architectural conflicts. `Planned`
+#### FIT-05 Architectural conflicts. `Building` (0.12.0: fixed features and radiators; sockets later)
 - FIT-05.1 Items clashing with beams, columns, built-ins, sloped ceilings, radiators or sockets (for example a tall wardrobe under a low beam, a sofa covering the only socket) are highlighted.
+- FIT-05.2 (0.12.0) Fixed features (beams, columns, built-ins, "something else") clash when a product overlaps them in plan and in height. Radiators also want 150 mm clear in front. Sockets are not checked yet.
 
-#### FIT-06 Practicality panel. `Planned`
+#### FIT-06 Practicality panel. `Building` (0.12.0)
 - FIT-06.0 Hints and warnings **never cover the room view**. They live in their own hints panel at the side of the screen. In the room itself, PLOP only adds a thin outline or a small marker on the item concerned.
 - FIT-06.1 One panel lists every warning in the room in plain words with a "Show me" button and a suggested fix ("Move the bed 120 mm left to clear the door").
 - FIT-06.2 A simple summary ("This layout works" / "3 things to check") is always visible.
 - FIT-06.3 (agreed by Keerthi 12 December 2026, from the products mockup) In the room's contents list, a small dot marks any product that has something to check.
+- FIT-06.4 (0.12.0) The "Fit checks" panel sits at the bottom of the room's side panel and shows only once the room has a product. Each warning has **Show me** (selects the product) and **I know, that's fine** (dismisses that warning for that product; saved in the room file and undoable). Warned products get a dashed warning outline in 2D and 3D. Hidden products are not checked.
 
 #### FIT-07 Measure mode. `Planned`
 A **Measure** button (shortcut M) for quick checks, without changing anything.

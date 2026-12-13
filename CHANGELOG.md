@@ -4,6 +4,14 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.12.0 (fit checks)
+- New **Fit checks** panel at the bottom of the room's side panel, shown once the room has a product. It says **This layout works**, or **"2 things to check"** with each problem in plain words and a suggested fix.
+- PLOP checks: products going **through a wall** or **taller than the ceiling**; products **overlapping** each other (a lamp above a sofa is fine, rugs never count); products **in a door's swing**, or **taller than the sill in front of a window**; products **clashing with fixed features** (beams, columns, built-ins, radiators, which want 150 mm free in front); and products marked **front clearance** that need about 500 mm free in front.
+- Each warning has **Show me** (selects the product) and **I know, that’s fine** (hides that warning for that product; saved, and Undo brings it back).
+- A product with something to check gets a **small dot** in the contents list and a **dashed warning outline** in 2D and 3D. Nothing ever blocks you from placing anything.
+- **Not in this build yet**: walking space (FIT-02), sockets being covered, measure mode, wall and ceiling products, stacking.
+- Spec 1.25. Room files go up to schema 3 (they remember dismissed warnings). Older rooms open as before; a backup is taken first.
+
 ### 0.11.0 (products in the room)
 - **Find a product** box above the room views (or press **/**). Click a product to put it in the middle of the room, or drag it straight onto the plan or the 3D floor. Recently used products come first.
 - A short message says what was added and how much it adds to the total ("Linen sofa added. ₹84,000.00 joins the total.").

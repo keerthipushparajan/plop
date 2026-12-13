@@ -51,3 +51,4 @@
 .plan__product:focus-visible { outline: none; }
 .plan__product:focus-visible .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
 .plan--drop { outline: 3px dashed var(--cobalt); outline-offset: -6px; }
+.plan__product.is-warned:not(.is-selected) .plan__product-shape { stroke: var(--warning); stroke-width: 36; stroke-dasharray: 90 50; }

@@ -3,9 +3,11 @@ import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
 import type { PlacedProduct } from '../../core/room/schema';
+import { fitProblems, type FitProblem } from '../../core/room/fit';
 import { FindProduct } from './products/FindProduct';
+import { FitHints } from './products/FitHints';
 import { ProductDetails } from './products/ProductDetails';
-import { roomProductStrings as pt } from './products/strings';
+import { fitStrings, roomProductStrings as pt } from './products/strings';
 import { markUsed, useLibrary } from './products/useLibrary';
 import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
@@ -283,7 +285,22 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setSelection(null);
     doCommand({ label: pt.removeLabel(productName(pl.id)), apply: (r) => ({ ...r, products: r.products.filter((x) => x.id !== pl.id) }) });
   };
-  const shownProducts = library.shown(shown.products);
+  // FIT: warnings for the room as it is (or as it will be, while dragging).
+  const len0 = (mm: number) => formatLength(mm, units);
+  const fw = fitStrings.words;
+  const problems = fitProblems(shown, (id) => {
+    const p = library.byId.get(id);
+    return { name: p?.name ?? '?', widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, heightMm: p?.heightMm ?? 600,
+      round: p?.shape === 'round' || p?.shape === 'lamp', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear') };
+  }, {
+    ...fw, wallFix: (mm) => fw.wallFix(len0(mm)), ceilingFix: (mm) => fw.ceilingFix(len0(mm)), doorFix: (mm, w) => fw.doorFix(len0(mm), w), windowFix: (mm) => fw.windowFix(len0(mm)),
+  }, (id) => nameOf({ kind: 'fixed', id }));
+  const warned = new Set(problems.map((p) => p.placedId));
+  const shownProducts = library.shown(shown.products).map((p) => (warned.has(p.id) ? { ...p, warned: true } : p));
+  const dismissProblem = (problem: FitProblem) => doCommand({
+    label: fitStrings.dismissLabel(productName(problem.placedId)),
+    apply: (r) => ({ ...r, products: r.products.map((p) => (p.id === problem.placedId ? { ...p, dismissed: [...p.dismissed, problem.key] } : p)) }),
+  });
   const selectedPlaced = selection?.kind === 'product' ? shown.products.find((p) => p.id === selection.id) : undefined;
 
   const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
@@ -351,6 +368,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               {room.products.map((p) => (
                 <ListItem key={p.id} selected={isSel({ kind: 'product', id: p.id })} onClick={() => pick({ kind: 'product', id: p.id })}>
                   {productName(p.id)}{p.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
+                  {warned.has(p.id) && <span className="room-screen__warn"><span className="visually-hidden">{fitStrings.dotLabel}</span></span>}
                 </ListItem>
               ))}
             </div>
@@ -418,6 +436,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               <p className="room-screen__note">{t.ceilingNote}</p>
             </>
           )}
+          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => setSelection({ kind: 'product', id })} onDismiss={dismissProblem} />}
         </aside>
       </div>
       {toast && <Toast message={toast} onDismiss={dismiss} timeoutMs={1800} />}

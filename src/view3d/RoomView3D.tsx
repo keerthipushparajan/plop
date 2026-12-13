@@ -48,7 +48,7 @@ function readColours(): RoomColours {
   return {
     ink: v('--ink'), cobalt: v('--cobalt'), tomato: v('--tomato'), butter: v('--butter'), paper: v('--paper'),
     floor: v('--room-floor'), floorSelected: v('--room-floor-selected'), wall: v('--room-wall'), wallSide: v('--room-wall-side'),
-    ceiling: v('--room-ceiling'), window: v('--room-window'), door: v('--room-door'), archway: v('--room-archway'), fixed: v('--room-fixed'),
+    ceiling: v('--room-ceiling'), window: v('--room-window'), door: v('--room-door'), archway: v('--room-archway'), fixed: v('--room-fixed'), warning: v('--warning'),
   };
 }
 
