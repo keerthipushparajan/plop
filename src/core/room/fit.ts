@@ -1,4 +1,4 @@
-import { onWall, outline, wallLetter, walls, type Point } from './geometry';
+import { floorOutline, onWall, wallLetter, walls, type Point } from './geometry';
 import { fixedHeights } from './items';
 import { footprintCorners, reach, wallGaps } from './products';
 import type { PlacedProduct, RoomFile } from './schema';
@@ -81,7 +81,8 @@ const strip = (room: Pick<RoomFile, 'shape'>, wall: number, t0: number, t1: numb
 
 /** Is a point inside the room's outline? (Ray casting; a point on a wall counts as inside.) */
 function insideRoom(room: Pick<RoomFile, 'shape'>, pt: Point): boolean {
-  const { corners } = outline(room.shape);
+  // An open side (ROOM-03.7) or an unfinished gap counts as the room's edge too.
+  const corners = floorOutline(room.shape);
   let inside = false;
   for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
     const [xi, yi] = corners[i]!;

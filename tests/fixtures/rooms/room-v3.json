@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 3,
+  "id": "6f1c2a7e-3b9d-4c1e-9a55-2d4b8f0e1a12",
+  "name": "Bay room",
+  "type": "living",
+  "shape": {
+    "kind": "walls",
+    "drawn": false,
+    "walls": [
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      }
+    ]
+  },
+  "ceilingMm": 2400,
+  "wallThicknessMm": 100,
+  "openings": [],
+  "fixed": [],
+  "sockets": [],
+  "photos": [],
+  "products": [
+    {
+      "id": "p1",
+      "productId": "sofa",
+      "xMm": 2100,
+      "yMm": -450,
+      "fromFloorMm": 0,
+      "turnDeg": 0,
+      "hidden": false,
+      "locked": false,
+      "dismissed": []
+    }
+  ],
+  "createdAt": "2026-12-12T10:00:00.000Z"
+}

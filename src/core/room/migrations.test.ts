@@ -9,7 +9,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v1.json'), 'utf8'));
     expect(roomVersion(old)).toBe(1);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(3);
+    expect(room.schemaVersion).toBe(4);
     expect(room.products).toEqual([]);
     expect(room.openings).toEqual(old.openings);
     expect(room.sockets).toEqual(old.sockets);
@@ -19,8 +19,17 @@ describe('room file migrations (CLAUDE.md 7)', () => {
   it('PROJ-05.2 a room saved by 0.11.0 (schema 2) opens with its products, none of their warnings dismissed', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v2.json'), 'utf8'));
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(3);
+    expect(room.schemaVersion).toBe(4);
     expect(room.products).toEqual([{ ...old.products[0], dismissed: [] }]);
+  });
+
+  it('PROJ-05.2 a room saved by 0.12.0 to 0.15.1 (schema 3) opens; a wall-by-wall room has no open side', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v3.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(3);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(4);
+    expect(room.shape).toEqual({ ...old.shape, openSide: false });
+    expect(room.products).toEqual(old.products);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

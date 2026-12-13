@@ -7,6 +7,7 @@
 .plan:not(.plan--thumb) .plan__floor { cursor: pointer; }
 .plan__floor.is-selected { fill: color-mix(in srgb, var(--cobalt) 10%, var(--paper)); }
 .plan__gap { stroke: var(--clash); stroke-width: 40; stroke-dasharray: 80 60; }
+.plan__gap--open { stroke: var(--ink-muted); stroke-width: 30; stroke-dasharray: 60 90; }
 .plan__wall-hit { fill: transparent; cursor: pointer; outline: none; }
 .plan__wall-hit.is-movable { cursor: grab; }
 .plan__wall-hit.is-movable:hover { fill: color-mix(in srgb, var(--cobalt) 20%, transparent); }

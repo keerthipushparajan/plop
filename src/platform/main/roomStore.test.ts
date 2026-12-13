@@ -32,7 +32,7 @@ describe('PROJ-06 rooms inside a project', () => {
     expect(room.folder).toBe('Living room');
     expect(existsSync(join(project, 'rooms', 'Living room', 'photos'))).toBe(true);
     const file = JSON.parse(await readFile(join(project, 'rooms', 'Living room', ROOM_FILE), 'utf8'));
-    expect(file).toMatchObject({ schemaVersion: 3, name: 'Living room', type: 'living', ceilingMm: 2400, wallThicknessMm: 120 });
+    expect(file).toMatchObject({ schemaVersion: 4, name: 'Living room', type: 'living', ceilingMm: 2400, wallThicknessMm: 120 });
     const projectFile = JSON.parse(await readFile(join(project, PROJECT_FILE), 'utf8'));
     expect(projectFile.rooms).toEqual(['Living room']);
     expect((await projects.list())[0]!.rooms).toBe(1);
@@ -194,7 +194,7 @@ describe('room file upgrades (CLAUDE.md 7)', () => {
     await writeFile(join(project, 'rooms', 'Living room', ROOM_FILE), fixture);
     const before = (await readdir(join(project, 'backups')).catch(() => [] as string[])).length;
     const room = await rooms.load(project, 'Living room');
-    expect(room.schemaVersion).toBe(3);
+    expect(room.schemaVersion).toBe(4);
     expect(room.products).toEqual([]);
     const backups = await readdir(join(project, 'backups'));
     expect(backups.length).toBeGreaterThan(before);

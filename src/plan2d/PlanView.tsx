@@ -186,7 +186,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
         className={`plan__floor${selection?.kind === 'floor' ? ' is-selected' : ''}`}
         onClick={onSelect ? () => select({ kind: 'floor' }) : undefined}
       />
-      {gapMm > 0.5 && <line x1={end[0]} y1={-end[1]} x2={corners[0]![0]} y2={-corners[0]![1]} className="plan__gap" />}
+      {gapMm > 0.5 && <line x1={end[0]} y1={-end[1]} x2={corners[0]![0]} y2={-corners[0]![1]} className={`plan__gap${shape.kind === 'walls' && shape.openSide ? ' plan__gap--open' : ''}`} />}
       {!thumbnail && products && products.length > 0 && (
         <PlanProducts products={products} selected={selection?.kind === 'product' ? selection.id : null}
           onPointerDown={onSelect || onDragProduct ? productDown : undefined} onKeySelect={onSelect ? (id) => onSelect({ kind: 'product', id }) : undefined} />

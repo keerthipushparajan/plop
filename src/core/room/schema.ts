@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 3;
+export const ROOM_SCHEMA_VERSION = 4;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -31,6 +31,8 @@ const wallByWall = z.object({
   kind: z.literal('walls'),
   walls: z.array(z.object({ lengthMm: mm, cornerDeg: z.number().gt(0).lt(360) })).min(3).max(40),
   drawn: z.boolean().default(false),
+  /** ROOM-03.7: the side from the last wall's end back to the first corner has no wall (an open side). */
+  openSide: z.boolean().optional(),
 });
 export const roomShapeSchema = z.discriminatedUnion('kind', [rectangle, lShape, wallByWall]);
 export type RoomShape = z.infer<typeof roomShapeSchema>;

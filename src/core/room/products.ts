@@ -1,4 +1,4 @@
-import { bounds, outline, wallLetter, walls, type Point } from './geometry';
+import { bounds, floorOutline, wallLetter, walls, type Point } from './geometry';
 import type { PlacedProduct, RoomShape } from './schema';
 import type { CartoonColours, ProductCategory, ProductShape } from '../product/schema';
 
@@ -21,8 +21,7 @@ export const TURN_STEP_DEG = 15;
 const DEG = Math.PI / 180;
 
 export function roomCentre(shape: RoomShape): Point {
-  const { corners } = outline(shape);
-  const b = bounds(corners);
+  const b = bounds(floorOutline(shape));
   return [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
 }
 

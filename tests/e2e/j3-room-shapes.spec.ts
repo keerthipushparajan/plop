@@ -123,5 +123,13 @@ test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side fol
   expect(a).toBeLessThan(2040);
   expect(c - a).toBeCloseTo(640, 0);
   expect(await lengthOf('Wall B length')).toBe(1270);
+
+  // ROOM-03.7: the dotted side can be left open, and the room can then be made.
+  await expect(page.getByRole('button', { name: 'Create room now' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Leave this side open' }).click();
+  await expect(page.getByText('The dotted side is left open')).toBeVisible();
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  expect(roomFile(box.projects, 'Entry').shape).toMatchObject({ kind: 'walls', openSide: true });
   await app.close();
 });

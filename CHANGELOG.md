@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.16.0 (open sides, your pick)
+- **Rooms can have an open side.** When a wall-by-wall room doesn't close, the message now has **Leave this side open**. The dotted side then has no wall, the floor reaches it, and the room can be made. Your three-wall entry space works now.
+- While adding the room, a calm note says the side is open, with **Don't leave it open** to undo. On the plan the open side is a soft grey dotted line (the red one still means "this doesn't close yet").
+- Room files move to version 4. Older rooms open as before (they have no open side).
+- Spec 1.34 (ROOM-03.7).
+
 ### 0.15.1 (Keerthi's entry space)
 - **Drag walls in the add-a-room plan:** in the shape step, grab a wall on the 2D plan and slide it in or out. The walls either side get longer or shorter, corners keep their angles, and the lengths in the boxes update as you drag. Works for rectangles and wall-by-wall rooms (L-shaped rooms are changed by typing). The preview's caption now says "Drag a wall to move it."
 - **Fixed:** a wall-by-wall room that doesn't close (like your three-wall entry space) had its floor cut into a triangle in 2D and 3D. The floor now runs along every wall and across the dotted gap.

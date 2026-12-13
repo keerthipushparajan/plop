@@ -112,7 +112,8 @@ export function shapeProblem(shape: RoomShape): ShapeProblem | null {
   }
   if (shape.kind !== 'walls') return null;
   const { gapMm } = outline(shape);
-  if (gapMm > SAME_MM) return gapMm <= CLOSE_GAP_MM ? { kind: 'gap-small', gapMm } : { kind: 'gap-big', gapMm };
+  // ROOM-03.7: an open side is meant to be there, so its gap is no problem.
+  if (gapMm > SAME_MM && !(shape.openSide && gapMm > CLOSE_GAP_MM)) return gapMm <= CLOSE_GAP_MM ? { kind: 'gap-small', gapMm } : { kind: 'gap-big', gapMm };
   const crossing = crossingWalls(shape);
   return crossing ? { kind: 'crossing', walls: crossing } : null;
 }
