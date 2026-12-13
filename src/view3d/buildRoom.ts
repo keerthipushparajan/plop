@@ -157,7 +157,7 @@ function buildProduct(p: ShownProduct, colours: RoomColours, isSelected: boolean
 export function disposeRoom(group: Group) {
   group.traverse((o) => {
     const m = o as Mesh;
-    m.geometry?.dispose();
+    if (!m.geometry?.userData.kept) m.geometry?.dispose();
     const mat = m.material as Material | Material[] | undefined;
     if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose();
   });

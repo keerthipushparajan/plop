@@ -1,6 +1,7 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import { shapeFor } from '../core/product/cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels } from '../core/product/palette';
+import { flatColours, outlineOf } from '../core/product/silhouette';
 import type { ShownProduct } from '../core/room/products';
 import { asPattern, type ProductLook } from './cartoonProduct';
 
@@ -12,6 +13,36 @@ const SAMPLE = 96;
 const MIDDLE = 0.4;
 /** Share of the photo's width and height left out on each side when reading its colours. */
 const CENTRE_MARGIN = 0.15;
+/** VIEW-05.16: the outline is read on a grid this many cells along the photo's longer side. */
+const OUTLINE_GRID = 88;
+/** The cartoon-coloured photo is at most this many pixels along its longer side. */
+const TEXTURE_MAX = 512;
+
+/** The photo drawn at a size, as RGBA bytes (and its canvas). */
+function scaled(img: HTMLImageElement, longest: number, blurPx = 0): { canvas: HTMLCanvasElement; data: ImageData } {
+  const s = Math.min(1, longest / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(4, Math.round(img.naturalWidth * s));
+  canvas.height = Math.max(4, Math.round(img.naturalHeight * s));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  if (blurPx) ctx.filter = `blur(${blurPx}px)`;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return { canvas, data: ctx.getImageData(0, 0, canvas.width, canvas.height) };
+}
+
+/** VIEW-05.16: the outline of a photo, read on a small grid. */
+function outlineOfImage(img: HTMLImageElement) {
+  const { data } = scaled(img, OUTLINE_GRID);
+  return outlineOf(data.data, data.width, data.height);
+}
+
+/** VIEW-05.16: the photo in a few flat cartoon colours, as a texture. */
+function cartoonTexture(img: HTMLImageElement): Texture {
+  const { canvas, data } = scaled(img, TEXTURE_MAX, 2);
+  flatColours(data.data);
+  canvas.getContext('2d')!.putImageData(data, 0, 0);
+  return texture(canvas);
+}
 
 function load(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -63,7 +94,16 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
       c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
       photo = texture(c);
     }
-    return { palette: { ...colours, patterned }, pattern: patterned ? asPattern(texture(middle.canvas)) : null, photo };
+    // VIEW-05.16: the shape from the front photo's outline (and the side photo's, when there is one).
+    let shape: ProductLook['shape'] = null;
+    if (!rug && p.pictures.front) {
+      const front = outlineOfImage(img);
+      if (front) {
+        const sideImg = p.pictures.side ? await load(p.pictures.side).catch(() => null) : null;
+        shape = { front, side: sideImg ? outlineOfImage(sideImg) : null, texture: cartoonTexture(img) };
+      }
+    }
+    return { palette: { ...colours, patterned }, pattern: patterned ? asPattern(texture(middle.canvas)) : null, photo, shape };
   } catch {
     return null;
   }

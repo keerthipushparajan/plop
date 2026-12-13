@@ -1,7 +1,8 @@
-import { BackSide, BoxGeometry, type BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
+import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
 import type { CartoonColourRole } from '../core/product/schema';
-import { CATEGORY_COLOURS, cartoonParts, type CartoonPart } from '../core/product/cartoon';
+import { CATEGORY_COLOURS, cartoonParts, shapeFor, type CartoonPart } from '../core/product/cartoon';
 import { retroGrade, type Palette } from '../core/product/palette';
+import { BOXY_SECTION, ROUND_SECTION, shapeFromOutline, sideOutlineOfParts, type Outline } from '../core/product/silhouette';
 import type { ShownProduct } from '../core/room/products';
 
 // VIEW-05: a product drawn as a cute cartoon of itself. Rounded parts from core/product/cartoon,
@@ -16,6 +17,8 @@ export interface ProductLook {
   pattern: Texture | null;
   /** The whole photo, for rugs (VIEW-05.6). */
   photo: Texture | null;
+  /** VIEW-05.16: the product's outline from its front (and side) photo, and the photo in cartoon colours. */
+  shape?: { front: Outline; side: Outline | null; texture: Texture } | null;
 }
 
 const OUTLINE_MM = 10;
@@ -93,6 +96,7 @@ export function photoColoursFor(p: Pick<ShownProduct, 'category'>, look: Product
  * `outline` is the ink colour, or blue when selected, or orange when it has something to check.
  */
 export function cartoonProduct(p: ShownProduct, look: ProductLook | null, outline: string, pick: unknown): Group {
+  if (look?.shape && usesPhotoShape(p)) return photoShapedProduct(p, look, outline, pick);
   const g = new Group();
   const colours = coloursFor(p, look);
   const parts = cartoonParts({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
@@ -119,4 +123,57 @@ export function cartoonProduct(p: ShownProduct, look: ProductLook | null, outlin
 export function asPattern(t: Texture): Texture {
   t.wrapS = t.wrapT = RepeatWrapping;
   return t;
+}
+
+/** VIEW-05.16: products shaped from their photo; rugs and very flat things keep their flat shape. */
+export const usesPhotoShape = (p: Pick<ShownProduct, 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>) =>
+  shapeFor(p) !== 'rug' && p.heightMm > 30;
+
+// Built shapes are kept per look and size, so dragging a product doesn't rebuild its mesh. They
+// are marked `kept`, so disposeRoom leaves them for the next drawing.
+const built = new WeakMap<ProductLook, Map<string, { body: BufferGeometry; hull: BufferGeometry }>>();
+
+/** Furniture that is boxy from the side: without a side photo, its ready-made shape gives the side view. */
+const boxy = (p: Parameters<typeof usesPhotoShape>[0]) => {
+  const s = shapeFor(p);
+  return s === 'sofa' || s === 'chair' || s === 'bed' || s === 'shelf' || (s === 'box' && p.category === 'Storage');
+};
+
+function shapeGeometry(look: ProductLook, p: ShownProduct) {
+  const w = p.widthMm, d = p.depthMm, h = p.heightMm, isBoxy = boxy(p);
+  const key = `${w}|${d}|${h}|${isBoxy}|${shapeFor(p)}`;
+  let sizes = built.get(look);
+  if (!sizes) { sizes = new Map(); built.set(look, sizes); }
+  const found = sizes.get(key);
+  if (found) return found;
+  const parts = () => cartoonParts({ shape: p.shape, category: p.category, widthMm: w, depthMm: d, heightMm: h, name: p.name, notes: p.notes });
+  const side = look.shape!.side ?? (isBoxy ? sideOutlineOfParts(parts(), d, h) : null);
+  const mesh = shapeFromOutline(look.shape!.front, side, w, d, h, isBoxy ? BOXY_SECTION : ROUND_SECTION);
+  const body = new BufferGeometry();
+  body.setAttribute('position', new BufferAttribute(mesh.positions, 3));
+  body.setAttribute('uv', new BufferAttribute(mesh.uvs, 2));
+  body.setIndex(new BufferAttribute(mesh.indices, 1));
+  body.computeVertexNormals();
+  // The ink outline: the same shape pushed out along its normals.
+  const hull = body.clone();
+  const pos = hull.attributes.position!, nor = hull.attributes.normal!;
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * OUTLINE_MM, pos.getY(i) + nor.getY(i) * OUTLINE_MM, pos.getZ(i) + nor.getZ(i) * OUTLINE_MM);
+  body.userData.kept = hull.userData.kept = true;
+  const made = { body, hull };
+  if (sizes.size > 8) sizes.clear();
+  sizes.set(key, made);
+  return made;
+}
+
+/** VIEW-05.16: the product's own outline grown into 3D, in its photo's cartoon colours. */
+function photoShapedProduct(p: ShownProduct, look: ProductLook, outline: string, pick: unknown): Group {
+  const g = new Group();
+  const { body, hull } = shapeGeometry(look, p);
+  // VIEW-05.12: a main colour picked by hand paints the whole shape in that colour.
+  const picked = p.colours?.main;
+  const material = new MeshToonMaterial({ color: picked ?? '#ffffff', map: picked ? null : look.shape!.texture, gradientMap: gradient });
+  const mesh = new Mesh(body, material);
+  const line = new Mesh(hull, new MeshBasicMaterial({ color: outline, side: BackSide }));
+  for (const m of [mesh, line]) { m.userData = { pick }; g.add(m); }
+  return g;
 }

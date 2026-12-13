@@ -3,7 +3,7 @@ import { colourRolesOf } from '../../../core/product/cartoon';
 import type { CartoonColourRole, CartoonColours as Picked } from '../../../core/product/schema';
 import type { ShownProduct } from '../../../core/room/products';
 import { Button } from '../../../ui/components/Button';
-import { photoColoursFor } from '../../../view3d/cartoonProduct';
+import { photoColoursFor, usesPhotoShape } from '../../../view3d/cartoonProduct';
 import { lookKey, lookOnce } from '../../../view3d/productLook';
 import { roomProductStrings as t } from './strings';
 
@@ -16,15 +16,17 @@ interface CartoonColoursProps {
 // one opens the computer's colour picker; "Use photo colours" goes back to the photo's own.
 export function CartoonColours({ shown, onChange }: CartoonColoursProps) {
   const [fromPhoto, setFromPhoto] = useState(() => photoColoursFor(shown, null));
+  const [photoShaped, setPhotoShaped] = useState(false);
   // Re-read only when the pictures that decide the look change (the same reading as the 3D view).
   const key = `${lookKey(shown)}|${shown.category}`;
   useEffect(() => {
     let live = true;
-    void lookOnce(shown).then((look) => { if (live) setFromPhoto(photoColoursFor(shown, look)); });
+    void lookOnce(shown).then((look) => { if (live) { setFromPhoto(photoColoursFor(shown, look)); setPhotoShaped(!!look?.shape); } });
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const picked = shown.colours ?? {};
-  const roles = colourRolesOf(shown);
+  // VIEW-05.16: a product shaped from its photo wears the photo itself; only its main colour can be picked.
+  const roles = photoShaped && usesPhotoShape(shown) ? (['main'] as const) : colourRolesOf(shown);
   const pick = (role: CartoonColourRole, hex: string) => onChange({ ...picked, [role]: hex.toUpperCase() });
 
   return (

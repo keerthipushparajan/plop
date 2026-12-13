@@ -4,6 +4,16 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.15.0 (cartoons shaped from your photo, Keerthi's ask)
+- **Products are now shaped from their own photo.** PLOP removes the plain background, keeps the product's outline and grows it into a rounded 3D shape at its exact size. Your leopard table is now a cartoon leopard holding a round top, not a four-legged table.
+- **The cartoon wears the photo itself** in a few flat, slightly brighter colours, so spots, prints and stripes stay, with the soft shading and ink outline as before.
+- **A side photo shapes it from the side too.** Without one, sofas, chairs, beds, shelves and storage take their side view from their ready-made shape (so a sofa's back stays at the back); other things are as deep as they are wide.
+- Products with no photo, rugs, and very flat things keep the ready-made shapes from 0.13.0.
+- **Cartoon colours:** a product shaped from its photo shows just one swatch (Main). Picking a colour paints the whole shape that colour; **Use photo colours** brings the photo back.
+- Every product with a photo looks different from 0.14.0. That's the change you agreed.
+- **Not in this build yet:** background removal for busy photos (photos taken at home work when the wall and floor are plain), Reveal.
+- Spec 1.32 (VIEW-05.16; the pedestal table idea VIEW-05.14 is replaced by this).
+
 ### 0.14.0 (pick cartoon colours; the name chooses the shape)
 - **Your side table is a table now:** when a product's shape is left on Box, PLOP reads its **name** (then its notes) for words like "side table", "sofa", "lamp", "rug", "bookcase" and uses that cartoon shape. Before, a Box product took its shape from the category, which starts on Seating, so your leopard side table became a chair. Products already in your library are fixed too, nothing to redo. A shape you pick yourself always wins.
 - **Add product picks the category from the name** as you type it ("Leopard side table" sets Tables), until you choose a category yourself.
