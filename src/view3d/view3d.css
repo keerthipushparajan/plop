@@ -2,17 +2,20 @@
 .view3d { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--canvas); touch-action: none; user-select: none; }
 .view3d__canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .view3d__canvas:active { cursor: grabbing; }
-.view3d__turn { position: absolute; left: 50%; bottom: var(--space-3); transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-1); padding: 4px; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-pill); }
-.view3d__turn span { font-weight: 600; font-size: var(--size-small); padding: 0 var(--space-2); white-space: nowrap; }
-.view3d__turn button { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+/* VIEW-01.10: the quiet controls, together in the bottom right corner. */
+.view3d__controls { position: absolute; right: var(--space-3); bottom: var(--space-3); left: var(--space-3); display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; align-items: center; gap: 6px; pointer-events: none; }
+.view3d__controls > * { pointer-events: auto; }
+.view3d__turn { display: flex; align-items: center; gap: 2px; padding: 2px; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-pill); }
+.view3d__turn > span { min-width: 1.2em; text-align: center; font: 600 var(--size-label) var(--font-mono); color: var(--ink-muted); }
+.view3d__turn button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .view3d__turn button:hover { background: var(--sage-light); }
 .view3d__turn button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
-.view3d__turn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.view3d__turn svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .view3d__readout { position: absolute; top: var(--space-3); right: var(--space-3); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); font: 500 var(--size-label) / 1.3 var(--font-mono); pointer-events: none; }
 .view3d__failed { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; color: var(--ink-muted); }
-/* VIEW-01.9: the Show ceiling switch, a quiet pill in the bottom corner. */
-.view3d__ceiling { position: absolute; right: var(--space-3); bottom: var(--space-3); min-height: 36px; padding: 0 var(--space-3) 0 var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-size: var(--size-small); cursor: pointer; }
-.view3d__ceiling::before { content: ''; width: 16px; height: 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--ink); background: var(--paper); }
+/* VIEW-01.9: the Show ceiling switch, a quiet pill beside the turn arrows. */
+.view3d__ceiling { min-height: 36px; padding: 0 10px 0 var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-size: var(--size-small); cursor: pointer; }
+.view3d__ceiling::before { content: ''; width: 14px; height: 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--ink); background: var(--paper); }
 .view3d__ceiling[aria-pressed='true']::before { background: var(--cobalt); border-color: var(--cobalt); box-shadow: inset 0 0 0 2px var(--paper); }
 .view3d__ceiling:hover { background: var(--sage-light); }
 .view3d__ceiling:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }

@@ -67,7 +67,7 @@ interface RoomViewsProps {
   onDropProduct?: (productId: string, p: Point) => void;
   /** PLACE-02.0: shown on the plan while a product is dragged. */
   planReadout?: string | null;
-  /** PROD-04.1: the find box, at the left of the switch bar. */
+  /** PROD-04.1 / VIEW-01.10: the Add a product box, beside the 3D view's controls (or in the plan's corner when only the plan shows). */
   toolbar?: ReactNode;
 }
 
@@ -80,7 +80,6 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
     <div className="room-views">
       <div className="room-views__bar">
         {caption && <span className="label-caps room-views__caption">{caption}</span>}
-        {toolbar}
         <div className="room-views__switch" role="group" aria-label={t.switchLabel}>
           {(['2d', '3d', 'both'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t.modes[k]}</button>
@@ -94,12 +93,13 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
             <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D}
               products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} />
             {planReadout && <div className="room-views__readout" role="status">{planReadout}</div>}
+            {view === '2d' && toolbar && <div className="room-views__tools">{toolbar}</div>}
           </div>
         )}
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} tools={toolbar}
               products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} />
           </div>
         )}

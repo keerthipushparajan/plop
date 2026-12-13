@@ -4,6 +4,14 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.12.1 (quieter 3D controls, Keerthi's ask)
+- The **"Facing wall" banner** under the 3D view is now a small button in the **bottom right corner**: two rotate arrows with the wall letter between them.
+- **Show ceiling** sits right beside it as a small **Ceiling** switch.
+- The **find box** moved from the top bar to just left of those two buttons, and now says **Add a product**. Its results open upwards. With only the 2D plan showing, it sits in the plan's bottom right corner instead. Press **/** to jump to it, as before.
+- When the box is narrow, the little "/" hint inside it is hidden so the words fit.
+- This also fixes the Facing wall control overlapping the Show ceiling switch.
+- Spec 1.26 (VIEW-01.10, VIEW-02.1 and PROD-04.1 updated).
+
 ### 0.12.0 (fit checks)
 - New **Fit checks** panel at the bottom of the room's side panel, shown once the room has a product. It says **This layout works**, or **"2 things to check"** with each problem in plain words and a suggested fix.
 - PLOP checks: products going **through a wall** or **taller than the ceiling**; products **overlapping** each other (a lamp above a sofa is fine, rugs never count); products **in a door's swing**, or **taller than the sill in front of a window**; products **clashing with fixed features** (beams, columns, built-ins, radiators, which want 150 mm free in front); and products marked **front clearance** that need about 500 mm free in front.

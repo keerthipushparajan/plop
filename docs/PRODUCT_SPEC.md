@@ -453,10 +453,11 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.7 (agreed by Keerthi 12 December 2026) When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
 - VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 - VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
+- VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
 
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
-- VIEW-02.1 Left and right arrows under the 3D view turn to face the next or previous wall. A label says which wall you face ("Facing wall B").
+- VIEW-02.1 Rotate arrows in the 3D view's corner (`VIEW-01.10`) turn to face the next or previous wall. The wall letter between them says which wall you face (read aloud as "Facing wall B").
 - VIEW-02.2 Selecting an item turns the 3D view to face its wall.
 - VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
 - VIEW-02.4 Matched photo angles join as extra views in Phase 6.
@@ -505,7 +506,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 
 #### PROD-04 Quick add while designing. `Building` (0.11.0)
-- PROD-04.1 In the design phase, a search box (always visible, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
+- PROD-04.1 In the design phase, an **Add a product** search box (always visible, beside the 3D view's controls, see `VIEW-01.10`, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
 - PROD-04.2 Recently used products appear first.
 
 #### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)

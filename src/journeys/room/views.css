@@ -16,3 +16,5 @@
 }
 /* PLACE-02.0: the live position while dragging a product, in the corner of the plan. */
 .room-views__readout { position: absolute; left: var(--space-3); bottom: var(--space-3); max-width: calc(100% - 24px); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); font: 500 var(--size-label) / 1.4 var(--font-mono); pointer-events: none; white-space: pre-line; }
+/* VIEW-01.10: with only the plan showing, the Add a product box keeps its bottom right corner. */
+.room-views__tools { position: absolute; right: var(--space-3); bottom: var(--space-3); display: flex; }

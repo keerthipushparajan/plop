@@ -6,19 +6,19 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ### Builds waiting for Keerthi to try
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
-- 13 Dec: 0.12.0 (fit checks) shared as a zip, PR 10. Waiting for Keerthi to try it and pick the merge card.
+- 13 Dec: 0.12.0 (fit checks) and 0.12.1 (quieter 3D controls, Keerthi's ask) on PR 10, zip shared. Waiting for Keerthi to try it and pick the merge card.
 
 ### Proposed ideas waiting for Keerthi's yes or no
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
-
-### Small layout bug spotted (not fixed yet)
-- 13 Dec: in Side by side at a 1280-wide window, the "Facing wall" turn control slightly overlaps the "Show ceiling" switch in the 3D pane. Found while taking 0.12.0 screenshots; it was already there in 0.11.0. To fix in the next change.
 
 ### Opening splash reported missing in 0.5.0
 - 11 Dec: the code has not changed since 0.1.1, and the splash plays in the built app and in the APP-08.4 test. The likely cause is Windows "Animation effects" being off (plop. then fades only, as agreed) or the splash being brief. Asked Keerthi whether the letters bounced or just faded. Waiting.
 - 12 Dec: 0.9.1 slows the whole opening to about 2.5 s and the splash now lasts 0.5 s, so it should be much easier to see. Keerthi can also replay it by clicking the wordmark on Home.
 
 ## Closed
+
+### Facing wall control overlapped Show ceiling
+- 13 Dec: fixed in 0.12.1, where Keerthi asked for both to become small buttons in the 3D view's corner.
 
 ### Ideas from 0.10.0 and 0.11.0 (closed 13 Dec 2026)
 - 13 Dec: Keerthi said yes to all three: categories Beds, Decor and Other (PROD-01.7), skipping the photos step (PROD-01.6), and the Delete key removing a product (PLACE-02.4).

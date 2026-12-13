@@ -42,7 +42,7 @@ test('FIT-06.2 summary; FIT-01.1 overlap warning; FIT-06.3 contents dot; FIT-06.
   // No products yet: no fit panel (calm by default).
   await expect(page.getByTestId('fit-hints')).toHaveCount(0);
 
-  const find = page.getByLabel('Find a product in your library', { exact: true }).first();
+  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
   await find.click();
   await page.getByRole('option', { name: /Linen sofa/ }).click();
   const hints = page.getByTestId('fit-hints');

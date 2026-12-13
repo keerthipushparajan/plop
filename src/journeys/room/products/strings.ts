@@ -1,7 +1,7 @@
 // Words for products in the room (CLAUDE.md 8.3).
 export const roomProductStrings = {
-  find: 'Find a product',
-  findLabel: 'Find a product in your library',
+  find: 'Add a product',
+  findLabel: 'Add a product from your library',
   findHint: 'Click to put it in the room, or drag it to where it should go.',
   noMatch: 'Nothing matches.',
   emptyLibrary: 'Your library is empty. Add products from the Library first.',

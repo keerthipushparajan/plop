@@ -1,11 +1,14 @@
 /* PROD-04.1 the find box, and PLACE-04 the product details panel. */
-.find-product { position: relative; flex: 0 1 320px; margin-right: auto; }
-.find-product__box { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
+.find-product { position: relative; flex: 1 1 150px; min-width: 140px; max-width: 260px; container-type: inline-size; }
+/* When the box is narrow, the / hint steps aside so the words "Add a product" stay whole. */
+@container (max-width: 200px) { .find-product__box { gap: 6px; padding: 0 10px; font-size: var(--size-small); } .find-product__box kbd { display: none; } }
+.find-product__box { display: flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 0 var(--space-3); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
 .find-product__box:focus-within { border-color: var(--cobalt); }
 .find-product__box svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-muted); stroke-width: 2; }
 .find-product__box input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; outline: none; }
 .find-product__box kbd { padding: 0 6px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); font: var(--size-label) var(--font-mono); color: var(--ink-muted); }
-.find-product__results { position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; width: max(100%, 340px); max-height: 420px; overflow: auto; padding: 6px; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
+/* The box sits low in the view (VIEW-01.10), so the results open upwards. */
+.find-product__results { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 10; width: max(100%, 340px); max-height: min(420px, 60vh); overflow: auto; padding: 6px; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
 .find-product__hint, .find-product__empty { margin: var(--space-1) var(--space-2) var(--space-2); font-size: var(--size-small); color: var(--ink-muted); }
 .find-product__empty p { margin: 0 0 var(--space-2); }
 .find-product__link { padding: 0; border: 0; background: none; color: var(--cobalt); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -43,3 +46,5 @@
 .fit-hints__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .fit-hints__actions button { min-height: 34px; padding: 4px var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
 .room-screen__warn { width: 8px; height: 8px; margin-left: auto; flex: none; border-radius: 50%; background: var(--warning); }
+.room-views__tools .find-product__results { left: auto; right: 0; }
+.room-views__tools .find-product { flex: none; width: 240px; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Group, type Mesh, type Texture } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
@@ -27,6 +27,8 @@ interface RoomView3DProps {
   label: string;
   /** VIEW-01.9: the Show ceiling switch. Left out, the ceiling always shows and there is no switch. */
   ceiling?: { shown: boolean; onToggle: () => void };
+  /** VIEW-01.10: extra controls shown just left of the turn and ceiling buttons. */
+  tools?: ReactNode;
   /** PLACE-01: products placed in the room. */
   products?: readonly ShownProduct[];
   /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
@@ -74,7 +76,7 @@ function fovFor(aspect: number): number {
   return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
 }
 
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct, tools }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -354,20 +356,25 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     <div className="view3d" ref={host} role="group" aria-label={label} data-testid="view3d" data-facing={wallLetter(facing)}>
       {failed && <p className="view3d__failed">{t.noGraphics}</p>}
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
-      {!failed && ceiling && (
-        <button type="button" className="view3d__ceiling" aria-pressed={ceiling.shown} onClick={ceiling.onToggle}>{t.showCeiling}</button>
-      )}
-      {!failed && (
-        <div className="view3d__turn">
-          <button type="button" aria-label={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-          <span data-testid="facing">{t.facing(wallLetter(facing))}</span>
-          <button type="button" aria-label={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-          </button>
-        </div>
-      )}
+      {/* VIEW-01.10: quiet controls together in the bottom right corner, with any extra tools
+          (the Add a product box on the room screen) just left of them. */}
+      <div className="view3d__controls">
+        {tools}
+        {!failed && (<>
+          <div className="view3d__turn">
+            <button type="button" aria-label={t.turnLeft} title={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7.5 7.5 0 1 1 .6 6" /><path d="M4.5 4.5V10H10" /></svg>
+            </button>
+            <span data-testid="facing" title={t.facing(wallLetter(facing))}><span className="visually-hidden">{t.facingPrefix}</span>{wallLetter(facing)}</span>
+            <button type="button" aria-label={t.turnRight} title={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a7.5 7.5 0 1 0-.6 6" /><path d="M19.5 4.5V10H14" /></svg>
+            </button>
+          </div>
+          {ceiling && (
+            <button type="button" className="view3d__ceiling" aria-label={t.showCeiling} aria-pressed={ceiling.shown} onClick={ceiling.onToggle}>{t.ceilingShort}</button>
+          )}
+        </>)}
+      </div>
     </div>
   );
 }
