@@ -147,7 +147,7 @@ test('VIEW-01.10 the turn arrows, Ceiling switch and Add a product box sit toget
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
   const plan = (await page.locator('.room-views__pane').first().boundingBox())!;
   const b = (await find.boundingBox())!;
-  expect(b.x).toBeGreaterThan(plan.x + plan.width / 2);
+  expect(plan.x + plan.width - (b.x + b.width)).toBeLessThan(90); // the box ends at the plan's right edge (the + sits after the input)
   expect(b.y + b.height).toBeGreaterThan(plan.y + plan.height * 0.8);
   // The results open upwards, so they stay on screen.
   await find.click();
