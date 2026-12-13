@@ -221,7 +221,7 @@ void app.whenReady().then(() => {
     return previews(await checkPhotoPaths(chosen));
   });
   ipcMain.handle('photos:preview', async (_e, paths: unknown) => previews(await checkPhotoPaths(paths)));
-  // PROD-01.8: pictures pasted from the clipboard, kept in PLOP's own cache until saved to the library.
+  // PROD-01.9: pictures pasted from the clipboard, kept in PLOP's own cache until saved to the library.
   ipcMain.handle('photos:pasted', async (_e, pictures: unknown) => {
     if (!Array.isArray(pictures)) return [];
     const saved: string[] = [];

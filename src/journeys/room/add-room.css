@@ -42,5 +42,5 @@
 .add-room__history .room-screen__icon { border: 1.5px solid var(--hairline); }
 .add-room__history svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* PROD-01.8: the paste hint on Add product's photos step. */
+/* PROD-01.9: the paste hint on Add product's photos step. */
 .add-product__paste { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }

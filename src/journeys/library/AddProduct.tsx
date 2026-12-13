@@ -93,7 +93,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   };
   const pick = async (angle?: PhotoAngle) => place(await window.plop.photos.pick('product'), angle);
 
-  // PROD-01.8: on the photos step, Ctrl+V (Cmd+V) pastes copied pictures into the empty slots,
+  // PROD-01.9: on the photos step, Ctrl+V (Cmd+V) pastes copied pictures into the empty slots,
   // front first. Pasting text into a box is left alone.
   useEffect(() => {
     if (step !== 0) return;

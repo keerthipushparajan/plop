@@ -63,7 +63,7 @@ const bridge: PlopBridge = {
     pick: (purpose) => call('photos:pick', purpose),
     // Dropped files only reveal their path here, in the preload script.
     fromDrop: (files) => call('photos:preview', files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)),
-    // PROD-01.8: a pasted file from the computer has a path; a picture copied from a page or app doesn't.
+    // PROD-01.9: a pasted file from the computer has a path; a picture copied from a page or app doesn't.
     fromPaste: async (files) => {
       const paths = files.map((f) => webUtils.getPathForFile(f)).filter(Boolean);
       const loose = files.filter((f) => !webUtils.getPathForFile(f));

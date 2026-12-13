@@ -63,12 +63,12 @@ export function photoPath(roomDir: string, file: string): string {
   return join(roomDir, PHOTO_FOLDER, name);
 }
 
-/** PROD-01.8: pasted pictures larger than this are refused. */
+/** PROD-01.9: pasted pictures larger than this are refused. */
 export const MAX_PASTED_BYTES = 40 * 1024 * 1024;
 const PASTED_TYPES: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
 
 /**
- * PROD-01.8: a picture pasted from the clipboard (copied from a web page or another app) has no
+ * PROD-01.9: a picture pasted from the clipboard (copied from a web page or another app) has no
  * file of its own, so it is written into `dir` (PLOP's own cache, APP-09.2), named by its
  * content so pasting the same picture twice keeps one file. Returns its path, or null when it
  * isn't a PNG, JPEG or WebP picture or is too big. Adding the product then copies it into the

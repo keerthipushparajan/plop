@@ -49,7 +49,7 @@ describe('ROOM-06 room photos', () => {
   });
 });
 
-describe('PROD-01.8 pasted photos', () => {
+describe('PROD-01.9 pasted photos', () => {
   it('a pasted picture is saved once into the cache folder; other kinds and huge ones are refused', async () => {
     const { mkdtempSync, readdirSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');

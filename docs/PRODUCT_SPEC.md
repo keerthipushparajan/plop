@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.39 (14 December 2026: door check follows the drawn swing, FIT-03.2, in 0.16.3; HARM-01 feng shui and Vastu hints agreed, Planned)
+**Spec version:** 1.40 (14 December 2026: Proposed PROD-02.6 more shapes incl. mirror, PROD-02.7 own categories; paste photos renumbered PROD-01.9)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -508,7 +508,7 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
 - PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
 - PROD-01.6 (0.10.0, agreed by Keerthi 13 December 2026) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
-- PROD-01.8 (Keerthi, 13 December 2026; 0.16.2) On Add product's photos step, a picture copied from a web page or another app, or a photo file copied on the computer, can be pasted with Ctrl+V (Cmd+V on Mac). It fills the next empty slot (front first). A small line under the step's intro says so ("Copied a photo? Press Ctrl+V to paste it in."). Pasted pictures (JPEG, PNG or WebP, up to 40 MB) wait in PLOP's own cache (APP-09.2) and are copied into the library when the product is saved; anything else says it couldn't be pasted.
+- PROD-01.9 (Keerthi, 13 December 2026; 0.16.2; numbered 01.8 until spec 1.40, which clashed with the price check) On Add product's photos step, a picture copied from a web page or another app, or a photo file copied on the computer, can be pasted with Ctrl+V (Cmd+V on Mac). It fills the next empty slot (front first). A small line under the step's intro says so ("Copied a photo? Press Ctrl+V to paste it in."). Pasted pictures (JPEG, PNG or WebP, up to 40 MB) wait in PLOP's own cache (APP-09.2) and are copied into the library when the product is saved; anything else says it couldn't be pasted.
 - PROD-01.7 (0.10.0, agreed by Keerthi 13 December 2026) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
 - PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
@@ -518,6 +518,8 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
+- PROD-02.6 `Proposed` (Keerthi asked for a mirror shape, 14 December 2026; list is Claude's, awaiting yes/no) More shapes: **Mirror** (thin shiny panel, outline from the photo, so round, arched or rectangular), **Wall art / frame**, **Plant**, **Curtain**, **Cushion / throw**.
+- PROD-02.7 `Proposed` (Keerthi asked, 14 December 2026) **+ New category** at the end of Add product's category list. Own categories are saved in the Library, show in its filter, and can be renamed or removed (products in a removed category move to Other).
 - PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
 
 #### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)

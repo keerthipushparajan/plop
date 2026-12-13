@@ -110,7 +110,7 @@ test('PROD-03.2 search and category filter; PROD-03.5 duplicate, edit and delete
   await app.close();
 });
 
-test('PROD-01.8 a picture copied from a web page or app can be pasted into the photos with Ctrl+V', async () => {
+test('PROD-01.9 a picture copied from a web page or app can be pasted into the photos with Ctrl+V', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await skipToHome(page);

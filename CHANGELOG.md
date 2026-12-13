@@ -12,7 +12,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 - **Paste photos into Add product:** copy a picture (right-click > Copy image on a shop page, or copy a photo file) and press **Ctrl+V** on the photos step. It goes into the next empty slot, front first.
 - A new small line under the photos step's intro says so: "Copied a photo? Press Ctrl+V to paste it in."
 - **Edit product from the room:** a selected product's details now have an **Edit product** button (photos, size, price, notes). Save, and the room shows the change straight away. Add a side photo this way and its cartoon gets its true depth.
-- Spec 1.36 (PROD-01.8, PROD-03.8).
+- Spec 1.36 (PROD-01.9, numbered PROD-01.8 at the time; PROD-03.8).
 
 ### 0.16.1 (undo while adding a room, Keerthi's ask)
 - **Undo and Redo while adding a room:** two buttons in the steps list (above Cancel), plus Ctrl+Z and Ctrl+Y as on the room screen. They take back shape, sizes, ceiling, doors and windows, features, sockets and photos. A quick run of changes (typing a number, dragging a wall) undoes in one go.
