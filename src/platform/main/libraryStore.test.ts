@@ -1,0 +1,63 @@
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { LibraryStore } from './libraryStore';
+
+let root: string;
+let photo: string;
+let library: LibraryStore;
+const chair = { name: 'Velvet armchair', category: 'Seating', shape: 'chair', widthMm: 800, depthMm: 820, heightMm: 780, price: { minor: 3200000, currency: 'INR' } };
+
+beforeEach(() => {
+  const base = mkdtempSync(join(tmpdir(), 'plop-lib-'));
+  root = join(base, 'PLOP Library');
+  photo = join(base, 'chair front.jpg');
+  writeFileSync(photo, 'pretend jpeg');
+  let tick = 0;
+  library = new LibraryStore(() => root, () => new Date(Date.UTC(2026, 11, 12, 9, 0, tick++)));
+});
+
+describe('PROD-03 the shared library', () => {
+  it('PROD-01.2 saving a product copies its photo into the library and leaves the original alone', async () => {
+    const saved = await library.add({ ...chair, photos: { front: photo } });
+    expect(saved.photos.front).toBe('photos/chair front.jpg');
+    expect(readFileSync(join(root, 'photos', 'chair front.jpg'), 'utf8')).toBe('pretend jpeg');
+    expect(existsSync(photo)).toBe(true);
+    expect((await library.list()).map((p) => p.name)).toEqual(['Velvet armchair']);
+  });
+
+  it('APP-09.3 the same photo used by two products is stored once', async () => {
+    await library.add({ ...chair, photos: { front: photo } });
+    await library.add({ ...chair, name: 'Velvet armchair, green', photos: { front: photo, side: photo } });
+    expect(readdirSync(join(root, 'photos'))).toEqual(['chair front.jpg']);
+  });
+
+  it('PROD-03.5 duplicate makes a copy sharing the pictures; edit changes it; delete hides it but keeps it for rooms', async () => {
+    const a = await library.add({ ...chair, photos: { front: photo } });
+    const b = await library.duplicate(a.id);
+    expect(b.name).toBe('Velvet armchair (copy)');
+    expect(b.photos).toEqual(a.photos);
+    const edited = await library.update(b.id, { ...chair, name: 'Green armchair', photos: b.photos });
+    expect(edited.name).toBe('Green armchair');
+    expect(edited.createdAt).toBe(b.createdAt);
+    await library.setDeleted(a.id, true);
+    const list = await library.list();
+    expect(list.find((p) => p.id === a.id)?.deleted).toBe(true);
+    await library.setDeleted(a.id, false);
+    expect((await library.list()).find((p) => p.id === a.id)?.deleted).toBe(false);
+  });
+
+  it('keeps a few text-only backups of the library file, never pictures', async () => {
+    for (let i = 0; i < 8; i++) await library.add({ ...chair, name: `Chair ${i}` });
+    const backups = readdirSync(join(root, 'backups'));
+    expect(backups).toHaveLength(5);
+    expect(backups.every((b) => b.endsWith('.plop.json'))).toBe(true);
+  });
+
+  it('refuses bad input and photos outside the library', async () => {
+    await expect(library.add({ ...chair, widthMm: 0 })).rejects.toThrow();
+    await expect(library.add({ ...chair, photos: { front: '../secret.jpg' } })).rejects.toThrow();
+    expect(() => library.photoPath('photos/../x.jpg')).toThrow();
+  });
+});

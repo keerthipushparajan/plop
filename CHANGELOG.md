@@ -4,6 +4,32 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.11.0 (products in the room)
+- **Find a product** box above the room views (or press **/**). Click a product to put it in the middle of the room, or drag it straight onto the plan or the 3D floor. Recently used products come first.
+- A short message says what was added and how much it adds to the total ("Linen sofa added. ₹84,000.00 joins the total.").
+- **Products show to scale** on the 2D plan (as their footprint, with a line along the front) and in 3D (as a box, or a cylinder for Round and Lamp, with the front photo on the front and other photos on their sides).
+- **Drag a product** in the plan or in 3D. While dragging, a dark label shows its position from the room's centre and the gaps to the two nearest walls. It snaps to 10 mm, flush to a wall when close, and to the room's centre lines. Hold **Alt** to place freely. One drag is one Undo step.
+- **Details panel** for a selected product: picture, size and price, **x and y from the centre** (type exact numbers, minus allowed), **height off the floor**, **Turned** (type an angle, or the 15° turn buttons), **Duplicate** and **Remove from room**.
+- **Arrow keys** nudge the selected product 10 mm (Shift: 100 mm). **Delete** removes it (proposed).
+- New **Products** group in the room's contents list.
+- **Running total** at the top of the room screen: this room and the whole project.
+- Library cards now say where each product is used.
+- The 2D plan's wall letters now draw on top of products.
+- **Not in this build yet**: furniture shapes (boxes and cylinders for now), fit warnings, stacking, wall and ceiling products, tilt, snapping to other products, budget %.
+- Spec 1.23. Room files go up to schema 2 (they can hold products). Older rooms open as before; a backup is taken first.
+
+### 0.10.0 (product library and Add product)
+- **Library button** in the top bar of Home and of every project, next to Settings. It opens **Your library**, shared by all your projects (kept in Documents › PLOP Library).
+- **Add product**, in 4 steps, as in the products mockup:
+  1. **Photos**: front, side, back and top boxes. Click a box to choose a photo, or use "Choose photos from the computer". You can skip photos.
+  2. **Shape and size**: the shape (box, sofa, chair, table, bed, rug, shelf, lamp, round) and width, depth and height.
+  3. **Price and details**: name, category, price, and where it's from (only a note).
+  4. **Notes**: as you type, plop. picks settings from everyday words (needs power, space in front, holds things on top; and for lights: warm, neutral, cool, soft, focused, bright, dim). You can change any of them.
+  The preview on the right is to scale, with your front photo and a dotted 1.7 m person.
+- **Product cards** with photo, name, size, price and "Not used yet". Search and category buttons. The **⋯** menu has Edit, Duplicate and Delete from library (with Undo).
+- **Not in this build yet**: the preview draws a box (or a cylinder for Round and Lamp) for every shape; the proper furniture shapes come later. Background removal also comes later. Placing products in rooms is next (0.11.0).
+- Spec 1.22. No change to project or room files; the library is a new file of its own.
+
 ### 0.9.1 (slower opening with a tune, and replay from the wordmark)
 - **The opening is a little slower**: about 2.5 seconds instead of about 1.5, so each sound is heard on its own instead of one blur of noise. The letters, full stop and splash look exactly the same, just spaced out.
 - **The opening sounds are a little tune**: the four letters climb a cheerful scale (do, mi, so, high do), the full stop lands with a deeper plop that bounces back up, and the splash sparkles up four high notes as the rings spread.

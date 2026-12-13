@@ -1,3 +1,4 @@
+import type { Product, ProductInput } from './product/schema';
 import type { ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
@@ -71,9 +72,24 @@ export interface PlopBridge {
     /** Small previews of the room's own photos, by file. */
     photoThumbs(project: string, room: string, files: string[]): Promise<Record<string, string | null>>;
   };
+  /** PROD-03: the product library shared by every project. */
+  library: {
+    /** Every product, deleted ones included (rooms may still use them). */
+    list(): Promise<Product[]>;
+    add(input: ProductInput): Promise<Product>;
+    update(id: string, input: ProductInput): Promise<Product>;
+    duplicate(id: string): Promise<Product>;
+    setDeleted(id: string, deleted: boolean): Promise<void>;
+    /** Small previews of library photos, by file. */
+    thumbs(files: string[]): Promise<Record<string, string | null>>;
+    /** A larger version of one library photo, for the 3D view. */
+    picture(file: string): Promise<string | null>;
+    /** PROD-03.1: where each product is used, by product id: "Flat › Living room". */
+    usage(): Promise<Record<string, string[]>>;
+  };
   /** ROOM-06.1: choosing photos from the computer, or dropping them in. */
   photos: {
-    pick(): Promise<PickedPhoto[]>;
+    pick(purpose?: 'room' | 'product'): Promise<PickedPhoto[]>;
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
   };
 }

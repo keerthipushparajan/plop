@@ -1,0 +1,248 @@
+import { useEffect, useMemo, useState } from 'react';
+import { findCurrency } from '../../core/currencies';
+import { formatMoney, parsePrice } from '../../core/money';
+import { settingsFromNotes, updatePicks } from '../../core/product/notes';
+import {
+  MAX_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, PRODUCT_SHAPES,
+  type PhotoAngle, type Product, type ProductCategory, type ProductSetting, type ProductShape,
+} from '../../core/product/schema';
+import type { UnitSystem } from '../../core/settings';
+import { Button } from '../../ui/components/Button';
+import { CropMarks } from '../../ui/components/CropMarks';
+import { LengthField } from '../../ui/components/LengthField';
+import { ProductPreview } from './ProductPreview';
+import {
+  addProductStrings as t, ANGLE_NAMES, CATEGORY_NAMES, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
+} from './strings';
+import '../room/add-room.css';
+import './library.css';
+
+interface AddProductProps {
+  unitSystem: UnitSystem;
+  currency: string;
+  /** Present when editing a product that is already in the library (PROD-03.5). */
+  editing?: Product;
+  onCancel: () => void;
+  onSaved: (product: Product) => void;
+}
+
+/** A photo in a slot: a library file ("photos/…") or a file just chosen (absolute path), with its preview. */
+type Slot = { value: string; thumb: string | null };
+
+const LAST_STEP = 3;
+
+/** Plain-number text for the price box, e.g. "32000" or "84.50". */
+function priceText(product?: Product): string {
+  if (!product?.price) return '';
+  const digits = findCurrency(product.price.currency)?.minorUnits ?? 2;
+  return (product.price.minor / 10 ** digits).toFixed(digits);
+}
+
+// J5 / PROD-01: Add product in four steps, with a live, to-scale preview (products mockup, approved 12 Dec 2026).
+export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }: AddProductProps) {
+  const [step, setStep] = useState(0);
+  const [photos, setPhotos] = useState<Partial<Record<PhotoAngle, Slot>>>({});
+  const [shape, setShape] = useState<ProductShape>(editing?.shape ?? 'box');
+  const [widthMm, setWidth] = useState(editing?.widthMm ?? 800);
+  const [depthMm, setDepth] = useState(editing?.depthMm ?? 800);
+  const [heightMm, setHeight] = useState(editing?.heightMm ?? 800);
+  const [name, setName] = useState(editing?.name ?? '');
+  const [category, setCategory] = useState<ProductCategory>(editing?.category ?? 'Seating');
+  const priceCurrency = editing?.price?.currency ?? currency;
+  const [price, setPrice] = useState(priceText(editing));
+  const [from, setFrom] = useState(editing?.from ?? '');
+  const [notes, setNotes] = useState(editing?.notes ?? '');
+  const [settings, setSettings] = useState<ProductSetting[]>(editing?.settings ?? []);
+  const [pickedBefore, setPickedBefore] = useState<ProductSetting[]>(() => settingsFromNotes(editing?.notes ?? ''));
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Editing: show the product's own photos.
+  useEffect(() => {
+    if (!editing) return;
+    const files = PHOTO_ANGLES.map((a) => editing.photos[a]).filter((f): f is string => !!f);
+    void window.plop.library.thumbs(files).then((thumbs) => {
+      const slots: Partial<Record<PhotoAngle, Slot>> = {};
+      for (const a of PHOTO_ANGLES) { const f = editing.photos[a]; if (f) slots[a] = { value: f, thumb: thumbs[f] ?? null }; }
+      setPhotos(slots);
+    });
+  }, [editing]);
+
+  const parsedPrice = useMemo(() => parsePrice(price, priceCurrency), [price, priceCurrency]);
+  const named = name.trim().length > 0;
+  const priceOk = parsedPrice !== 'invalid';
+  const isLight = category === 'Lighting';
+
+  const pick = async (angle?: PhotoAngle) => {
+    const chosen = await window.plop.photos.pick('product');
+    if (chosen.length === 0) return;
+    setPhotos((now) => {
+      const next = { ...now };
+      const free = angle ? [angle] : PHOTO_ANGLES.filter((a) => !next[a]);
+      chosen.slice(0, free.length).forEach((p, i) => { next[free[i]!] = { value: p.path, thumb: p.thumb }; });
+      return next;
+    });
+  };
+
+  const typeNotes = (text: string) => {
+    setNotes(text);
+    const now = settingsFromNotes(text);
+    setSettings((current) => updatePicks(current, pickedBefore, now));
+    setPickedBefore(now);
+  };
+  const toggle = (k: ProductSetting) => setSettings((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
+
+  const save = async () => {
+    if (!named || !priceOk) { setStep(2); return; }
+    setBusy(true);
+    setFailed(false);
+    const input = {
+      name: name.trim(), category, shape, widthMm, depthMm, heightMm,
+      price: parsedPrice, from: from.trim(), notes: notes.trim(),
+      // Light settings only make sense for lights; furniture settings for everything.
+      settings: settings.filter((k) => isLight || !LIGHT_SETTINGS.includes(k)),
+      photos: Object.fromEntries(PHOTO_ANGLES.filter((a) => photos[a]).map((a) => [a, photos[a]!.value])),
+    };
+    try {
+      onSaved(editing ? await window.plop.library.update(editing.id, input) : await window.plop.library.add(input));
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  };
+
+  const shown = settingsFromNotes(notes).filter((k) => isLight || !LIGHT_SETTINGS.includes(k));
+
+  return (
+    <div className="add-room add-product" data-testid="add-product">
+      <nav className="add-room__rail" aria-label={editing ? t.editTitle : t.title}>
+        <h1>{editing ? t.editTitle : t.title}</h1>
+        <ol>
+          {t.steps.map((label, i) => (
+            <li key={label}>
+              <button type="button" aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''} onClick={() => setStep(i)}>
+                <span className="add-room__num">{i < step ? '✓' : i + 1}</span>{label}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <Button variant="quiet" onClick={onCancel}>{t.cancel}</Button>
+      </nav>
+
+      <form className="add-room__form" onSubmit={(e) => { e.preventDefault(); if (step < LAST_STEP) setStep(step + 1); else void save(); }}>
+        {step === 0 && (
+          <>
+            <h2>{t.photosTitle}</h2>
+            <p className="add-room__lede">{t.photosLede}</p>
+            <div className="add-product__slots">
+              {PHOTO_ANGLES.map((a) => {
+                const slot = photos[a];
+                return (
+                  <button key={a} type="button" className={`add-product__slot${slot ? ' is-full' : ''}`}
+                    aria-label={slot ? t.removePhoto(ANGLE_NAMES[a]) : t.addPhoto(ANGLE_NAMES[a])}
+                    onClick={() => (slot ? setPhotos((now) => { const next = { ...now }; delete next[a]; return next; }) : void pick(a))}>
+                    <span className="add-product__slot-name">{ANGLE_NAMES[a]}</span>
+                    {slot ? (slot.thumb ? <img src={slot.thumb} alt="" /> : <span className="add-product__slot-need">✓</span>) : <span className="add-product__slot-need">{t.slotEmpty[a]}</span>}
+                    {slot && <span className="add-product__slot-remove" aria-hidden="true">×</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <div><Button onClick={() => void pick()}>{t.choosePhotos}</Button></div>
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <h2>{t.shapeTitle}</h2>
+            <p className="add-room__lede">{t.shapeLede}</p>
+            <fieldset className="field">
+              <legend>{t.shape}</legend>
+              <div className="add-room__chips">
+                {PRODUCT_SHAPES.map((k) => (
+                  <button key={k} type="button" className="add-room__chip" aria-pressed={k === shape} onClick={() => setShape(k)}>{SHAPE_NAMES[k]}</button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="add-product__dims">
+              <LengthField label={t.width} mm={widthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setWidth} live />
+              <LengthField label={t.depth} mm={depthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setDepth} live />
+              <LengthField label={t.height} mm={heightMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setHeight} live />
+            </div>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <h2>{t.detailsTitle}</h2>
+            <p className="add-room__lede">{t.detailsLede}</p>
+            <div className="field">
+              <label htmlFor="product-name">{t.name}</label>
+              <input id="product-name" className="field__input" value={name} autoFocus maxLength={120} placeholder={t.namePlaceholder} onChange={(e) => setName(e.target.value)} aria-invalid={!named} />
+              {!named && <span className="field__problem" role="alert">{t.nameNeeded}</span>}
+            </div>
+            <div className="add-room__row">
+              <div className="field">
+                <label htmlFor="product-category">{t.category}</label>
+                <select id="product-category" className="field__input" value={category} onChange={(e) => setCategory(e.target.value as ProductCategory)}>
+                  {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_NAMES[c]}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="product-price">{t.price}</label>
+                <input id="product-price" className="field__input" inputMode="decimal" value={price} placeholder={formatMoney({ minor: 0, currency: priceCurrency }).replace(/[\d.,\s]+/, ' …')}
+                  onChange={(e) => setPrice(e.target.value)} aria-invalid={!priceOk} />
+                {!priceOk && <span className="field__problem" role="alert">{t.priceProblem}</span>}
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="product-from">{t.from}</label>
+              <input id="product-from" className="field__input" value={from} maxLength={500} placeholder={t.fromPlaceholder} onChange={(e) => setFrom(e.target.value)} />
+              <span className="field__hint">{t.fromHint}</span>
+            </div>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <h2>{t.notesTitle}</h2>
+            <p className="add-room__lede">{t.notesLede}</p>
+            <div className="field">
+              <label htmlFor="product-notes">{t.notes}</label>
+              <textarea id="product-notes" className="field__input add-product__notes" value={notes} maxLength={2000}
+                placeholder={isLight ? t.notesPlaceholderLight : t.notesPlaceholder} onChange={(e) => typeNotes(e.target.value)} />
+              <span className="field__hint" role="status">{shown.length > 0 ? t.picked(shown.map((k) => SETTING_NAMES[k].replace(/^\w/, (c) => c.toLowerCase()))) : ''}</span>
+            </div>
+            <fieldset className="field">
+              <legend>{t.settings}</legend>
+              <div className="add-room__chips">
+                {FURNITURE_SETTINGS.map((k) => <button key={k} type="button" className="add-room__chip" aria-pressed={settings.includes(k)} onClick={() => toggle(k)}>{SETTING_NAMES[k]}</button>)}
+              </div>
+            </fieldset>
+            {isLight && (
+              <fieldset className="field">
+                <legend>{t.light}</legend>
+                <div className="add-room__chips">
+                  {LIGHT_SETTINGS.map((k) => <button key={k} type="button" className="add-room__chip" aria-pressed={settings.includes(k)} onClick={() => toggle(k)}>{SETTING_NAMES[k]}</button>)}
+                </div>
+              </fieldset>
+            )}
+          </>
+        )}
+        {failed && <p className="field__problem" role="alert">{t.failed}</p>}
+        <div className="add-room__foot">
+          {step > 0 && <Button onClick={() => setStep(step - 1)}>{t.back}</Button>}
+          <span className="add-room__spacer" />
+          <Button type="submit" variant="main" disabled={busy || (step === 2 && (!named || !priceOk))}>
+            {step < LAST_STEP ? t.next : editing ? t.saveEdit : t.save}
+          </Button>
+        </div>
+      </form>
+
+      <section className="add-room__preview add-product__preview" aria-label={t.preview}>
+        <div className="add-product__preview-bar label-caps">{t.preview}</div>
+        <div className="add-product__preview-area">
+          <CropMarks />
+          <ProductPreview widthMm={widthMm} depthMm={depthMm} heightMm={heightMm} round={shape === 'round' || shape === 'lamp'} front={photos.front?.thumb ?? null} unitSystem={unitSystem} />
+        </div>
+      </section>
+    </div>
+  );
+}

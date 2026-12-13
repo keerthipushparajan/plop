@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import { basename, delimiter, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
+import { LibraryStore } from './libraryStore';
 import { checkPhotoPaths, PHOTO_EXTENSIONS } from './photoStore';
 import { ProjectStore } from './projectStore';
 import { RoomStore, type NewRoom } from './roomStore';
@@ -11,11 +12,14 @@ import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
 
 /** A small preview of a photo as a data: URL, made in memory and never written to disk (APP-09). */
-function thumbnail(path: string): string | null {
+function thumbnail(path: string, width = 360): string | null {
   const image = nativeImage.createFromPath(path);
   if (image.isEmpty()) return null;
-  return image.resize({ width: 360, quality: 'good' }).toDataURL();
+  return (image.getSize().width > width ? image.resize({ width, quality: 'good' }) : image).toDataURL();
 }
+
+/** PROD-03: Documents/PLOP Library. PLOP_LIBRARY_DIR lets journey tests use a throwaway one. */
+const libraryRoot = () => process.env.PLOP_LIBRARY_DIR ?? join(app.getPath('documents'), 'PLOP Library');
 const previews = (paths: string[]): PickedPhoto[] => paths.map((path) => ({ path, name: basename(path), thumb: thumbnail(path) }));
 
 // Journey tests point plop. at a throwaway app-data folder so they never touch real settings.
@@ -177,13 +181,38 @@ void app.whenReady().then(() => {
     }));
   });
   // ROOM-06.1. PLOP_TEST_PHOTOS lets journey tests "choose" photos without the system dialog.
-  ipcMain.handle('photos:pick', async (event) => {
+  const library = new LibraryStore(libraryRoot);
+  ipcMain.handle('library:list', () => library.list());
+  ipcMain.handle('library:add', (_e, input: unknown) => library.add(input));
+  ipcMain.handle('library:update', (_e, id: unknown, input: unknown) => library.update(text(id), input));
+  ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
+  ipcMain.handle('library:setDeleted', (_e, id: unknown, deleted: unknown) => library.setDeleted(text(id), deleted === true));
+  ipcMain.handle('library:thumbs', (_e, files: unknown) => {
+    const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];
+    return Object.fromEntries(list.map((f) => {
+      try { return [f, thumbnail(library.photoPath(f))]; } catch { return [f, null]; }
+    }));
+  });
+  // PROD-03.1: which projects and rooms use each product, e.g. "Flat › Living room".
+  ipcMain.handle('library:usage', async () => {
+    const used: Record<string, string[]> = {};
+    for (const p of await store.list()) {
+      if (p.missing || p.tooNew) continue;
+      const list = await rooms.list(p.folder).catch(() => []);
+      for (const r of list) for (const id of new Set(r.productIds)) (used[id] ??= []).push(`${p.name} › ${r.name}`);
+    }
+    return used;
+  });
+  ipcMain.handle('library:picture', (_e, file: unknown) => {
+    try { return thumbnail(library.photoPath(text(file)), 1024); } catch { return null; }
+  });
+  ipcMain.handle('photos:pick', async (event, purpose: unknown) => {
     const testPhotos = process.env.PLOP_TEST_PHOTOS;
     let chosen: string[];
     if (testPhotos) chosen = testPhotos.split(delimiter);
     else {
       const win = BrowserWindow.fromWebContents(event.sender);
-      const options = { title: 'Add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'Photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
+      const options = { title: purpose === 'product' ? 'Add photos of the product' : 'Add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'Photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
       const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
       if (picked.canceled) return [];
       chosen = picked.filePaths;

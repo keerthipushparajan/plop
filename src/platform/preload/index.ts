@@ -48,8 +48,18 @@ const bridge: PlopBridge = {
     importPhotos: (project, room, paths) => call('rooms:importPhotos', project, room, paths),
     photoThumbs: (project, room, files) => call('rooms:photoThumbs', project, room, files),
   },
+  library: {
+    list: () => call('library:list'),
+    add: (input) => call('library:add', input),
+    update: (id, input) => call('library:update', id, input),
+    duplicate: (id) => call('library:duplicate', id),
+    setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),
+    thumbs: (files) => call('library:thumbs', files),
+    picture: (file) => call('library:picture', file),
+    usage: () => call('library:usage'),
+  },
   photos: {
-    pick: () => call('photos:pick'),
+    pick: (purpose) => call('photos:pick', purpose),
     // Dropped files only reveal their path here, in the preload script.
     fromDrop: (files) => call('photos:preview', files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)),
   },

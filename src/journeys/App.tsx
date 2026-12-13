@@ -6,6 +6,7 @@ import { OpeningAnimation } from '../features/opening';
 import { listenForButtonPresses, setSoundsOn } from '../features/sound';
 import { Toast, type ToastMessage } from '../ui/components/Toast';
 import { HomeScreen } from './home/HomeScreen';
+import { LibraryScreen } from './library/LibraryScreen';
 import { flushPendingSaves } from './pendingSaves';
 import { ProjectScreen } from './project/ProjectScreen';
 import { AddRoomWizard } from './room/AddRoomWizard';
@@ -22,6 +23,8 @@ export function App() {
   const [opening, setOpening] = useState(true);
   const [project, setProject] = useState<ProjectSummary | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  /** PROD-03: the library opens over Home or a project, and Back returns there. */
+  const [showLibrary, setShowLibrary] = useState(false);
   /** Inside a project: a room's folder, 'new' while adding one, or null for the Project screen. */
   const [room, setRoom] = useState<string | 'new' | null>(null);
   const [roomCount, setRoomCount] = useState(0);
@@ -67,6 +70,7 @@ export function App() {
   let screen = null;
   if (settings && !settings.welcomeDone) screen = <WelcomeScreen initial={settings} onDone={saveSettings} />;
   else if (settings && showSettings) screen = <SettingsScreen settings={settings} onChange={saveSettings} onBack={() => setShowSettings(false)} />;
+  else if (settings && showLibrary) screen = <LibraryScreen settings={settings} onBack={() => setShowLibrary(false)} />;
   else if (settings && project && room === 'new') {
     screen = (
       <AddRoomWizard
@@ -77,7 +81,7 @@ export function App() {
       />
     );
   } else if (settings && project && room) {
-    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} />;
+    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} />;
   } else if (settings && project) {
     screen = (
       <ProjectScreen
@@ -85,12 +89,13 @@ export function App() {
         onChange={setProject}
         onBack={() => setProject(null)}
         onSettings={() => setShowSettings(true)}
+        onLibrary={() => setShowLibrary(true)}
         onAddRoom={() => { setRoomCount(project.rooms); setRoom('new'); }}
         onOpenRoom={(r) => setRoom(r.folder)}
       />
     );
   }
-  else if (settings) screen = <HomeScreen settings={settings} onOpenProject={setProject} onSettings={() => setShowSettings(true)} onReplayOpening={() => setOpening(true)} />;
+  else if (settings) screen = <HomeScreen settings={settings} onOpenProject={setProject} onSettings={() => setShowSettings(true)} onReplayOpening={() => setOpening(true)} onLibrary={() => setShowLibrary(true)} />;
 
   return (
     <>

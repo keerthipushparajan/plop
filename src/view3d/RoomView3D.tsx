@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh } from 'three';
+import { PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Group, type Mesh, type Texture } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
 import { itemWall, type ItemRef } from '../core/room/items';
+import type { ShownProduct } from '../core/room/products';
 import { fromThree, toThree } from './adapter';
 import { buildRoom, disposeRoom, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
@@ -26,7 +27,16 @@ interface RoomView3DProps {
   label: string;
   /** VIEW-01.9: the Show ceiling switch. Left out, the ceiling always shows and there is no switch. */
   ceiling?: { shown: boolean; onToggle: () => void };
+  /** PLACE-01: products placed in the room. */
+  products?: readonly ShownProduct[];
+  /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
+  onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean) => void;
+  /** PROD-04.1: a product from the find box dropped onto the floor at `point`. */
+  onDropProduct?: (productId: string, point: Point) => void;
 }
+
+/** PROD-04.1: same as the plan's PRODUCT_DRAG_TYPE (kept here so the 3D view needs nothing from the plan). */
+const PRODUCT_DRAG_TYPE = 'application/x-plop-product';
 
 /** VIEW-02.3: turning to a wall is a short smooth animation. */
 const TURN_MS = 450;
@@ -64,15 +74,18 @@ function fovFor(aspect: number): number {
   return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
 }
 
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
   const showCeiling = ceiling?.shown ?? true;
-  const latest = useRef({ room, onSelect, onDragItem, showCeiling });
-  latest.current = { room, onSelect, onDragItem, showCeiling };
+  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct });
+  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct };
+  // Product photos as textures, made once per picture and kept while the view is open.
+  const textures = useRef(new Map<string, Texture>());
   const shapeKey = JSON.stringify([room.shape, room.ceilingMm]);
+  const textureFor = useRef<((url: string) => Texture) | null>(null);
 
   // Set up once: renderer, camera, controls, resizing and pointer handling.
   useEffect(() => {
@@ -124,6 +137,17 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       setFacing((cur) => (cur === faced ? cur : faced));
     };
     stage.current = { renderer, scene, camera, controls, group: null, colours: readColours(), render };
+    const loader = new TextureLoader();
+    const made = textures.current;
+    textureFor.current = (url: string) => {
+      let tex = textures.current.get(url);
+      if (!tex) {
+        tex = loader.load(url, () => stage.current?.render());
+        tex.colorSpace = SRGBColorSpace;
+        textures.current.set(url, tex);
+      }
+      return tex;
+    };
     controls.addEventListener('change', render);
 
     const resize = () => {
@@ -157,6 +181,10 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       return (hits[0]?.object.userData.pick as Pick3D | undefined) ?? null;
     };
     let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number } | null = null;
+    const onFloor = (e: { clientX: number; clientY: number }): Point | null => {
+      const r = pointerRay(e as PointerEvent).ray;
+      return rayOnCeiling(0, fromThree(r.origin), fromThree(r.direction));
+    };
     const target = (e: PointerEvent, ref: ItemRef): Drag3DTarget | null => {
       const r = pointerRay(e).ray;
       const origin = fromThree(r.origin);
@@ -174,7 +202,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || e.target !== renderer.domElement) return;
       const pick = pickAt(e);
-      const draggable = pick?.kind === 'item' && !!latest.current.onDragItem;
+      const draggable = (pick?.kind === 'item' && !!latest.current.onDragItem) || (pick?.kind === 'product' && !!latest.current.onDragProduct);
       press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId };
       if (draggable) {
         e.stopPropagation();
@@ -184,8 +212,21 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       }
     };
     const move = (e: PointerEvent) => {
-      if (!press?.dragging || press.id !== e.pointerId || press.pick?.kind !== 'item') return;
+      if (!press?.dragging || press.id !== e.pointerId) return;
       if (!press.started && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_START_PX) return;
+      if (press.pick?.kind === 'product') {
+        const id = press.pick.id;
+        if (!press.started) {
+          const p0 = onFloor({ clientX: press.x, clientY: press.y });
+          if (!p0) return;
+          press.started = true;
+          latest.current.onDragProduct?.(id, p0, 'start', e.altKey);
+        }
+        const p = onFloor(e);
+        if (p) latest.current.onDragProduct?.(id, p, 'move', e.altKey);
+        return;
+      }
+      if (press.pick?.kind !== 'item') return;
       const goal = target(e, press.pick.ref);
       if (!goal) return;
       latest.current.onDragItem?.(press.pick.ref, goal, press.started ? 'move' : 'start');
@@ -196,6 +237,11 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const p = press;
       press = null;
       controls.enabled = true;
+      if (p.dragging && p.started && p.pick?.kind === 'product') {
+        const at = onFloor(e);
+        if (at) latest.current.onDragProduct?.(p.pick.id, at, 'end', e.altKey);
+        return;
+      }
       if (p.dragging && p.started && p.pick?.kind === 'item') {
         const goal = target(e, p.pick.ref);
         if (goal) latest.current.onDragItem?.(p.pick.ref, goal, 'end');
@@ -204,6 +250,20 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       // A click without moving selects what's under the pointer, or nothing (VIEW-03.1).
       if (!p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DRAG_START_PX) latest.current.onSelect?.(p.pick);
     };
+    const dragOver = (e: DragEvent) => {
+      if (!latest.current.onDropProduct || !e.dataTransfer?.types.includes(PRODUCT_DRAG_TYPE)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    };
+    const drop = (e: DragEvent) => {
+      const id = e.dataTransfer?.getData(PRODUCT_DRAG_TYPE);
+      const at = onFloor(e);
+      if (!id || !at || !latest.current.onDropProduct) return;
+      e.preventDefault();
+      latest.current.onDropProduct(id, at);
+    };
+    el.addEventListener('dragover', dragOver);
+    el.addEventListener('drop', drop);
     el.addEventListener('pointerdown', down, true);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -211,12 +271,16 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
 
     return () => {
       observer.disconnect();
+      el.removeEventListener('dragover', dragOver);
+      el.removeEventListener('drop', drop);
       el.removeEventListener('pointerdown', down, true);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
       controls.dispose();
       if (stage.current?.group) disposeRoom(stage.current.group);
+      made.forEach((tex) => tex.dispose());
+      made.clear();
       renderer.dispose();
       renderer.domElement.remove();
       stage.current = null;
@@ -228,10 +292,11 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     const s = stage.current;
     if (!s) return;
     if (s.group) { s.scene.remove(s.group); disposeRoom(s.group); }
-    s.group = buildRoom(room, s.colours, selection);
+    const texture = textureFor.current;
+    s.group = buildRoom(room, s.colours, selection, products && texture ? { list: products, texture } : undefined);
     s.scene.add(s.group);
     s.render();
-  }, [room, selection]);
+  }, [room, selection, products]);
 
   useEffect(() => { stage.current?.render(); }, [showCeiling]);
 

@@ -18,6 +18,8 @@ interface HomeScreenProps {
   onSettings: () => void;
   /** APP-08.5: clicking the wordmark plays the opening again. */
   onReplayOpening: () => void;
+  /** PROD-03: opens the product library. */
+  onLibrary: () => void;
 }
 
 type DialogState = { kind: 'new' } | { kind: 'rename'; project: ProjectSummary } | { kind: 'bin'; project: ProjectSummary } | null;
@@ -25,7 +27,7 @@ type DialogState = { kind: 'new' } | { kind: 'rename'; project: ProjectSummary }
 let toastId = 0;
 
 // APP-01 Home, with projects as cards (PROJ-01 to PROJ-04, APP-07.3).
-export function HomeScreen({ settings, onOpenProject, onSettings, onReplayOpening }: HomeScreenProps) {
+export function HomeScreen({ settings, onOpenProject, onSettings, onReplayOpening, onLibrary }: HomeScreenProps) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -103,6 +105,7 @@ export function HomeScreen({ settings, onOpenProject, onSettings, onReplayOpenin
         <button type="button" className="home__chip" aria-label={t.unitsChipLabel} data-testid="units-chip" onClick={onSettings}>
           {t.unitsChip(settings.unitSystem, currency?.symbol ?? '', settings.currency)}
         </button>
+        <Button variant="quiet" onClick={onLibrary}>{t.library}</Button>
         <Button variant="quiet" onClick={onSettings}>{t.settings}</Button>
       </header>
       <main className="home__main">

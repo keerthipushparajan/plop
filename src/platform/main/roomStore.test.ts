@@ -32,7 +32,7 @@ describe('PROJ-06 rooms inside a project', () => {
     expect(room.folder).toBe('Living room');
     expect(existsSync(join(project, 'rooms', 'Living room', 'photos'))).toBe(true);
     const file = JSON.parse(await readFile(join(project, 'rooms', 'Living room', ROOM_FILE), 'utf8'));
-    expect(file).toMatchObject({ schemaVersion: 1, name: 'Living room', type: 'living', ceilingMm: 2400, wallThicknessMm: 120 });
+    expect(file).toMatchObject({ schemaVersion: 2, name: 'Living room', type: 'living', ceilingMm: 2400, wallThicknessMm: 120 });
     const projectFile = JSON.parse(await readFile(join(project, PROJECT_FILE), 'utf8'));
     expect(projectFile.rooms).toEqual(['Living room']);
     expect((await projects.list())[0]!.rooms).toBe(1);
@@ -183,5 +183,24 @@ describe('PROJ-06.5 to 06.7 rename, duplicate and Recycle Bin', () => {
   it('refuses a room folder that is really a path', async () => {
     await expect(rooms.rename(project, '../x', 'y')).rejects.toThrow();
     expect(() => rooms.scheduleTrash(project, '..')).toThrow();
+  });
+});
+
+describe('room file upgrades (CLAUDE.md 7)', () => {
+  it('PROJ-05.2 an old room (schema 1) opens with no products, after a backup is taken first', async () => {
+    const { writeFile } = await import('node:fs/promises');
+    await rooms.create(project, living);
+    const fixture = await readFile(join(__dirname, '../../../tests/fixtures/rooms/room-v1.json'), 'utf8');
+    await writeFile(join(project, 'rooms', 'Living room', ROOM_FILE), fixture);
+    const before = (await readdir(join(project, 'backups')).catch(() => [] as string[])).length;
+    const room = await rooms.load(project, 'Living room');
+    expect(room.schemaVersion).toBe(2);
+    expect(room.products).toEqual([]);
+    const backups = await readdir(join(project, 'backups'));
+    expect(backups.length).toBeGreaterThan(before);
+    const newest = backups.sort().at(-1)!;
+    const bundle = JSON.parse(await readFile(join(project, 'backups', newest), 'utf8'));
+    expect(JSON.parse(bundle.files['rooms/Living room/room.plop.json']).schemaVersion).toBe(1);
+    expect((await rooms.list(project))[0]!.productIds).toEqual([]);
   });
 });

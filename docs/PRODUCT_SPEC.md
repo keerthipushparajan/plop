@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.21 (12 December 2026: slower, musical opening; replay it from the logo on Home)
+**Spec version:** 1.23 (12 December 2026: products in the room and the running total, built in 0.11.0)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -472,7 +472,7 @@ Replaces the earlier list of ready-made views, which Keerthi found confusing.
 ### Phase 3: Furniture and fit
 The clickable products mockup (library, Add product, placing in the room, fit warnings, running total) was approved by Keerthi on 12 December 2026.
 
-#### PROD-01 Add product. `Planned`
+#### PROD-01 Add product. `Building` (0.10.0: steps 1 to 4, notes pick settings; light settings change the 3D view in Phase 4)
 One **Add product** button, available on Home, in the library and in the design phase. It asks, step by step:
 1. **Photos from different angles:** front, plus side, back and top when available. PLOP asks for more angles when they would help (for example, a sofa side view). Photos are the only way products come in, so this step is designed to be quick and pleasant.
 2. **Dimensions:** width, depth, height (required). For L-shapes and similar, a simple diagram to fill in.
@@ -481,43 +481,51 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.1 A product needs a name, one picture or a chosen shape, and three dimensions; everything else is optional and can be added later.
 - PROD-01.2 Pictures are copied into the library; originals are untouched.
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
+- PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
+- PROD-01.6 (0.10.0) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
+- PROD-01.7 (Proposed, 0.10.0) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
+- PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
-#### PROD-02 Product in 2D and 3D, always to scale. `Planned`
+#### PROD-02 Product in 2D and 3D, always to scale. `Building` (0.11.0: every shape is a box, or a cylinder for Round and Lamp, with photos on its faces; furniture shapes and background removal later)
 How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others.
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
 - PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
 
-#### PROD-03 Product library, shared across all projects. `Planned`
+#### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
 - PROD-03.1 The library shows each product as a card with its picture, name, dimensions, price, notes, and which projects and rooms use it.
 - PROD-03.2 Search by name, category, colour, price or notes, and filter by category.
 - PROD-03.3 Every product in the library can be added to any project. Projects point to library products instead of copying them, so pictures are never duplicated; `PROJ-05.1` handles moving a project to another computer.
 - PROD-03.4 Editing a library product asks whether to update it in projects that already use it.
+- PROD-03.6 (0.10.0) The library is one file, `library.plop.json`, plus a `photos/` folder where each picture is stored once. Five text-only backups of the library file are kept in `backups/`.
+- PROD-03.7 (0.11.0) Each card says where the product is used ("Flat › Living room"), or "Not used yet".
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 
-#### PROD-04 Quick add while designing. `Planned`
+#### PROD-04 Quick add while designing. `Building` (0.11.0)
 - PROD-04.1 In the design phase, a search box (always visible, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
 - PROD-04.2 Recently used products appear first.
 
-#### PLACE-01 Place an item. `Planned`
+#### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)
 - PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).
 - PLACE-01.2 (Keerthi, 12 December 2026) Ceiling products (pendant lights, ceiling lights, spotlights, fans) go on the ceiling: drop them onto the ceiling in 3D or onto the plan, or select the ceiling and press **Add product**. A pendant hangs down by its typed drop length.
 - PLACE-01.3 (agreed by Keerthi 12 December 2026, from the products mockup) When a product lands in the room, a short message says so and how much it adds to the total ("Velvet armchair added. ₹32,000 joins the total.").
 
-#### PLACE-02 Move by dragging, with smart snapping. `Planned`
+#### PLACE-02 Move by dragging, with smart snapping. `Building` (0.11.0: snaps to 10 mm, flush to walls and to the room's centre lines; snapping to other items later)
 - PLACE-02.0 While dragging, until the mouse is released, PLOP shows the item's live position as coordinates of its centre, measured from the **centre of the room as 0,0**, along with the distances to the nearest walls.
 - PLACE-02.1 Items snap flush to walls, into corners, and to other items' edges and centres when close; guide lines show what it snapped to. Alt turns snapping off.
 - PLACE-02.2 While dragging, live measurements show the distance to the nearest walls (and to the nearest item) on each side.
 - PLACE-02.3 Arrow keys nudge 10 mm; Shift+arrow nudges 100 mm.
+- PLACE-02.4 (Proposed, 0.11.0) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
+- PLACE-02.5 (0.11.0) A product dropped or added lands at floor level; the room's centre is the middle of the box that holds the room's outline.
 
-#### PLACE-03 Rotate in any direction. `Planned`
+#### PLACE-03 Rotate in any direction. `Building` (0.11.0: turning; tilting later)
 - PLACE-03.1 Each item rotates on its own. Spinning around (as seen from above) snaps every 15°; Shift for free rotation; the angle can be typed.
 - PLACE-03.2 Items can also be tilted forwards/backwards and sideways (for example a mirror leaning on a wall), from the side panel or with tilt handles.
 
-#### PLACE-04 Exact position. `Planned`
+#### PLACE-04 Exact position. `Building` (0.11.0: the side panel; clicking a live measurement later)
 - PLACE-04.1 Clicking any live measurement lets you type an exact distance, and the item moves exactly there.
 - PLACE-04.2 The side panel shows position, height off the floor and angles, all editable.
 
@@ -536,7 +544,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 #### PLACE-05 Height and wall items. `Planned`
 - PLACE-05.1 Items can be raised off the floor (shelves, wall lights, pictures) by typing a height.
 
-#### PLACE-06 Duplicate, align, lock, hide, delete. `Planned`
+#### PLACE-06 Duplicate, align, lock, hide, delete. `Building` (0.11.0: duplicate and remove)
 - PLACE-06.1 Duplicate places a copy 100 mm offset; align lines selected items up by edge or centre; locked items can't be moved by dragging.
 
 #### PLACE-07 Multi-select and group. `Planned`
@@ -632,7 +640,7 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 - COST-02.1 Set a budget for the project and see how much is used and what's left.
 - COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "Delivery, installation and labour are not included. Include delivery in a product's price if it applies."
 
-#### COST-05 Running total. `Planned`
+#### COST-05 Running total. `Building` (0.11.0: room and project totals at the top of the room screen; budget % comes with COST-02)
 - COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
 - COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
 - COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.

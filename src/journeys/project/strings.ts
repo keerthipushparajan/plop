@@ -18,6 +18,7 @@ export const projectStrings = {
   savedDetails: 'Project details saved.',
   failed: 'Something went wrong, and nothing was changed. Please try again.',
   settings: 'Settings',
+  library: 'Library',
   backups: 'Backups',
   backupsTitle: 'Backups',
   backupsHint: 'plop. keeps the last 10 saves and one a day for a week. Text only, so they take almost no space.',
