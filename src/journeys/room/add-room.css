@@ -44,3 +44,6 @@
 
 /* PROD-01.9: the paste hint on Add product's photos step. */
 .add-product__paste { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }
+/* PROD-02.7: naming a new category in place of the category list. */
+.add-product__new-category { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.add-product__new-category .field__input { flex: 1 1 100%; min-width: 0; }

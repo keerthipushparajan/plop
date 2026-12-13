@@ -14,8 +14,16 @@ describe('library migrations (CLAUDE.md 7)', () => {
     expect(file.products[0]!.photos.front).toBe('photos/chair front.jpg');
   });
 
+  it('PROD-02.7 a version 2 library opens, with no own categories yet and its picked colours kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/library/library-v2.json'), 'utf8'));
+    const file = libraryFileSchema.parse(upgradeLibrary(old));
+    expect(file.schemaVersion).toBe(LIBRARY_SCHEMA_VERSION);
+    expect(file.categories).toEqual([]);
+    expect(file.products[0]!.colours).toEqual({ main: '#c46a42' });
+  });
+
   it('leaves a current library as it is', () => {
-    const now = { schemaVersion: LIBRARY_SCHEMA_VERSION, products: [] };
+    const now = { schemaVersion: LIBRARY_SCHEMA_VERSION, categories: [], products: [] };
     expect(upgradeLibrary(now)).toEqual(now);
   });
 

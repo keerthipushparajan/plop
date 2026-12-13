@@ -187,6 +187,10 @@ void app.whenReady().then(() => {
   ipcMain.handle('library:update', (_e, id: unknown, input: unknown) => library.update(text(id), input));
   ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
   ipcMain.handle('library:setColours', (_e, id: unknown, colours: unknown) => library.setColours(text(id), colours));
+  ipcMain.handle('library:categories', () => library.categories());
+  ipcMain.handle('library:addCategory', (_e, name: unknown) => library.addCategory(name));
+  ipcMain.handle('library:renameCategory', (_e, from: unknown, to: unknown) => library.renameCategory(from, to));
+  ipcMain.handle('library:removeCategory', (_e, name: unknown) => library.removeCategory(name));
   ipcMain.handle('library:setDeleted', (_e, id: unknown, deleted: unknown) => library.setDeleted(text(id), deleted === true));
   ipcMain.handle('library:thumbs', (_e, files: unknown) => {
     const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];

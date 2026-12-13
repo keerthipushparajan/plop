@@ -70,6 +70,8 @@ const texture = (canvas: HTMLCanvasElement): Texture => {
 /** The look of a product from its pictures, or null when it has no usable photo. */
 export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>): Promise<ProductLook | null> {
   const rug = shapeFor(p) === 'rug';
+  // PROD-02.6: wall art shows its whole picture in its frame, like a rug shows its top.
+  const art = shapeFor(p) === 'art';
   const url = (rug ? p.pictures.top ?? p.pictures.front : p.pictures.front ?? p.pictures.side ?? p.pictures.top);
   if (!url) return null;
   try {
@@ -88,7 +90,7 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
     const middle = pixelsOf(img, (w - mw) / 2, (h - mh) / 2, mw, mh, 128);
     const patterned = !rug && isPatterned(middle.data, background);
     let photo: Texture | null = null;
-    if (rug) {
+    if (rug || art) {
       const c = document.createElement('canvas');
       c.width = Math.min(w, 1024); c.height = Math.round((c.width * h) / w);
       c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
@@ -96,7 +98,7 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
     }
     // VIEW-05.16: the shape from the front photo's outline (and the side photo's, when there is one).
     let shape: ProductLook['shape'] = null;
-    if (!rug && p.pictures.front) {
+    if (!rug && !art && p.pictures.front) {
       const front = outlineOfImage(img);
       if (front) {
         const sideImg = p.pictures.side ? await load(p.pictures.side).catch(() => null) : null;

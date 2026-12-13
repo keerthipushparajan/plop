@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { filterProducts, PRODUCT_CATEGORIES, type Product, type ProductCategory } from '../../core/product/schema';
+import { filterProducts, MAX_CATEGORY_LENGTH, PRODUCT_CATEGORIES, type Product, type ProductCategory } from '../../core/product/schema';
 import type { Settings } from '../../core/settings';
 import { Button, PlusIcon } from '../../ui/components/Button';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
@@ -7,7 +7,7 @@ import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { AddProduct } from './AddProduct';
 import { ProductCard, type ProductAction } from './ProductCard';
-import { CATEGORY_NAMES, libraryStrings as t } from './strings';
+import { categoryName, libraryStrings as t } from './strings';
 import '../home/home.css';
 import '../home/project-card.css';
 import './library.css';
@@ -26,6 +26,10 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
   const [usage, setUsage] = useState<Record<string, string[]>>({});
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<ProductCategory | 'All'>('All');
+  // PROD-02.7: own categories, renamed or removed from the filter row.
+  const [own, setOwn] = useState<string[]>([]);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
   const [wizard, setWizard] = useState<{ editing?: Product } | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -35,6 +39,7 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
   const refresh = useCallback(async () => {
     const list = await window.plop.library.list();
     setProducts(list);
+    setOwn(await window.plop.library.categories().catch(() => []));
     const files = [...new Set(list.map((p) => p.photos.front).filter((f): f is string => !!f))];
     setThumbs(await window.plop.library.thumbs(files));
     setUsage(await window.plop.library.usage().catch(() => ({})));
@@ -70,6 +75,19 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
   }
 
   const live = products?.filter((p) => !p.deleted) ?? [];
+  const isOwn = category !== 'All' && own.includes(category);
+  const chooseCategory = (c: ProductCategory | 'All') => { setCategory(c); setRenaming(null); setRemoving(false); };
+  const rename = () => {
+    const to = (renaming ?? '').trim();
+    if (!to || to === category) { setRenaming(null); return; }
+    void attempt(async () => { await window.plop.library.renameCategory(category, to); setCategory(to); setRenaming(null); });
+  };
+  const remove = () => void attempt(async () => {
+    const moved = live.filter((p) => p.category === category).length;
+    await window.plop.library.removeCategory(category);
+    say(t.toastCategoryRemoved(category, moved));
+    chooseCategory('All');
+  });
   const visible = products ? filterProducts(products, search, category) : [];
 
   return (
@@ -94,10 +112,31 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
               <input type="search" placeholder={t.search} aria-label={t.searchLabel} value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
             <div className="add-room__chips" role="group" aria-label={t.categoryLabel}>
-              {(['All', ...PRODUCT_CATEGORIES] as const).map((c) => (
-                <button key={c} type="button" className="add-room__chip" aria-pressed={c === category} onClick={() => setCategory(c)}>{c === 'All' ? t.all : CATEGORY_NAMES[c]}</button>
+              {['All', ...PRODUCT_CATEGORIES, ...own].map((c) => (
+                <button key={c} type="button" className="add-room__chip" aria-pressed={c === category} onClick={() => chooseCategory(c)}>{c === 'All' ? t.all : categoryName(c)}</button>
               ))}
             </div>
+            {isOwn && renaming === null && !removing && (
+              <div className="library__category-tools">
+                <Button variant="quiet" onClick={() => setRenaming(category)}>{t.renameCategory}</Button>
+                <Button variant="quiet" onClick={() => setRemoving(true)}>{t.removeCategory}</Button>
+              </div>
+            )}
+            {isOwn && renaming !== null && (
+              <div className="library__category-tools">
+                <input className="field__input" aria-label={t.renameCategoryLabel} value={renaming} autoFocus maxLength={MAX_CATEGORY_LENGTH}
+                  onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(); if (e.key === 'Escape') setRenaming(null); }} />
+                <Button onClick={rename}>{t.saveCategory}</Button>
+                <Button variant="quiet" onClick={() => setRenaming(null)}>{t.cancel}</Button>
+              </div>
+            )}
+            {isOwn && removing && (
+              <div className="library__category-tools" role="alert">
+                <span>{t.removeCategoryAsk(category, live.filter((p) => p.category === category).length)}</span>
+                <Button onClick={remove}>{t.removeCategory}</Button>
+                <Button variant="quiet" onClick={() => setRemoving(false)}>{t.keepCategory}</Button>
+              </div>
+            )}
           </div>
         )}
         <SquiggleDivider />

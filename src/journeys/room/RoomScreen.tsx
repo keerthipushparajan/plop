@@ -236,7 +236,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // PLACE-01 to PLACE-04: products in the room.
   const footprint = (pl: PlacedProduct): Footprint => {
     const p = library.byId.get(pl.productId);
-    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' };
+    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant' };
   };
   const units2 = (mm: number) => formatLength(mm, units);
   const readoutFor = (pl: PlacedProduct, snappedTo: string[]) => {
@@ -250,7 +250,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const priceText = (p: Product) => (p.price ? formatMoney(p.price) : null);
   const placeProduct = (product: Product, at?: Point) => {
     const base = newPlacement(newId(), product.id, room.shape, room.products, at);
-    const f = { widthMm: product.widthMm, depthMm: product.depthMm, round: product.shape === 'round' || product.shape === 'lamp' };
+    const f = { widthMm: product.widthMm, depthMm: product.depthMm, round: product.shape === 'round' || product.shape === 'lamp' || product.shape === 'plant' };
     const placed = at ? { ...base, ...(([x, y]) => ({ xMm: x, yMm: y }))(snapPlacement(room.shape, at, 0, f).at) } : base;
     markUsed(product.id);
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
@@ -298,7 +298,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const problems = fitProblems(shown, (id) => {
     const p = library.byId.get(id);
     return { name: p?.name ?? '?', widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, heightMm: p?.heightMm ?? 600,
-      round: p?.shape === 'round' || p?.shape === 'lamp', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear') };
+      round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear') };
   }, {
     ...fw, wallFix: (mm) => fw.wallFix(len0(mm)), ceilingFix: (mm) => fw.ceilingFix(len0(mm)), doorFix: (mm, w) => fw.doorFix(len0(mm), w), windowFix: (mm) => fw.windowFix(len0(mm)),
   }, (id) => nameOf({ kind: 'fixed', id }));

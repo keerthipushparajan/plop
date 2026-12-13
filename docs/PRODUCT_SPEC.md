@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.40 (14 December 2026: Proposed PROD-02.6 more shapes incl. mirror, PROD-02.7 own categories; paste photos renumbered PROD-01.9)
+**Spec version:** 1.41 (14 December 2026: PROD-02.6 more shapes incl. mirror and PROD-02.7 own categories in 0.17.0; PROD-05 Add many products as Keerthi described, mockup first; paste photos renumbered PROD-01.9)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -518,9 +518,15 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
-- PROD-02.6 `Proposed` (Keerthi asked for a mirror shape, 14 December 2026; list is Claude's, awaiting yes/no) More shapes: **Mirror** (thin shiny panel, outline from the photo, so round, arched or rectangular), **Wall art / frame**, **Plant**, **Curtain**, **Cushion / throw**.
-- PROD-02.7 `Proposed` (Keerthi asked, 14 December 2026) **+ New category** at the end of Add product's category list. Own categories are saved in the Library, show in its filter, and can be renamed or removed (products in a removed category move to Other).
+- PROD-02.6 (Keerthi asked for a mirror shape and agreed the list, 14 December 2026; 0.17.0) More shapes: **Mirror** (thin shiny panel, outline from the photo, so round, arched or rectangular), **Wall art / frame**, **Plant**, **Curtain**, **Cushion / throw**. Wall art shows its photo flat inside its frame; mirror glass is a pale silvery blue with two cartoon shine streaks. Name words pick them ("arched mirror", "botanical print", "linen curtains", "monstera"), all in Decor. Until wall hanging (PLACE-05) they stand on the floor or at a typed height.
+- PROD-02.7 (Keerthi asked and agreed, 14 December 2026; 0.17.0) **+ New category…** at the end of Add product's category list. Own categories are saved in the Library, show in its filter, and can be renamed or removed from the Library's filter row when picked (products in a removed category move to Other, after a yes). A name already there (any upper/lower case) isn't added twice.
 - PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
+
+#### PROD-05 Add many products at once. `Planned` (Keerthi asked and described it, 14 December 2026; mockup first)
+- PROD-05.1 From the Library, **Add many** lets you pick (or drop, or paste) 20 or more photos at once. **Each photo is a different product.**
+- PROD-05.2 All the products are on **one page, one below the other**: each row has its photo, name (from the file name), category, width, depth and height, and price.
+- PROD-05.3 Each row can take **more photos of that product** (side, back, top) right there.
+- PROD-05.4 **One button adds them all to the Library.** Rows still missing something they need (a name or a size) are pointed out, and nothing is lost while you fix them.
 
 #### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.

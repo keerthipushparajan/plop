@@ -32,6 +32,21 @@ describe('PROD-03 the shared library', () => {
     expect((await library.list()).find((p) => p.id === a.id)!.colours).toEqual({});
   });
 
+  it('PROD-02.7 own categories: added once (any case, never a built-in), renamed with their products, removed to Other', async () => {
+    expect(await library.categories()).toEqual([]);
+    expect(await library.addCategory('  Kids room ')).toEqual(['Kids room']);
+    expect(await library.addCategory('kids ROOM')).toEqual(['Kids room']);
+    expect(await library.addCategory('decor')).toEqual(['Kids room']);
+    await expect(library.addCategory('')).rejects.toThrow();
+    const a = await library.add({ ...chair, category: 'Kids room' });
+    expect(a.category).toBe('Kids room');
+    expect(await library.renameCategory('Kids room', 'Nursery')).toEqual(['Nursery']);
+    expect((await library.list())[0]!.category).toBe('Nursery');
+    await expect(library.renameCategory('Nursery', 'Seating')).rejects.toThrow();
+    expect(await library.removeCategory('Nursery')).toEqual([]);
+    expect((await library.list())[0]!.category).toBe('Other');
+  });
+
   it('VIEW-05.12 a library saved by an older plop. (version 1) still opens and keeps a backup when saved', async () => {
     const { mkdirSync } = await import('node:fs');
     mkdirSync(root, { recursive: true });
@@ -40,7 +55,7 @@ describe('PROD-03 the shared library', () => {
     expect(old!.colours).toEqual({});
     await library.setColours(old!.id, { main: '#123456' });
     expect(readdirSync(join(root, 'backups')).length).toBe(1);
-    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).schemaVersion).toBe(2);
+    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).schemaVersion).toBe(3);
   });
 
   it('PROD-01.2 saving a product copies its photo into the library and leaves the original alone', async () => {

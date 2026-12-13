@@ -4,14 +4,21 @@ import { z } from 'zod';
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 2;
+export const LIBRARY_SCHEMA_VERSION = 3;
 export const LIBRARY_FILE = 'library.plop.json';
 
+/** PROD-01.7: the categories every library starts with. */
 export const PRODUCT_CATEGORIES = ['Seating', 'Tables', 'Storage', 'Beds', 'Rugs', 'Lighting', 'Decor', 'Other'] as const;
-export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+export type BuiltInCategory = (typeof PRODUCT_CATEGORIES)[number];
+/** PROD-02.7: a built-in category, or one the user made ("Kids' room", "Outdoor"). */
+export type ProductCategory = string;
+export const MAX_CATEGORY_LENGTH = 40;
+export const categoryNameSchema = z.string().trim().min(1).max(MAX_CATEGORY_LENGTH);
+export const isBuiltInCategory = (c: string): c is BuiltInCategory => (PRODUCT_CATEGORIES as readonly string[]).includes(c);
 
 /** PROD-02: the simple shape the photos are wrapped onto. */
-export const PRODUCT_SHAPES = ['box', 'sofa', 'chair', 'table', 'bed', 'rug', 'shelf', 'lamp', 'round'] as const;
+/** PROD-02.6 (0.17.0): mirror, art, plant, curtain and cushion. */
+export const PRODUCT_SHAPES = ['box', 'sofa', 'chair', 'table', 'bed', 'rug', 'shelf', 'lamp', 'round', 'mirror', 'art', 'plant', 'curtain', 'cushion'] as const;
 export type ProductShape = (typeof PRODUCT_SHAPES)[number];
 
 export const PHOTO_ANGLES = ['front', 'side', 'back', 'top'] as const;
@@ -38,7 +45,7 @@ export const moneySchema = z.object({ minor: z.number().int().min(0), currency: 
 export const productSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(120),
-  category: z.enum(PRODUCT_CATEGORIES),
+  category: categoryNameSchema,
   shape: z.enum(PRODUCT_SHAPES),
   widthMm: length,
   depthMm: length,
@@ -59,6 +66,8 @@ export type Product = z.infer<typeof productSchema>;
 
 export const libraryFileSchema = z.object({
   schemaVersion: z.literal(LIBRARY_SCHEMA_VERSION),
+  /** PROD-02.7: the user's own categories, in the order they were made. */
+  categories: z.array(categoryNameSchema).default([]),
   products: z.array(productSchema),
 });
 export type LibraryFile = z.infer<typeof libraryFileSchema>;
@@ -69,7 +78,7 @@ export const productInputSchema = productSchema.pick({
 }).extend({ photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}) });
 export type ProductInput = z.input<typeof productInputSchema>;
 
-export const emptyLibrary = (): LibraryFile => ({ schemaVersion: LIBRARY_SCHEMA_VERSION, products: [] });
+export const emptyLibrary = (): LibraryFile => ({ schemaVersion: LIBRARY_SCHEMA_VERSION, categories: [], products: [] });
 
 /** PROD-03.2: search by name, category, notes, where it's from; filter by category. */
 export function filterProducts(products: readonly Product[], search: string, category: ProductCategory | 'All'): Product[] {

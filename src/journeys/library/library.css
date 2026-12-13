@@ -36,3 +36,6 @@
 @media (max-width: 1100px) { .add-product { grid-template-columns: 200px minmax(300px, 1fr) minmax(0, 0.8fr); } }
 .add-product { overflow: hidden; }
 .add-product__preview { min-width: 0; overflow: hidden; }
+/* PROD-02.7: rename or remove one of your own categories. */
+.library__category-tools { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.library__category-tools .field__input { max-width: 260px; }

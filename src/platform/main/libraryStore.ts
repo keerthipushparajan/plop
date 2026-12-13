@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  cartoonColoursSchema, emptyLibrary, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, categoryNameSchema, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
 import { upgradeLibrary } from '../../core/product/migrations';
@@ -131,6 +131,54 @@ export class LibraryStore {
       const product: Product = { ...old, colours: parsed, updatedAt: this.now().toISOString() };
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
       return product;
+    });
+  }
+
+  /** PROD-02.7: the user's own categories, in the order they were made. */
+  async categories(): Promise<string[]> {
+    return (await this.read()).categories;
+  }
+
+  /** PROD-02.7: adds an own category (a built-in or existing name, in any case, is not added twice). Returns the list. */
+  addCategory(name: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const clean = categoryNameSchema.parse(name);
+      const file = await this.read();
+      const taken = [...PRODUCT_CATEGORIES, ...file.categories].some((c) => c.toLowerCase() === clean.toLowerCase());
+      if (taken) return file.categories;
+      const categories = [...file.categories, clean];
+      await this.write({ ...file, categories });
+      return categories;
+    });
+  }
+
+  /** PROD-02.7: renames an own category, and every product in it. */
+  renameCategory(from: unknown, to: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const old = categoryNameSchema.parse(from);
+      const clean = categoryNameSchema.parse(to);
+      const file = await this.read();
+      if (!file.categories.includes(old)) throw new Error('No such category');
+      const clash = [...PRODUCT_CATEGORIES, ...file.categories.filter((c) => c !== old)].some((c) => c.toLowerCase() === clean.toLowerCase());
+      if (clash) throw new Error('That category already exists');
+      const at = this.now().toISOString();
+      const categories = file.categories.map((c) => (c === old ? clean : c));
+      const products = file.products.map((p) => (p.category === old ? { ...p, category: clean, updatedAt: at } : p));
+      await this.write({ ...file, categories, products });
+      return categories;
+    });
+  }
+
+  /** PROD-02.7: removes an own category; its products move to Other. */
+  removeCategory(name: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const old = categoryNameSchema.parse(name);
+      const file = await this.read();
+      const at = this.now().toISOString();
+      const categories = file.categories.filter((c) => c !== old);
+      const products = file.products.map((p) => (p.category === old ? { ...p, category: 'Other', updatedAt: at } : p));
+      await this.write({ ...file, categories, products });
+      return categories;
     });
   }
 

@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.17.0 (more shapes and your own categories, Keerthi's ask)
+- **New shapes in Add product:** Mirror, Wall art, Plant, Curtain and Cushion. A mirror is a framed pale silvery glass with a cartoon shine; wall art shows its photo inside the frame; plants get a pot and a leafy bush; curtains hang in soft pleats from a rod. Typing "mirror", "print", "curtains", "cushion" or a plant's name picks the shape and Decor for you.
+- **Your own categories:** pick **+ New category…** at the end of the category list in Add product, type a name, press Add. It shows in the Library's filter row; pick it there to **Rename** it or **Remove category** (its products move to Other).
+- Mirrors, art and curtains stand on the floor for now; hanging them on walls comes next.
+- The library file moves to version 3. Older libraries open as before. Spec 1.41 (PROD-02.6, PROD-02.7); decision 30.
+
 ### 0.16.3 (door check fix, Keerthi's report)
 - **Fixed:** "in the way of the door" showed for products that were clear of the door's swing on the plan. The check used a square in front of the door; it now uses the same quarter circle the plan draws, so it agrees with what you see.
 - Spec 1.39 (FIT-03.2). Also in the spec: feng shui and Vastu hints agreed for later (HARM-01).

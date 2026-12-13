@@ -8,8 +8,15 @@ import type { ProductCategory, ProductShape } from './schema';
 interface Kind { shape: ProductShape; category: ProductCategory }
 
 const RULES: [RegExp, Kind][] = [
+  // PROD-02.6: mirrors, wall art, curtains, cushions and plants come first ("wall lamp" stays a lamp
+  // below only if no earlier word matches; "mirror" wins in "dressing table mirror").
+  [/\b(mirrors?)\b/, { shape: 'mirror', category: 'Decor' }],
+  [/\b(wall ?art|paintings?|prints?|posters?|frames?|canvas(es)?|artworks?|art)\b/, { shape: 'art', category: 'Decor' }],
+  [/\b(curtains?|drapes?|drapery|blinds?|sheers?)\b/, { shape: 'curtain', category: 'Decor' }],
   [/\b(lamps?|lights?|lighting|pendants?|chandeliers?|sconces?|lanterns?)\b/, { shape: 'lamp', category: 'Lighting' }],
   [/\b(rugs?|carpets?|dhurries?|dhurrie|durries?|kilims?|runners?|mats?)\b/, { shape: 'rug', category: 'Rugs' }],
+  [/\b(cushions?|pillows?|throws?|bolsters?)\b/, { shape: 'cushion', category: 'Decor' }],
+  [/\b(plants?|planters?|monsteras?|ferns?|palms?|succulents?|bonsais?)\b/, { shape: 'plant', category: 'Decor' }],
   [/\b(sofa ?beds?|day ?beds?|beds?|cots?|bunks?|mattress(es)?)\b/, { shape: 'bed', category: 'Beds' }],
   [/\b(tables?|desks?|nightstands?|night stands?|bedside|console|teapoy|plinths?)\b/, { shape: 'table', category: 'Tables' }],
   [/\b(sofas?|couch(es)?|settees?|love ?seats?|sectionals?|chaise|diwan|divan)\b/, { shape: 'sofa', category: 'Seating' }],
@@ -17,7 +24,7 @@ const RULES: [RegExp, Kind][] = [
   [/\b(pou(f|ff|ffe)s?|ottomans?|stools?|beanbags?|bean bags?)\b/, { shape: 'round', category: 'Seating' }],
   [/\b(book ?cases?|book ?shelf|book ?shelves|shelf|shelves|shelving|etageres?)\b/, { shape: 'shelf', category: 'Storage' }],
   [/\b(wardrobes?|almirahs?|cupboards?|cabinets?|sideboards?|dressers?|chests?|drawers?|credenzas?|tv units?|consoles?)\b/, { shape: 'box', category: 'Storage' }],
-  [/\b(planters?|plants?|pots?|vases?)\b/, { shape: 'round', category: 'Decor' }],
+  [/\b(pots?|vases?)\b/, { shape: 'round', category: 'Decor' }],
 ];
 
 function match(text: string): Kind | null {

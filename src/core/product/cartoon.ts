@@ -1,5 +1,5 @@
 import { kindFromWords } from './words';
-import { CARTOON_COLOUR_ROLES, type CartoonColourRole, type ProductCategory, type ProductShape } from './schema';
+import { CARTOON_COLOUR_ROLES, isBuiltInCategory, type BuiltInCategory, type CartoonColourRole, type ProductCategory, type ProductShape } from './schema';
 
 // VIEW-05.8: the cartoon version of a product, as a list of simple rounded parts that together
 // fill exactly the product's typed size (VIEW-05.7). Pure data, in millimetres.
@@ -10,8 +10,8 @@ import { CARTOON_COLOUR_ROLES, type CartoonColourRole, type ProductCategory, typ
 
 /** What a part is coloured with: the photo's main colour, its second colour, its darker trim,
  *  its lightest colour (lamp shades, bedding), the colour round its outer edge (frames), or the
- *  photo itself (rugs). */
-export type PartRole = 'main' | 'accent' | 'trim' | 'light' | 'edge' | 'photo';
+ *  photo itself (rugs, the picture in wall art), or mirror glass (always a pale silvery blue). */
+export type PartRole = 'main' | 'accent' | 'trim' | 'light' | 'edge' | 'photo' | 'glass';
 
 export interface CartoonPart {
   form: 'box' | 'cylinder';
@@ -24,6 +24,8 @@ export interface CartoonPart {
   role: PartRole;
   /** The main fabric, where a photo's pattern is repeated (VIEW-05.6). */
   patterned?: boolean;
+  /** A 'photo' part shows the picture once on its front (wall art) instead of on its top (rugs). */
+  photoOnFront?: boolean;
 }
 
 export interface CartoonInput {
@@ -144,6 +146,64 @@ function lamp(w: number, d: number, h: number): CartoonPart[] {
   ];
 }
 
+// PROD-02.6 (0.17.0): wall things and soft things. Wall things are thin, with their back
+// against z = -depth/2, so they sit flush when pushed to a wall.
+
+function mirror(w: number, d: number, h: number): CartoonPart[] {
+  const frame = clamp(Math.min(w, h) * 0.07, 15, 80);
+  const glassT = Math.max(d * 0.4, 2);
+  const parts: CartoonPart[] = [box([0, h / 2, -glassT / 2], [w, h, d - glassT], 'edge', Math.min(frame / 2, 20))];
+  parts.push(box([0, h / 2, d / 2 - glassT / 2], [w - 2 * frame, h - 2 * frame, glassT], 'glass', 0));
+  // Two cheerful highlight streaks, the classic cartoon mirror shine.
+  const gw = w - 2 * frame, gh = h - 2 * frame;
+  if (gw > 120 && gh > 120) {
+    parts.push(box([-gw * 0.18, h / 2 + gh * 0.12, d / 2 - 0.5], [gw * 0.08, gh * 0.4, 1], 'light', 0));
+    parts.push(box([-gw * 0.05, h / 2 + gh * 0.18, d / 2 - 0.5], [gw * 0.04, gh * 0.25, 1], 'light', 0));
+  }
+  return parts;
+}
+
+function wallArt(w: number, d: number, h: number): CartoonPart[] {
+  const frame = clamp(Math.min(w, h) * 0.05, 10, 60);
+  const face = Math.max(d * 0.3, 2);
+  return [
+    box([0, h / 2, -face / 2], [w, h, d - face], 'edge', Math.min(frame / 3, 10)),
+    { ...box([0, h / 2, d / 2 - face / 2], [w - 2 * frame, h - 2 * frame, face], 'photo', 0), photoOnFront: true },
+  ];
+}
+
+function plant(w: number, d: number, h: number): CartoonPart[] {
+  const potH = Math.min(clamp(h * 0.32, 40, 600), h * 0.5);
+  const potW = Math.min(w, d) * 0.6;
+  const leavesH = h - potH;
+  return [
+    cylinder([0, potH / 2, 0], [potW, potH, potW], 'accent'),
+    // A round bush of leaves, with two smaller tufts either side, filling the whole size.
+    box([0, potH + leavesH / 2, 0], [w * 0.7, leavesH, d], 'main', Math.min(w * 0.35, leavesH / 2, d / 2)),
+    ...[-1, 1].map((s) => box([s * w * 0.3, potH + leavesH * 0.4, 0], [w * 0.4, leavesH * 0.6, d * 0.6], 'main', Math.min(w * 0.2, leavesH * 0.3, d * 0.3))),
+  ];
+}
+
+function curtain(w: number, d: number, h: number): CartoonPart[] {
+  const rod = Math.min(clamp(h * 0.015, 15, 35), h * 0.2);
+  const rodD = Math.min(rod, d * 0.3);
+  const folds = clamp(Math.round(w / 180), 3, 24);
+  const fw = w / folds;
+  const hang = Math.max(h - rod, 1);
+  // The rod along the top, at the back (a slim rounded bar; cylinders here only stand upright).
+  const parts: CartoonPart[] = [box([0, h - rod / 2, -d / 2 + rodD / 2], [w, rod, rodD], 'trim', rod / 2 - 1)];
+  // Pleats: every other one stands forward, which reads as soft folds.
+  for (let i = 0; i < folds; i++) {
+    const fd = Math.max((d - rodD) * (i % 2 === 0 ? 1 : 0.6), 1);
+    parts.push(box([-w / 2 + fw * (i + 0.5), hang / 2, d / 2 - fd / 2], [fw, hang, fd], 'main', Math.min(fw / 2, fd / 2) - 1, true));
+  }
+  return parts;
+}
+
+function cushion(w: number, d: number, h: number): CartoonPart[] {
+  return [box([0, h / 2, 0], [w, h, d], 'main', Math.min(w, h, d) * 0.4, true)];
+}
+
 /**
  * VIEW-05.8: a product left as a plain "Box" (the Add product default) still gets a furniture
  * shape, picked from its category and proportions.
@@ -170,7 +230,7 @@ export function cartoonParts(input: CartoonInput): CartoonPart[] {
   const shape = shapeFor(input);
   const h = Math.max(rawH, 5);
   // Too small or flat for its furniture shape to make sense: a plain rounded block of its size.
-  const detailed = !['rug', 'round', 'box'].includes(shape);
+  const detailed = !['rug', 'round', 'box', 'mirror', 'art', 'curtain', 'cushion'].includes(shape);
   if (detailed && (h < 150 || w < 150 || d < 100)) return cartoonParts({ shape: 'box', category, widthMm: w, depthMm: d, heightMm: h, name: '', notes: '' });
   switch (shape) {
     case 'sofa': return sofa(w, d, h);
@@ -181,6 +241,11 @@ export function cartoonParts(input: CartoonInput): CartoonPart[] {
     case 'lamp': return lamp(w, d, h);
     case 'rug': return [box([0, h / 2, 0], [w, h, d], 'photo', Math.min(30, h / 2))];
     case 'round': return [cylinder([0, h / 2, 0], [w, h, d], 'main')];
+    case 'mirror': return mirror(w, d, h);
+    case 'art': return wallArt(w, d, h);
+    case 'plant': return plant(w, d, h);
+    case 'curtain': return curtain(w, d, h);
+    case 'cushion': return cushion(w, d, h);
     case 'box':
     default:
       return [box([0, h / 2, 0], [w, h, d], category === 'Rugs' ? 'photo' : 'main', Math.min(w, d, h) * 0.08, true)];
@@ -199,16 +264,18 @@ export function partsBounds(parts: readonly CartoonPart[]): { min: [number, numb
 }
 
 /** A cheerful colour for each category, for products without photos (VIEW-05.8). */
-export const CATEGORY_COLOURS: Record<ProductCategory, string> = {
+export const CATEGORY_COLOURS: Record<BuiltInCategory, string> = {
   Seating: '#7FA37E', Tables: '#C9965C', Storage: '#9C6B45', Beds: '#E8B4A0', Rugs: '#E7C873',
   Lighting: '#F4E3B5', Decor: '#C46A42', Other: '#A8A29A',
 };
+/** PROD-02.7: the user's own categories share Other's colour. */
+export const categoryColour = (c: ProductCategory): string => CATEGORY_COLOURS[isBuiltInCategory(c) ? c : 'Other'];
 
 /**
  * VIEW-05.12: the colours a product's cartoon actually uses, in the order they are offered for
  * picking. A rug's photo top counts as its main colour.
  */
 export function colourRolesOf(input: CartoonInput): CartoonColourRole[] {
-  const used = new Set(cartoonParts(input).map((part) => (part.role === 'photo' ? 'main' : part.role)));
+  const used = new Set<string>(cartoonParts(input).map((part) => (part.role === 'photo' ? 'main' : part.role)));
   return CARTOON_COLOUR_ROLES.filter((role) => used.has(role));
 }

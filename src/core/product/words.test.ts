@@ -31,4 +31,16 @@ describe('VIEW-05.13 the product\'s words choose its cartoon shape', () => {
     expect(shapeFor({ ...table, shape: 'chair' })).toBe('chair');
     expect(shapeFor({ ...table, shape: 'box', name: 'Ziggy' })).toBe('chair');
   });
+
+  it('PROD-02.6 mirrors, wall art, curtains, cushions and plants are recognised by their words', () => {
+    expect(kindFromWords('Arched brass mirror')?.shape).toBe('mirror');
+    expect(kindFromWords('Dressing table mirror')?.shape).toBe('mirror');
+    expect(kindFromWords('Botanical print')?.shape).toBe('art');
+    expect(kindFromWords('Linen curtains')?.shape).toBe('curtain');
+    expect(kindFromWords('Mustard cushion')?.shape).toBe('cushion');
+    expect(kindFromWords('Monstera in a pot')?.shape).toBe('plant');
+    expect(kindFromWords('Ceramic vase')?.shape).toBe('round');
+    expect(kindFromWords('Wall lamp')?.shape).toBe('lamp');
+    expect(kindFromWords('Bedside table')?.shape).toBe('table');
+  });
 });

@@ -1,6 +1,6 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
 import type { CartoonColourRole } from '../core/product/schema';
-import { CATEGORY_COLOURS, cartoonParts, shapeFor, type CartoonPart } from '../core/product/cartoon';
+import { categoryColour, cartoonParts, shapeFor, type CartoonPart } from '../core/product/cartoon';
 import { retroGrade, type Palette } from '../core/product/palette';
 import { BOXY_SECTION, ROUND_SECTION, shapeFromOutline, sideOutlineOfParts, type Outline } from '../core/product/silhouette';
 import type { ShownProduct } from '../core/room/products';
@@ -22,6 +22,8 @@ export interface ProductLook {
 }
 
 const OUTLINE_MM = 10;
+/** PROD-02.6: mirror glass is always a pale silvery blue, whatever the photo shows in it. */
+const MIRROR_GLASS = '#CFE4EC';
 /** One repeat of a pattern covers this much fabric. */
 const PATTERN_TILE_MM = 350;
 
@@ -39,7 +41,7 @@ const gradient = (() => {
  * Texture coordinates are laid flat on each side in millimetres / `tile`, so a pattern keeps
  * its size on every part; with `fit`, the top shows the picture once, edge to edge (rugs).
  */
-function roundedBox([w, h, d]: [number, number, number], r: number, tile: number, fit = false): BufferGeometry {
+function roundedBox([w, h, d]: [number, number, number], r: number, tile: number, fit: false | 'top' | 'front' = false): BufferGeometry {
   const g = new BoxGeometry(w, h, d, 4, 4, 4);
   const pos = g.attributes.position!, nor = g.attributes.normal!, uv = g.attributes.uv!;
   const ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r;
@@ -53,7 +55,8 @@ function roundedBox([w, h, d]: [number, number, number], r: number, tile: number
     pos.setXYZ(i, p.x, p.y, p.z);
     nor.setXYZ(i, n.x, n.y, n.z);
     const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
-    if (fit) uv.setXY(i, p.x / w + 0.5, 0.5 - p.z / d);
+    if (fit === 'top') uv.setXY(i, p.x / w + 0.5, 0.5 - p.z / d);
+    else if (fit === 'front') uv.setXY(i, p.x / w + 0.5, p.y / h + 0.5);
     else if (ay >= ax && ay >= az) uv.setXY(i, p.x / tile, p.z / tile);
     else if (ax >= az) uv.setXY(i, p.z / tile, p.y / tile);
     else uv.setXY(i, p.x / tile, p.y / tile);
@@ -87,7 +90,7 @@ export function photoColoursFor(p: Pick<ShownProduct, 'category'>, look: Product
     const { main, accent, trim, light, edge } = look.palette;
     return { main: retroGrade(main), accent: retroGrade(accent), trim: retroGrade(trim), light: retroGrade(light), edge: retroGrade(edge) };
   }
-  const main = CATEGORY_COLOURS[p.category];
+  const main = categoryColour(p.category);
   return { main, accent: retroGrade(main), trim: '#5A3A20', light: '#F6EFE6', edge: main };
 }
 
@@ -103,13 +106,13 @@ export function cartoonProduct(p: ShownProduct, look: ProductLook | null, outlin
   for (const part of parts) {
     const geometry = part.form === 'cylinder'
       ? new CylinderGeometry(0.5, 0.5, 1, 32).scale(part.size[0], part.size[1], part.size[2])
-      : roundedBox(part.size, part.roundMm, PATTERN_TILE_MM, part.role === 'photo');
+      : roundedBox(part.size, part.roundMm, PATTERN_TILE_MM, part.role === 'photo' ? (part.photoOnFront ? 'front' : 'top') : false);
     // A main colour picked by hand replaces the photo's pattern (and a rug's photo) with that colour.
     const pickedMain = !!p.colours?.main;
     const photo = part.role === 'photo' && !pickedMain ? look?.photo ?? null : null;
     const pattern = part.patterned && look?.pattern && !pickedMain ? look.pattern : null;
     const material = new MeshToonMaterial({
-      color: photo || pattern ? '#ffffff' : part.role === 'photo' ? colours.main : colours[part.role],
+      color: photo || pattern ? '#ffffff' : part.role === 'photo' ? colours.main : part.role === 'glass' ? MIRROR_GLASS : colours[part.role],
       map: photo ?? pattern, gradientMap: gradient,
     });
     const mesh = new Mesh(geometry, material);
@@ -126,8 +129,9 @@ export function asPattern(t: Texture): Texture {
 }
 
 /** VIEW-05.16: products shaped from their photo; rugs and very flat things keep their flat shape. */
+// Wall art shows its picture flat in its frame instead (PROD-02.6).
 export const usesPhotoShape = (p: Pick<ShownProduct, 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>) =>
-  shapeFor(p) !== 'rug' && p.heightMm > 30;
+  shapeFor(p) !== 'rug' && shapeFor(p) !== 'art' && p.heightMm > 30;
 
 // Built shapes are kept per look and size, so dragging a product doesn't rebuild its mesh. They
 // are marked `kept`, so disposeRoom leaves them for the next drawing.
@@ -136,7 +140,7 @@ const built = new WeakMap<ProductLook, Map<string, { body: BufferGeometry; hull:
 /** Furniture that is boxy from the side: without a side photo, its ready-made shape gives the side view. */
 const boxy = (p: Parameters<typeof usesPhotoShape>[0]) => {
   const s = shapeFor(p);
-  return s === 'sofa' || s === 'chair' || s === 'bed' || s === 'shelf' || (s === 'box' && p.category === 'Storage');
+  return s === 'sofa' || s === 'chair' || s === 'bed' || s === 'shelf' || s === 'mirror' || s === 'curtain' || (s === 'box' && p.category === 'Storage');
 };
 
 function shapeGeometry(look: ProductLook, p: ShownProduct) {

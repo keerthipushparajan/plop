@@ -131,3 +131,47 @@ test('PROD-01.9 a picture copied from a web page or app can be pasted into the p
   await expect(page.getByRole('button', { name: 'Remove the side photo' })).toBeVisible();
   await app.close();
 });
+
+test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, shown in the library, renamed and removed', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Add product' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  for (const shape of ['Mirror', 'Wall art', 'Plant', 'Curtain', 'Cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Mirror', exact: true }).click();
+  await page.getByLabel('Width').fill('600');
+  await page.getByLabel('Depth').fill('30');
+  await page.getByLabel('Height').fill('900');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByLabel('Name').fill('Arched mirror');
+  await expect(page.getByLabel('Category')).toHaveValue('Decor');
+  await page.getByLabel('Category').selectOption({ label: '+ New category…' });
+  await page.getByLabel('Category').fill('decor');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('That category is already there')).toBeVisible();
+  await page.getByLabel('Category').fill('Hallway');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByLabel('Category')).toHaveValue('Hallway');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save to library' }).click();
+
+  await expect(page.getByTestId('product-card')).toContainText('Arched mirror');
+  await page.getByRole('button', { name: 'Hallway' }).click();
+  await expect(page.getByTestId('product-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Rename' }).click();
+  await page.getByLabel('New name for this category').fill('Entry');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Entry' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('product-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Remove category' }).click();
+  await expect(page.getByText('Its 1 product move to Other')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove category' }).click();
+  await expect(page.getByRole('button', { name: 'Entry' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Other', exact: true }).click();
+  await expect(page.getByTestId('product-card')).toContainText('Arched mirror');
+  await app.close();
+});

@@ -4,7 +4,7 @@ import { findCurrency } from '../../core/currencies';
 import { formatMoney, parsePrice } from '../../core/money';
 import { settingsFromNotes, updatePicks } from '../../core/product/notes';
 import {
-  MAX_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, PRODUCT_SHAPES,
+  MAX_CATEGORY_LENGTH, MAX_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, PRODUCT_SHAPES,
   type PhotoAngle, type Product, type ProductCategory, type ProductSetting, type ProductShape,
 } from '../../core/product/schema';
 import type { UnitSystem } from '../../core/settings';
@@ -13,7 +13,7 @@ import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { ProductPreview } from './ProductPreview';
 import {
-  addProductStrings as t, ANGLE_NAMES, CATEGORY_NAMES, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
+  addProductStrings as t, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
 } from './strings';
 import '../room/add-room.css';
 import './library.css';
@@ -31,6 +31,8 @@ interface AddProductProps {
 type Slot = { value: string; thumb: string | null };
 
 const LAST_STEP = 3;
+/** The select's value for "+ New category" (PROD-02.7); can't clash with a real name, which is trimmed. */
+const NEW_CATEGORY = ' new';
 
 /** Plain-number text for the price box, e.g. "32000" or "84.50". */
 function priceText(product?: Product): string {
@@ -55,6 +57,28 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     setName(value);
     const kind = categoryPicked ? null : kindFromWords(value);
     if (kind) setCategory(kind.category);
+  };
+  // PROD-02.7: the user's own categories, and "+ New category" at the end of the list.
+  const [ownCategories, setOwnCategories] = useState<string[]>([]);
+  const [newCategory, setNewCategory] = useState<string | null>(null);
+  const [categoryClash, setCategoryClash] = useState(false);
+  useEffect(() => { void window.plop.library.categories().then(setOwnCategories).catch(() => undefined); }, []);
+  const categories = [...PRODUCT_CATEGORIES, ...ownCategories];
+  // A product in an own category that was since removed still shows its category.
+  if (!categories.includes(category)) categories.push(category);
+  const pickCategory = (value: string) => {
+    if (value === NEW_CATEGORY) { setNewCategory(''); setCategoryClash(false); return; }
+    setCategory(value); setCategoryPicked(true);
+  };
+  const addCategory = async () => {
+    const typed = (newCategory ?? '').trim();
+    if (!typed) return;
+    const existing = categories.find((c) => c.toLowerCase() === typed.toLowerCase());
+    if (existing) { setCategoryClash(true); return; }
+    try {
+      setOwnCategories(await window.plop.library.addCategory(typed));
+      setCategory(typed); setCategoryPicked(true); setNewCategory(null);
+    } catch { setCategoryClash(true); }
   };
   const priceCurrency = editing?.price?.currency ?? currency;
   const [price, setPrice] = useState(priceText(editing));
@@ -207,9 +231,21 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
             <div className="add-room__row">
               <div className="field">
                 <label htmlFor="product-category">{t.category}</label>
-                <select id="product-category" className="field__input" value={category} onChange={(e) => { setCategory(e.target.value as ProductCategory); setCategoryPicked(true); }}>
-                  {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_NAMES[c]}</option>)}
-                </select>
+                {newCategory === null ? (
+                  <select id="product-category" className="field__input" value={category} onChange={(e) => pickCategory(e.target.value)}>
+                    {categories.map((c) => <option key={c} value={c}>{categoryName(c)}</option>)}
+                    <option value={NEW_CATEGORY}>{t.newCategory}</option>
+                  </select>
+                ) : (
+                  <div className="add-product__new-category">
+                    <input id="product-category" className="field__input" value={newCategory} autoFocus maxLength={MAX_CATEGORY_LENGTH} placeholder={t.newCategoryPlaceholder} aria-invalid={categoryClash}
+                      onChange={(e) => { setNewCategory(e.target.value); setCategoryClash(false); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addCategory(); } if (e.key === 'Escape') { e.stopPropagation(); setNewCategory(null); } }} />
+                    <Button onClick={() => void addCategory()} disabled={!newCategory.trim()}>{t.addCategory}</Button>
+                    <Button variant="quiet" onClick={() => setNewCategory(null)}>{t.cancelCategory}</Button>
+                  </div>
+                )}
+                {categoryClash && <span className="field__problem" role="alert">{t.categoryExists}</span>}
               </div>
               <div className="field">
                 <label htmlFor="product-price">{t.price}</label>
