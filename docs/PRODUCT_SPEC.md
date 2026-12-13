@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.37 (14 December 2026: Proposed HARM-01 feng shui and Vastu hints)
+**Spec version:** 1.38 (14 December 2026: HARM-01 feng shui and Vastu hints agreed, Planned)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -694,8 +694,8 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 
-#### HARM-01 Feng shui and Vastu hints. `Proposed`
-(Keerthi asked, 14 December 2026; details are Claude's suggestion, awaiting Keerthi's yes/no.)
+#### HARM-01 Feng shui and Vastu hints. `Planned`
+(Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
 - HARM-01.1 Each room can have a "Which way is north?" dial on the plan.
 - HARM-01.2 A "Feng shui / Vastu hints" switch in Settings, off by default, with a choice of Vastu, feng shui or both.
 - HARM-01.3 When the switch is on, gentle suggestions show in the side panel only (never over the room view). Examples: head of the bed to the south or east, stove in the south-east, heavy furniture along the south-west (Vastu); bed and desk in "command position", no mirror facing the bed (feng shui).
