@@ -455,6 +455,10 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
 - VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
 
+#### VIEW-05 Sketch look while designing. `Proposed` (Keerthi's idea, 13 December 2026)
+- VIEW-05.1 While a room is being designed, the 3D view uses a cute, stylised "sketch" look: soft flat colours, clean outlines, and products drawn as rounded furniture shapes (`PROD-02`) coloured from their own photos. It is quick to draw on the Surface Pro 9, and nobody expects it to look like a photo.
+- VIEW-05.2 The realistic picture comes from the **Make it real** button (`REND-04`), never from the live view.
+
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
 - VIEW-02.1 Rotate arrows in the 3D view's corner (`VIEW-01.10`) turn to face the next or previous wall. The wall letter between them says which wall you face (read aloud as "Facing wall B").
@@ -686,6 +690,13 @@ How it works: the user marks 4 to 6 room points PLOP already knows on the photo 
 - REND-03.1 For each matched photo, PLOP renders the "after" from exactly the same angle, at the same size and shape as the photo.
 - REND-03.2 A slider compares before and after on screen.
 - REND-03.3 Downloads: the before and after as separate images, and one combined side-by-side image, saved into the project's `deliverables/` folder.
+
+#### REND-04 Make it real (working name). `Proposed` (Keerthi's idea, 13 December 2026)
+One big, playful button turns the cute sketch of the room into a realistic picture, so you can see the transformation. Name to choose with Keerthi: "Make it real", "Plop it!" or "Reveal".
+- REND-04.1 Works on the current 3D view, or on a matched room photo (`PHOTO-01`) to make the "after" for the before-and-after.
+- REND-04.2 Realistic light: daylight through the windows for the time of day, lamps glowing, soft shadows and light bouncing off walls and floor. Done on the laptop's own graphics chip (no internet, no AI), so it takes a few minutes, with progress, a cancel button and a playful reveal at the end.
+- REND-04.3 Products look like their photos: each product is drawn as its furniture shape with its photos on it, and where the camera looks at a product from about the same angle as one of its photos, that photo (with its background removed) is used directly, so it looks just like the real thing.
+- REND-04.4 Limits, said plainly in the app: products seen from angles that were never photographed look simplified, and very glossy, see-through or intricate products (glass, chrome, cane) look less real than solid ones.
 
 ---
 
