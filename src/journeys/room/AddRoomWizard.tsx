@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { PickedPhoto } from '../../core/bridge';
 import type { Point } from '../../core/room/geometry';
 import { dragItemTo, type ItemRef } from '../../core/room/items';
 import type { ProjectSummary } from '../../core/project';
 import { CEILING_LIMITS, unusualCeiling } from '../../core/room/rules';
 import { asWallByWall, shapeProblem, startShape } from '../../core/room/shapes';
+import { moveWall } from '../../core/room/moveWall';
 import { keepOnWalls } from '../../core/room/items';
 import { walls } from '../../core/room/geometry';
 import { ROOM_TYPES, type FixedFeature, type Opening, type RoomShape, type RoomSummary, type RoomType, type Socket } from '../../core/room/schema';
@@ -82,6 +83,17 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
     });
     setDragging(phase === 'end' ? null : ref);
   };
+  // ROOM-03.6: sliding a wall on the plan; the typed lengths follow. Each step starts from the
+  // shape at the start of the drag, so a refused move (a wall too short) just stops there.
+  const wallDragFrom = useRef<RoomShape | null>(null);
+  const slideWall = (index: number, distanceMm: number, phase: DragPhase) => {
+    if (phase === 'start') wallDragFrom.current = shape;
+    const from = wallDragFrom.current ?? shape;
+    const moved = moveWall(from, index, distanceMm);
+    if (moved) setShape(moved);
+    if (phase === 'end') wallDragFrom.current = null;
+  };
+  const canSlideWalls = step === 1 && shape.kind !== 'l-shape';
   const selectInPlan = (s: PlanSelection) => {
     setSelected(s?.kind === 'item' ? s.ref : null);
     if (s?.kind === 'item') views.faceFor(room, s);
@@ -179,9 +191,10 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
 
       <section className="add-room__preview" aria-label={t.preview}>
         <RoomViews room={room} views={views} unitSystem={project.unitSystem} lengths="all" label={t.previewLabel(name || t.title)}
-          caption={step >= 2 && step <= 4 ? t.previewDrag : t.preview}
+          caption={step >= 2 && step <= 4 ? t.previewDrag : canSlideWalls ? t.previewWalls : t.preview}
           selection={selected ? { kind: 'item', ref: selected } : null} onSelect={selectInPlan} itemName={(ref) => itemName(room, ref)}
-          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null} />
+          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null}
+          onMoveWall={canSlideWalls ? slideWall : undefined} />
       </section>
     </div>
   );

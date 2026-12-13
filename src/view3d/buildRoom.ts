@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferGeometry, CircleGeometry, DoubleSide, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, type Material, type Object3D } from 'three';
-import { onWall, outline, walls, type Point, type Wall } from '../core/room/geometry';
+import { floorOutline, onWall, walls, type Point, type Wall } from '../core/room/geometry';
 import { ceilingPoint, fixedHeights, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
 import type { RoomFile } from '../core/room/schema';
@@ -54,7 +54,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   const edges = (geometry: BufferGeometry, on: boolean, colour = colours.ink) => new LineSegments(new EdgesGeometry(geometry, 1), new LineBasicMaterial({ color: on ? colours.cobalt : colour, linewidth: 1 }));
   const add = (mesh: Object3D, pick: Pick3D | null, extra: Record<string, unknown> = {}) => { mesh.userData = { pick, ...extra }; group.add(mesh); return mesh; };
 
-  const { corners } = outline(room.shape);
+  const corners = floorOutline(room.shape);
   const floorGeo = flat(corners, 0);
   add(new Mesh(floorGeo, basic(same({ kind: 'floor' }) ? colours.floorSelected : colours.floor)), { kind: 'floor' });
   add(edges(floorGeo, same({ kind: 'floor' })), null);

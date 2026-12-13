@@ -69,11 +69,13 @@ interface RoomViewsProps {
   planReadout?: string | null;
   /** PROD-04.1 / VIEW-01.10: the Add a product box, beside the 3D view's controls (or in the plan's corner when only the plan shows). */
   toolbar?: ReactNode;
+  /** ROOM-03.6: slide a wall on the plan (add a room, shape step). */
+  onMoveWall?: (index: number, distanceMm: number, phase: DragPhase) => void;
 }
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar, onMoveWall }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
@@ -91,7 +93,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.plan}</span>
             <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} />
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} onMoveWall={onMoveWall} />
             {planReadout && <div className="room-views__readout" role="status">{planReadout}</div>}
             {view === '2d' && toolbar && <div className="room-views__tools">{toolbar}</div>}
           </div>

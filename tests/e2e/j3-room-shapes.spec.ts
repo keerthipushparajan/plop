@@ -92,3 +92,36 @@ test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing
   expect(shape.walls[1]).toEqual({ lengthMm: 1697.1, cornerDeg: 135 });
   await app.close();
 });
+
+test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side follow and the typed lengths update', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Entry');
+  const lengthOf = async (label: string) => parseFloat((await page.getByRole('textbox', { name: label, exact: true }).inputValue()).replace(/[^\d.]/g, ''));
+  const dragWall = async (letter: string, dx: number, dy: number) => {
+    const b = (await page.getByTestId(`wall-${letter}`).boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 + dx / 2, b.y + b.height / 2 + dy / 2, { steps: 4 });
+    await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 4 });
+    await page.mouse.up();
+  };
+
+  // A rectangle: sliding wall B (the right wall) in makes the room shorter.
+  const before = await lengthOf('Length (walls A and C)');
+  await dragWall('B', -60, 0);
+  expect(await lengthOf('Length (walls A and C)')).toBeLessThan(before);
+
+  // Keerthi's entry space: three walls, one side open.
+  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await page.getByRole('button', { name: 'Remove wall D' }).click();
+  await type(page, 'Wall A length', '2040');
+  await type(page, 'Wall B length', '1270');
+  await type(page, 'Wall C length', '2680');
+  await dragWall('B', -60, 0);
+  const a = await lengthOf('Wall A length'), c = await lengthOf('Wall C length');
+  expect(a).toBeLessThan(2040);
+  expect(c - a).toBeCloseTo(640, 0);
+  expect(await lengthOf('Wall B length')).toBe(1270);
+  await app.close();
+});

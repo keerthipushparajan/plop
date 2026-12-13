@@ -4,6 +4,11 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.15.1 (Keerthi's entry space)
+- **Drag walls in the add-a-room plan:** in the shape step, grab a wall on the 2D plan and slide it in or out. The walls either side get longer or shorter, corners keep their angles, and the lengths in the boxes update as you drag. Works for rectangles and wall-by-wall rooms (L-shaped rooms are changed by typing). The preview's caption now says "Drag a wall to move it."
+- **Fixed:** a wall-by-wall room that doesn't close (like your three-wall entry space) had its floor cut into a triangle in 2D and 3D. The floor now runs along every wall and across the dotted gap.
+- Spec 1.33 (ROOM-03.6, ROOM-03.3).
+
 ### 0.15.0 (cartoons shaped from your photo, Keerthi's ask)
 - **Products are now shaped from their own photo.** PLOP removes the plain background, keeps the product's outline and grows it into a rounded 3D shape at its exact size. Your leopard table is now a cartoon leopard holding a round top, not a four-legged table.
 - **The cartoon wears the photo itself** in a few flat, slightly brighter colours, so spots, prints and stripes stay, with the soft shading and ink outline as before.

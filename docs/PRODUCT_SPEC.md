@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.32 (13 December 2026: cartoons shaped from the photo's outline, agreed by Keerthi, in 0.15.0)
+**Spec version:** 1.33 (13 December 2026: drag walls in the add-a-room plan; floor of a room with a gap, in 0.15.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -384,8 +384,9 @@ An L is a rectangle with a notch out of its top-right corner. It starts with the
 Walk round the room clockwise: wall length, then the corner angle (90° default).
 - ROOM-03.1 Any number of walls from 3 to 40.
 - ROOM-03.2 A wall shorter than 100 mm is rejected with an explanation.
-- ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user.
+- ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user. While there is a gap, the floor (2D and 3D) runs along every wall and across the gap's dotted line, never cut short (fixed in 0.15.1 after Keerthi's entry space showed a triangle floor).
 - ROOM-03.4 Walls cannot cross each other.
+- ROOM-03.6 (Keerthi, 13 December 2026; 0.15.1) In the add-a-room shape step, a wall can be dragged on the 2D plan to slide it in or out of the room, in 10 mm steps. It keeps its direction and every corner keeps its angle; the walls either side get longer or shorter, and the typed lengths update as you drag. Works for rectangles and wall-by-wall rooms (an L-shaped room is changed by typing). A move that would leave a wall shorter than 100 mm stops there. The preview's caption says "Drag a wall to move it."
 - ROOM-03.5 `Proposed` On the room screen, a wall-by-wall room's wall also shows the angle of the corner after it, which can be changed. If a change leaves a gap, the gap message (ROOM-03.3) shows at the top of the details panel.
 
 #### ROOM-04 Draw a room on the grid. `Planned`
