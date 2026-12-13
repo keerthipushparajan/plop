@@ -93,6 +93,8 @@ export interface PlopBridge {
   photos: {
     pick(purpose?: 'room' | 'product'): Promise<PickedPhoto[]>;
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
+    /** PROD-01.8: pictures pasted with Ctrl+V (Cmd+V on Mac): copied files or copied pictures. */
+    fromPaste(files: File[]): Promise<PickedPhoto[]>;
   };
 }
 

@@ -63,6 +63,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const [settings, setSettings] = useState<ProductSetting[]>(editing?.settings ?? []);
   const [pickedBefore, setPickedBefore] = useState<ProductSetting[]>(() => settingsFromNotes(editing?.notes ?? ''));
   const [busy, setBusy] = useState(false);
+  const [pasteFailed, setPasteFailed] = useState(false);
   const [failed, setFailed] = useState(false);
 
   // Editing: show the product's own photos.
@@ -81,8 +82,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const priceOk = parsedPrice !== 'invalid';
   const isLight = category === 'Lighting';
 
-  const pick = async (angle?: PhotoAngle) => {
-    const chosen = await window.plop.photos.pick('product');
+  const place = (chosen: { path: string; thumb: string | null }[], angle?: PhotoAngle) => {
     if (chosen.length === 0) return;
     setPhotos((now) => {
       const next = { ...now };
@@ -91,6 +91,21 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
       return next;
     });
   };
+  const pick = async (angle?: PhotoAngle) => place(await window.plop.photos.pick('product'), angle);
+
+  // PROD-01.8: on the photos step, Ctrl+V (Cmd+V) pastes copied pictures into the empty slots,
+  // front first. Pasting text into a box is left alone.
+  useEffect(() => {
+    if (step !== 0) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
+      if (!files.length) return;
+      e.preventDefault();
+      void window.plop.photos.fromPaste(files).then((got) => { setPasteFailed(got.length === 0); place(got); });
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [step]);
 
   const typeNotes = (text: string) => {
     setNotes(text);
@@ -142,6 +157,8 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
           <>
             <h2>{t.photosTitle}</h2>
             <p className="add-room__lede">{t.photosLede}</p>
+            <p className="add-product__paste">{t.pasteHint(window.plop.platform === 'mac' ? '⌘V' : 'Ctrl+V')}</p>
+            {pasteFailed && <p className="field__problem" role="alert">{t.pasteFailed}</p>}
             <div className="add-product__slots">
               {PHOTO_ANGLES.map((a) => {
                 const slot = photos[a];

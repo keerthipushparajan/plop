@@ -216,3 +216,25 @@ test('VIEW-05.12 a product\'s cartoon colours show as swatches; a picked colour 
   await expect(colours.getByRole('button', { name: 'Use photo colours' })).toHaveCount(0);
   await app.close();
 });
+
+test('PROD-03.8 Edit product from the room: change it, save, and the room shows the change', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const libraryFile = () => JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  await page.keyboard.press('/');
+  await page.keyboard.type('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  await page.getByTestId('product-details').getByRole('button', { name: 'Edit product' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit product' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Width').fill('2200');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.widthMm).toBe(2200);
+  // Still selected, and its details show the new size.
+  await expect(page.getByTestId('product-details')).toContainText('2200');
+  await app.close();
+});

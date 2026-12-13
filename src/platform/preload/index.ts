@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { PlopBridge } from '../../core/bridge';
+import type { PickedPhoto, PlopBridge } from '../../core/bridge';
 
 const platform: PlopBridge['platform'] = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
 const call = <T>(channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args) as Promise<T>;
@@ -63,6 +63,14 @@ const bridge: PlopBridge = {
     pick: (purpose) => call('photos:pick', purpose),
     // Dropped files only reveal their path here, in the preload script.
     fromDrop: (files) => call('photos:preview', files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)),
+    // PROD-01.8: a pasted file from the computer has a path; a picture copied from a page or app doesn't.
+    fromPaste: async (files) => {
+      const paths = files.map((f) => webUtils.getPathForFile(f)).filter(Boolean);
+      const loose = files.filter((f) => !webUtils.getPathForFile(f));
+      const fromFiles: PickedPhoto[] = paths.length ? await call('photos:preview', paths) : [];
+      const fromPictures: PickedPhoto[] = loose.length ? await call('photos:pasted', await Promise.all(loose.map(async (f) => ({ bytes: new Uint8Array(await f.arrayBuffer()), type: f.type })))) : [];
+      return [...fromFiles, ...fromPictures];
+    },
   },
 };
 

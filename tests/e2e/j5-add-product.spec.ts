@@ -109,3 +109,25 @@ test('PROD-03.2 search and category filter; PROD-03.5 duplicate, edit and delete
   await expect(page.getByTestId('product-card')).toHaveCount(3);
   await app.close();
 });
+
+test('PROD-01.8 a picture copied from a web page or app can be pasted into the photos with Ctrl+V', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Add product' }).click();
+  await expect(page.getByText(/Press (Ctrl\+V|⌘V) to paste it in/)).toBeVisible();
+  // A copied picture arrives as a file with no path on the computer.
+  const paste = (type: string) => page.evaluate(async ({ png, type }) => {
+    const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+    const data = new DataTransfer();
+    data.items.add(new File([bytes], 'image.png', { type }));
+    window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+  }, { png: PNG, type });
+  await paste('image/png');
+  await expect(page.getByRole('button', { name: 'Remove the front photo' })).toBeVisible();
+  // The next paste fills the next empty slot.
+  await paste('image/png');
+  await expect(page.getByRole('button', { name: 'Remove the side photo' })).toBeVisible();
+  await app.close();
+});

@@ -4,7 +4,7 @@ import { basename, delimiter, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
 import { LibraryStore } from './libraryStore';
-import { checkPhotoPaths, PHOTO_EXTENSIONS } from './photoStore';
+import { checkPhotoPaths, PHOTO_EXTENSIONS, savePastedPhoto } from './photoStore';
 import { ProjectStore } from './projectStore';
 import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
@@ -221,6 +221,16 @@ void app.whenReady().then(() => {
     return previews(await checkPhotoPaths(chosen));
   });
   ipcMain.handle('photos:preview', async (_e, paths: unknown) => previews(await checkPhotoPaths(paths)));
+  // PROD-01.8: pictures pasted from the clipboard, kept in PLOP's own cache until saved to the library.
+  ipcMain.handle('photos:pasted', async (_e, pictures: unknown) => {
+    if (!Array.isArray(pictures)) return [];
+    const saved: string[] = [];
+    for (const p of pictures.slice(0, 4)) {
+      const path = await savePastedPhoto(join(ownCache, 'pasted'), (p as { bytes?: unknown })?.bytes, (p as { type?: unknown })?.type);
+      if (path) saved.push(path);
+    }
+    return previews(await checkPhotoPaths(saved));
+  });
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {

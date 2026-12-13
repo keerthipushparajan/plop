@@ -48,3 +48,22 @@ describe('ROOM-06 room photos', () => {
     expect(() => photoPath(base, 'photos/a.exe')).toThrow();
   });
 });
+
+describe('PROD-01.8 pasted photos', () => {
+  it('a pasted picture is saved once into the cache folder; other kinds and huge ones are refused', async () => {
+    const { mkdtempSync, readdirSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join: j } = await import('node:path');
+    const { savePastedPhoto, MAX_PASTED_BYTES } = await import('./photoStore');
+    const dir = j(mkdtempSync(j(tmpdir(), 'plop-paste-')), 'pasted');
+    const bytes = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
+    const a = await savePastedPhoto(dir, bytes, 'image/png');
+    const b = await savePastedPhoto(dir, bytes, 'image/png');
+    expect(a).toMatch(/pasted [0-9a-f]{16}\.png$/);
+    expect(b).toBe(a);
+    expect(readdirSync(dir)).toHaveLength(1);
+    expect(await savePastedPhoto(dir, bytes, 'image/gif')).toBeNull();
+    expect(await savePastedPhoto(dir, 'not bytes', 'image/png')).toBeNull();
+    expect(await savePastedPhoto(dir, new Uint8Array(MAX_PASTED_BYTES + 1), 'image/png')).toBeNull();
+  });
+});

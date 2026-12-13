@@ -25,13 +25,15 @@ interface ProductDetailsProps {
   /** VIEW-05.12: the product as the 3D view draws it, and saving hand-picked colours. */
   shown?: ShownProduct;
   onColours?: (colours: Picked) => void;
+  /** PROD-03.8: edit the product itself (photos, sizes, notes…) in the library. */
+  onEdit?: () => void;
 }
 
 const FAR_MM = 50000;
 
 // PLACE-04.2: the side panel shows position (from the room's centre), height off the floor
 // and the angle, all editable; PLACE-03.1 turn buttons step 15°.
-export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours }: ProductDetailsProps) {
+export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit }: ProductDetailsProps) {
   const name = product?.name ?? '?';
   const [x, y] = fromCentre(shape, [placed.xMm, placed.yMm]);
   const [turnText, setTurnText] = useState(`${placed.turnDeg}°`);
@@ -78,6 +80,7 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
       </div>
       {product && !product.deleted && shown && onColours && <CartoonColours shown={shown} onChange={onColours} />}
       <div className="product-details__buttons">
+        {product && !product.deleted && onEdit && <Button onClick={onEdit}>{t.editProduct}</Button>}
         <Button onClick={onDuplicate}>{t.duplicate}</Button>
         <Button onClick={onRemove}>{t.remove}</Button>
       </div>

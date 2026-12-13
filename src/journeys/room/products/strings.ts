@@ -34,6 +34,7 @@ export const roomProductStrings = {
   colourName: { main: 'Main', accent: 'Second', trim: 'Trim', light: 'Light', edge: 'Frame' },
   colourLabel: (name: string) => `Change the ${name.toLowerCase()} colour`,
   usePhotoColours: 'Use photo colours',
+  editProduct: 'Edit product',
   duplicate: 'Duplicate',
   remove: 'Remove from room',
   noPrice: 'No price yet',

@@ -40,6 +40,8 @@ export const addProductStrings = {
   photosTitle: 'Photos',
   photosLede: 'Add the photos you have. A plain background works best. You can also skip photos and use the shape on its own.',
   choosePhotos: 'Choose photos from the computer',
+  pasteHint: (keys: string) => `Copied a photo? Press ${keys} to paste it in.`,
+  pasteFailed: "That couldn't be pasted. plop. takes JPEG, PNG and WebP pictures.",
   slotEmpty: { front: 'Needed for the look', side: 'Helps for chairs and sofas', back: 'If you have one', top: 'If you have one' } as Record<PhotoAngle, string>,
   removePhoto: (angle: string) => `Remove the ${angle.toLowerCase()} photo`,
   addPhoto: (angle: string) => `Add a ${angle.toLowerCase()} photo`,

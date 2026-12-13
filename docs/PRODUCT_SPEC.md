@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.35 (13 December 2026: undo and redo while adding a room, in 0.16.1)
+**Spec version:** 1.36 (13 December 2026: paste photos into Add product, and Edit product from the room, in 0.16.2)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -508,6 +508,7 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
 - PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
 - PROD-01.6 (0.10.0, agreed by Keerthi 13 December 2026) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
+- PROD-01.8 (Keerthi, 13 December 2026; 0.16.2) On Add product's photos step, a picture copied from a web page or another app, or a photo file copied on the computer, can be pasted with Ctrl+V (Cmd+V on Mac). It fills the next empty slot (front first). A small line under the step's intro says so ("Copied a photo? Press Ctrl+V to paste it in."). Pasted pictures (JPEG, PNG or WebP, up to 40 MB) wait in PLOP's own cache (APP-09.2) and are copied into the library when the product is saved; anything else says it couldn't be pasted.
 - PROD-01.7 (0.10.0, agreed by Keerthi 13 December 2026) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
 - PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
@@ -528,6 +529,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.6 (0.10.0) The library is one file, `library.plop.json`, plus a `photos/` folder where each picture is stored once. Five text-only backups of the library file are kept in `backups/`.
 - PROD-03.7 (0.11.0) Each card says where the product is used ("Flat › Living room"), or "Not used yet".
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
+- PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
 #### PROD-04 Quick add while designing. `Building` (0.11.0)
 - PROD-04.1 In the design phase, an **Add a product** search box (always visible, beside the 3D view's controls, see `VIEW-01.10`, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.

@@ -135,10 +135,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
   // PROD-04.3: Add product open over the room (the room's own shortcuts rest meanwhile).
   const [adding, setAdding] = useState(false);
+  // PROD-03.8: Edit product from the room, over the room like Add product.
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
-    if (adding) return;
+    if (adding || editingProduct) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const p = window.plop.platform;
@@ -147,7 +149,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, adding]);
+  }, [doUndo, doRedo, adding, editingProduct]);
 
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
@@ -323,6 +325,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   });
   const setCeiling = (mm: number) => doCommand({ label: t.setCeiling(formatPlanLength(mm, units)), apply: (r) => ({ ...r, ceilingMm: mm }) });
 
+  if (editingProduct) {
+    return (
+      <AddProduct unitSystem={units} currency={project.currency} editing={editingProduct} onCancel={() => setEditingProduct(null)}
+        onSaved={() => { setEditingProduct(null); void library.refresh(); }} />
+    );
+  }
   if (adding) {
     return (
       <AddProduct unitSystem={units} currency={project.currency} onCancel={() => setAdding(false)}
@@ -408,7 +416,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               thumb={(() => { const f = library.byId.get(selectedPlaced.productId)?.photos.front; return f ? library.thumbs[f] ?? null : null; })()}
               shape={room.shape} ceilingMm={room.ceilingMm} unitSystem={units} onChange={changeProduct}
               onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)}
-              shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)} />
+              shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)}
+              onEdit={() => { const p = library.byId.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }} />
           )}
           {selection?.kind === 'item' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />
