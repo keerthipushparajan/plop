@@ -5,10 +5,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Builds waiting for Keerthi to try
-- 13 Dec: 0.10.0 (library and Add product) and 0.11.0 (products in the room) were shared on 12 Dec. Both are on PR 9; checks pass on Windows and Mac. The merge card is waiting for Keerthi.
+- 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi is trying 0.11.0 with a real room; feedback goes into the next change.
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 12 Dec: PROD-01.7 (categories Beds, Decor, Other), PROD-01.6 (photos step can be skipped), PLACE-02.4 (Delete key removes a product), from 0.10.0 and 0.11.0.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
 ### Opening splash reported missing in 0.5.0
@@ -16,6 +15,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 12 Dec: 0.9.1 slows the whole opening to about 2.5 s and the splash now lasts 0.5 s, so it should be much easier to see. Keerthi can also replay it by clicking the wordmark on Home.
 
 ## Closed
+
+### Ideas from 0.10.0 and 0.11.0 (closed 13 Dec 2026)
+- 13 Dec: Keerthi said yes to all three: categories Beds, Decor and Other (PROD-01.7), skipping the photos step (PROD-01.6), and the Delete key removing a product (PLACE-02.4).
 
 ### Windows check failed on PR 8 (closed 12 Dec 2026)
 - 12 Dec: one test caught a real but tiny timing gap. If plop. was closed at the very moment a room was being moved to the Recycle Bin, it might not wait for the move to finish. Fixed so closing always waits; a new test proves it.

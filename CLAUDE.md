@@ -141,7 +141,7 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - Share documents as files Keerthi can open in the project, not GitHub links.
 - `docs/VISION_NOTES.md` keeps Keerthi's own words from brainstorming. Re-read it when a decision touches the vision.
 
-**"Wrap up" ends the day.** When Keerthi says **wrap up** (or "EOD"), Claude does the end-of-day routine in `docs/CHANGE_PROCESS.md` ("Wrap up") without needing more instructions.
+**"Wrap up" ends the day.** When Keerthi says **wrap up** (or "EOD"), Claude does the end-of-day routine in `docs/CHANGE_PROCESS.md` ("Wrap up") without needing more instructions. **After more than an hour with no word from Keerthi, Claude runs the wrap up anyway**, so nothing is missed if Keerthi forgets (Keerthi, 13 December 2026). Claude also wraps up at natural stopping points before going quiet.
 
 **Learnings become rules.** Whenever a session agrees a lasting way of working, a principle or a standing preference, Claude writes it down in the session's running notes. **Before the session ends**, Claude updates `CLAUDE.md`, `docs/CHANGE_PROCESS.md` or the spec to match, so later sessions keep it.
 

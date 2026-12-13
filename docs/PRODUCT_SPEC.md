@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.23 (12 December 2026: products in the room and the running total, built in 0.11.0)
+**Spec version:** 1.24 (13 December 2026: Keerthi agreed PROD-01.6, PROD-01.7 and PLACE-02.4)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -482,8 +482,8 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.2 Pictures are copied into the library; originals are untouched.
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
 - PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
-- PROD-01.6 (0.10.0) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
-- PROD-01.7 (Proposed, 0.10.0) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
+- PROD-01.6 (0.10.0, agreed by Keerthi 13 December 2026) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
+- PROD-01.7 (0.10.0, agreed by Keerthi 13 December 2026) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
 - PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
@@ -518,7 +518,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-02.1 Items snap flush to walls, into corners, and to other items' edges and centres when close; guide lines show what it snapped to. Alt turns snapping off.
 - PLACE-02.2 While dragging, live measurements show the distance to the nearest walls (and to the nearest item) on each side.
 - PLACE-02.3 Arrow keys nudge 10 mm; Shift+arrow nudges 100 mm.
-- PLACE-02.4 (Proposed, 0.11.0) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
+- PLACE-02.4 (0.11.0, agreed by Keerthi 13 December 2026) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
 - PLACE-02.5 (0.11.0) A product dropped or added lands at floor level; the room's centre is the middle of the box that holds the room's outline.
 
 #### PLACE-03 Rotate in any direction. `Building` (0.11.0: turning; tilting later)
