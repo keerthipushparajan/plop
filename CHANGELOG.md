@@ -4,6 +4,10 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.16.3 (door check fix, Keerthi's report)
+- **Fixed:** "in the way of the door" showed for products that were clear of the door's swing on the plan. The check used a square in front of the door; it now uses the same quarter circle the plan draws, so it agrees with what you see.
+- Spec 1.39 (FIT-03.2). Also in the spec: feng shui and Vastu hints agreed for later (HARM-01).
+
 ### 0.16.2 (paste photos, Keerthi's ask)
 - **Paste photos into Add product:** copy a picture (right-click > Copy image on a shop page, or copy a photo file) and press **Ctrl+V** on the photos step. It goes into the next empty slot, front first.
 - A new small line under the photos step's intro says so: "Copied a photo? Press Ctrl+V to paste it in."

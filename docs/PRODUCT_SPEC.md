@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.38 (14 December 2026: HARM-01 feng shui and Vastu hints agreed, Planned)
+**Spec version:** 1.39 (14 December 2026: door check follows the drawn swing, FIT-03.2, in 0.16.3; HARM-01 feng shui and Vastu hints agreed, Planned)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -589,7 +589,7 @@ Fit warnings are **helpful, never restrictive**: PLOP explains the problem and s
 
 #### FIT-03 Blocked doors, windows and pull-outs. `Building` (0.12.0)
 - FIT-03.1 Door swings, windows (anything taller than the sill standing in front of a window), and front clearance set on a product (wardrobe doors, drawers) are shaded when blocked.
-- FIT-03.2 (0.12.0) A door that opens into the room needs a clear strip as deep as the door is wide. A window needs 300 mm clear in front of it for anything taller than its sill. A product with "front clearance" picked needs 500 mm clear in front of it (no wall, no other product). The suggested fix says how far to slide the product to clear the door.
+- FIT-03.2 (0.12.0; 0.16.3) A door that opens into the room needs the quarter circle it sweeps kept clear, exactly as the plan draws it (the corner beyond the arc doesn't count). A window needs 300 mm clear in front of it for anything taller than its sill. A product with "front clearance" picked needs 500 mm clear in front of it (no wall, no other product). The suggested fix says how far to slide the product to clear the door.
 
 #### FIT-04 Outside the room. `Building` (0.12.0)
 - FIT-04.1 Any part of an item extending through a wall, below the floor or above the ceiling is highlighted.

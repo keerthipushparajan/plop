@@ -61,6 +61,14 @@ describe('FIT warnings', () => {
     expect(found[0]!.fix).toBe('Slide it 800 mm along wall C.');
   });
 
+  it('FIT-03.2 only the quarter circle the door sweeps counts, not the square around it', () => {
+    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    // Hinge at x 3900 on wall C; the arc reaches 900 mm from it. This table's nearest corner
+    // (3050, -2850) is inside the old square strip but about 1130 mm from the hinge.
+    expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [door] }))).toEqual([]);
+    expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [{ ...door, hinge: 'right' as const }] }))).toEqual(['t:door']);
+  });
+
   it('FIT-05.1 clashing with a fixed feature, and radiators need 150 mm in front', () => {
     const radiator = { id: 'x', kind: 'radiator' as const, name: '', wall: 1, fromCornerMm: 1000, widthMm: 1000, depthMm: 100, heightMm: 600, fromFloorMm: 150, hidden: false, locked: false };
     // Wall B is the right wall (x = 4200), running down; 1000..2000 along it is y -1000..-2000.

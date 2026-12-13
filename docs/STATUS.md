@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Builds waiting for Keerthi to try
+- 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
 - 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) 0.13.0 (cartoon products) and 0.13.1 (new products from the room; Box products get furniture shapes; home photo backgrounds ignored) on PR 10, zips shared. Waiting for Keerthi to try 0.13.1 and pick the merge card.
 - 13 Dec: Keerthi said 0.13.0 didn't turn product photos into cartoons. Likely cause, found and fixed in 0.13.1: products left on the default "Box" shape stayed plain blocks, and home photos gave the wall's colour. 0.13.1 gave shapes, but Keerthi's leopard side table (left on Box + Seating, the defaults) became a seating shape. Fixed in 0.14.0: the name's words choose the shape (VIEW-05.13), tested with Keerthi's photo. Waiting to hear back.

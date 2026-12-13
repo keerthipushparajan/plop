@@ -79,6 +79,24 @@ const strip = (room: Pick<RoomFile, 'shape'>, wall: number, t0: number, t1: numb
   return w ? [onWall(w, t0, 0), onWall(w, t1, 0), onWall(w, t1, depth), onWall(w, t0, depth)] : null;
 };
 
+/**
+ * FIT-03.2: the quarter circle a door sweeps as it opens into the room, exactly as the
+ * plan draws it (hinge corner, then the arc from the closed edge to the open leaf).
+ * A square strip flagged products that sit clear of the arc (Keerthi, 14 December 2026).
+ */
+const doorSweep = (room: Pick<RoomFile, 'shape'>, wall: number, from: number, width: number, hinge: 'left' | 'right'): Poly | null => {
+  const w = walls(room.shape)[wall];
+  if (!w) return null;
+  const hingeT = hinge === 'left' ? from : from + width;
+  const towardFree = hinge === 'left' ? 1 : -1;
+  const steps = 12;
+  const arc = Array.from({ length: steps + 1 }, (_, i) => {
+    const a = (i / steps) * (Math.PI / 2);
+    return onWall(w, hingeT + towardFree * width * Math.cos(a), width * Math.sin(a));
+  });
+  return [onWall(w, hingeT, 0), ...arc];
+};
+
 /** Is a point inside the room's outline? (Ray casting; a point on a wall counts as inside.) */
 function insideRoom(room: Pick<RoomFile, 'shape'>, pt: Point): boolean {
   // An open side (ROOM-03.7) or an unfinished gap counts as the room's edge too.
@@ -151,7 +169,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       if (o.hidden) continue;
       const wall = wallLetter(o.wall);
       if (o.kind === 'door' && o.swing === 'in') {
-        const zone = strip(room, o.wall, o.fromCornerMm, o.fromCornerMm + o.widthMm, o.widthMm);
+        const zone = doorSweep(room, o.wall, o.fromCornerMm, o.widthMm, o.hinge);
         if (zone && overlaps(shape, zone)) add('door', o.id, words.door(f.name, wall), words.doorFix(roundUp(slideToClear(room, o.wall, shape, o.fromCornerMm, o.fromCornerMm + o.widthMm)), wall));
       }
       if (o.kind === 'window' && top > o.sillMm + TOUCH_MM) {
