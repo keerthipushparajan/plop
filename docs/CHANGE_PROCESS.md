@@ -53,6 +53,8 @@ When you say **wrap up** (or "EOD"), Claude does all of this without you typing 
 4. Updates the readable copies of the spec and this document in the project files.
 5. Sends one short summary: what's done, what's waiting on you (yes/no questions, builds to try), and what comes next.
 
+If a day ends without "wrap up", Claude runs it for that day as soon as you mention it, before starting anything new (13 December 2026).
+
 ## Learnings become rules
 
 When we agree a new way of working during a session ("always show me X", "never do Y"), Claude notes it and, **before the session ends**, writes it into `CLAUDE.md`, this document or the spec. That way the next session starts with everything we've learned.

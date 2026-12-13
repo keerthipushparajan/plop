@@ -4,6 +4,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ## Open
 
+### Builds waiting for Keerthi to try
+- 13 Dec: 0.10.0 (library and Add product) and 0.11.0 (products in the room) were shared on 12 Dec. Both are on PR 9; checks pass on Windows and Mac. The merge card is waiting for Keerthi.
+
 ### Proposed ideas waiting for Keerthi's yes or no
 - 12 Dec: PROD-01.7 (categories Beds, Decor, Other), PROD-01.6 (photos step can be skipped), PLACE-02.4 (Delete key removes a product), from 0.10.0 and 0.11.0.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
