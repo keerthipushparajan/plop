@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.34 (13 December 2026: open sides for wall-by-wall rooms, Keerthi's choice, in 0.16.0)
+**Spec version:** 1.35 (13 December 2026: undo and redo while adding a room, in 0.16.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -279,6 +279,7 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 #### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
+- APP-02.5 (Keerthi, 13 December 2026; 0.16.1) Undo and redo also work while adding a room: **Undo** and **Redo** buttons sit in the steps list above Cancel, and Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac) work when you're not typing in a box. They cover the shape, sizes, ceiling, doors and windows, features, sockets and photos. Quick changes in a row (typing a number, dragging a wall) undo as one step.
 
 #### APP-03 Saving and crash recovery. `Building`
 - APP-03.1 Changes are saved within 2 seconds after you stop editing; Ctrl+S / Cmd+S saves immediately and shows "Saved ✓".

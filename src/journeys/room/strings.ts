@@ -16,6 +16,8 @@ export const ROOM_TYPE_HINTS: Partial<Record<RoomType, string>> = {
 export const addRoomStrings = {
   title: 'Add a room',
   cancel: 'Cancel',
+  undo: 'Undo',
+  redo: 'Redo',
   back: 'Back',
   next: 'Next',
   create: 'Create room',

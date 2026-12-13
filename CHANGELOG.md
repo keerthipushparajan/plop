@@ -4,6 +4,10 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.16.1 (undo while adding a room, Keerthi's ask)
+- **Undo and Redo while adding a room:** two buttons in the steps list (above Cancel), plus Ctrl+Z and Ctrl+Y as on the room screen. They take back shape, sizes, ceiling, doors and windows, features, sockets and photos. A quick run of changes (typing a number, dragging a wall) undoes in one go.
+- Spec 1.35 (APP-02.5).
+
 ### 0.16.0 (open sides, your pick)
 - **Rooms can have an open side.** When a wall-by-wall room doesn't close, the message now has **Leave this side open**. The dotted side then has no wall, the floor reaches it, and the room can be made. Your three-wall entry space works now.
 - While adding the room, a calm note says the side is open, with **Don't leave it open** to undo. On the plan the open side is a soft grey dotted line (the red one still means "this doesn't close yet").

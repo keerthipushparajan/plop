@@ -133,3 +133,33 @@ test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side fol
   expect(roomFile(box.projects, 'Entry').shape).toMatchObject({ kind: 'walls', openSide: true });
   await app.close();
 });
+
+test('APP-02.5 undo and redo work while adding a room (buttons and Ctrl+Z / Ctrl+Y)', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Study');
+  const length = page.getByRole('textbox', { name: 'Length (walls A and C)', exact: true });
+  const undoButton = page.getByRole('button', { name: 'Undo', exact: true });
+  const redoButton = page.getByRole('button', { name: 'Redo', exact: true });
+  await expect(undoButton).toBeDisabled();
+  const before = await length.inputValue();
+  await type(page, 'Length (walls A and C)', '5000');
+  await expect(length).toHaveValue('5000 mm');
+  await page.waitForTimeout(800);
+  // Switching shape is a step of its own, and comes back with Undo too.
+  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await expect(page.getByTestId('wall-row')).toHaveCount(4);
+  await page.waitForTimeout(800);
+  await undoButton.click();
+  await expect(length).toHaveValue('5000 mm');
+  await undoButton.click();
+  await expect(length).toHaveValue(before);
+  await redoButton.click();
+  await expect(length).toHaveValue('5000 mm');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await expect(length).toHaveValue(before);
+  await page.keyboard.press('Control+y');
+  await expect(length).toHaveValue('5000 mm');
+  await app.close();
+});

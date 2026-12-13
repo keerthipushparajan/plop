@@ -36,3 +36,8 @@
 .shape-problem { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .shape-problem p { margin: 0; }
 .add-room__row > * { min-width: 0; } .add-room__row .field__input { max-width: 100%; width: 100%; box-sizing: border-box; }
+
+/* APP-02.5: undo and redo while adding a room. */
+.add-room__history { display: flex; gap: var(--space-1); margin: var(--space-4) var(--space-2) 0; }
+.add-room__history .room-screen__icon { border: 1.5px solid var(--hairline); }
+.add-room__history svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
