@@ -464,6 +464,8 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-05.6 (Keerthi) Patterns stay similar: when the middle of the product's photo is patterned (stripes, prints, weaves), that patch of the photo is repeated over the main fabric. Rugs show their whole top photo (or front photo) on top.
 - VIEW-05.7 (Keerthi) Always true to size: every cartoon fits exactly the product's typed width, depth and height.
 - VIEW-05.8 Cartoon shapes, from the product's shape: **sofa** (seat, back, arms, cushions, legs), **chair** (an armchair when it is deep and low, otherwise a dining chair), **table** (top and legs), **bed** (frame, mattress, duvet, pillows, headboard), **shelf** (sides, shelves), **lamp** (base, pole, shade), **rug** (a soft flat mat), **round** (a rounded drum) and **box** (a rounded block). A product without photos uses a cheerful colour for its category.
+- VIEW-05.10 (0.13.1, after Keerthi's test) A product left as a plain **Box** (the Add product default) still gets a furniture shape from its category: Seating a sofa (wider than 1.3 m) or a chair, Tables a table, Beds a bed, Rugs a rug, Lighting a floor lamp (tall and thin) or a drum, Storage a shelf (taller than wide) or a block.
+- VIEW-05.11 (0.13.1) Photos taken at home: the colours covering most of the photo's outer border (its wall and floor) are treated as background and left out, and colours are read mainly from the middle of the photo, where the product is.
 - VIEW-05.9 Products have soft shading and an ink outline; the outline turns blue when selected and orange when it has something to check (`FIT-06`). The room itself keeps its current drawn look for now; it gets real paint and floors with finishes (Phase 4).
 
 #### VIEW-02 Turn to face a wall. `Building`
@@ -519,6 +521,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 #### PROD-04 Quick add while designing. `Building` (0.11.0)
 - PROD-04.1 In the design phase, an **Add a product** search box (always visible, beside the 3D view's controls, see `VIEW-01.10`, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
 - PROD-04.2 Recently used products appear first.
+- PROD-04.3 (Keerthi, 13 December 2026) Right beside the Add a product box, a small **+** button ("New product") opens the Add product steps (`PROD-01`) without leaving the room. The list under the box also ends with **Add a new product** (it says "Add it as a new product" when nothing matches). When the new product is saved it goes into the library and straight into the middle of the room, selected, as if it had been picked from the list (one Undo takes it out of the room; it stays in the library). Cancel goes back to the room as it was.
 
 #### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)
 - PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).

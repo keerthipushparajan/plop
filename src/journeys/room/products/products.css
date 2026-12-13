@@ -1,8 +1,19 @@
 /* PROD-04.1 the find box, and PLACE-04 the product details panel. */
-.find-product { position: relative; flex: 1 1 150px; min-width: 140px; max-width: 260px; container-type: inline-size; }
-/* When the box is narrow, the / hint steps aside so the words "Add a product" stay whole. */
-@container (max-width: 200px) { .find-product__box { gap: 6px; padding: 0 10px; font-size: var(--size-small); } .find-product__box kbd { display: none; } }
+.find-product { position: relative; flex: 1 1 150px; min-width: 150px; max-width: 290px; container-type: inline-size; }
+/* One pill: the search box, with the + for a new product at its right end (PROD-04.3). */
+.find-product__row { display: flex; align-items: center; padding-right: 3px; background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
+.find-product__row:focus-within { border-color: var(--cobalt); }
+.find-product__row .find-product__box { flex: 1; min-width: 0; border: 0; background: transparent; }
+/* PROD-04.3: the small + beside the box, and the Add a new product row under the results. */
+.find-product__new { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sage-light); cursor: pointer; }
+.find-product__new:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+.find-product__new:hover { background: var(--butter); }
+.find-product__new svg, .find-product__add svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.find-product__add { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: 4px; padding: 0 var(--space-2); border: 0; border-top: 1px solid var(--hairline); background: transparent; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.find-product__add:hover { background: var(--sage-light); }
 .find-product__box { display: flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 0 var(--space-3); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
+/* When the box is narrow, the / hint steps aside so the words "Add a product" stay whole. */
+@container (max-width: 200px) { .find-product__box { gap: 6px; padding: 0 6px 0 12px; font-size: var(--size-small); } .find-product__box kbd, .find-product__box > svg { display: none; } }
 .find-product__box:focus-within { border-color: var(--cobalt); }
 .find-product__box svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-muted); stroke-width: 2; }
 .find-product__box input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; outline: none; }
@@ -47,4 +58,4 @@
 .fit-hints__actions button { min-height: 34px; padding: 4px var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
 .room-screen__warn { width: 8px; height: 8px; margin-left: auto; flex: none; border-radius: 50%; background: var(--warning); }
 .room-views__tools .find-product__results { left: auto; right: 0; }
-.room-views__tools .find-product { flex: none; width: 240px; }
+.room-views__tools .find-product { flex: none; width: 290px; }

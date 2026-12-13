@@ -140,8 +140,27 @@ function lamp(w: number, d: number, h: number): CartoonPart[] {
   ];
 }
 
+/**
+ * VIEW-05.8: a product left as a plain "Box" (the Add product default) still gets a furniture
+ * shape, picked from its category and proportions.
+ */
+export function shapeFor({ shape, category, widthMm: w, heightMm: h }: Pick<CartoonInput, 'shape' | 'category' | 'widthMm' | 'heightMm'>): ProductShape {
+  if (shape !== 'box') return shape;
+  switch (category) {
+    case 'Seating': return w > 1300 ? 'sofa' : 'chair';
+    case 'Tables': return 'table';
+    case 'Beds': return 'bed';
+    case 'Rugs': return 'rug';
+    case 'Lighting': return h > 2 * w ? 'lamp' : 'round';
+    case 'Storage': return h > w ? 'shelf' : 'box';
+    default: return 'box';
+  }
+}
+
 /** The cartoon parts of a product, together exactly its size. */
-export function cartoonParts({ shape, category, widthMm: w, depthMm: d, heightMm: rawH }: CartoonInput): CartoonPart[] {
+export function cartoonParts(input: CartoonInput): CartoonPart[] {
+  const { category, widthMm: w, depthMm: d, heightMm: rawH } = input;
+  const shape = shapeFor(input);
   const h = Math.max(rawH, 5);
   // Too small or flat for its furniture shape to make sense: a plain rounded block of its size.
   const detailed = !['rug', 'round', 'box'].includes(shape);

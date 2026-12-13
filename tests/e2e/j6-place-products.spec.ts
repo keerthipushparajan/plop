@@ -155,3 +155,37 @@ test('VIEW-01.10 the turn arrows, Ceiling switch and Add a product box sit toget
   expect(r.y + r.height).toBeLessThanOrEqual(b.y);
   await app.close();
 });
+
+test('PROD-04.3 the + beside Add a product opens Add product from the room; the saved product lands in the room and the library', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('button', { name: 'Add a new product to your library' }).first().click();
+  await expect(page.getByTestId('add-product')).toBeVisible();
+  // Cancel goes back to the room as it was.
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect(page.getByTestId('plan-product')).toHaveCount(0);
+
+  // The list under the box ends with "Add a new product" too.
+  await page.getByLabel('Add a product from your library', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Add a new product', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Width').fill('1100');
+  await page.getByLabel('Depth').fill('600');
+  await page.getByLabel('Height').fill('420');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Name').fill('Oak coffee table');
+  await page.getByLabel('Category').selectOption('Tables');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save to library' }).click();
+
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect(page.getByTestId('plan-product')).toHaveCount(1);
+  await expect(page.getByTestId('product-details')).toContainText('Oak coffee table');
+  const lib = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  expect(lib.products.map((p: { name: string }) => p.name)).toContain('Oak coffee table');
+  await expect.poll(() => roomFile(box).products?.length).toBe(1);
+  await app.close();
+});

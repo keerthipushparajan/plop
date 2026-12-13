@@ -4,6 +4,7 @@ import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
 import type { PlacedProduct } from '../../core/room/schema';
 import { fitProblems, type FitProblem } from '../../core/room/fit';
+import { AddProduct } from '../library/AddProduct';
 import { FindProduct } from './products/FindProduct';
 import { FitHints } from './products/FitHints';
 import { ProductDetails } from './products/ProductDetails';
@@ -132,8 +133,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setHistory(redo(history));
   }, [history]);
 
+  // PROD-04.3: Add product open over the room (the room's own shortcuts rest meanwhile).
+  const [adding, setAdding] = useState(false);
+
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
+    if (adding) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const p = window.plop.platform;
@@ -142,7 +147,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo]);
+  }, [doUndo, doRedo, adding]);
 
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
@@ -318,6 +323,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   });
   const setCeiling = (mm: number) => doCommand({ label: t.setCeiling(formatPlanLength(mm, units)), apply: (r) => ({ ...r, ceilingMm: mm }) });
 
+  if (adding) {
+    return (
+      <AddProduct unitSystem={units} currency={project.currency} onCancel={() => setAdding(false)}
+        onSaved={(saved) => { setAdding(false); void library.refresh(); placeProduct(saved); }} />
+    );
+  }
+
   return (
     <div className="room-screen" data-testid="room-screen">
       <header className="room-screen__bar">
@@ -379,7 +391,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           <RoomViews room={shown} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
-            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} />} />
+            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }} />} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">

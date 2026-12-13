@@ -6,7 +6,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ### Builds waiting for Keerthi to try
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
-- 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) and 0.13.0 (cartoon products) on PR 10, zips shared. Waiting for Keerthi to try 0.13.0 and pick the merge card.
+- 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) 0.13.0 (cartoon products) and 0.13.1 (new products from the room; Box products get furniture shapes; home photo backgrounds ignored) on PR 10, zips shared. Waiting for Keerthi to try 0.13.1 and pick the merge card.
+- 13 Dec: Keerthi said 0.13.0 didn't turn product photos into cartoons. Likely cause, found and fixed in 0.13.1: products left on the default "Box" shape stayed plain blocks, and home photos gave the wall's colour. Waiting to hear if 0.13.1 fixes it for Keerthi's products.
 
 ### Proposed ideas waiting for Keerthi's yes or no
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.

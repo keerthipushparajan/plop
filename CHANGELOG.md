@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.13.1 (Keerthi's asks: new products from the room, better cartoons)
+- **New product from the room:** a small **+** inside the Add a product box (and **Add a new product** at the bottom of its list) opens the Add product steps without leaving the room. When you save, the product goes into your library and straight into the middle of the room, selected. Cancel takes you back to the room as it was.
+- In narrow spaces the Add a product box hides its magnifying glass and "/" hint so the words fit.
+- **Cartoons for products left as "Box":** a product whose shape was left on Box (the default) now gets a furniture shape from its category (a Seating product becomes a sofa or armchair, Tables a table, and so on). Before, these stayed plain blocks, which is likely why your products didn't look converted.
+- **Photos taken at home:** the wall and floor around the product are now left out when reading its colours, so the cartoon takes the product's colours, not the room's.
+- Spec 1.30 (PROD-04.3, VIEW-05.10, VIEW-05.11).
+
 ### 0.13.0 (cartoon products, Keerthi's idea)
 - **Products in 3D are now cute cartoon versions of themselves** instead of boxes with photos stuck on: rounded shapes with soft shading and an ink outline, like the approved mockup.
 - Each shape is built for the product's shape: **sofa** (seat, back, arms, cushions, an accent cushion, legs), **chair** (an armchair when deep and low, otherwise a dining chair), **table**, **bed** (headboard, mattress, duvet, pillows), **shelf**, **floor lamp**, **rug**, **round** and **box**.

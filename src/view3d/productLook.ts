@@ -1,5 +1,6 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
-import { isPatterned, paletteFromPixels } from '../core/product/palette';
+import { shapeFor } from '../core/product/cartoon';
+import { backgroundOf, isPatterned, paletteFromPixels } from '../core/product/palette';
 import type { ShownProduct } from '../core/room/products';
 import { asPattern, type ProductLook } from './cartoonProduct';
 
@@ -9,6 +10,8 @@ import { asPattern, type ProductLook } from './cartoonProduct';
 const SAMPLE = 96;
 /** The middle of the photo, as a share of its width and height, used for the pattern. */
 const MIDDLE = 0.4;
+/** Share of the photo's width and height left out on each side when reading its colours. */
+const CENTRE_MARGIN = 0.15;
 
 function load(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -34,19 +37,25 @@ const texture = (canvas: HTMLCanvasElement): Texture => {
 };
 
 /** The look of a product from its pictures, or null when it has no usable photo. */
-export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape'>): Promise<ProductLook | null> {
-  const rug = p.shape === 'rug';
+export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm'>): Promise<ProductLook | null> {
+  const rug = shapeFor(p) === 'rug';
   const url = (rug ? p.pictures.top ?? p.pictures.front : p.pictures.front ?? p.pictures.side ?? p.pictures.top);
   if (!url) return null;
   try {
     const img = await load(url);
     const w = img.naturalWidth, h = img.naturalHeight;
+    // Photos taken at home have a room behind the product, so the colours come from the middle
+    // of the photo, where the product is (background removal comes later, PROD-02.2).
     const whole = pixelsOf(img, 0, 0, w, h, SAMPLE);
-    const colours = paletteFromPixels(whole.data);
+    const centre = rug ? whole : pixelsOf(img, w * CENTRE_MARGIN, h * CENTRE_MARGIN, w * (1 - 2 * CENTRE_MARGIN), h * (1 - 2 * CENTRE_MARGIN), SAMPLE);
+    const background = rug ? [] : backgroundOf(whole.data, SAMPLE);
+    const fromCentre = paletteFromPixels(centre.data, SAMPLE, background);
+    const fromWhole = paletteFromPixels(whole.data, SAMPLE, background);
+    const colours = fromCentre && fromWhole ? { ...fromCentre, edge: fromWhole.edge } : fromCentre ?? fromWhole;
     if (!colours) return null;
     const mw = w * MIDDLE, mh = h * MIDDLE;
     const middle = pixelsOf(img, (w - mw) / 2, (h - mh) / 2, mw, mh, 128);
-    const patterned = !rug && isPatterned(middle.data);
+    const patterned = !rug && isPatterned(middle.data, background);
     let photo: Texture | null = null;
     if (rug) {
       const c = document.createElement('canvas');
@@ -61,4 +70,4 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape'>): Promi
 }
 
 /** A key that changes when the pictures that decide the look change. */
-export const lookKey = (p: Pick<ShownProduct, 'pictures' | 'shape'>) => `${p.shape}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}`;
+export const lookKey = (p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm'>) => `${shapeFor(p)}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}`;

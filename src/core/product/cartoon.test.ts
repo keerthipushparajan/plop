@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_SHAPES } from './schema';
-import { cartoonParts, partsBounds } from './cartoon';
-import { isPatterned, paletteFromPixels, retroGrade } from './palette';
+import { cartoonParts, partsBounds, shapeFor } from './cartoon';
+import { backgroundOf, isPatterned, paletteFromPixels, retroGrade } from './palette';
 
 const sizes: [number, number, number][] = [[2100, 920, 820], [820, 840, 800], [450, 500, 900], [1100, 600, 420], [1600, 2000, 1100], [900, 320, 1800], [420, 420, 1500], [2000, 1400, 10], [60, 60, 60], [5000, 3000, 2400]];
 
@@ -26,6 +26,20 @@ describe('VIEW-05.7 cartoon products are true to size', () => {
     const dining = cartoonParts({ shape: 'chair', category: 'Seating', widthMm: 450, depthMm: 500, heightMm: 900 });
     expect(arm.length).toBeGreaterThan(dining.length);
     expect(dining.filter((p) => p.form === 'cylinder')).toHaveLength(4);
+  });
+
+  it('VIEW-05.8 a product left as a plain Box gets a furniture shape from its category', () => {
+    const f = (category: 'Seating' | 'Tables' | 'Beds' | 'Rugs' | 'Lighting' | 'Storage' | 'Decor', w: number, h: number) => shapeFor({ shape: 'box', category, widthMm: w, heightMm: h });
+    expect(f('Seating', 2100, 820)).toBe('sofa');
+    expect(f('Seating', 800, 800)).toBe('chair');
+    expect(f('Tables', 1100, 420)).toBe('table');
+    expect(f('Beds', 1600, 1100)).toBe('bed');
+    expect(f('Rugs', 2000, 10)).toBe('rug');
+    expect(f('Lighting', 420, 1500)).toBe('lamp');
+    expect(f('Storage', 900, 1800)).toBe('shelf');
+    expect(f('Storage', 1600, 750)).toBe('box');
+    expect(f('Decor', 300, 300)).toBe('box');
+    expect(shapeFor({ shape: 'table', category: 'Seating', widthMm: 500, heightMm: 500 })).toBe('table');
   });
 
   it('VIEW-05.6 rugs carry their photo; sofas have patterned fabric', () => {
@@ -59,6 +73,21 @@ describe('VIEW-05.5 colours come from the photo', () => {
     const p = paletteFromPixels(px, 20)!;
     expect(p.main).toBe('#efe6d8');
     expect(p.edge).toBe('#6e4a2e');
+  });
+
+  it('VIEW-05.5 a photo taken at home: the wall and floor round the product are left out', () => {
+    // 20 x 20: beige wall on top, brown floor below, a blue sofa in the middle.
+    const px: number[] = [];
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) {
+      const sofa = x >= 5 && x < 15 && y >= 8 && y < 15;
+      px.push(...(sofa ? [47, 93, 138] : y < 14 ? [216, 203, 182] : [156, 122, 85]), 255);
+    }
+    const bg = backgroundOf(px, 20);
+    expect(bg).toHaveLength(2);
+    const p = paletteFromPixels(px, 20, bg)!;
+    expect(p.main).toBe('#2f5d8a');
+    expect(isPatterned(px, bg)).toBe(false);
+    expect(backgroundOf(pixels([400, [255, 255, 255]]), 20)).toEqual([]);
   });
 
   it('VIEW-05.5 a photo that is all background gives no palette', () => {
