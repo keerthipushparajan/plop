@@ -5,7 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Builds waiting for Keerthi to try
-- 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories) on PR 10. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
+- 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories). PR 10 (0.12.0 to 0.17.0) merged into main, all checks green. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
 - 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
 - 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) 0.13.0 (cartoon products) and 0.13.1 (new products from the room; Box products get furniture shapes; home photo backgrounds ignored) on PR 10, zips shared. Waiting for Keerthi to try 0.13.1 and pick the merge card.
