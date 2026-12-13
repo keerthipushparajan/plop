@@ -157,9 +157,9 @@ test('APP-02.5 undo and redo work while adding a room (buttons and Ctrl+Z / Ctrl
   await redoButton.click();
   await expect(length).toHaveValue('5000 mm');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await expect(length).toHaveValue(before);
-  await page.keyboard.press('Control+y');
+  await page.keyboard.press('ControlOrMeta+y');
   await expect(length).toHaveValue('5000 mm');
   await app.close();
 });
