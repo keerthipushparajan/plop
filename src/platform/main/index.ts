@@ -4,7 +4,7 @@ import { basename, delimiter, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
 import { LibraryStore } from './libraryStore';
-import { checkPhotoPaths, PHOTO_EXTENSIONS } from './photoStore';
+import { checkPhotoPaths, PHOTO_EXTENSIONS, savePastedPhoto } from './photoStore';
 import { ProjectStore } from './projectStore';
 import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
@@ -186,6 +186,11 @@ void app.whenReady().then(() => {
   ipcMain.handle('library:add', (_e, input: unknown) => library.add(input));
   ipcMain.handle('library:update', (_e, id: unknown, input: unknown) => library.update(text(id), input));
   ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
+  ipcMain.handle('library:setColours', (_e, id: unknown, colours: unknown) => library.setColours(text(id), colours));
+  ipcMain.handle('library:categories', () => library.categories());
+  ipcMain.handle('library:addCategory', (_e, name: unknown) => library.addCategory(name));
+  ipcMain.handle('library:renameCategory', (_e, from: unknown, to: unknown) => library.renameCategory(from, to));
+  ipcMain.handle('library:removeCategory', (_e, name: unknown) => library.removeCategory(name));
   ipcMain.handle('library:setDeleted', (_e, id: unknown, deleted: unknown) => library.setDeleted(text(id), deleted === true));
   ipcMain.handle('library:thumbs', (_e, files: unknown) => {
     const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];
@@ -220,6 +225,16 @@ void app.whenReady().then(() => {
     return previews(await checkPhotoPaths(chosen));
   });
   ipcMain.handle('photos:preview', async (_e, paths: unknown) => previews(await checkPhotoPaths(paths)));
+  // PROD-01.9: pictures pasted from the clipboard, kept in PLOP's own cache until saved to the library.
+  ipcMain.handle('photos:pasted', async (_e, pictures: unknown) => {
+    if (!Array.isArray(pictures)) return [];
+    const saved: string[] = [];
+    for (const p of pictures.slice(0, 4)) {
+      const path = await savePastedPhoto(join(ownCache, 'pasted'), (p as { bytes?: unknown })?.bytes, (p as { type?: unknown })?.type);
+      if (path) saved.push(path);
+    }
+    return previews(await checkPhotoPaths(saved));
+  });
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));
   ipcMain.handle('projects:previewFolder', async (_e, name: unknown) => {

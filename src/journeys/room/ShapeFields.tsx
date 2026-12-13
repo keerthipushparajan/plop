@@ -1,7 +1,7 @@
-import { wallLetter } from '../../core/room/geometry';
+import { outline, wallLetter } from '../../core/room/geometry';
 import { unusualWall, WALL_LIMITS } from '../../core/room/rules';
 import type { RoomShape } from '../../core/room/schema';
-import { closeGap, lShapeMismatch, shapeProblem } from '../../core/room/shapes';
+import { CLOSE_GAP_MM, closeGap, lShapeMismatch, shapeProblem } from '../../core/room/shapes';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
 import { AngleField } from '../../ui/components/AngleField';
@@ -73,14 +73,26 @@ export function ShapeFields({ shape, unitSystem, onChange }: ShapeFieldsProps) {
       <div>
         <Button icon={<PlusIcon />} disabled={shape.walls.length >= MAX_WALLS} onClick={() => onChange({ ...shape, walls: [...shape.walls, { lengthMm: 1000, cornerDeg: 90 }] })}>{t.addWall}</Button>
       </div>
-      <ShapeProblemNote shape={shape} unitSystem={unitSystem} onChange={onChange} problem={problem} />
+      <ShapeProblemNote shape={shape} unitSystem={unitSystem} onChange={onChange} problem={problem} showOpen />
     </>
   );
 }
 
 /** ROOM-03.3 / 03.4: what's wrong with a wall-by-wall shape, with the one-click fix when there is one. */
-export function ShapeProblemNote({ shape, unitSystem, onChange, problem = shapeProblem(shape) }: ShapeFieldsProps & { problem?: ReturnType<typeof shapeProblem> }) {
-  if (!problem || shape.kind !== 'walls') return null;
+export function ShapeProblemNote({ shape, unitSystem, onChange, problem = shapeProblem(shape), showOpen = false }: ShapeFieldsProps & { problem?: ReturnType<typeof shapeProblem>; showOpen?: boolean }) {
+  if (shape.kind !== 'walls') return null;
+  // ROOM-03.7: an open side is shown calmly, with the way back.
+  if (shape.openSide && outline(shape).gapMm > CLOSE_GAP_MM && problem?.kind !== 'crossing') {
+    // Calm by default: on the room screen an open side is just part of the room.
+    if (!showOpen) return null;
+    return (
+      <div className="add-room__hint shape-problem" role="status">
+        <p>{t.openNote}</p>
+        <Button onClick={() => onChange({ ...shape, openSide: false })}>{t.notOpen}</Button>
+      </div>
+    );
+  }
+  if (!problem) return null;
   if (problem.kind === 'gap-small') {
     return (
       <div className="add-room__hint shape-problem" role="status">
@@ -89,7 +101,14 @@ export function ShapeProblemNote({ shape, unitSystem, onChange, problem = shapeP
       </div>
     );
   }
-  if (problem.kind === 'gap-big') return <p className="field__problem" role="alert">{t.gapBig(formatLength(problem.gapMm, unitSystem))}</p>;
+  if (problem.kind === 'gap-big') {
+    return (
+      <div className="shape-problem">
+        <p className="field__problem" role="alert">{t.gapBig(formatLength(problem.gapMm, unitSystem))}</p>
+        <Button onClick={() => onChange({ ...shape, openSide: true })}>{t.leaveOpen}</Button>
+      </div>
+    );
+  }
   if (problem.kind === 'crossing') return <p className="field__problem" role="alert">{t.crossing(wallLetter(problem.walls[0]), wallLetter(problem.walls[1]))}</p>;
   return null;
 }

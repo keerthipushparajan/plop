@@ -21,6 +21,8 @@ function seedLibrary(box: Sandbox) {
   ] }));
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+
 const roomFile = (box: Sandbox) => JSON.parse(readFileSync(join(box.projects, 'Flat', 'rooms', 'Living room', 'room.plop.json'), 'utf8'));
 
 async function emptyRoom(page: Page) {
@@ -47,7 +49,7 @@ test('J6 PROD-04.1 find and place; PLACE-01.3 says so; COST-05 running total; PL
 
   // "/" jumps to the find box (PROD-04.1).
   await page.keyboard.press('/');
-  await expect(page.getByLabel('Find a product in your library', { exact: true }).first()).toBeFocused();
+  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeFocused();
   await page.keyboard.type('sofa');
   await page.getByRole('option', { name: /Linen sofa/ }).click();
   await expect(page.getByText('Linen sofa added. ₹84,000.00 joins the total.')).toBeVisible();
@@ -96,7 +98,7 @@ test('PLACE-02.0 dragging shows the position from the room centre and the gaps t
   const { app, page } = await launchPlop(box);
   await emptyRoom(page);
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
-  await page.getByLabel('Find a product in your library', { exact: true }).first().click();
+  await page.getByLabel('Add a product from your library', { exact: true }).first().click();
   await page.getByRole('option', { name: /Velvet armchair/ }).click();
 
   const chair = page.getByTestId('plan-product');
@@ -115,5 +117,124 @@ test('PLACE-02.0 dragging shows the position from the room centre and the gaps t
   await expect.poll(() => roomFile(box).products?.[0]?.yMm).toBe(-410);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => roomFile(box).products?.[0]?.yMm).toBe(-1800);
+  await app.close();
+});
+
+test('VIEW-01.10 the turn arrows, Ceiling switch and Add a product box sit together in the bottom right of the 3D view; with only the plan they keep that corner', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const view = page.getByTestId('view3d');
+  const v = (await view.boundingBox())!;
+  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
+  await expect(find).toHaveAttribute('placeholder', 'Add a product');
+  const parts = [find, view.getByRole('button', { name: 'Turn left' }), view.getByRole('button', { name: 'Show ceiling' })];
+  // All three in one row along the bottom of the 3D view, ending at its right edge.
+  const [findBox, turnBox, ceilingBox] = await Promise.all(parts.map(async (part) => (await part.boundingBox())!)) as [Box, Box, Box];
+  const boxes = [findBox, turnBox, ceilingBox];
+  for (const b of boxes) {
+    expect(b.y + b.height).toBeGreaterThan(v.y + v.height * 0.85);
+    expect(b.y + b.height).toBeLessThanOrEqual(v.y + v.height);
+  }
+  expect(findBox.x).toBeLessThan(turnBox.x);
+  expect(turnBox.x).toBeLessThan(ceilingBox.x);
+  expect(Math.abs(findBox.y + findBox.height / 2 - (ceilingBox.y + ceilingBox.height / 2))).toBeLessThan(8);
+  await expect(view.getByLabel('Add a product from your library', { exact: true })).toBeVisible();
+  expect(v.x + v.width - (ceilingBox.x + ceilingBox.width)).toBeLessThan(40);
+  await expect(page.getByTestId('facing')).toHaveText('Facing wall A');
+
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
+  const plan = (await page.locator('.room-views__pane').first().boundingBox())!;
+  const b = (await find.boundingBox())!;
+  expect(plan.x + plan.width - (b.x + b.width)).toBeLessThan(90); // the box ends at the plan's right edge (the + sits after the input)
+  expect(b.y + b.height).toBeGreaterThan(plan.y + plan.height * 0.8);
+  // The results open upwards, so they stay on screen.
+  await find.click();
+  const r = (await page.getByRole('listbox').boundingBox())!;
+  expect(r.y + r.height).toBeLessThanOrEqual(b.y);
+  await app.close();
+});
+
+test('PROD-04.3 the + beside Add a product opens Add product from the room; the saved product lands in the room and the library', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('button', { name: 'Add a new product to your library' }).first().click();
+  await expect(page.getByTestId('add-product')).toBeVisible();
+  // Cancel goes back to the room as it was.
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect(page.getByTestId('plan-product')).toHaveCount(0);
+
+  // The list under the box ends with "Add a new product" too.
+  await page.getByLabel('Add a product from your library', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Add a new product', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Width').fill('1100');
+  await page.getByLabel('Depth').fill('600');
+  await page.getByLabel('Height').fill('420');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Name').fill('Oak coffee table');
+  await page.getByLabel('Category').selectOption('Tables');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save to library' }).click();
+
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect(page.getByTestId('plan-product')).toHaveCount(1);
+  await expect(page.getByTestId('product-details')).toContainText('Oak coffee table');
+  const lib = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  expect(lib.products.map((p: { name: string }) => p.name)).toContain('Oak coffee table');
+  await expect.poll(() => roomFile(box).products?.length).toBe(1);
+  await app.close();
+});
+
+test('VIEW-05.12 a product\'s cartoon colours show as swatches; a picked colour is saved with the product; Use photo colours goes back', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const libraryFile = () => JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+
+  await page.keyboard.press('/');
+  await page.keyboard.type('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  const colours = page.getByTestId('cartoon-colours');
+  await expect(colours).toBeVisible();
+  // A sofa uses a main colour, a second colour (cushion) and a trim (legs).
+  for (const name of ['main', 'second', 'trim']) await expect(colours.getByLabel(`Change the ${name} colour`)).toBeVisible();
+  await expect(colours.getByRole('button', { name: 'Use photo colours' })).toHaveCount(0);
+
+  await colours.getByLabel('Change the main colour').fill('#2e6b4f');
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({ main: '#2E6B4F' });
+  // The old (version 1) library was upgraded when it was saved.
+  expect(libraryFile().schemaVersion).toBe(3);
+
+  await colours.getByRole('button', { name: 'Use photo colours' }).click();
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({});
+  await expect(colours.getByRole('button', { name: 'Use photo colours' })).toHaveCount(0);
+  await app.close();
+});
+
+test('PROD-03.8 Edit product from the room: change it, save, and the room shows the change', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const libraryFile = () => JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  await page.keyboard.press('/');
+  await page.keyboard.type('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  await page.getByTestId('product-details').getByRole('button', { name: 'Edit product' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit product' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Width').fill('2200');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.widthMm).toBe(2200);
+  // Still selected, and its details show the new size.
+  await expect(page.getByTestId('product-details')).toContainText('2200');
   await app.close();
 });

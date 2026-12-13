@@ -6,6 +6,13 @@ type Raw = Record<string, unknown>;
 const steps: Record<number, (old: Raw) => Raw> = {
   // 1 -> 2: rooms can hold products from the library (PLACE-01). Old rooms have none.
   1: (old) => ({ ...old, schemaVersion: 2, products: [] }),
+  // 2 -> 3: each placed product remembers the fit warnings the person dismissed (FIT).
+  2: (old) => ({ ...old, schemaVersion: 3, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, dismissed: [] })) }),
+  // 3 -> 4: a wall-by-wall room can have an open side (ROOM-03.7). Old rooms are all closed.
+  3: (old) => {
+    const shape = old.shape as Raw | undefined;
+    return { ...old, schemaVersion: 4, ...(shape?.kind === 'walls' ? { shape: { ...shape, openSide: false } } : {}) };
+  },
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

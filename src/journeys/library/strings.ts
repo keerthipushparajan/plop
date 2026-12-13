@@ -1,4 +1,4 @@
-import type { PhotoAngle, ProductCategory, ProductSetting, ProductShape } from '../../core/product/schema';
+import { isBuiltInCategory, type BuiltInCategory, type PhotoAngle, type ProductCategory, type ProductSetting, type ProductShape } from '../../core/product/schema';
 
 // Every word on the library screens (CLAUDE.md 8.3).
 export const libraryStrings = {
@@ -26,6 +26,14 @@ export const libraryStrings = {
   toastDeleted: (name: string) => `${name} deleted from your library.`,
   undo: 'Undo',
   toastError: 'Something went wrong. Nothing was lost; please try again.',
+  renameCategory: 'Rename',
+  renameCategoryLabel: 'New name for this category',
+  saveCategory: 'Save',
+  cancel: 'Cancel',
+  removeCategory: 'Remove category',
+  keepCategory: 'Keep it',
+  removeCategoryAsk: (name: string, n: number) => (n === 0 ? `Remove “${name}”?` : `Remove “${name}”? Its ${n} product${n === 1 ? '' : 's'} move to Other.`),
+  toastCategoryRemoved: (name: string, n: number) => (n === 0 ? `“${name}” removed.` : `“${name}” removed. ${n} product${n === 1 ? '' : 's'} moved to Other.`),
 };
 
 export const addProductStrings = {
@@ -40,6 +48,8 @@ export const addProductStrings = {
   photosTitle: 'Photos',
   photosLede: 'Add the photos you have. A plain background works best. You can also skip photos and use the shape on its own.',
   choosePhotos: 'Choose photos from the computer',
+  pasteHint: (keys: string) => `Copied a photo? Press ${keys} to paste it in.`,
+  pasteFailed: "That couldn't be pasted. plop. takes JPEG, PNG and WebP pictures.",
   slotEmpty: { front: 'Needed for the look', side: 'Helps for chairs and sofas', back: 'If you have one', top: 'If you have one' } as Record<PhotoAngle, string>,
   removePhoto: (angle: string) => `Remove the ${angle.toLowerCase()} photo`,
   addPhoto: (angle: string) => `Add a ${angle.toLowerCase()} photo`,
@@ -54,6 +64,11 @@ export const addProductStrings = {
   name: 'Name',
   namePlaceholder: 'Velvet armchair',
   nameNeeded: 'Give it a name',
+  newCategory: '+ New category…',
+  newCategoryPlaceholder: 'Name your category',
+  addCategory: 'Add',
+  cancelCategory: 'Cancel',
+  categoryExists: 'That category is already there. Pick it from the list.',
   category: 'Category',
   price: 'Price',
   priceProblem: 'That price doesn’t look right. Try something like 32,000.',
@@ -75,12 +90,15 @@ export const addProductStrings = {
   failed: 'Couldn’t save. Nothing was lost; please try again.',
 };
 
-export const CATEGORY_NAMES: Record<ProductCategory, string> = {
+const BUILT_IN_NAMES: Record<BuiltInCategory, string> = {
   Seating: 'Seating', Tables: 'Tables', Storage: 'Storage', Beds: 'Beds', Rugs: 'Rugs', Lighting: 'Lighting', Decor: 'Decor', Other: 'Other',
 };
+/** A category as shown: the built-in ones by their wording here, the user's own (PROD-02.7) as typed. */
+export const categoryName = (c: ProductCategory): string => (isBuiltInCategory(c) ? BUILT_IN_NAMES[c] : c);
 
 export const SHAPE_NAMES: Record<ProductShape, string> = {
   box: 'Box', sofa: 'Sofa', chair: 'Chair', table: 'Table', bed: 'Bed', rug: 'Rug', shelf: 'Shelf', lamp: 'Lamp', round: 'Round',
+  mirror: 'Mirror', art: 'Wall art', plant: 'Plant', curtain: 'Curtain', cushion: 'Cushion',
 };
 
 export const ANGLE_NAMES: Record<PhotoAngle, string> = { front: 'Front', side: 'Side', back: 'Back', top: 'Top' };

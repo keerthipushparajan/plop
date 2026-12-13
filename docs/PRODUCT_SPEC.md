@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.23 (12 December 2026: products in the room and the running total, built in 0.11.0)
+**Spec version:** 1.41 (14 December 2026: PROD-02.6 more shapes incl. mirror and PROD-02.7 own categories in 0.17.0; PROD-05 Add many products as Keerthi described, mockup first; paste photos renumbered PROD-01.9)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -279,6 +279,7 @@ When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) a
 #### APP-02 Undo and redo. `Building`
 - APP-02.1 Every change to a design can be undone and redone, at least 200 steps back.
 - APP-02.2 Undo history survives switching between 2D and 3D views.
+- APP-02.5 (Keerthi, 13 December 2026; 0.16.1) Undo and redo also work while adding a room: **Undo** and **Redo** buttons sit in the steps list above Cancel, and Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac) work when you're not typing in a box. They cover the shape, sizes, ceiling, doors and windows, features, sockets and photos. Quick changes in a row (typing a number, dragging a wall) undo as one step.
 
 #### APP-03 Saving and crash recovery. `Building`
 - APP-03.1 Changes are saved within 2 seconds after you stop editing; Ctrl+S / Cmd+S saves immediately and shows "Saved ✓".
@@ -384,8 +385,10 @@ An L is a rectangle with a notch out of its top-right corner. It starts with the
 Walk round the room clockwise: wall length, then the corner angle (90° default).
 - ROOM-03.1 Any number of walls from 3 to 40.
 - ROOM-03.2 A wall shorter than 100 mm is rejected with an explanation.
-- ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user.
+- ROOM-03.3 If the shape doesn't close by 20 mm or less, PLOP offers to stretch the last wall to close it and shows the change. Bigger gaps are shown on the plan and must be fixed by the user. While there is a gap, the floor (2D and 3D) runs along every wall and across the gap's dotted line, never cut short (fixed in 0.15.1 after Keerthi's entry space showed a triangle floor).
 - ROOM-03.4 Walls cannot cross each other.
+- ROOM-03.6 (Keerthi, 13 December 2026; 0.15.1) In the add-a-room shape step, a wall can be dragged on the 2D plan to slide it in or out of the room, in 10 mm steps. It keeps its direction and every corner keeps its angle; the walls either side get longer or shorter, and the typed lengths update as you drag. Works for rectangles and wall-by-wall rooms (an L-shaped room is changed by typing). A move that would leave a wall shorter than 100 mm stops there. The preview's caption says "Drag a wall to move it."
+- ROOM-03.7 (Keerthi chose "Open side, no wall", 13 December 2026; 0.16.0) A wall-by-wall room can have an **open side**: when the walls end more than 20 mm from the first corner, the gap message offers **Leave this side open**. The dotted side then has no wall, the floor reaches it, the gap is no longer a problem and the room can be made (an entry space with three walls). In the add-a-room step a calm note says "The dotted side is left open: no wall there." with **Don't leave it open** to go back; on the room screen nothing extra is shown. On the plan the open side is a soft grey dotted line instead of the red one. Room file schema 4 stores it (`openSide`).
 - ROOM-03.5 `Proposed` On the room screen, a wall-by-wall room's wall also shows the angle of the corner after it, which can be changed. If a change leaves a gap, the gap message (ROOM-03.3) shows at the top of the details panel.
 
 #### ROOM-04 Draw a room on the grid. `Planned`
@@ -453,10 +456,32 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.7 (agreed by Keerthi 12 December 2026) When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
 - VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 - VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
+- VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
+
+#### VIEW-05 Cartoon look while designing. `Building` (0.13.0: cartoon products; Keerthi's idea, agreed 13 December 2026)
+- VIEW-05.1 While a room is being designed, the 3D view uses a simple, cute, playful cartoon look: soft flat colours, clean outlines, and each product drawn as a cartoon version of itself. Without AI a photo can't become a 3D shape by itself, so PLOP picks a rounded furniture shape (sofa, armchair, chair, table, bed, shelf, lamp, rug and more, from the product's category and shape), stretches it to the product's exact size, and colours it from the product's photos (main colours, and the pattern for fabrics and rugs). It is quick to draw on the Surface Pro 9, and nobody expects it to look like a photo.
+- VIEW-05.2 The realistic picture comes from the **Reveal** button (`REND-04`), never from the live view.
+- VIEW-05.3 A clickable mockup of the cartoon furniture shapes is agreed with Keerthi before building (approved 13 December 2026).
+- VIEW-05.4 (Keerthi, 13 December 2026) Bright, cheerful colours with a colour grade that suits PLOP's retro look: a gentle lift in brightness and colour, never changing a product into a different colour.
+- VIEW-05.5 (Keerthi) Colours stay as true to the real product as possible: the main colour, a second colour and a darker trim colour are taken from the product's front photo (its background, the near-white around the product, is ignored).
+- VIEW-05.6 (Keerthi) Patterns stay similar: when the middle of the product's photo is patterned (stripes, prints, weaves), that patch of the photo is repeated over the main fabric. Rugs show their whole top photo (or front photo) on top.
+- VIEW-05.7 (Keerthi) Always true to size: every cartoon fits exactly the product's typed width, depth and height.
+- VIEW-05.8 Cartoon shapes, from the product's shape: **sofa** (seat, back, arms, cushions, legs), **chair** (an armchair when it is deep and low, otherwise a dining chair), **table** (top and legs), **bed** (frame, mattress, duvet, pillows, headboard), **shelf** (sides, shelves), **lamp** (base, pole, shade), **rug** (a soft flat mat), **round** (a rounded drum) and **box** (a rounded block). A product without photos uses a cheerful colour for its category.
+- VIEW-05.10 (0.13.1, after Keerthi's test) A product left as a plain **Box** (the Add product default) still gets a furniture shape from its category: Seating a sofa (wider than 1.3 m) or a chair, Tables a table, Beds a bed, Rugs a rug, Lighting a floor lamp (tall and thin) or a drum, Storage a shelf (taller than wide) or a block.
+- VIEW-05.11 (0.13.1) Photos taken at home: the colours covering most of the photo's outer border (its wall and floor) are treated as background and left out, and colours are read mainly from the middle of the photo, where the product is.
+- VIEW-05.12 (0.14.0, from the approved cartoon mockup) When a product in the room is selected, its details show **Cartoon colours**: a round swatch for each colour its cartoon uses (Main, Second, Trim, Light, Frame), showing the colour it is drawn in now. Clicking one opens the computer's colour picker; the cartoon changes as you pick. A picked colour is used exactly as picked (no retro grade on top) and is saved with the product in the library, so every room that uses it shows it. A picked Main colour replaces the photo's pattern (and a rug's photo) with that colour. **Use photo colours** (shown only once something is picked) goes back to the photo's colours. Picking colours is a library change, so it is not part of the room's undo.
+- VIEW-05.13 (0.14.0, after Keerthi's leopard side table became a seating shape) The product's own words choose its cartoon shape when its shape is left on **Box**: the name first, then the notes. For example "side table", "coffee table", "desk" and "bedside" give a table, "sofa" and "couch" a sofa, "armchair" and "chair" a chair, "lamp" and "light" a lamp, "rug" and "dhurrie" a rug, "bed" a bed, "bookcase" and "shelf" a shelf, "wardrobe" and "cabinet" a block, "pouf" and "stool" a drum. The more particular words win ("table lamp" is a lamp, "sofa bed" a bed). Only when no words match does the category decide (`VIEW-05.10`). A shape picked by hand always wins. In Add product, typing the name also picks the matching category, until a category is picked by hand.
+- VIEW-05.14 `Replaced by VIEW-05.16` (Claude, 13 December 2026) A **pedestal table** shape: a round top on one central stand, for side, accent and bistro tables, with glass tops drawn see-through.
+- VIEW-05.15 `Proposed` (Claude, 13 December 2026, for Keerthi's yes/no) A small turning **cartoon preview** in Add product, so the shape and colours can be checked before saving.
+- VIEW-05.16 `Building` (0.15.0; agreed by Keerthi 13 December 2026, "this looks good"; Keerthi: "this is only fun if the cartoon is similar to the product... in specifications of the product") **Cartoons shaped from the photo's outline**: the product's front photo has its plain background removed, and its outline is grown into a rounded 3D shape at the product's exact size. Each horizontal slice gets a rounded cross-section, as deep as the side photo shows at that height, or (with no side photo) as deep as it is wide. The cartoon is coloured from the photo itself in a few flat, slightly brighter colours, so spots and patterns stay, with toon shading and the ink outline. Mockup "plop. cartoons from the photo's outline" with Keerthi's leopard side table, approved. It replaces the ready-made shapes for every product with a usable front photo; the ready-made shapes (`VIEW-05.8`) stay for products without a photo, for rugs and very flat things (30 mm or less), and when no clear product can be found in the photo.
+  - VIEW-05.16a Without a side photo, sofas, chairs, beds, shelves and storage take their side view from their ready-made shape (so a sofa's back stays at the back) with squarer cross-sections; everything else is as deep as it is wide at each height, with rounder cross-sections.
+  - VIEW-05.16b A product shaped from its photo offers only its **Main** colour for picking (`VIEW-05.12`); a picked Main colour paints the whole shape in that colour, and **Use photo colours** brings the photo back.
+  - VIEW-05.16c Shapes are built once per photo and size, so dragging stays smooth.
+- VIEW-05.9 Products have soft shading and an ink outline; the outline turns blue when selected and orange when it has something to check (`FIT-06`). The room itself keeps its current drawn look for now; it gets real paint and floors with finishes (Phase 4).
 
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
-- VIEW-02.1 Left and right arrows under the 3D view turn to face the next or previous wall. A label says which wall you face ("Facing wall B").
+- VIEW-02.1 Rotate arrows in the 3D view's corner (`VIEW-01.10`) turn to face the next or previous wall. The wall letter between them says which wall you face (read aloud as "Facing wall B").
 - VIEW-02.2 Selecting an item turns the 3D view to face its wall.
 - VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
 - VIEW-02.4 Matched photo angles join as extra views in Phase 6.
@@ -482,17 +507,26 @@ One **Add product** button, available on Home, in the library and in the design 
 - PROD-01.2 Pictures are copied into the library; originals are untouched.
 - PROD-01.3 A light product's warmth, brightness and soft/focused setting change how it lights the room in 3D and in renders.
 - PROD-01.5 (0.10.0) The Library opens from a **Library** button in the top bar of Home and of every project. Add product is on the Library screen.
-- PROD-01.6 (0.10.0) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
-- PROD-01.7 (Proposed, 0.10.0) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
+- PROD-01.6 (0.10.0, agreed by Keerthi 13 December 2026) The photos step can be skipped: a product with no photo shows as its plain shape (PROD-01.1).
+- PROD-01.9 (Keerthi, 13 December 2026; 0.16.2; numbered 01.8 until spec 1.40, which clashed with the price check) On Add product's photos step, a picture copied from a web page or another app, or a photo file copied on the computer, can be pasted with Ctrl+V (Cmd+V on Mac). It fills the next empty slot (front first). A small line under the step's intro says so ("Copied a photo? Press Ctrl+V to paste it in."). Pasted pictures (JPEG, PNG or WebP, up to 40 MB) wait in PLOP's own cache (APP-09.2) and are copied into the library when the product is saved; anything else says it couldn't be pasted.
+- PROD-01.7 (0.10.0, agreed by Keerthi 13 December 2026) Categories: Seating, Tables, Storage, Beds, Rugs, Lighting, Decor, Other (the mockup had the first five without Beds; Beds, Decor and Other added so every product has a home).
 - PROD-01.8 (0.10.0) The price is typed in the app's currency (Settings) and kept with that currency.
 - PROD-01.4 A note saying "warm light, soft glow" pre-selects warm (2700K) and soft; "cool white, spotlight" pre-selects cool (4000K+) and focused. The user always sees and can change what was picked. (Simple word matching, not AI.)
 
-#### PROD-02 Product in 2D and 3D, always to scale. `Building` (0.11.0: every shape is a box, or a cylinder for Round and Lamp, with photos on its faces; furniture shapes and background removal later)
+#### PROD-02 Product in 2D and 3D, always to scale. `Building` (0.13.0: in 3D every product is a cartoon furniture shape coloured from its photo, see `VIEW-05`; background removal later)
 How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly the typed size (box, cylinder, or a furniture shape such as sofa, bed, table, chair, rug, shelf, lamp) and wraps the product photos onto it: the front photo on the front, side photos on the sides, top photo on top. A tool removes plain backgrounds from photos (by colour, with a brush to fix edges). The result looks right from the angles you photographed and simplified from others.
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
+- PROD-02.6 (Keerthi asked for a mirror shape and agreed the list, 14 December 2026; 0.17.0) More shapes: **Mirror** (thin shiny panel, outline from the photo, so round, arched or rectangular), **Wall art / frame**, **Plant**, **Curtain**, **Cushion / throw**. Wall art shows its photo flat inside its frame; mirror glass is a pale silvery blue with two cartoon shine streaks. Name words pick them ("arched mirror", "botanical print", "linen curtains", "monstera"), all in Decor. Until wall hanging (PLACE-05) they stand on the floor or at a typed height.
+- PROD-02.7 (Keerthi asked and agreed, 14 December 2026; 0.17.0) **+ New category…** at the end of Add product's category list. Own categories are saved in the Library, show in its filter, and can be renamed or removed from the Library's filter row when picked (products in a removed category move to Other, after a yes). A name already there (any upper/lower case) isn't added twice.
 - PROD-02.5 (agreed by Keerthi 12 December 2026, from the products mockup) The Add product preview shows a dotted 1.7 m person beside the product, to scale, so its size is easy to judge.
+
+#### PROD-05 Add many products at once. `Planned` (Keerthi asked and described it, 14 December 2026; mockup first)
+- PROD-05.1 From the Library, **Add many** lets you pick (or drop, or paste) 20 or more photos at once. **Each photo is a different product.**
+- PROD-05.2 All the products are on **one page, one below the other**: each row has its photo, name (from the file name), category, width, depth and height, and price.
+- PROD-05.3 Each row can take **more photos of that product** (side, back, top) right there.
+- PROD-05.4 **One button adds them all to the Library.** Rows still missing something they need (a name or a size) are pointed out, and nothing is lost while you fix them.
 
 #### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.
@@ -503,10 +537,12 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.6 (0.10.0) The library is one file, `library.plop.json`, plus a `photos/` folder where each picture is stored once. Five text-only backups of the library file are kept in `backups/`.
 - PROD-03.7 (0.11.0) Each card says where the product is used ("Flat › Living room"), or "Not used yet".
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
+- PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
 #### PROD-04 Quick add while designing. `Building` (0.11.0)
-- PROD-04.1 In the design phase, a search box (always visible, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
+- PROD-04.1 In the design phase, an **Add a product** search box (always visible, beside the 3D view's controls, see `VIEW-01.10`, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
 - PROD-04.2 Recently used products appear first.
+- PROD-04.3 (Keerthi, 13 December 2026) Right beside the Add a product box, a small **+** button ("New product") opens the Add product steps (`PROD-01`) without leaving the room. The list under the box also ends with **Add a new product** (it says "Add it as a new product" when nothing matches). When the new product is saved it goes into the library and straight into the middle of the room, selected, as if it had been picked from the list (one Undo takes it out of the room; it stays in the library). Cancel goes back to the room as it was.
 
 #### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)
 - PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).
@@ -518,7 +554,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-02.1 Items snap flush to walls, into corners, and to other items' edges and centres when close; guide lines show what it snapped to. Alt turns snapping off.
 - PLACE-02.2 While dragging, live measurements show the distance to the nearest walls (and to the nearest item) on each side.
 - PLACE-02.3 Arrow keys nudge 10 mm; Shift+arrow nudges 100 mm.
-- PLACE-02.4 (Proposed, 0.11.0) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
+- PLACE-02.4 (0.11.0, agreed by Keerthi 13 December 2026) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
 - PLACE-02.5 (0.11.0) A product dropped or added lands at floor level; the room's centre is the middle of the box that holds the room's outline.
 
 #### PLACE-03 Rotate in any direction. `Building` (0.11.0: turning; tilting later)
@@ -552,26 +588,31 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 
 Fit warnings are **helpful, never restrictive**: PLOP explains the problem and suggests a fix, but never stops you placing anything. Each warning can be dismissed ("I know, that's fine") and stays dismissed for that item.
 
-#### FIT-01 Collisions and overlaps. `Planned`
+#### FIT-01 Collisions and overlaps. `Building` (0.12.0: products against products and fixed features)
 - FIT-01.1 Items overlapping each other, walls, or fixed features are outlined, with the reason shown in the hints panel (`FIT-06`). Rugs, stacked items (`PLACE-09`) and layered decor (`PLACE-10`) don't count.
+- FIT-01.2 (0.12.0) Two products count as overlapping only when their footprints overlap by more than 1 mm **and** their heights overlap, so a lamp on a shelf above a sofa is fine. The warning is listed on the product placed later. Flat products (rugs) are never in an overlap.
 
 #### FIT-02 Walking space. `Planned`
 - FIT-02.1 Paths narrower than the minimum walkway (900 mm default, set in Settings) between items or between items and walls are shaded.
 
-#### FIT-03 Blocked doors, windows and pull-outs. `Planned`
+#### FIT-03 Blocked doors, windows and pull-outs. `Building` (0.12.0)
 - FIT-03.1 Door swings, windows (anything taller than the sill standing in front of a window), and front clearance set on a product (wardrobe doors, drawers) are shaded when blocked.
+- FIT-03.2 (0.12.0; 0.16.3) A door that opens into the room needs the quarter circle it sweeps kept clear, exactly as the plan draws it (the corner beyond the arc doesn't count). A window needs 300 mm clear in front of it for anything taller than its sill. A product with "front clearance" picked needs 500 mm clear in front of it (no wall, no other product). The suggested fix says how far to slide the product to clear the door.
 
-#### FIT-04 Outside the room. `Planned`
+#### FIT-04 Outside the room. `Building` (0.12.0)
 - FIT-04.1 Any part of an item extending through a wall, below the floor or above the ceiling is highlighted.
+- FIT-04.2 (0.12.0) The fix says which way and how far to move it back inside, or how much too tall it is.
 
-#### FIT-05 Architectural conflicts. `Planned`
+#### FIT-05 Architectural conflicts. `Building` (0.12.0: fixed features and radiators; sockets later)
 - FIT-05.1 Items clashing with beams, columns, built-ins, sloped ceilings, radiators or sockets (for example a tall wardrobe under a low beam, a sofa covering the only socket) are highlighted.
+- FIT-05.2 (0.12.0) Fixed features (beams, columns, built-ins, "something else") clash when a product overlaps them in plan and in height. Radiators also want 150 mm clear in front. Sockets are not checked yet.
 
-#### FIT-06 Practicality panel. `Planned`
+#### FIT-06 Practicality panel. `Building` (0.12.0)
 - FIT-06.0 Hints and warnings **never cover the room view**. They live in their own hints panel at the side of the screen. In the room itself, PLOP only adds a thin outline or a small marker on the item concerned.
 - FIT-06.1 One panel lists every warning in the room in plain words with a "Show me" button and a suggested fix ("Move the bed 120 mm left to clear the door").
 - FIT-06.2 A simple summary ("This layout works" / "3 things to check") is always visible.
 - FIT-06.3 (agreed by Keerthi 12 December 2026, from the products mockup) In the room's contents list, a small dot marks any product that has something to check.
+- FIT-06.4 (0.12.0) The "Fit checks" panel sits at the bottom of the room's side panel and shows only once the room has a product. Each warning has **Show me** (selects the product) and **I know, that's fine** (dismisses that warning for that product; saved in the room file and undoable). Warned products get a dashed warning outline in 2D and 3D. Hidden products are not checked.
 
 #### FIT-07 Measure mode. `Planned`
 A **Measure** button (shortcut M) for quick checks, without changing anything.
@@ -661,6 +702,13 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 
+#### HARM-01 Feng shui and Vastu hints. `Planned`
+(Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
+- HARM-01.1 Each room can have a "Which way is north?" dial on the plan.
+- HARM-01.2 A "Feng shui / Vastu hints" switch in Settings, off by default, with a choice of Vastu, feng shui or both.
+- HARM-01.3 When the switch is on, gentle suggestions show in the side panel only (never over the room view). Examples: head of the bed to the south or east, stove in the south-east, heavy furniture along the south-west (Vastu); bed and desk in "command position", no mirror facing the bed (feng shui).
+- HARM-01.4 Worded as suggestions, never warnings; dismissible like fit warnings. Built offline from written rules (no AI).
+
 ### Phase 6: Photo match and before-and-after
 
 #### PHOTO-01 Photo match (same angle for before and after). `Planned`
@@ -681,6 +729,13 @@ How it works: the user marks 4 to 6 room points PLOP already knows on the photo 
 - REND-03.2 A slider compares before and after on screen.
 - REND-03.3 Downloads: the before and after as separate images, and one combined side-by-side image, saved into the project's `deliverables/` folder.
 
+#### REND-04 Reveal. `Planned` (Keerthi's idea, agreed 13 December 2026; comes straight after paint and lighting)
+One big, playful button turns the cute sketch of the room into a realistic picture, so you can see the transformation. Working name **Reveal** (Keerthi, 13 December 2026); other quirky names are still being considered.
+- REND-04.1 Works on the current 3D view, or on a matched room photo (`PHOTO-01`) to make the "after" for the before-and-after.
+- REND-04.2 Realistic light: daylight through the windows for the time of day, lamps glowing, soft shadows and light bouncing off walls and floor. Done on the laptop's own graphics chip (no internet, no AI), so it takes a few minutes, with progress, a cancel button and a playful reveal at the end.
+- REND-04.3 Products look like their photos: each product is drawn as its furniture shape with its photos on it, and where the camera looks at a product from about the same angle as one of its photos, that photo (with its background removed) is used directly, so it looks just like the real thing.
+- REND-04.4 Limits, said plainly in the app: products seen from angles that were never photographed look simplified, and very glossy, see-through or intricate products (glass, chrome, cane) look less real than solid ones.
+
 ---
 
 ## 7a. Build order
@@ -689,8 +744,8 @@ Agreed with Keerthi. Each step ends with something usable.
 
 1. **Foundation:** app basics, opening animation, projects and rooms as folders, settings, saving, backups and storage rules.
 2. **Rooms:** add a room step by step, 2D plan and 3D views.
-3. **Products and placement:** product library from photos, placing, stacking, layering, fit checks.
-4. **Finishes and lighting:** paint, tiles, wallpaper, partial areas, lights, day and night.
+3. **Products and placement:** product library from photos, placing, fit checks, then (next, agreed 13 December 2026) cartoon furniture shapes coloured from photos and background removal (`VIEW-05`, `PROD-02`), stacking and layering.
+4. **Finishes and lighting:** paint, tiles, wallpaper, partial areas, lights, day and night, then straight away the **Reveal** button (`REND-04`) for the current view.
 5. **Costs and options:** running total, budget, cost sheet, Excel, design options and comparison.
 6. **Before and after:** photo match, renders and before-and-after downloads.
 

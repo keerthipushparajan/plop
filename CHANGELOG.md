@@ -4,6 +4,90 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.17.0 (more shapes and your own categories, Keerthi's ask)
+- **New shapes in Add product:** Mirror, Wall art, Plant, Curtain and Cushion. A mirror is a framed pale silvery glass with a cartoon shine; wall art shows its photo inside the frame; plants get a pot and a leafy bush; curtains hang in soft pleats from a rod. Typing "mirror", "print", "curtains", "cushion" or a plant's name picks the shape and Decor for you.
+- **Your own categories:** pick **+ New category…** at the end of the category list in Add product, type a name, press Add. It shows in the Library's filter row; pick it there to **Rename** it or **Remove category** (its products move to Other).
+- Mirrors, art and curtains stand on the floor for now; hanging them on walls comes next.
+- The library file moves to version 3. Older libraries open as before. Spec 1.41 (PROD-02.6, PROD-02.7); decision 30.
+
+### 0.16.3 (door check fix, Keerthi's report)
+- **Fixed:** "in the way of the door" showed for products that were clear of the door's swing on the plan. The check used a square in front of the door; it now uses the same quarter circle the plan draws, so it agrees with what you see.
+- Spec 1.39 (FIT-03.2). Also in the spec: feng shui and Vastu hints agreed for later (HARM-01).
+
+### 0.16.2 (paste photos, Keerthi's ask)
+- **Paste photos into Add product:** copy a picture (right-click > Copy image on a shop page, or copy a photo file) and press **Ctrl+V** on the photos step. It goes into the next empty slot, front first.
+- A new small line under the photos step's intro says so: "Copied a photo? Press Ctrl+V to paste it in."
+- **Edit product from the room:** a selected product's details now have an **Edit product** button (photos, size, price, notes). Save, and the room shows the change straight away. Add a side photo this way and its cartoon gets its true depth.
+- Spec 1.36 (PROD-01.9, numbered PROD-01.8 at the time; PROD-03.8).
+
+### 0.16.1 (undo while adding a room, Keerthi's ask)
+- **Undo and Redo while adding a room:** two buttons in the steps list (above Cancel), plus Ctrl+Z and Ctrl+Y as on the room screen. They take back shape, sizes, ceiling, doors and windows, features, sockets and photos. A quick run of changes (typing a number, dragging a wall) undoes in one go.
+- Spec 1.35 (APP-02.5).
+
+### 0.16.0 (open sides, your pick)
+- **Rooms can have an open side.** When a wall-by-wall room doesn't close, the message now has **Leave this side open**. The dotted side then has no wall, the floor reaches it, and the room can be made. Your three-wall entry space works now.
+- While adding the room, a calm note says the side is open, with **Don't leave it open** to undo. On the plan the open side is a soft grey dotted line (the red one still means "this doesn't close yet").
+- Room files move to version 4. Older rooms open as before (they have no open side).
+- Spec 1.34 (ROOM-03.7).
+
+### 0.15.1 (Keerthi's entry space)
+- **Drag walls in the add-a-room plan:** in the shape step, grab a wall on the 2D plan and slide it in or out. The walls either side get longer or shorter, corners keep their angles, and the lengths in the boxes update as you drag. Works for rectangles and wall-by-wall rooms (L-shaped rooms are changed by typing). The preview's caption now says "Drag a wall to move it."
+- **Fixed:** a wall-by-wall room that doesn't close (like your three-wall entry space) had its floor cut into a triangle in 2D and 3D. The floor now runs along every wall and across the dotted gap.
+- Spec 1.33 (ROOM-03.6, ROOM-03.3).
+
+### 0.15.0 (cartoons shaped from your photo, Keerthi's ask)
+- **Products are now shaped from their own photo.** PLOP removes the plain background, keeps the product's outline and grows it into a rounded 3D shape at its exact size. Your leopard table is now a cartoon leopard holding a round top, not a four-legged table.
+- **The cartoon wears the photo itself** in a few flat, slightly brighter colours, so spots, prints and stripes stay, with the soft shading and ink outline as before.
+- **A side photo shapes it from the side too.** Without one, sofas, chairs, beds, shelves and storage take their side view from their ready-made shape (so a sofa's back stays at the back); other things are as deep as they are wide.
+- Products with no photo, rugs, and very flat things keep the ready-made shapes from 0.13.0.
+- **Cartoon colours:** a product shaped from its photo shows just one swatch (Main). Picking a colour paints the whole shape that colour; **Use photo colours** brings the photo back.
+- Every product with a photo looks different from 0.14.0. That's the change you agreed.
+- **Not in this build yet:** background removal for busy photos (photos taken at home work when the wall and floor are plain), Reveal.
+- Spec 1.32 (VIEW-05.16; the pedestal table idea VIEW-05.14 is replaced by this).
+
+### 0.14.0 (pick cartoon colours; the name chooses the shape)
+- **Your side table is a table now:** when a product's shape is left on Box, PLOP reads its **name** (then its notes) for words like "side table", "sofa", "lamp", "rug", "bookcase" and uses that cartoon shape. Before, a Box product took its shape from the category, which starts on Seating, so your leopard side table became a chair. Products already in your library are fixed too, nothing to redo. A shape you pick yourself always wins.
+- **Add product picks the category from the name** as you type it ("Leopard side table" sets Tables), until you choose a category yourself.
+- **Cartoon colours:** select a product in the room and its details show its cartoon colours as round swatches (only the ones its shape uses: Main, Second, Trim, Light, Frame). Click one to pick a colour; the 3D cartoon changes as you pick. **Use photo colours** goes back. Picked colours are saved with the product in your library, so every room shows them. A picked Main colour replaces the photo's pattern.
+- The library file moves to version 2 (to keep picked colours). Older libraries open as before and are upgraded the next time something is saved, with the old file kept in the library's backups.
+- Spec 1.31 (VIEW-05.12, VIEW-05.13; VIEW-05.14 pedestal table and VIEW-05.15 Add product preview are Proposed, waiting for your yes/no).
+
+### 0.13.1 (Keerthi's asks: new products from the room, better cartoons)
+- **New product from the room:** a small **+** inside the Add a product box (and **Add a new product** at the bottom of its list) opens the Add product steps without leaving the room. When you save, the product goes into your library and straight into the middle of the room, selected. Cancel takes you back to the room as it was.
+- In narrow spaces the Add a product box hides its magnifying glass and "/" hint so the words fit.
+- **Cartoons for products left as "Box":** a product whose shape was left on Box (the default) now gets a furniture shape from its category (a Seating product becomes a sofa or armchair, Tables a table, and so on). Before, these stayed plain blocks, which is likely why your products didn't look converted.
+- **Photos taken at home:** the wall and floor around the product are now left out when reading its colours, so the cartoon takes the product's colours, not the room's.
+- Spec 1.30 (PROD-04.3, VIEW-05.10, VIEW-05.11).
+
+### 0.13.0 (cartoon products, Keerthi's idea)
+- **Products in 3D are now cute cartoon versions of themselves** instead of boxes with photos stuck on: rounded shapes with soft shading and an ink outline, like the approved mockup.
+- Each shape is built for the product's shape: **sofa** (seat, back, arms, cushions, an accent cushion, legs), **chair** (an armchair when deep and low, otherwise a dining chair), **table**, **bed** (headboard, mattress, duvet, pillows), **shelf**, **floor lamp**, **rug**, **round** and **box**.
+- **Always true to size:** every cartoon fills exactly the product's typed width, depth and height.
+- **True colours:** the main colour, a second colour, the dark trim (legs) and the light colour (shades, bedding) are read from the product's front photo, ignoring its white background. Shelf frames take the colour round the photo's edge.
+- **Patterns:** if the middle of the photo is patterned (stripes, dots, prints), that patch is repeated over the fabric. Rugs show their own top photo (or front photo).
+- **Retro colour grade:** colours get a gentle lift in brightness and colour, but stay the same colour.
+- Products without photos get a cheerful colour for their category.
+- The outline turns blue when a product is selected and orange when it has something to check.
+- The room itself (walls, floor) looks as before; real paint and floors come with finishes.
+- **Not in this build yet**: changing a product's cartoon colours by hand, background removal, Reveal.
+- Spec 1.29 (VIEW-05).
+
+### 0.12.1 (quieter 3D controls, Keerthi's ask)
+- The **"Facing wall" banner** under the 3D view is now a small button in the **bottom right corner**: two rotate arrows with the wall letter between them.
+- **Show ceiling** sits right beside it as a small **Ceiling** switch.
+- The **find box** moved from the top bar to just left of those two buttons, and now says **Add a product**. Its results open upwards. With only the 2D plan showing, it sits in the plan's bottom right corner instead. Press **/** to jump to it, as before.
+- When the box is narrow, the little "/" hint inside it is hidden so the words fit.
+- This also fixes the Facing wall control overlapping the Show ceiling switch.
+- Spec 1.26 (VIEW-01.10, VIEW-02.1 and PROD-04.1 updated).
+
+### 0.12.0 (fit checks)
+- New **Fit checks** panel at the bottom of the room's side panel, shown once the room has a product. It says **This layout works**, or **"2 things to check"** with each problem in plain words and a suggested fix.
+- PLOP checks: products going **through a wall** or **taller than the ceiling**; products **overlapping** each other (a lamp above a sofa is fine, rugs never count); products **in a door's swing**, or **taller than the sill in front of a window**; products **clashing with fixed features** (beams, columns, built-ins, radiators, which want 150 mm free in front); and products marked **front clearance** that need about 500 mm free in front.
+- Each warning has **Show me** (selects the product) and **I know, that’s fine** (hides that warning for that product; saved, and Undo brings it back).
+- A product with something to check gets a **small dot** in the contents list and a **dashed warning outline** in 2D and 3D. Nothing ever blocks you from placing anything.
+- **Not in this build yet**: walking space (FIT-02), sockets being covered, measure mode, wall and ceiling products, stacking.
+- Spec 1.25. Room files go up to schema 3 (they remember dismissed warnings). Older rooms open as before; a backup is taken first.
+
 ### 0.11.0 (products in the room)
 - **Find a product** box above the room views (or press **/**). Click a product to put it in the middle of the room, or drag it straight onto the plan or the 3D floor. Recently used products come first.
 - A short message says what was added and how much it adds to the total ("Linen sofa added. ₹84,000.00 joins the total.").

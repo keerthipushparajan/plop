@@ -1,4 +1,4 @@
-import type { Product, ProductInput } from './product/schema';
+import type { CartoonColours, Product, ProductInput } from './product/schema';
 import type { ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
@@ -80,6 +80,13 @@ export interface PlopBridge {
     update(id: string, input: ProductInput): Promise<Product>;
     duplicate(id: string): Promise<Product>;
     setDeleted(id: string, deleted: boolean): Promise<void>;
+    /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
+    setColours(id: string, colours: CartoonColours): Promise<Product>;
+    /** PROD-02.7: the user's own categories; each change returns the new list. */
+    categories(): Promise<string[]>;
+    addCategory(name: string): Promise<string[]>;
+    renameCategory(from: string, to: string): Promise<string[]>;
+    removeCategory(name: string): Promise<string[]>;
     /** Small previews of library photos, by file. */
     thumbs(files: string[]): Promise<Record<string, string | null>>;
     /** A larger version of one library photo, for the 3D view. */
@@ -91,6 +98,8 @@ export interface PlopBridge {
   photos: {
     pick(purpose?: 'room' | 'product'): Promise<PickedPhoto[]>;
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
+    /** PROD-01.9: pictures pasted with Ctrl+V (Cmd+V on Mac): copied files or copied pictures. */
+    fromPaste(files: File[]): Promise<PickedPhoto[]>;
   };
 }
 

@@ -92,3 +92,74 @@ test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing
   expect(shape.walls[1]).toEqual({ lengthMm: 1697.1, cornerDeg: 135 });
   await app.close();
 });
+
+test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side follow and the typed lengths update', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Entry');
+  const lengthOf = async (label: string) => parseFloat((await page.getByRole('textbox', { name: label, exact: true }).inputValue()).replace(/[^\d.]/g, ''));
+  const dragWall = async (letter: string, dx: number, dy: number) => {
+    const b = (await page.getByTestId(`wall-${letter}`).boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 + dx / 2, b.y + b.height / 2 + dy / 2, { steps: 4 });
+    await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 4 });
+    await page.mouse.up();
+  };
+
+  // A rectangle: sliding wall B (the right wall) in makes the room shorter.
+  const before = await lengthOf('Length (walls A and C)');
+  await dragWall('B', -60, 0);
+  expect(await lengthOf('Length (walls A and C)')).toBeLessThan(before);
+
+  // Keerthi's entry space: three walls, one side open.
+  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await page.getByRole('button', { name: 'Remove wall D' }).click();
+  await type(page, 'Wall A length', '2040');
+  await type(page, 'Wall B length', '1270');
+  await type(page, 'Wall C length', '2680');
+  await dragWall('B', -60, 0);
+  const a = await lengthOf('Wall A length'), c = await lengthOf('Wall C length');
+  expect(a).toBeLessThan(2040);
+  expect(c - a).toBeCloseTo(640, 0);
+  expect(await lengthOf('Wall B length')).toBe(1270);
+
+  // ROOM-03.7: the dotted side can be left open, and the room can then be made.
+  await expect(page.getByRole('button', { name: 'Create room now' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Leave this side open' }).click();
+  await expect(page.getByText('The dotted side is left open')).toBeVisible();
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  expect(roomFile(box.projects, 'Entry').shape).toMatchObject({ kind: 'walls', openSide: true });
+  await app.close();
+});
+
+test('APP-02.5 undo and redo work while adding a room (buttons and Ctrl+Z / Ctrl+Y)', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page, 'Study');
+  const length = page.getByRole('textbox', { name: 'Length (walls A and C)', exact: true });
+  const undoButton = page.getByRole('button', { name: 'Undo', exact: true });
+  const redoButton = page.getByRole('button', { name: 'Redo', exact: true });
+  await expect(undoButton).toBeDisabled();
+  const before = await length.inputValue();
+  await type(page, 'Length (walls A and C)', '5000');
+  await expect(length).toHaveValue('5000 mm');
+  await page.waitForTimeout(800);
+  // Switching shape is a step of its own, and comes back with Undo too.
+  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await expect(page.getByTestId('wall-row')).toHaveCount(4);
+  await page.waitForTimeout(800);
+  await undoButton.click();
+  await expect(length).toHaveValue('5000 mm');
+  await undoButton.click();
+  await expect(length).toHaveValue(before);
+  await redoButton.click();
+  await expect(length).toHaveValue('5000 mm');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(length).toHaveValue(before);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect(length).toHaveValue('5000 mm');
+  await app.close();
+});

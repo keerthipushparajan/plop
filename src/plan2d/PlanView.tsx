@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
-import { bounds, onWall, outline, wallLetter, walls, type Point, type Wall } from '../core/room/geometry';
+import { bounds, floorOutline, onWall, outline, wallLetter, walls, type Point, type Wall } from '../core/room/geometry';
 import type { ItemRef } from '../core/room/items';
 import type { RoomFile, RoomShape } from '../core/room/schema';
 import { PlanItems } from './PlanItems';
@@ -41,6 +41,8 @@ interface PlanViewProps {
   onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean) => void;
   /** PROD-04.1: a product from the find box was dropped at plan point `p`. */
   onDropProduct?: (productId: string, p: Point) => void;
+  /** ROOM-03.6: a wall is being slid `distanceMm` into the room (negative: outwards), in 10 mm steps. */
+  onMoveWall?: (index: number, distanceMm: number, phase: DragPhase) => void;
 }
 
 /** Pointer travel (in screen pixels) before a press on an item counts as a drag, not a click. */
@@ -49,10 +51,13 @@ const DRAG_START_PX = 4;
 const svg = (p: Point) => `${p[0]},${-p[1]}`;
 const WALL_DRAWN_MM = 200; // drawn twice as thick and half covered by the floor, so it sits outside
 
-export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem, products, onDragProduct, onDropProduct }: PlanViewProps) {
+export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem, products, onDragProduct, onDropProduct, onMoveWall }: PlanViewProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ ref: ItemRef | { product: string }; x: number; y: number; started: boolean; pointer: number } | null>(null);
   const [dropping, setDropping] = useState(false);
+  // ROOM-03.6: a wall being slid. The screen-to-plan mapping is kept from the start of the drag,
+  // because the plan re-fits itself as the room changes size.
+  const wallDrag = useRef<{ index: number; inward: Point; from: Point; toPlan: DOMMatrix; pointer: number; started: boolean; x: number; y: number; last: number } | null>(null);
   const { corners, end, gapMm } = outline(shape);
   const ws = walls(shape);
   const box = bounds([...corners, end]);
@@ -94,7 +99,32 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
     if ('product' in d.ref) onDragProduct?.(d.ref.product, p, phase, alt);
     else onDragItem?.(d.ref, p, phase);
   };
+  const wallDown = (wall: Wall, e: PointerEvent<SVGElement>) => {
+    const matrix = svgRef.current?.getScreenCTM();
+    if (!onMoveWall || e.button !== 0 || !matrix) return;
+    e.stopPropagation();
+    const toPlanMatrix = matrix.inverse();
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(toPlanMatrix);
+    wallDrag.current = { index: wall.index, inward: wall.inward, from: [p.x, -p.y], toPlan: toPlanMatrix, pointer: e.pointerId, started: false, x: e.clientX, y: e.clientY, last: 0 };
+    svgRef.current?.setPointerCapture?.(e.pointerId);
+  };
+  const wallMove = (e: PointerEvent<SVGSVGElement>, phase: DragPhase) => {
+    const w = wallDrag.current;
+    if (!w || w.pointer !== e.pointerId) return false;
+    if (phase === 'end') wallDrag.current = null;
+    if (!w.started) {
+      if (phase === 'end' || Math.hypot(e.clientX - w.x, e.clientY - w.y) < DRAG_START_PX) return true;
+      w.started = true;
+      onMoveWall?.(w.index, 0, 'start');
+    }
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(w.toPlan);
+    const distance = Math.round(((p.x - w.from[0]) * w.inward[0] + (-p.y - w.from[1]) * w.inward[1]) / 10) * 10;
+    if (phase === 'end' || distance !== w.last) onMoveWall?.(w.index, distance, phase);
+    w.last = distance;
+    return true;
+  };
   const pointerMove = (e: PointerEvent<SVGSVGElement>) => {
+    if (wallMove(e, 'move')) return;
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     if (!d.started) {
@@ -108,6 +138,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
     if (p) report(d, p, 'move', e.altKey);
   };
   const pointerUp = (e: PointerEvent<SVGSVGElement>) => {
+    if (wallMove(e, 'end')) return;
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     drag.current = null;
@@ -151,11 +182,11 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
         ? <polyline points={`${points} ${svg(end)}`} className="plan__walls" strokeWidth={WALL_DRAWN_MM} />
         : <polygon points={points} className="plan__walls" strokeWidth={WALL_DRAWN_MM} />}
       <polygon
-        points={points}
+        points={floorOutline(shape).map(svg).join(' ')}
         className={`plan__floor${selection?.kind === 'floor' ? ' is-selected' : ''}`}
         onClick={onSelect ? () => select({ kind: 'floor' }) : undefined}
       />
-      {gapMm > 0.5 && <line x1={end[0]} y1={-end[1]} x2={corners[0]![0]} y2={-corners[0]![1]} className="plan__gap" />}
+      {gapMm > 0.5 && <line x1={end[0]} y1={-end[1]} x2={corners[0]![0]} y2={-corners[0]![1]} className={`plan__gap${shape.kind === 'walls' && shape.openSide ? ' plan__gap--open' : ''}`} />}
       {!thumbnail && products && products.length > 0 && (
         <PlanProducts products={products} selected={selection?.kind === 'product' ? selection.id : null}
           onPointerDown={onSelect || onDragProduct ? productDown : undefined} onKeySelect={onSelect ? (id) => onSelect({ kind: 'product', id }) : undefined} />
@@ -171,6 +202,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
           unitSystem={unitSystem}
           onClick={onSelect ? () => select({ kind: 'wall', index: w.index }) : undefined}
           onKeyDown={onSelect ? keySelect({ kind: 'wall', index: w.index }) : undefined}
+          onPointerDown={onMoveWall ? (e) => wallDown(w, e) : undefined}
         />
       ))}
       {!thumbnail && contents && (
@@ -225,9 +257,11 @@ interface WallMarksProps {
   unitSystem: UnitSystem;
   onClick?: () => void;
   onKeyDown?: (e: KeyboardEvent) => void;
+  /** ROOM-03.6: pressing on the wall starts sliding it. */
+  onPointerDown?: (e: PointerEvent<SVGElement>) => void;
 }
 
-function WallMarks({ labelInside = false, wall, font, selected, showLength, unitSystem, onClick, onKeyDown }: WallMarksProps) {
+function WallMarks({ labelInside = false, wall, font, selected, showLength, unitSystem, onClick, onKeyDown, onPointerDown }: WallMarksProps) {
   const letter = wallLetter(wall.index);
   const mid = wall.lengthMm / 2;
   const tag = onWall(wall, mid, 360);
@@ -241,8 +275,9 @@ function WallMarks({ labelInside = false, wall, font, selected, showLength, unit
     <g className={`plan__wall${selected ? ' is-selected' : ''}`}>
       <polygon
         points={[onWall(wall, 0, -130), onWall(wall, wall.lengthMm, -130), onWall(wall, wall.lengthMm, 130), onWall(wall, 0, 130)].map(svg).join(' ')}
-        className="plan__wall-hit"
+        className={`plan__wall-hit${onPointerDown ? ' is-movable' : ''}`}
         onClick={onClick}
+        onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         tabIndex={onClick ? 0 : undefined}
         role={onClick ? 'button' : undefined}

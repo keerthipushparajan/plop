@@ -3,9 +3,12 @@ import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
 import type { PlacedProduct } from '../../core/room/schema';
+import { fitProblems, type FitProblem } from '../../core/room/fit';
+import { AddProduct } from '../library/AddProduct';
 import { FindProduct } from './products/FindProduct';
+import { FitHints } from './products/FitHints';
 import { ProductDetails } from './products/ProductDetails';
-import { roomProductStrings as pt } from './products/strings';
+import { fitStrings, roomProductStrings as pt } from './products/strings';
 import { markUsed, useLibrary } from './products/useLibrary';
 import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
@@ -130,8 +133,14 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setHistory(redo(history));
   }, [history]);
 
+  // PROD-04.3: Add product open over the room (the room's own shortcuts rest meanwhile).
+  const [adding, setAdding] = useState(false);
+  // PROD-03.8: Edit product from the room, over the room like Add product.
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
+    if (adding || editingProduct) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const p = window.plop.platform;
@@ -140,7 +149,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo]);
+  }, [doUndo, doRedo, adding, editingProduct]);
 
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
@@ -227,7 +236,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // PLACE-01 to PLACE-04: products in the room.
   const footprint = (pl: PlacedProduct): Footprint => {
     const p = library.byId.get(pl.productId);
-    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' };
+    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant' };
   };
   const units2 = (mm: number) => formatLength(mm, units);
   const readoutFor = (pl: PlacedProduct, snappedTo: string[]) => {
@@ -241,7 +250,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const priceText = (p: Product) => (p.price ? formatMoney(p.price) : null);
   const placeProduct = (product: Product, at?: Point) => {
     const base = newPlacement(newId(), product.id, room.shape, room.products, at);
-    const f = { widthMm: product.widthMm, depthMm: product.depthMm, round: product.shape === 'round' || product.shape === 'lamp' };
+    const f = { widthMm: product.widthMm, depthMm: product.depthMm, round: product.shape === 'round' || product.shape === 'lamp' || product.shape === 'plant' };
     const placed = at ? { ...base, ...(([x, y]) => ({ xMm: x, yMm: y }))(snapPlacement(room.shape, at, 0, f).at) } : base;
     markUsed(product.id);
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
@@ -283,7 +292,22 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setSelection(null);
     doCommand({ label: pt.removeLabel(productName(pl.id)), apply: (r) => ({ ...r, products: r.products.filter((x) => x.id !== pl.id) }) });
   };
-  const shownProducts = library.shown(shown.products);
+  // FIT: warnings for the room as it is (or as it will be, while dragging).
+  const len0 = (mm: number) => formatLength(mm, units);
+  const fw = fitStrings.words;
+  const problems = fitProblems(shown, (id) => {
+    const p = library.byId.get(id);
+    return { name: p?.name ?? '?', widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, heightMm: p?.heightMm ?? 600,
+      round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear') };
+  }, {
+    ...fw, wallFix: (mm) => fw.wallFix(len0(mm)), ceilingFix: (mm) => fw.ceilingFix(len0(mm)), doorFix: (mm, w) => fw.doorFix(len0(mm), w), windowFix: (mm) => fw.windowFix(len0(mm)),
+  }, (id) => nameOf({ kind: 'fixed', id }));
+  const warned = new Set(problems.map((p) => p.placedId));
+  const shownProducts = library.shown(shown.products).map((p) => (warned.has(p.id) ? { ...p, warned: true } : p));
+  const dismissProblem = (problem: FitProblem) => doCommand({
+    label: fitStrings.dismissLabel(productName(problem.placedId)),
+    apply: (r) => ({ ...r, products: r.products.map((p) => (p.id === problem.placedId ? { ...p, dismissed: [...p.dismissed, problem.key] } : p)) }),
+  });
   const selectedPlaced = selection?.kind === 'product' ? shown.products.find((p) => p.id === selection.id) : undefined;
 
   const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
@@ -300,6 +324,19 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     apply: (r) => (r.shape.kind === 'walls' ? { ...r, shape: { ...r.shape, walls: r.shape.walls.map((w, i) => (i === index ? { ...w, cornerDeg: deg } : w)) } } : r),
   });
   const setCeiling = (mm: number) => doCommand({ label: t.setCeiling(formatPlanLength(mm, units)), apply: (r) => ({ ...r, ceilingMm: mm }) });
+
+  if (editingProduct) {
+    return (
+      <AddProduct unitSystem={units} currency={project.currency} editing={editingProduct} onCancel={() => setEditingProduct(null)}
+        onSaved={() => { setEditingProduct(null); void library.refresh(); }} />
+    );
+  }
+  if (adding) {
+    return (
+      <AddProduct unitSystem={units} currency={project.currency} onCancel={() => setAdding(false)}
+        onSaved={(saved) => { setAdding(false); void library.refresh(); placeProduct(saved); }} />
+    );
+  }
 
   return (
     <div className="room-screen" data-testid="room-screen">
@@ -351,6 +388,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               {room.products.map((p) => (
                 <ListItem key={p.id} selected={isSel({ kind: 'product', id: p.id })} onClick={() => pick({ kind: 'product', id: p.id })}>
                   {productName(p.id)}{p.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
+                  {warned.has(p.id) && <span className="room-screen__warn"><span className="visually-hidden">{fitStrings.dotLabel}</span></span>}
                 </ListItem>
               ))}
             </div>
@@ -361,7 +399,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           <RoomViews room={shown} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
-            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} />} />
+            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }} />} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
@@ -377,7 +415,9 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
               thumb={(() => { const f = library.byId.get(selectedPlaced.productId)?.photos.front; return f ? library.thumbs[f] ?? null : null; })()}
               shape={room.shape} ceilingMm={room.ceilingMm} unitSystem={units} onChange={changeProduct}
-              onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)} />
+              onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)}
+              shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)}
+              onEdit={() => { const p = library.byId.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }} />
           )}
           {selection?.kind === 'item' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />
@@ -418,6 +458,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               <p className="room-screen__note">{t.ceilingNote}</p>
             </>
           )}
+          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => setSelection({ kind: 'product', id })} onDismiss={dismissProblem} />}
         </aside>
       </div>
       {toast && <Toast message={toast} onDismiss={dismiss} timeoutMs={1800} />}

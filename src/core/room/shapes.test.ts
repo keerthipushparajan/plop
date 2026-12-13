@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaMm2, outline } from './geometry';
+import { areaMm2, floorOutline, outline } from './geometry';
 import { asWallByWall, closeGap, crossingWalls, interiorAngle, lShapeMismatch, shapeProblem, startShape } from './shapes';
 import type { RoomShape } from './schema';
 
@@ -47,6 +47,20 @@ describe('ROOM-03 wall-by-wall rooms', () => {
   });
   it('ROOM-03.3 a bigger gap must be fixed by the person', () => {
     expect(shapeProblem(ww([[4000, 90], [3000, 90], [4000, 90], [2500, 90]]))).toEqual({ kind: 'gap-big', gapMm: expect.closeTo(500, 3) });
+  });
+  it('ROOM-03.3 while there is a gap, the floor runs along every wall and back across the gap (not cut short)', () => {
+    // Keerthi's entry space: three walls, square corners, a 1.42 m gap.
+    const entry = ww([[2040, 90], [1270, 90], [2680, 90]]);
+    expect(floorOutline(entry)).toHaveLength(4);
+    expect(areaMm2(entry)).toBeCloseTo(((2040 + 2680) / 2) * 1270, -2);
+    expect(floorOutline(ww([[4000, 90], [3000, 90], [4000, 90], [3000, 90]]))).toHaveLength(4);
+  });
+  it('ROOM-03.7 an open side is no problem; without it the gap must be fixed', () => {
+    const entry = ww([[2040, 90], [1270, 90], [2680, 90]]);
+    expect(shapeProblem(entry)?.kind).toBe('gap-big');
+    expect(shapeProblem({ ...entry, openSide: true })).toBeNull();
+    // A tiny gap is still a small gap to close, even when marked open.
+    expect(shapeProblem({ ...ww([[4000, 90], [3000, 90], [4000, 90], [2990, 90]]), openSide: true })?.kind).toBe('gap-small');
   });
   it('ROOM-03.4 walls cannot cross', () => {
     // A bow-tie: the walk closes but two walls cross in the middle.

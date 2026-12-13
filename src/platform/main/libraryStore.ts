@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  emptyLibrary, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, categoryNameSchema, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
+import { upgradeLibrary } from '../../core/product/migrations';
 import { writeFileAtomic } from './atomicWrite';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 
@@ -30,7 +31,7 @@ export class LibraryStore {
   private async read(): Promise<LibraryFile> {
     const text = await fs.readFile(join(this.root(), LIBRARY_FILE), 'utf8').catch(() => null);
     if (text === null) return emptyLibrary();
-    return libraryFileSchema.parse(JSON.parse(text));
+    return libraryFileSchema.parse(upgradeLibrary(JSON.parse(text)));
   }
 
   private async write(file: LibraryFile): Promise<void> {
@@ -78,7 +79,7 @@ export class LibraryStore {
       const parsed = productInputSchema.parse(input);
       const file = await this.read();
       const at = this.now().toISOString();
-      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), createdAt: at, updatedAt: at, deleted: false };
+      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false };
       await this.write({ ...file, products: [product, ...file.products] });
       return product;
     });
@@ -117,6 +118,67 @@ export class LibraryStore {
       const file = await this.read();
       if (!file.products.some((p) => p.id === id)) throw new Error('No such product');
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? { ...p, deleted } : p)) });
+    });
+  }
+
+  /** VIEW-05.12: keeps cartoon colours picked by hand ({} goes back to the photo's colours). */
+  setColours(id: string, colours: unknown): Promise<Product> {
+    return this.serial(async () => {
+      const parsed = cartoonColoursSchema.parse(colours);
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const product: Product = { ...old, colours: parsed, updatedAt: this.now().toISOString() };
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
+      return product;
+    });
+  }
+
+  /** PROD-02.7: the user's own categories, in the order they were made. */
+  async categories(): Promise<string[]> {
+    return (await this.read()).categories;
+  }
+
+  /** PROD-02.7: adds an own category (a built-in or existing name, in any case, is not added twice). Returns the list. */
+  addCategory(name: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const clean = categoryNameSchema.parse(name);
+      const file = await this.read();
+      const taken = [...PRODUCT_CATEGORIES, ...file.categories].some((c) => c.toLowerCase() === clean.toLowerCase());
+      if (taken) return file.categories;
+      const categories = [...file.categories, clean];
+      await this.write({ ...file, categories });
+      return categories;
+    });
+  }
+
+  /** PROD-02.7: renames an own category, and every product in it. */
+  renameCategory(from: unknown, to: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const old = categoryNameSchema.parse(from);
+      const clean = categoryNameSchema.parse(to);
+      const file = await this.read();
+      if (!file.categories.includes(old)) throw new Error('No such category');
+      const clash = [...PRODUCT_CATEGORIES, ...file.categories.filter((c) => c !== old)].some((c) => c.toLowerCase() === clean.toLowerCase());
+      if (clash) throw new Error('That category already exists');
+      const at = this.now().toISOString();
+      const categories = file.categories.map((c) => (c === old ? clean : c));
+      const products = file.products.map((p) => (p.category === old ? { ...p, category: clean, updatedAt: at } : p));
+      await this.write({ ...file, categories, products });
+      return categories;
+    });
+  }
+
+  /** PROD-02.7: removes an own category; its products move to Other. */
+  removeCategory(name: unknown): Promise<string[]> {
+    return this.serial(async () => {
+      const old = categoryNameSchema.parse(name);
+      const file = await this.read();
+      const at = this.now().toISOString();
+      const categories = file.categories.filter((c) => c !== old);
+      const products = file.products.map((p) => (p.category === old ? { ...p, category: 'Other', updatedAt: at } : p));
+      await this.write({ ...file, categories, products });
+      return categories;
     });
   }
 

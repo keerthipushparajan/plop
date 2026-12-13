@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PHOTO_ANGLES, type Product } from '../../../core/product/schema';
+import { shapeFor } from '../../../core/product/cartoon';
+import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
 import type { ShownProduct } from '../../../core/room/products';
 import type { PlacedProduct } from '../../../core/room/schema';
 
@@ -11,8 +12,11 @@ export function markUsed(productId: string) {
   recentlyUsed.unshift(productId);
 }
 
+/** Picking a colour sends many changes while the picker is dragged; save once it settles. */
+const SAVE_COLOURS_MS = 400;
+
 /** A product that is no longer in the library at all still shows, as a plain box. */
-const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: 'box' } as const;
+const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: 'box', category: 'Other' } as const;
 
 // The library as the room screen needs it: every product (deleted ones too, since rooms keep
 // them), small previews for lists, and larger pictures for the 3D view.
@@ -48,12 +52,23 @@ export function useLibrary() {
     const look = p ?? UNKNOWN;
     const pics: ShownProduct['pictures'] = {};
     if (p) for (const a of PHOTO_ANGLES) { const f = p.photos[a]; const url = f ? pictures[f] : null; if (url) pics[a] = url; }
+    // VIEW-05.13: the shape it is drawn as, from its words or category when left on Box.
+    const drawn = shapeFor({ ...look, notes: p?.notes ?? '' });
     return {
       id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg,
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
-      round: look.shape === 'round' || look.shape === 'lamp', flat: look.shape === 'rug' || look.heightMm <= 30, pictures: pics,
+      shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '',
+      round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
     };
   }), [byId, pictures]);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, recent: recentlyUsed };
+  /** VIEW-05.12: shows picked colours at once; saves to the library when the picking pauses. */
+  const saving = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const setColours = useCallback((id: string, colours: CartoonColours) => {
+    setProducts((now) => now.map((p) => (p.id === id ? { ...p, colours } : p)));
+    clearTimeout(saving.current.get(id));
+    saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
+  }, []);
+
+  return { products, byId, thumbs, refresh, wantPictures, shown, setColours, recent: recentlyUsed };
 }

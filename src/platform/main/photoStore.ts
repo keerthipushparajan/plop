@@ -62,3 +62,25 @@ export function photoPath(roomDir: string, file: string): string {
   if (folder !== PHOTO_FOLDER || !name || rest.length || cleanFolderName(name) !== name || !isPhotoName(name)) throw new Error('Not a room photo');
   return join(roomDir, PHOTO_FOLDER, name);
 }
+
+/** PROD-01.9: pasted pictures larger than this are refused. */
+export const MAX_PASTED_BYTES = 40 * 1024 * 1024;
+const PASTED_TYPES: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
+
+/**
+ * PROD-01.9: a picture pasted from the clipboard (copied from a web page or another app) has no
+ * file of its own, so it is written into `dir` (PLOP's own cache, APP-09.2), named by its
+ * content so pasting the same picture twice keeps one file. Returns its path, or null when it
+ * isn't a PNG, JPEG or WebP picture or is too big. Adding the product then copies it into the
+ * library as usual.
+ */
+export async function savePastedPhoto(dir: string, bytes: unknown, type: unknown): Promise<string | null> {
+  if (!(bytes instanceof Uint8Array) || typeof type !== 'string') return null;
+  const ext = PASTED_TYPES[type.toLowerCase()];
+  if (!ext || bytes.length === 0 || bytes.length > MAX_PASTED_BYTES) return null;
+  await fs.mkdir(dir, { recursive: true });
+  const path = join(dir, `pasted ${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}${ext}`);
+  const exists = await fs.stat(path).then(() => true, () => false);
+  if (!exists) await fs.writeFile(path, bytes);
+  return path;
+}

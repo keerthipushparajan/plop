@@ -52,6 +52,15 @@ export function outline(shape: RoomShape): Outline {
   return { corners, gapMm: Math.hypot(x, y), end: [x, y] };
 }
 
+/**
+ * ROOM-03.3: the floor's edge. While a wall-by-wall room doesn't close, the floor runs along
+ * every wall and back across the gap (the dotted line), so it is never cut short.
+ */
+export function floorOutline(shape: RoomShape): Point[] {
+  const { corners, end, gapMm } = outline(shape);
+  return gapMm > 0.5 ? [...corners, end] : corners;
+}
+
 function closed(corners: Point[]): Outline {
   return { corners, gapMm: 0, end: corners[0]! };
 }
@@ -82,7 +91,7 @@ export function wallLetter(index: number): string {
 
 /** Floor area in square millimetres (shoelace formula). */
 export function areaMm2(shape: RoomShape): number {
-  const { corners } = outline(shape);
+  const corners = floorOutline(shape);
   let sum = 0;
   corners.forEach((a, i) => {
     const b = corners[(i + 1) % corners.length]!;

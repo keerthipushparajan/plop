@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "products": [
+    {
+      "id": "8f1c2a7e-0000-4000-8000-000000000001",
+      "name": "Velvet armchair",
+      "category": "Seating",
+      "shape": "box",
+      "widthMm": 800,
+      "depthMm": 820,
+      "heightMm": 780,
+      "price": {
+        "minor": 3200000,
+        "currency": "INR"
+      },
+      "from": "Local shop",
+      "notes": "",
+      "settings": [],
+      "photos": {
+        "front": "photos/chair front.jpg"
+      },
+      "createdAt": "2026-12-12T09:00:00.000Z",
+      "updatedAt": "2026-12-12T09:00:00.000Z",
+      "deleted": false,
+      "colours": {
+        "main": "#c46a42"
+      }
+    }
+  ]
+}

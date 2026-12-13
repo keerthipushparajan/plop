@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. cartoon products mockup</title>
+<meta name="claude:search" content="A clickable mockup of cartoon furniture for the plop. interior design app: each product photo is turned into a cute, rounded 3D toy version of itself, sized exactly and coloured from the photo's own colours. Spin the little 3D room, pick a product to see its photo next to its cartoon, try your own photo, and press Reveal for a taste of the realistic picture. Retro editorial look on warm oat paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{
+  --oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--ink-muted:#6B5442;--hairline:#D9CBB8;
+  --tomato:#C8361C;--olive:#4F6815;--sage-light:#C9D5C3;--butter:#FFEDAB;--cobalt:#2F6FDB;
+  --radius-sm:4px;--radius-md:10px;--radius-pill:999px;
+  --f-word:"Shrikhand",Georgia,serif;--f-display:"Fraunces",Georgia,serif;
+  --f-sans:"Space Grotesk",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --desk:light-dark(#E2D6C8,#1E1711);--desk-ink:light-dark(#3A230A,#EADFD2);
+  color-scheme:light dark;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--desk-ink);font:15px/22px var(--f-sans);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.note{text-align:center;padding:12px 16px 0;font-size:13px;opacity:.85}
+.stage{padding:12px max(2vw,8px) 24px}
+.win{color-scheme:light;max-width:1320px;margin:0 auto;background:var(--oat);color:var(--ink);border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 24px 60px rgba(40,20,0,.28);display:flex;flex-direction:column;height:min(820px,calc(100vh - 80px));min-height:620px}
+.titlebar{height:32px;flex:none;display:flex;align-items:center;background:var(--paper);border-bottom:1px solid var(--hairline);padding-left:12px;font-size:12px}
+.top{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--hairline);flex:none}
+.wm{font-family:var(--f-word);color:var(--tomato);font-size:28px;line-height:1}.wm i{color:var(--cobalt);font-style:normal}
+.crumb{font-size:14px;color:var(--ink-muted)}.crumb b{color:var(--ink)}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr) 300px}
+nav{border-right:1px solid var(--hairline);padding:14px 10px;overflow:auto}
+nav h4{font:600 11px var(--f-mono);color:var(--ink-muted);margin:6px 8px 8px;letter-spacing:.02em}
+.li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:var(--radius-md);padding:6px 8px;cursor:pointer;min-height:44px}
+.li:hover{background:var(--paper)}.li[aria-pressed=true]{background:#E3DCD2;font-weight:600}
+.li img{width:36px;height:36px;border-radius:6px;background:#fff;flex:none;object-fit:contain}
+.view{position:relative;background:var(--canvas)}
+.view canvas{display:block;width:100%;height:100%;cursor:grab}
+.vlabel{position:absolute;left:14px;top:10px;font:600 11px var(--f-mono);color:var(--ink-muted);pointer-events:none}
+.tools{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;align-items:center}
+.pill{display:flex;align-items:center;gap:2px;padding:2px;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-pill)}
+.pill button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center}
+.pill button:hover{background:var(--sage-light)}.pill span{font:600 12px var(--f-mono);color:var(--ink-muted);min-width:14px;text-align:center}
+.pill svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.reveal{min-height:44px;padding:0 20px;border-radius:var(--radius-pill);border:0;background:var(--tomato);color:var(--paper);font-weight:600;cursor:pointer;box-shadow:0 3px 0 #8E2512;display:flex;align-items:center;gap:8px}
+.reveal:hover{background:#B12F17}.reveal:active{transform:translateY(2px);box-shadow:0 1px 0 #8E2512}
+.reveal svg{width:18px;height:18px;fill:var(--butter)}
+.curtain{position:absolute;inset:0;background:var(--tomato);pointer-events:none;clip-path:inset(0 0 0 100%)}
+.curtain.go{animation:wipe 1.1s ease-in-out}
+@keyframes wipe{0%{clip-path:inset(0 100% 0 0)}45%{clip-path:inset(0 0 0 0)}55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@media (prefers-reduced-motion:reduce){.curtain.go{animation:none}}
+.taste{position:absolute;left:12px;top:32px;max-width:min(360px,70%);background:var(--butter);border-radius:var(--radius-md);padding:10px 12px;font-size:13px;line-height:19px;display:none}
+.taste.on{display:block}
+aside{border-left:1px solid var(--hairline);background:var(--paper);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+aside h2{font:700 28px/1.1 var(--f-display);margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.pair figcaption{font:600 11px var(--f-mono);color:var(--ink-muted)}
+.pair .ph{aspect-ratio:1;background:#fff;border-radius:var(--radius-md);display:grid;place-items:center;overflow:hidden}
+.pair .ph img{width:92%;height:92%;object-fit:contain}
+.pair canvas{width:100%;aspect-ratio:1;border-radius:var(--radius-md);background:var(--canvas);display:block}
+.dims{font:500 12px var(--f-mono);color:var(--ink-muted)}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+select{min-height:44px;border:1.5px solid var(--hairline);border-radius:var(--radius-md);background:var(--paper);padding:0 10px;font-size:16px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw label{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--hairline);cursor:pointer;overflow:hidden}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.muted{font-size:13px;line-height:19px;color:var(--ink-muted);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:var(--radius-md);border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
+.btn input{display:none}
+@media (max-width:900px){.body{grid-template-columns:1fr;grid-template-rows:auto 420px auto}.win{height:auto}nav{border-right:0;border-bottom:1px solid var(--hairline);display:flex;flex-wrap:wrap}nav h4{width:100%}.li{width:auto}aside{border-left:0}}
+</style>
+</head>
+<body>
+<p class="note">Mockup only. Sample products, drawn as stand-in photos. Drag the room to spin it.</p>
+<div class="stage"><div class="win">
+  <div class="titlebar">plop.</div>
+  <div class="top"><span class="wm">plop<i>.</i></span><span class="crumb">Home &gt; Flat &gt; <b>Living room</b></span></div>
+  <div class="body">
+    <nav aria-label="Products in the room"><h4>Products</h4><div id="list"></div></nav>
+    <section class="view" id="view">
+      <span class="vlabel">3D</span>
+      <div class="taste" id="taste"><b>Just a taste.</b> The real Reveal comes after paint and lighting: real daylight, glowing lamps, soft shadows, and your own product photos where the angle matches. It takes a few minutes and looks far better than this.</div>
+      <div class="curtain" id="curtain"></div>
+      <div class="tools">
+        <div class="pill"><button type="button" id="tl" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 .6 6"/><path d="M4.5 4.5V10H10"/></svg></button><span id="wall">A</span><button type="button" id="tr" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24"><path d="M19 10a7.5 7.5 0 1 0-.6 6"/><path d="M19.5 4.5V10H14"/></svg></button></div>
+        <button type="button" class="reveal" id="reveal"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Reveal</span></button>
+      </div>
+    </section>
+    <aside id="side"></aside>
+  </div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- stand-in product "photos" (white background, like a shop photo) ----------
+const svg = (body) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#fff"/>${body}</svg>`);
+const P = [
+  {id:'sofa',name:'Velvet sofa',kind:'sofa',w:2.1,d:0.92,h:0.82,photo:svg('<rect x="20" y="70" width="160" height="60" rx="14" fill="#3E6B4F"/><rect x="12" y="90" width="30" height="55" rx="10" fill="#355E44"/><rect x="158" y="90" width="30" height="55" rx="10" fill="#355E44"/><rect x="40" y="110" width="120" height="30" rx="8" fill="#4C7D5D"/><rect x="30" y="145" width="6" height="16" fill="#C49A5E"/><rect x="164" y="145" width="6" height="16" fill="#C49A5E"/><circle cx="60" cy="98" r="12" fill="#E7B84A"/>')},
+  {id:'arm',name:'Mustard armchair',kind:'armchair',w:0.82,d:0.84,h:0.8,photo:svg('<rect x="50" y="50" width="100" height="70" rx="18" fill="#D9A23A"/><rect x="36" y="95" width="28" height="55" rx="10" fill="#C9922E"/><rect x="136" y="95" width="28" height="55" rx="10" fill="#C9922E"/><rect x="60" y="115" width="80" height="30" rx="8" fill="#E2B04C"/><rect x="52" y="150" width="6" height="22" fill="#5A3A20"/><rect x="142" y="150" width="6" height="22" fill="#5A3A20"/>')},
+  {id:'table',name:'Oak coffee table',kind:'table',w:1.1,d:0.6,h:0.42,photo:svg('<rect x="25" y="80" width="150" height="16" rx="5" fill="#C9965C"/><rect x="38" y="96" width="10" height="56" fill="#A97840"/><rect x="152" y="96" width="10" height="56" fill="#A97840"/>')},
+  {id:'rug',name:'Striped rug',kind:'rug',w:2.0,d:1.4,h:0.01,photo:svg('<rect x="20" y="40" width="160" height="120" rx="6" fill="#F2E3C6"/><rect x="20" y="62" width="160" height="14" fill="#C8361C"/><rect x="20" y="96" width="160" height="14" fill="#2F6FDB"/><rect x="20" y="130" width="160" height="14" fill="#C8361C"/>')},
+  {id:'lamp',name:'Paper floor lamp',kind:'lamp',w:0.42,d:0.42,h:1.5,photo:svg('<path d="M70 30h60l14 50H56z" fill="#F4E9C8"/><rect x="97" y="80" width="6" height="90" fill="#2E2A26"/><ellipse cx="100" cy="174" rx="30" ry="6" fill="#2E2A26"/>')},
+  {id:'shelf',name:'Walnut bookshelf',kind:'shelf',w:0.9,d:0.32,h:1.8,photo:svg('<rect x="55" y="15" width="90" height="170" fill="#6E4A2E"/><rect x="62" y="22" width="76" height="36" fill="#F6EFE6"/><rect x="62" y="64" width="76" height="36" fill="#F6EFE6"/><rect x="62" y="106" width="76" height="36" fill="#F6EFE6"/><rect x="66" y="30" width="10" height="28" fill="#C8361C"/><rect x="78" y="34" width="10" height="24" fill="#2F6FDB"/><rect x="90" y="72" width="12" height="28" fill="#E7B84A"/>')},
+  {id:'plant',name:'Fiddle leaf plant',kind:'plant',w:0.5,d:0.5,h:1.3,photo:svg('<path d="M80 140h40l-6 40H86z" fill="#C46A42"/><circle cx="100" cy="70" r="34" fill="#4F7F3A"/><circle cx="80" cy="96" r="24" fill="#5D9146"/><circle cx="122" cy="98" r="22" fill="#467334"/><rect x="98" y="100" width="4" height="40" fill="#5A3A20"/>')},
+];
+// [x, z, turn]: x to the right, z towards you, turn in radians (0 = front faces you).
+const placed = {sofa:[0,-1.3,0],arm:[-1.25,0.2,1.15],table:[0,-0.25,0],rug:[0,-0.35,0],lamp:[1.55,-1.45,0],shelf:[-1.93,-1.0,Math.PI/2],plant:[1.65,0.75,0]};
+
+// ---------- colours from a photo: plain maths, no AI ----------
+// Skip the near-white background, group similar colours, keep the three biggest groups.
+function coloursFrom(img){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  g.drawImage(img,0,0,64,64);const d=g.getImageData(0,0,64,64).data;const groups=new Map();
+  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],a=d[i+3];
+    if(a<200||(r>236&&gg>236&&b>236))continue;
+    const k=(r>>5)<<6|(gg>>5)<<3|(b>>5);const s=groups.get(k)||{n:0,r:0,g:0,b:0};s.n++;s.r+=r;s.g+=gg;s.b+=b;groups.set(k,s);}
+  const top=[...groups.values()].sort((a,b)=>b.n-a.n).slice(0,3).map(s=>'#'+[s.r,s.g,s.b].map(v=>Math.round(v/s.n).toString(16).padStart(2,'0')).join(''));
+  while(top.length<3)top.push(top[0]||'#bbbbbb');return top;}
+const load=(src)=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=src;});
+
+// ---------- cartoon pieces: rounded blocks with a soft outline ----------
+const OUT=new THREE.Color('#3A230A');
+let realMode=false;const toonGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([120,120,120,255,200,200,200,255,255,255,255,255]),3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+function mat(col){return new THREE.MeshToonMaterial({color:col,gradientMap:toonGrad});}
+// A rounded box: a box with many segments whose points are pulled onto a rounded shell.
+function rbox(w,h,d,r){
+  r=Math.min(r,w/2-0.001,h/2-0.001,d/2-0.001);
+  const g=new THREE.BoxGeometry(w,h,d,6,6,6),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3();
+  const ix=w/2-r,iy=h/2-r,iz=d/2-r;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-ix,Math.min(ix,v.x)),Math.max(-iy,Math.min(iy,v.y)),Math.max(-iz,Math.min(iz,v.z)));
+    const dir=v.clone().sub(c);if(dir.lengthSq()<1e-9)dir.fromBufferAttribute(n,i);dir.normalize();const q=c.clone().addScaledVector(dir,r);p.setXYZ(i,q.x,q.y,q.z);n.setXYZ(i,dir.x,dir.y,dir.z);}
+  return g;}
+function hullOf(geo,t){const g=geo.clone(),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*t,p.getY(i)+n.getY(i)*t,p.getZ(i)+n.getZ(i)*t);return g;}
+function piece(group,geo,col,x,y,z){const m=new THREE.Mesh(geo,mat(col));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;m.userData.col=col;group.add(m);
+  const h=new THREE.Mesh(hullOf(geo,0.012),new THREE.MeshBasicMaterial({color:OUT,side:THREE.BackSide}));h.position.copy(m.position);h.userData.outline=true;group.add(h);return m;}
+const cyl=(rt,rb,h,s=24)=>{const g=new THREE.CylinderGeometry(rt,rb,h,s);return g;};
+
+// Each furniture shape is stretched to the product's exact size (w wide, d deep, h high, metres).
+const shapes={
+  sofa(g,{w,d,h},[a,b,c]){const legH=0.1,seatH=0.42,arm=0.18;
+    piece(g,rbox(w,seatH-legH,d,0.06),a,0,legH+(seatH-legH)/2,0);
+    piece(g,rbox(w-2*arm,h-seatH,0.22,0.08),a,0,seatH+(h-seatH)/2,-d/2+0.11);
+    for(const s of[-1,1])piece(g,rbox(arm,0.62-legH,d,0.07),a,s*(w/2-arm/2),legH+(0.62-legH)/2,0);
+    const n=w>1.6?3:2,cw=(w-2*arm)/n;for(let i=0;i<n;i++)piece(g,rbox(cw-0.03,0.1,d-0.3,0.05),a,-w/2+arm+cw*(i+.5),seatH+0.05,0.08);
+    piece(g,rbox(0.36,0.3,0.12,0.06),b,-w/2+arm+0.3,seatH+0.22,-d/2+0.3);
+    for(const sx of[-1,1])for(const sz of[-1,1])piece(g,cyl(0.025,0.02,legH,10),c,sx*(w/2-0.08),legH/2,sz*(d/2-0.08));},
+  armchair(g,dims,cols){shapes.sofa(g,dims,cols);},
+  table(g,{w,d,h},[a,b]){piece(g,rbox(w,0.045,d,0.02),a,0,h-0.022,0);for(const sx of[-1,1])for(const sz of[-1,1])piece(g,cyl(0.025,0.02,h-0.045,12),b,sx*(w/2-0.08),(h-0.045)/2,sz*(d/2-0.08));},
+  rug(g,{w,d},cols){const cv=document.createElement('canvas');cv.width=256;cv.height=180;const x=cv.getContext('2d');
+    const base=[...cols].sort((p,q)=>lum(q)-lum(p));x.fillStyle=base[0];x.fillRect(0,0,256,180);
+    [[30,base[1]],[78,base[2]],[126,base[1]]].forEach(([y,cc])=>{x.fillStyle=cc;x.fillRect(0,y,256,20);});
+    const t=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(rbox(w,0.012,d,0.005),new THREE.MeshToonMaterial({map:t,gradientMap:toonGrad}));m.position.y=0.006;m.receiveShadow=true;m.userData.map=t;g.add(m);},
+  lamp(g,{w,h},[a,b]){const dark=lum(a)<lum(b)?a:b,light=dark===a?b:a;
+    piece(g,cyl(w*0.35,w*0.38,0.03),dark,0,0.015,0);piece(g,cyl(0.012,0.012,h-0.4,8),dark,0,(h-0.4)/2,0);
+    const shade=piece(g,cyl(w*0.32,w*0.5,0.4,24),light,0,h-0.2,0);shade.userData.glow=true;},
+  shelf(g,{w,d,h},[a,b,c]){const t=0.03;const wood=lum(a)<lum(b)?a:b;
+    for(const s of[-1,1])piece(g,rbox(t,h,d,0.008),wood,s*(w/2-t/2),h/2,0);
+    for(let i=0;i<5;i++)piece(g,rbox(w-2*t,t,d,0.006),wood,0,t/2+i*(h-t)/4,0);
+    const bookCols=[c,'#C8361C','#2F6FDB','#E7B84A'];for(let r=0;r<3;r++)for(let i=0;i<4;i++){const bh=0.22+((i*7+r*3)%5)*0.025;piece(g,rbox(0.07,bh,d*0.7,0.01),bookCols[(i+r)%4],-w/2+0.1+i*0.09+r*0.12,t+r*(h-t)/4+bh/2,0);}},
+  plant(g,{w,h},[a,b,c]){const pot=lum(a)>lum(b)?b:a;const leaf=[a,b,c].sort((p,q)=>greenness(q)-greenness(p));
+    piece(g,cyl(w*0.32,w*0.25,0.32,20),'#C46A42',0,0.16,0);
+    const blobs=[[0,h-0.3,0,0.3],[-0.12,h-0.55,0.05,0.22],[0.13,h-0.5,-0.04,0.22],[0.02,h-0.8,0.1,0.18]];
+    blobs.forEach(([x,y,z,r],i)=>piece(g,new THREE.SphereGeometry(r,20,14),leaf[i%2],x,y,z));
+    piece(g,cyl(0.015,0.015,h-0.6,8),'#5A3A20',0,0.3+(h-0.6)/2,0);},
+};
+function lum(h){const c=new THREE.Color(h);return 0.3*c.r+0.59*c.g+0.11*c.b;}
+function greenness(h){const c=new THREE.Color(h);return c.g-(c.r+c.b)/2;}
+
+// ---------- scene ----------
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#F4F2EF');
+const cam=new THREE.PerspectiveCamera(45,1,0.05,50);cam.position.set(0.5,3.4,6.0);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.target.set(0,0.55,-0.4);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.5;ctl.maxDistance=9;
+const hemi=new THREE.HemisphereLight('#fff8ee','#d8c4a6',0.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#ffffff',0.55);sun.position.set(2.5,5,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});scene.add(sun);
+const lampLight=new THREE.PointLight('#ffcf8a',0,4,2);scene.add(lampLight);
+// Room 4.2 x 3.6 m, two walls shown (A behind, D on the left), cut away in front.
+const RW=4.2,RD=3.6,RH=2.6,room=new THREE.Group();scene.add(room);
+const floorTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#D6B78F';x.fillRect(0,0,256,256);x.strokeStyle='#BF9F76';x.lineWidth=3;for(let i=0;i<=256;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();}
+  for(let i=0;i<8;i++)for(let j=0;j<3;j++){x.beginPath();const y=(j*96+i*37)%256;x.moveTo(i*32,y);x.lineTo(i*32+32,y);x.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;})();
+const floor=new THREE.Mesh(new THREE.BoxGeometry(RW,0.06,RD),new THREE.MeshToonMaterial({map:floorTex,gradientMap:toonGrad}));floor.position.y=-0.03;floor.receiveShadow=true;room.add(floor);
+const wallMat=()=>new THREE.MeshToonMaterial({color:'#F3E9DC',gradientMap:toonGrad});
+const wallA=new THREE.Mesh(new THREE.BoxGeometry(RW,RH,0.1),wallMat());wallA.position.set(0,RH/2,-RD/2-0.05);wallA.receiveShadow=true;room.add(wallA);
+const wallD=new THREE.Mesh(new THREE.BoxGeometry(0.1,RH,RD),wallMat());wallD.position.set(-RW/2-0.05,RH/2,0);wallD.receiveShadow=true;room.add(wallD);
+const win=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.02),new THREE.MeshBasicMaterial({color:'#BFD8EE'}));win.position.set(0.9,1.5,-RD/2+0.005);room.add(win);
+const frame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.2,1.2,0.02)),new THREE.LineBasicMaterial({color:'#3A230A'}));frame.position.copy(win.position);room.add(frame);
+[wallA,wallD,floor].forEach(m=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#3A230A'}));e.position.copy(m.position);e.userData.outline=true;room.add(e);});
+
+const state={sel:'sofa',over:{}};const groups={};const data={};
+function build(id){const p=P.find(q=>q.id===id);if(groups[id])scene.remove(groups[id]);
+  const g=new THREE.Group();shapes[state.over[id]?.kind||p.kind](g,p,data[id].cols);
+  const [x,z,turn]=placed[id];g.position.set(x,0,z);g.rotation.y=turn;g.userData.id=id;
+  g.traverse(o=>{o.userData.pid=id;});scene.add(g);groups[id]=g;applyMode();}
+function applyMode(){Object.values(groups).concat([room]).forEach(g=>g.traverse(o=>{
+  if(o.userData.outline)o.visible=!realMode;
+  if(o.isMesh&&!o.userData.outline&&o.material){const real=realMode;const want=real?'MeshStandardMaterial':'MeshToonMaterial';
+    if(o.material.type!==want){const c=o.material.color.clone(),map=o.material.map||null;
+      o.material=real?new THREE.MeshStandardMaterial({color:c,map,roughness:o.userData.glow?0.9:0.75,emissive:o.userData.glow?new THREE.Color('#ffcf8a'):new THREE.Color(0),emissiveIntensity:o.userData.glow?0.8:0}):new THREE.MeshToonMaterial({color:c,map,gradientMap:toonGrad});}}}));
+  hemi.intensity=realMode?0.45:0.75;sun.intensity=realMode?0.9:0.55;lampLight.intensity=realMode?2.2:0;renderer.toneMapping=realMode?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=realMode?1.45:1;
+  const lp=placed.lamp;lampLight.position.set(lp[0],P.find(q=>q.id==='lamp').h-0.2,lp[1]);}
+
+function size(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);
+
+// Selection: click a product in 3D.
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let downAt=null;
+renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>4)return;const r=renderer.domElement.getBoundingClientRect();
+  mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const hit=ray.intersectObjects(Object.values(groups),true).find(h=>!h.object.userData.outline);if(hit)select(hit.object.userData.pid);});
+
+// Turn arrows: face wall A, B, C, D.
+let face=0;const faces=[[0.5,3.4,6.0],[-5.8,3.4,-0.4],[-0.5,3.4,-6.8],[5.8,3.4,-0.4]];
+const turn=(dir)=>{face=(face+dir+4)%4;const f=faces[face];cam.position.set(...f);document.getElementById('wall').textContent='ABCD'[face];};
+document.getElementById('tl').onclick=()=>turn(-1);document.getElementById('tr').onclick=()=>turn(1);
+
+// Reveal: a quick taste of the realistic look, with a playful curtain wipe.
+const curtain=document.getElementById('curtain'),taste=document.getElementById('taste'),rv=document.getElementById('reveal');
+rv.onclick=()=>{curtain.classList.remove('go');void curtain.offsetWidth;curtain.classList.add('go');
+  setTimeout(()=>{realMode=!realMode;applyMode();taste.classList.toggle('on',realMode);rv.querySelector('span').textContent=realMode?'Back to cartoon':'Reveal';},matchMedia('(prefers-reduced-motion:reduce)').matches?0:520);};
+
+// ---------- side panel: your photo next to its cartoon ----------
+const mini=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});mini.setPixelRatio(Math.min(2,devicePixelRatio));mini.setSize(240,240,false);
+const mscene=new THREE.Scene();mscene.background=new THREE.Color('#F4F2EF');mscene.add(new THREE.HemisphereLight('#fff8ee','#d8c4a6',0.8));const ml=new THREE.DirectionalLight('#fff',0.5);ml.position.set(2,4,3);mscene.add(ml);
+const mcam=new THREE.PerspectiveCamera(35,1,0.05,30);let mgroup=null,spin=0;
+function drawMini(){const id=state.sel,p=P.find(q=>q.id===id);if(mgroup)mscene.remove(mgroup);mgroup=new THREE.Group();shapes[state.over[id]?.kind||p.kind](mgroup,p,data[id].cols);mscene.add(mgroup);
+  const s=Math.max(p.w,p.h,p.d*1.2);mcam.position.set(s*1.3,p.h*0.8+s*0.6,s*1.9);mcam.lookAt(0,p.h/2,0);}
+const kinds=['sofa','armchair','table','rug','lamp','shelf','plant'];
+const kindName={sofa:'Sofa',armchair:'Armchair',table:'Table',rug:'Rug',lamp:'Floor lamp',shelf:'Shelf',plant:'Plant'};
+function side(){const id=state.sel,p=P.find(q=>q.id===id),d=data[id];const k=state.over[id]?.kind||p.kind;
+  const el=document.getElementById('side');el.innerHTML=`<h2></h2>
+   <div class="pair"><figure><div class="ph"><img alt="Your photo"></div><figcaption>Your photo</figcaption></figure><figure><canvas id="mc" width="240" height="240" aria-label="Cartoon version"></canvas><figcaption>Cartoon version</figcaption></figure></div>
+   <div class="dims">${Math.round(p.w*1000)} × ${Math.round(p.d*1000)} × ${Math.round(p.h*1000)} mm</div>
+   <label class="f" for="kind">Cartoon shape<select id="kind">${kinds.map(x=>`<option value="${x}"${x===k?' selected':''}>${kindName[x]}</option>`).join('')}</select></label>
+   <div><div style="font-weight:600;font-size:14px;margin-bottom:6px">Colours from your photo</div><div class="sw" id="sw"></div><p class="muted" style="margin-top:6px">Click a colour to change it.</p></div>
+   <label class="btn">Try your own photo<input type="file" accept="image/*" id="own"></label>
+   <p class="muted">PLOP picks the shape from the product's category, stretches it to the exact size, and takes the main colours from the photo. No AI, nothing leaves your computer.</p>`;
+  el.querySelector('h2').textContent=p.name;el.querySelector('.ph img').src=d.photo;
+  const sw=el.querySelector('#sw');d.cols.forEach((c,i)=>{const l=document.createElement('label');l.style.background=c;l.title='Colour '+(i+1);const inp=document.createElement('input');inp.type='color';inp.value=c;inp.setAttribute('aria-label','Colour '+(i+1));
+    inp.oninput=()=>{d.cols[i]=inp.value;l.style.background=inp.value;build(id);drawMini();};l.append(inp);sw.append(l);});
+  el.querySelector('#kind').onchange=(e)=>{state.over[id]={kind:e.target.value};build(id);drawMini();};
+  el.querySelector('#own').onchange=async(e)=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const img=await load(url);d.photo=url;d.cols=coloursFrom(img);build(id);side();list();};
+  drawMini();}
+function list(){document.getElementById('list').innerHTML=P.map(p=>`<button type="button" class="li" data-id="${p.id}" aria-pressed="${p.id===state.sel}"><img alt="" src="${data[p.id].photo}">${p.name}</button>`).join('');
+  document.querySelectorAll('.li').forEach(b=>b.onclick=()=>select(b.dataset.id));}
+function select(id){state.sel=id;list();side();}
+
+function loop(){ctl.update();renderer.render(scene,cam);const mc=document.getElementById('mc');if(mc&&mgroup){spin+=0.008;mgroup.rotation.y=Math.sin(spin)*0.6-0.3;mini.render(mscene,mcam);const g=mc.getContext('2d');g.clearRect(0,0,240,240);g.drawImage(mini.domElement,0,0,240,240);}requestAnimationFrame(loop);}
+
+(async()=>{for(const p of P){const img=await load(p.photo);data[p.id]={photo:p.photo,cols:coloursFrom(img)};build(p.id);}size();list();side();loop();})();
+}
+</script>
+</body>
+</html>

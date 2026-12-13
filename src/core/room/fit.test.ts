@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { fitProblems, overlaps, type FitProduct, type FitRoom, type FitWords } from './fit';
+import type { PlacedProduct } from './schema';
+
+// A 4200 × 3600 room: x 0..4200, y -3600..0. Wall A is the top (y = 0), C the bottom.
+const words: FitWords = {
+  wall: (n, w) => `${n} goes through wall ${w}.`, wallFix: (mm) => `Move it ${mm} mm into the room.`,
+  ceiling: (n) => `${n} is taller than the ceiling.`, ceilingFix: (mm) => `Lower it by ${mm} mm.`,
+  overlap: (n, o) => `${n} overlaps the ${o}.`, overlapFix: 'Drag one of them apart.',
+  door: (n, w) => `${n} is in the way of the door on wall ${w}.`, doorFix: (mm, w) => `Slide it ${mm} mm along wall ${w}.`,
+  window: (n, w) => `${n} blocks the window on wall ${w}.`, windowFix: (sill) => `Lower than ${sill} mm.`,
+  fixed: (n, x) => `${n} clashes with the ${x}.`, fixedFix: (x, r) => (r ? `Keep the ${x} clear.` : `Move it off the ${x}.`),
+  front: (n) => `${n} needs space in front.`, frontFix: 'Leave 500 mm in front.',
+};
+const products: Record<string, FitProduct> = {
+  sofa: { name: 'Linen sofa', widthMm: 2000, depthMm: 900, heightMm: 820, round: false, flat: false, needsFront: false },
+  table: { name: 'Coffee table', widthMm: 1000, depthMm: 600, heightMm: 420, round: false, flat: false, needsFront: false },
+  rug: { name: 'Rug', widthMm: 2000, depthMm: 1400, heightMm: 10, round: false, flat: true, needsFront: false },
+  shelf: { name: 'Tall shelf', widthMm: 800, depthMm: 350, heightMm: 1900, round: false, flat: false, needsFront: false },
+  wardrobe: { name: 'Wardrobe', widthMm: 1000, depthMm: 600, heightMm: 2000, round: false, flat: false, needsFront: true },
+  lamp: { name: 'Lamp', widthMm: 400, depthMm: 400, heightMm: 1500, round: true, flat: false, needsFront: false },
+};
+const look = (id: string) => products[id]!;
+const put = (id: string, productId: string, x: number, y: number, extra: Partial<PlacedProduct> = {}): PlacedProduct =>
+  ({ id, productId, xMm: x, yMm: y, fromFloorMm: 0, turnDeg: 0, dismissed: [], hidden: false, locked: false, ...extra });
+const room = (products: PlacedProduct[], more: Partial<FitRoom> = {}): FitRoom => ({
+  shape: { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 }, ceilingMm: 2400, openings: [], fixed: [], products, ...more,
+});
+const kinds = (r: FitRoom) => fitProblems(r, look, words, () => 'radiator').map((p) => `${p.placedId}:${p.kind}`);
+
+describe('FIT warnings', () => {
+  it('a sensible layout has nothing to check', () => {
+    expect(kinds(room([put('s', 'sofa', 2100, -450), put('t', 'table', 2100, -1400), put('r', 'rug', 2100, -1200)]))).toEqual([]);
+  });
+
+  it('FIT-01.1 two products in the same space are flagged once; rugs and touching edges are not', () => {
+    expect(kinds(room([put('s', 'sofa', 2100, -450), put('t', 'table', 2100, -700)]))).toEqual(['t:overlap']);
+    expect(kinds(room([put('s', 'sofa', 2100, -450), put('t', 'table', 2100, -1200)]))).toEqual([]);
+    expect(overlaps([[0, 0], [10, 0], [10, 10], [0, 10]], [[10, 0], [20, 0], [20, 10], [10, 10]])).toBe(false);
+  });
+
+  it('FIT-01.1 a product raised above another does not clash with it', () => {
+    expect(kinds(room([put('t', 'table', 2100, -1400), put('s', 'shelf', 2100, -1400, { fromFloorMm: 500 })]))).toEqual([]);
+  });
+
+  it('FIT-04.1 through a wall or above the ceiling, with how far to move it', () => {
+    const r = room([put('s', 'sofa', 2100, -300), put('h', 'shelf', 3000, -2000, { fromFloorMm: 800 })]);
+    const found = fitProblems(r, look, words, () => '');
+    expect(found.map((p) => `${p.placedId}:${p.kind}`)).toEqual(['s:wall', 'h:ceiling']);
+    expect(found[0]!.fix).toBe('Move it 150 mm into the room.');
+    expect(found[1]!.fix).toBe('Lower it by 300 mm.');
+  });
+
+  it('FIT-03.1 in the way of a door swing (with how far to slide it), or taller than the sill in front of a window', () => {
+    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    const win = { ...door, id: 'w', kind: 'window' as const, wall: 0, fromCornerMm: 1350, widthMm: 1500, heightMm: 1200, sillMm: 900 };
+    // Wall C runs right to left along y = -3600, so 300..1200 along it is x 3900..3000.
+    const r = room([put('t', 'table', 3300, -3200), put('h', 'shelf', 2100, -200), put('s', 'sofa', 1000, -1500)], { openings: [door, win] });
+    const found = fitProblems(r, look, words, () => '');
+    expect(found.map((p) => `${p.placedId}:${p.kind}`)).toEqual(['t:door', 'h:window']);
+    expect(found[0]!.fix).toBe('Slide it 800 mm along wall C.');
+  });
+
+  it('FIT-03.2 only the quarter circle the door sweeps counts, not the square around it', () => {
+    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    // Hinge at x 3900 on wall C; the arc reaches 900 mm from it. This table's nearest corner
+    // (3050, -2850) is inside the old square strip but about 1130 mm from the hinge.
+    expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [door] }))).toEqual([]);
+    expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [{ ...door, hinge: 'right' as const }] }))).toEqual(['t:door']);
+  });
+
+  it('FIT-05.1 clashing with a fixed feature, and radiators need 150 mm in front', () => {
+    const radiator = { id: 'x', kind: 'radiator' as const, name: '', wall: 1, fromCornerMm: 1000, widthMm: 1000, depthMm: 100, heightMm: 600, fromFloorMm: 150, hidden: false, locked: false };
+    // Wall B is the right wall (x = 4200), running down; 1000..2000 along it is y -1000..-2000.
+    expect(kinds(room([put('s', 'sofa', 3750, -1500, { turnDeg: 90 })], { fixed: [radiator] }))).toEqual(['s:fixed']);
+    expect(kinds(room([put('s', 'sofa', 3450, -1500, { turnDeg: 90 })], { fixed: [radiator] }))).toEqual([]);
+  });
+
+  it('FIT-03.1 a product with doors or drawers needs space in front', () => {
+    expect(kinds(room([put('w', 'wardrobe', 2100, -3300, { turnDeg: 180 })]))).toEqual([]);
+    expect(kinds(room([put('w', 'wardrobe', 2100, -3300)]))).toEqual(['w:front']);
+    expect(kinds(room([put('w', 'wardrobe', 2100, -300), put('t', 'table', 2100, -1000)]))).toEqual(['w:front']);
+  });
+
+  it('round products clash by their real outline, not their box', () => {
+    expect(kinds(room([put('l', 'lamp', 2100, -2000), put('k', 'lamp', 2470, -2370)]))).toEqual([]);
+    expect(kinds(room([put('l', 'lamp', 2100, -2000), put('k', 'lamp', 2300, -2000)]))).toEqual(['k:overlap']);
+  });
+
+  it('a dismissed warning stays dismissed for that product; hidden products are left out', () => {
+    expect(kinds(room([put('s', 'sofa', 2100, -450), put('t', 'table', 2100, -700, { dismissed: ['overlap:s'] })]))).toEqual([]);
+    expect(kinds(room([put('s', 'sofa', 2100, -450, { hidden: true }), put('t', 'table', 2100, -700)]))).toEqual([]);
+  });
+});

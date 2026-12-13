@@ -12,13 +12,15 @@ interface FindProductProps {
   recent: readonly string[];
   onPick: (product: Product) => void;
   onOpenLibrary: () => void;
+  /** PROD-04.3: opens Add product without leaving the room. */
+  onNewProduct?: () => void;
 }
 
 const MAX_RESULTS = 8;
 
 // PROD-04.1: always visible, or press "/". Results can be clicked (the product lands in the
 // middle of the room) or dragged onto the plan or the 3D floor.
-export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary }: FindProductProps) {
+export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, onNewProduct }: FindProductProps) {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +46,7 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary }:
 
   return (
     <div className="find-product" ref={box}>
+      <div className="find-product__row">
       <label className="find-product__box">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
         <input ref={input} type="search" placeholder={t.find} aria-label={t.findLabel} value={text} autoComplete="off"
@@ -51,10 +54,16 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary }:
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && results[0]) { onPick(results[0]); setOpen(false); } }} />
         <kbd aria-hidden="true">/</kbd>
       </label>
+      {onNewProduct && (
+        <button type="button" className="find-product__new" aria-label={t.newProductLabel} title={t.newProduct} onClick={() => { setOpen(false); onNewProduct(); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
+      </div>
       {open && (
         <div className="find-product__results" role="listbox" aria-label={t.findLabel}>
           {live.length === 0 ? (
-            <div className="find-product__empty"><p>{t.emptyLibrary}</p><button type="button" className="find-product__link" onClick={onOpenLibrary}>{t.openLibrary}</button></div>
+            <div className="find-product__empty"><p>{t.emptyLibrary}</p>{!onNewProduct && <button type="button" className="find-product__link" onClick={onOpenLibrary}>{t.openLibrary}</button>}</div>
           ) : results.length === 0 ? (
             <p className="find-product__empty">{t.noMatch}</p>
           ) : (
@@ -74,6 +83,12 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary }:
                 );
               })}
             </>
+          )}
+          {onNewProduct && (
+            <button type="button" className="find-product__add" onClick={() => { setOpen(false); onNewProduct(); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              {live.length > 0 && results.length === 0 ? t.addNewNoMatch : t.addNew}
+            </button>
           )}
         </div>
       )}

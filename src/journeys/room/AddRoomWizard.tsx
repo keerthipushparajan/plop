@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PickedPhoto } from '../../core/bridge';
 import type { Point } from '../../core/room/geometry';
 import { dragItemTo, type ItemRef } from '../../core/room/items';
 import type { ProjectSummary } from '../../core/project';
 import { CEILING_LIMITS, unusualCeiling } from '../../core/room/rules';
 import { asWallByWall, shapeProblem, startShape } from '../../core/room/shapes';
+import { moveWall } from '../../core/room/moveWall';
 import { keepOnWalls } from '../../core/room/items';
 import { walls } from '../../core/room/geometry';
 import { ROOM_TYPES, type FixedFeature, type Opening, type RoomShape, type RoomSummary, type RoomType, type Socket } from '../../core/room/schema';
@@ -21,6 +22,8 @@ import { PhotoDrop, PhotoThumbs, PhotoTips } from './photos/PhotoDrop';
 import { photoStrings } from './photos/strings';
 import { addRoomStrings as t, ROOM_TYPE_HINTS, ROOM_TYPE_NAMES } from './strings';
 import './add-room.css';
+import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
+import { useStepsHistory } from './useStepsHistory';
 
 interface AddRoomWizardProps {
   project: ProjectSummary;
@@ -53,6 +56,21 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   const views = useRoomViews();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // APP-02.5: undo and redo while adding a room (shape, size, ceiling, items, photos).
+  const design = useMemo(() => ({ kind, shapes, ceilingMm, items, photos }), [kind, shapes, ceilingMm, items, photos]);
+  const restore = useCallback((d: typeof design) => { setKind(d.kind); setShapes(d.shapes); setCeiling(d.ceilingMm); setItems(d.items); setPhotos(d.photos); }, []);
+  const history = useStepsHistory(design, restore);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Typing in a box keeps its own undo.
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const p = window.plop.platform;
+      if (matchesShortcut(e, SHORTCUTS.undo, p)) { e.preventDefault(); history.undo(); }
+      else if (matchesShortcut(e, SHORTCUTS.redo, p) || matchesShortcut(e, SHORTCUTS.redoAlt, p)) { e.preventDefault(); history.redo(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [history]);
   const shape = shapes[kind]!;
   const problem = shapeProblem(shape);
   const setShape = (next: RoomShape) => setShapes((cur) => ({ ...cur, [next.kind]: next }));
@@ -82,6 +100,17 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
     });
     setDragging(phase === 'end' ? null : ref);
   };
+  // ROOM-03.6: sliding a wall on the plan; the typed lengths follow. Each step starts from the
+  // shape at the start of the drag, so a refused move (a wall too short) just stops there.
+  const wallDragFrom = useRef<RoomShape | null>(null);
+  const slideWall = (index: number, distanceMm: number, phase: DragPhase) => {
+    if (phase === 'start') wallDragFrom.current = shape;
+    const from = wallDragFrom.current ?? shape;
+    const moved = moveWall(from, index, distanceMm);
+    if (moved) setShape(moved);
+    if (phase === 'end') wallDragFrom.current = null;
+  };
+  const canSlideWalls = step === 1 && shape.kind !== 'l-shape';
   const selectInPlan = (s: PlanSelection) => {
     setSelected(s?.kind === 'item' ? s.ref : null);
     if (s?.kind === 'item') views.faceFor(room, s);
@@ -118,6 +147,14 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
             </li>
           ))}
         </ol>
+        <div className="add-room__history">
+          <button type="button" className="room-screen__icon" aria-label={t.undo} title={t.undo} disabled={!history.canUndo} onClick={history.undo}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg>
+          </button>
+          <button type="button" className="room-screen__icon" aria-label={t.redo} title={t.redo} disabled={!history.canRedo} onClick={history.redo}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" /></svg>
+          </button>
+        </div>
         <Button variant="quiet" onClick={onCancel}>{t.cancel}</Button>
       </nav>
 
@@ -179,9 +216,10 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
 
       <section className="add-room__preview" aria-label={t.preview}>
         <RoomViews room={room} views={views} unitSystem={project.unitSystem} lengths="all" label={t.previewLabel(name || t.title)}
-          caption={step >= 2 && step <= 4 ? t.previewDrag : t.preview}
+          caption={step >= 2 && step <= 4 ? t.previewDrag : canSlideWalls ? t.previewWalls : t.preview}
           selection={selected ? { kind: 'item', ref: selected } : null} onSelect={selectInPlan} itemName={(ref) => itemName(room, ref)}
-          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null} />
+          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null}
+          onMoveWall={canSlideWalls ? slideWall : undefined} />
       </section>
     </div>
   );

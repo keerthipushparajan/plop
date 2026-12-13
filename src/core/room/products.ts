@@ -1,5 +1,6 @@
-import { bounds, outline, wallLetter, walls, type Point } from './geometry';
+import { bounds, floorOutline, wallLetter, walls, type Point } from './geometry';
 import type { PlacedProduct, RoomShape } from './schema';
+import type { CartoonColours, ProductCategory, ProductShape } from '../product/schema';
 
 // PLACE-01 to PLACE-04: placing library products in a room. Plan coordinates (CLAUDE.md 9.3):
 // x right, y up, millimetres. A placed product's x/y is the centre of its footprint. People
@@ -20,8 +21,7 @@ export const TURN_STEP_DEG = 15;
 const DEG = Math.PI / 180;
 
 export function roomCentre(shape: RoomShape): Point {
-  const { corners } = outline(shape);
-  const b = bounds(corners);
+  const b = bounds(floorOutline(shape));
   return [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
 }
 
@@ -118,12 +118,12 @@ export function newPlacement(id: string, productId: string, shape: RoomShape, ex
   const c = roomCentre(shape);
   const n = existing.length % 6;
   const p = at ?? [c[0] + n * 150, c[1] - n * 150];
-  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, hidden: false, locked: false };
+  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, dismissed: [], hidden: false, locked: false };
 }
 
 /** PLACE-06.1: a copy 100 mm along and 100 mm down. */
 export function duplicatePlacement(id: string, p: PlacedProduct): PlacedProduct {
-  return { ...p, id, xMm: p.xMm + 100, yMm: p.yMm - 100, locked: false };
+  return { ...p, id, xMm: p.xMm + 100, yMm: p.yMm - 100, locked: false, dismissed: [] };
 }
 
 /** A placed product with what the views need to draw it: plain data, pictures as data: URLs. */
@@ -137,8 +137,17 @@ export interface ShownProduct {
   widthMm: number;
   depthMm: number;
   heightMm: number;
+  /** VIEW-05.8: which cartoon shape it is drawn as, and its category (for its colour without photos). */
+  shape: ProductShape;
+  category: ProductCategory;
+  /** VIEW-05.12: cartoon colours picked by hand; these win over the photo's colours. */
+  colours?: CartoonColours;
+  /** VIEW-05.13: words in the notes can choose the cartoon shape too. */
+  notes?: string;
   round: boolean;
   /** Flat products (rugs) lie under everything else. */
   flat: boolean;
   pictures: Partial<Record<'front' | 'side' | 'back' | 'top', string>>;
+  /** FIT-06.0: has something to check, so the views give it a warning outline. */
+  warned?: boolean;
 }

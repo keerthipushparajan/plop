@@ -5,10 +5,17 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Builds waiting for Keerthi to try
-- 13 Dec: 0.10.0 (library and Add product) and 0.11.0 (products in the room) were shared on 12 Dec. Both are on PR 9; checks pass on Windows and Mac. The merge card is waiting for Keerthi.
+- 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories) on PR 10. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
+- 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
+- 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
+- 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) 0.13.0 (cartoon products) and 0.13.1 (new products from the room; Box products get furniture shapes; home photo backgrounds ignored) on PR 10, zips shared. Waiting for Keerthi to try 0.13.1 and pick the merge card.
+- 13 Dec: Keerthi said 0.13.0 didn't turn product photos into cartoons. Likely cause, found and fixed in 0.13.1: products left on the default "Box" shape stayed plain blocks, and home photos gave the wall's colour. 0.13.1 gave shapes, but Keerthi's leopard side table (left on Box + Seating, the defaults) became a seating shape. Fixed in 0.14.0: the name's words choose the shape (VIEW-05.13), tested with Keerthi's photo. Waiting to hear back.
+- 13 Dec: Keerthi's three-wall entry space: floor drawn as a triangle (fixed 0.15.1), drag walls in the add-a-room plan (0.15.1), open sides (0.16.0, Keerthi chose option 1). All on PR 10.
+- 13 Dec: Keerthi agreed cartoons shaped from the photo's outline (VIEW-05.16, mockup approved). 0.15.0 on PR 10. Open question to Keerthi: are side photos usually available? Watch performance with many photo-shaped products on the Surface (about 30k triangles each).
+- 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 12 Dec: PROD-01.7 (categories Beds, Decor, Other), PROD-01.6 (photos step can be skipped), PLACE-02.4 (Delete key removes a product), from 0.10.0 and 0.11.0.
+- 14 Dec: Add many products mockup (PROD-05, Keerthi's own design) waiting for Keerthi's OK before building. VIEW-05.15 (cartoon preview in Add product) and the side-photo question still unanswered.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
 ### Opening splash reported missing in 0.5.0
@@ -16,6 +23,12 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 12 Dec: 0.9.1 slows the whole opening to about 2.5 s and the splash now lasts 0.5 s, so it should be much easier to see. Keerthi can also replay it by clicking the wordmark on Home.
 
 ## Closed
+
+### Facing wall control overlapped Show ceiling
+- 13 Dec: fixed in 0.12.1, where Keerthi asked for both to become small buttons in the 3D view's corner.
+
+### Ideas from 0.10.0 and 0.11.0 (closed 13 Dec 2026)
+- 13 Dec: Keerthi said yes to all three: categories Beds, Decor and Other (PROD-01.7), skipping the photos step (PROD-01.6), and the Delete key removing a product (PLACE-02.4).
 
 ### Windows check failed on PR 8 (closed 12 Dec 2026)
 - 12 Dec: one test caught a real but tiny timing gap. If plop. was closed at the very moment a room was being moved to the Recycle Bin, it might not wait for the move to finish. Fixed so closing always waits; a new test proves it.

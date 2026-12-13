@@ -7,7 +7,10 @@
 .plan:not(.plan--thumb) .plan__floor { cursor: pointer; }
 .plan__floor.is-selected { fill: color-mix(in srgb, var(--cobalt) 10%, var(--paper)); }
 .plan__gap { stroke: var(--clash); stroke-width: 40; stroke-dasharray: 80 60; }
+.plan__gap--open { stroke: var(--ink-muted); stroke-width: 30; stroke-dasharray: 60 90; }
 .plan__wall-hit { fill: transparent; cursor: pointer; outline: none; }
+.plan__wall-hit.is-movable { cursor: grab; }
+.plan__wall-hit.is-movable:hover { fill: color-mix(in srgb, var(--cobalt) 20%, transparent); }
 .plan__wall-hit:focus-visible { fill: color-mix(in srgb, var(--cobalt) 35%, transparent); }
 .plan__wall-selected { stroke: var(--cobalt); stroke-width: 200; opacity: 0.85; pointer-events: none; }
 .plan__dimension line { stroke: var(--ink-muted); stroke-width: 12; }
@@ -51,3 +54,4 @@
 .plan__product:focus-visible { outline: none; }
 .plan__product:focus-visible .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
 .plan--drop { outline: 3px dashed var(--cobalt); outline-offset: -6px; }
+.plan__product.is-warned:not(.is-selected) .plan__product-shape { stroke: var(--warning); stroke-width: 36; stroke-dasharray: 90 50; }

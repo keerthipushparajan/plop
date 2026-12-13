@@ -24,7 +24,7 @@ export function PlanProducts({ products, selected, onPointerDown, onKeySelect }:
         return (
           <g
             key={p.id}
-            className={`plan__product${isSel ? ' is-selected' : ''}${p.flat ? ' is-flat' : ''}`}
+            className={`plan__product${isSel ? ' is-selected' : ''}${p.flat ? ' is-flat' : ''}${p.warned ? ' is-warned' : ''}`}
             transform={`translate(${p.xMm} ${-p.yMm}) rotate(${-p.turnDeg})`}
             onPointerDown={onPointerDown ? (e) => onPointerDown(p.id, e) : undefined}
             onKeyDown={onKeySelect ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onKeySelect(p.id); } } : undefined}

@@ -16,6 +16,8 @@ export const ROOM_TYPE_HINTS: Partial<Record<RoomType, string>> = {
 export const addRoomStrings = {
   title: 'Add a room',
   cancel: 'Cancel',
+  undo: 'Undo',
+  redo: 'Redo',
   back: 'Back',
   next: 'Next',
   create: 'Create room',
@@ -40,6 +42,7 @@ export const addRoomStrings = {
   unusualCeiling: 'Are you sure? That is an unusual ceiling height. You can keep it.',
   preview: 'Live preview',
   previewDrag: 'Live preview. Drag things to move them.',
+  previewWalls: 'Live preview. Drag a wall to move it.',
   previewLabel: (name: string) => `Floor plan of ${name}`,
   failed: 'Something went wrong and the room was not made. Please try again.',
 };

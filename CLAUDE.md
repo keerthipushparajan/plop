@@ -141,7 +141,7 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - Share documents as files Keerthi can open in the project, not GitHub links.
 - `docs/VISION_NOTES.md` keeps Keerthi's own words from brainstorming. Re-read it when a decision touches the vision.
 
-**"Wrap up" ends the day.** When Keerthi says **wrap up** (or "EOD"), Claude does the end-of-day routine in `docs/CHANGE_PROCESS.md` ("Wrap up") without needing more instructions.
+**"Wrap up" ends the day.** When Keerthi says **wrap up** (or "EOD"), Claude does the end-of-day routine in `docs/CHANGE_PROCESS.md` ("Wrap up") without needing more instructions. **After more than an hour with no word from Keerthi, Claude runs the wrap up anyway**, so nothing is missed if Keerthi forgets (Keerthi, 13 December 2026). Claude also wraps up at natural stopping points before going quiet.
 
 **Learnings become rules.** Whenever a session agrees a lasting way of working, a principle or a standing preference, Claude writes it down in the session's running notes. **Before the session ends**, Claude updates `CLAUDE.md`, `docs/CHANGE_PROCESS.md` or the spec to match, so later sessions keep it.
 
@@ -154,4 +154,8 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - Test versions go to Keerthi as a zipped portable `.exe` attached in chat (a bare `.exe` couldn't be downloaded).
 - When Keerthi wants to move fast ("let's aim to finish today"), build the shortest path to something Keerthi can try with a real room, and say plainly in chat what is in scope today and what moves later (12 December 2026).
 - Never say something works unless it was tested. If something is unfinished or risky, say so plainly.
+- **Test with what Keerthi will really use**, not only ideal sample data: default choices left untouched (like the Box shape), photos taken at home with a wall and floor behind, real room sizes. 0.13.0 worked with clean sample photos but not with Keerthi's own products (13 December 2026).
+- **Cartoons must look like the product itself**, not just its type: shape from the product's own photo, true colours and size (Keerthi, 13 December 2026: "only fun if the cartoon is similar to the product").
+- **Checks must agree with what the screen draws.** A warning that says something the plan clearly contradicts (the square door check vs the drawn quarter circle, 14 December 2026) breaks trust; test checks against the same geometry the views use.
+- **When Keerthi describes a screen in detail, write those words into the spec as they are** and mock it up from them, rather than redesigning it (bulk add, 14 December 2026).
 - **No surprise changes** (`docs/CHANGE_PROCESS.md`, "No surprise changes"). Every noticeable difference from the last approved build must be agreed and listed in the changelog and the chat message that shares the build. Before sharing a build, walk the agreed screens and compare with the last approved one. Anything Keerthi has approved that could silently break (animations, layouts, wording) gets a test that fails if it goes missing. When Keerthi reports a difference, find the exact cause first and report it plainly.
