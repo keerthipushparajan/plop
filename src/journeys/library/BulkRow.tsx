@@ -40,9 +40,11 @@ interface BulkRowProps {
   onAddPhoto: (angle: PhotoAngle) => void;
   onRemovePhoto: (angle: PhotoAngle) => void;
   onRemove: () => void;
+  /** PROD-05.7: the same product in another size. */
+  onDuplicate: () => void;
 }
 
-export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove }: BulkRowProps) {
+export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove, onDuplicate }: BulkRowProps) {
   const n = index + 1;
   const id = (what: string) => `bulk-${item.key}-${what}`;
   const bad = showProblems && (problems.name || Object.values(problems.sizes).some(Boolean) || problems.price);
@@ -91,7 +93,12 @@ export function BulkRow({ item, index, categories, problems, showProblems, sizeP
         <input id={id('price')} className="field__input" inputMode="decimal" value={item.price} placeholder={pricePlaceholder} aria-invalid={problems.price} onChange={(e) => onChange({ price: e.target.value })} />
         {problems.price && <span className="field__problem">{t.priceProblem}</span>}
       </div>
-      <button type="button" className="bulk-row__remove" aria-label={t.leaveOut(n)} title={t.leaveOut(n)} onClick={onRemove}>×</button>
+      <div className="bulk-row__actions">
+        <button type="button" className="bulk-row__remove" aria-label={t.leaveOut(n)} title={t.leaveOut(n)} onClick={onRemove}>×</button>
+        <button type="button" className="bulk-row__remove" aria-label={t.duplicateRow(n)} title={t.duplicateRow(n)} onClick={onDuplicate}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
+        </button>
+      </div>
       {showProblems && Object.values(problems.sizes).some(Boolean) && <span className="field__problem bulk-row__size-problem">{t.sizeNeeded}</span>}
     </div>
   );

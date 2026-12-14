@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit in Add many, 0.20.1)
+**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit and PROD-05.7 duplicate a row in Add many, 0.20.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -529,6 +529,7 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-05.4 **One button adds them all to the Library.** Rows still missing something they need (a name or a size) are pointed out in orange once the button is pressed, and nothing is lost while you fix them. All are added together in one save, or none.
 - PROD-05.5 (0.18.0) Names come from file names ("arched-brass-mirror.jpg" is "Arched brass mirror"); camera names (IMG_2041, WhatsApp Image…) are left blank to type. The name's words pick the category until one is picked by hand (VIEW-05.13). Each row can be left out with ×. Leaving the page with rows asks first.
 - PROD-05.6 (0.20.1, Keerthi asked 14 December 2026) Sizes can be typed in any unit (54", 54 inches, 4 ft 6, 137 cm, 1.37 m, 1372). Pressing Enter or leaving the box shows it straight away in the project's unit (1372 mm). Something that can't be read stays as typed and is pointed out when Add all is pressed.
+- PROD-05.7 (0.20.1, Keerthi asked 14 December 2026: "the same product maybe available in multiple sizes") Each row has a **Duplicate** button beside ×. The copy appears right below with the same photos, name, category, sizes and price, ready to change the sizes (and the name, if wanted). Library cards already have Duplicate in their menu (PROD-03.5).
 
 #### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 The library lives once on the computer (`Documents/PLOP Library/` by default) and is available in every project. A product added once never needs adding again.

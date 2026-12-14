@@ -231,12 +231,20 @@ test('PROD-05 Add many products: 22 photos become 22 rows on one page, more phot
   await expect(row(2).getByLabel('Depth')).toHaveValue('500 mm');
   await row(3).getByLabel('Price').fill('84,000');
   await expect(page.getByText('21 products ready to add')).toBeVisible();
-  await page.getByRole('button', { name: 'Add all 21 to Library' }).click();
+  // PROD-05.7: the same sofa in a bigger size, straight below it.
+  await row(3).getByRole('button', { name: 'Duplicate product 3 (for another size)' }).click();
+  await expect(rows).toHaveCount(22);
+  await expect(row(4).getByLabel('Name')).toHaveValue('Linen sofa');
+  await expect(row(4).getByLabel('Price')).toHaveValue('84,000');
+  await row(4).getByLabel('Width').fill('2400');
+  await expect(page.getByText('22 products ready to add')).toBeVisible();
+  await page.getByRole('button', { name: 'Add all 22 to Library' }).click();
 
-  await expect(page.getByText('21 products added to your library. Time to decorate!')).toBeVisible();
-  await expect(page.getByTestId('product-card')).toHaveCount(21);
+  await expect(page.getByText('22 products added to your library. Time to decorate!')).toBeVisible();
+  await expect(page.getByTestId('product-card')).toHaveCount(22);
   const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
-  expect(saved.products).toHaveLength(21);
+  expect(saved.products).toHaveLength(22);
+  expect(saved.products.filter((p: { name: string }) => p.name === 'Linen sofa').map((p: { widthMm: number }) => p.widthMm).sort()).toEqual([2400, 600]);
   const mirror = saved.products.find((p: { name: string }) => p.name === 'Arched brass mirror');
   expect(mirror.depthMm).toBe(500);
   expect(Object.keys(mirror.photos).sort()).toEqual(['front', 'side']);

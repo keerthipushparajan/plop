@@ -138,6 +138,7 @@ export const bulkAddStrings = {
   price: 'Price',
   priceProblem: 'Type a number',
   leaveOut: (n: number) => `Leave product ${n} out`,
+  duplicateRow: (n: number) => `Duplicate product ${n} (for another size)`,
   none: 'No products yet',
   ready: (n: number) => `${n} product${n === 1 ? '' : 's'} ready to add`,
   needs: (n: number) => `${n} need${n === 1 ? 's' : ''} a name or size (marked in orange)`,

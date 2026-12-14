@@ -147,7 +147,8 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
               sizePlaceholder={sizePlaceholder} tidySize={(typed) => { const read = parseLength(typed, unitSystem); return read.ok ? formatLength(read.mm, unitSystem) : typed; }} pricePlaceholder={pricePlaceholder}
               onChange={(c) => change(it.key, c)} onName={(name) => rename(it, name)}
               onAddPhoto={(a) => void addAngle(it, a)} onRemovePhoto={(a) => removeAngle(it, a)}
-              onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))} />
+              onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))}
+              onDuplicate={() => setItems((now) => now.flatMap((x) => (x.key === it.key ? [x, { ...x, key: nextKey++ }] : [x])))} />
           ))}
         </div>
       </main>
