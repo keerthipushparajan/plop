@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit and PROD-05.7 duplicate a row in Add many, 0.20.1)
+**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit, PROD-05.7 duplicate a row in Add many, PLACE-05.6 drag wall things up and down in 3D, 0.20.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -588,6 +588,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-05.3 Starting heights: pictures and mirrors with their middle at 1450 mm (gallery height), wall lights at 1700 mm, curtains 50 mm under the ceiling, and a wall thing's top always under the ceiling. Ceiling things touch the ceiling (their typed height includes the drop).
 - PLACE-05.4 A placed product's details have **Sits on: Floor / Wall / Ceiling** to change it; its height can still be typed. Rooms saved before 0.19.0 open with every product on the floor (room file version 5). Typing a new position for a wall thing puts it flush on the wall nearest that spot.
 - PLACE-05.5 Curtains are soft: they hang behind sofas and other floor furniture without an overlap warning (FIT-01), but still clash with other wall things.
+- PLACE-05.6 (0.20.1, Keerthi asked 14 December 2026: "i should be able to drag the mirror a bit upwards") In the 3D view, dragging a wall thing moves it along **and up or down** its wall, following the pointer, kept between the floor and the ceiling and snapped to 10 mm; the readout says how high it is ("1250 mm off the floor"). On the 2D plan, seen from above, it still slides along the walls only, and the height can be typed in its details.
 
 #### PLACE-06 Duplicate, align, lock, hide, delete. `Building` (0.11.0: duplicate and remove)
 - PLACE-06.1 Duplicate places a copy 100 mm offset; align lines selected items up by edge or centre; locked items can't be moved by dragging.

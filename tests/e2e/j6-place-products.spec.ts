@@ -37,6 +37,8 @@ async function emptyRoom(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3600');
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // The room loads just after the screen appears; "/" only works once the find box is there.
+  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
 }
 
 test('J6 PROD-04.1 find and place; PLACE-01.3 says so; COST-05 running total; PLACE-04.2 exact position; PLACE-03.1 turn; PLACE-06.1 duplicate; remove', async () => {
@@ -336,5 +338,45 @@ test('PLACE-09 a vase dragged onto a table stands on it, moves and copies with i
   await page.getByRole('button', { name: 'Keep them' }).click();
   await expect.poll(() => of('table').length).toBe(1);
   expect(of('vase').map((p: { fromFloorMm: number }) => p.fromFloorMm).sort()).toEqual([0, 750]);
+  await app.close();
+});
+
+test('PLACE-05.6 in 3D a mirror can be dragged up its wall, and the readout says how high it is', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const lib = join(box.projects, '..', 'PLOP Library');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'library.plop.json'), JSON.stringify({ schemaVersion: 1, products: [
+    { ...product('mirror', 'Arched mirror', 900, 40, 1100, 9000), category: 'Decor', shape: 'mirror' },
+  ] }));
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const placed = () => roomFile(box).products[0];
+  await page.getByLabel('Add a product from your library', { exact: true }).first().fill('mirror');
+  await page.getByRole('option', { name: /Arched mirror/ }).click();
+  // Onto wall A, the wall the 3D view faces when it opens.
+  const details = page.getByTestId('product-details');
+  await details.getByLabel('y from centre').fill('1700');
+  await details.getByLabel('y from centre').press('Enter');
+  await expect.poll(() => placed()?.yMm).toBe(-20);
+  const before = placed().fromFloorMm;
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '3D' }).click();
+  const canvas = page.locator('canvas').first();
+  await page.waitForTimeout(500);
+  const c = (await canvas.boundingBox())!;
+  // Find the mirror on screen: the middle column, scanning for the spot that picks it.
+  let grabY = -1;
+  for (let y = c.y + c.height * 0.2; y < c.y + c.height * 0.7; y += 10) {
+    await page.mouse.click(c.x + c.width / 2, y);
+    if (await details.isVisible() && (await details.textContent())?.includes('Arched mirror')) { grabY = y; break; }
+  }
+  expect(grabY).toBeGreaterThan(0);
+  await page.mouse.move(c.x + c.width / 2, grabY + 5);
+  await page.mouse.down();
+  await page.mouse.move(c.x + c.width / 2, grabY - 5, { steps: 3 });
+  await page.mouse.move(c.x + c.width / 2, grabY - 45, { steps: 6 });
+  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('off the floor');
+  await page.mouse.up();
+  await expect.poll(() => placed().fromFloorMm).toBeGreaterThan(before + 100);
+  expect(placed().yMm).toBe(-20);
   await app.close();
 });

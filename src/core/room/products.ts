@@ -134,6 +134,8 @@ export interface ShownProduct {
   yMm: number;
   fromFloorMm: number;
   turnDeg: number;
+  /** PLACE-05.6: a wall thing can be dragged up and down its wall in 3D. */
+  mount?: 'floor' | 'wall' | 'ceiling';
   widthMm: number;
   depthMm: number;
   heightMm: number;

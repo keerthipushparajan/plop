@@ -75,7 +75,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const dismiss = useCallback(() => setToast(null), []);
   const library = useLibrary();
   // PLACE-02: while a product is dragged, where it was grabbed and what to show.
-  const grab = useRef<{ dx: number; dy: number; carried: string[]; stacked: boolean } | null>(null);
+  const grab = useRef<{ dx: number; dy: number; dz: number | null; carried: string[]; stacked: boolean } | null>(null);
   // PLACE-09.2: removing something with things on it asks first.
   const [removing, setRemoving] = useState<{ placed: PlacedProduct; carried: string[] } | null>(null);
   const [productReadout, setProductReadout] = useState<string | null>(null);
@@ -260,11 +260,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant' };
   };
   const units2 = (mm: number) => formatLength(mm, units);
-  const readoutFor = (pl: PlacedProduct, snappedTo: string[], onTopOf?: string) => {
+  const readoutFor = (pl: PlacedProduct, snappedTo: string[], onTopOf?: string, raisedMm?: number) => {
     const [cx, cy] = fromCentre(room.shape, [pl.xMm, pl.yMm]);
     const gaps = wallGaps(room.shape, [pl.xMm, pl.yMm], pl.turnDeg, footprint(pl)).slice(0, 2)
       .map((g) => (g.mm < -0.5 ? pt.through(units2(Math.round(-g.mm)), g.wall) : pt.gap(units2(Math.max(0, Math.round(g.mm))), g.wall)));
     const lines = [pt.readout(productName(pl.id), signed(cx, units2), signed(cy, units2)), pt.gaps(gaps)];
+    if (raisedMm !== undefined) lines.push(pt.offFloor(units2(raisedMm)));
     if (onTopOf) lines.push(pt.onTop(onTopOf));
     else if (snappedTo.length) lines.push(pt.snappedTo(snappedTo.join(' and ')));
     return lines.join('\n');
@@ -289,12 +290,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setToast({ id: Date.now(), text: pt.added(product.name, priceText(product)) });
   };
   const dropProduct = (productId: string, p: Point) => { const product = library.byId.get(productId); if (product) placeProduct(product, p); };
-  const dragProduct = (id: string, p: Point, phase: DragPhase, alt: boolean) => {
+  const dragProduct = (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => {
     const pl = room.products.find((x) => x.id === id);
     if (!pl) return;
     if (phase === 'start') {
       dragBlocked.current = pl.locked;
-      grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1], carried: carriedBy(room.products, pl.id, stackLook), stacked: isStacked(pl, room.products, stackLook) };
+      grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1], dz: heightMm === undefined ? null : pl.fromFloorMm - heightMm, carried: carriedBy(room.products, pl.id, stackLook), stacked: isStacked(pl, room.products, stackLook) };
       return;
     }
     if (dragBlocked.current || !grab.current) return;
@@ -308,7 +309,11 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const result = hung ? { at: hung.at, snapped: [`wall ${wallLetter(hung.wall)}`] }
       : surface || alt ? { at: free, snapped: [] } : snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl));
     const turnDeg = hung ? hung.turnDeg : pl.turnDeg;
-    const fromFloorMm = surface ? surface.topMm : stacked ? 0 : pl.fromFloorMm;
+    // PLACE-05.6: in 3D a wall thing also goes up and down with the pointer, kept between floor and ceiling.
+    const tall = library.byId.get(pl.productId)?.heightMm ?? 0;
+    const raised = hung && heightMm !== undefined && grab.current.dz !== null
+      ? Math.min(Math.max(0, room.ceilingMm - tall), Math.max(0, Math.round((heightMm + grab.current.dz) / 10) * 10)) : null;
+    const fromFloorMm = raised ?? (surface ? surface.topMm : stacked ? 0 : pl.fromFloorMm);
     const moved = { ...pl, xMm: result.at[0], yMm: result.at[1], turnDeg, fromFloorMm };
     const next = (r: RoomFile) => withCarried(r, pl, moved, carried);
     if (phase === 'end') {
@@ -318,7 +323,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       doCommand({ label: pt.moveLabel(productName(id)), apply: next });
     } else {
       setDragged(next(room));
-      setProductReadout(readoutFor(moved, result.snapped, surface ? productName(surface.below.id) : undefined));
+      setProductReadout(readoutFor(moved, result.snapped, surface ? productName(surface.below.id) : undefined, raised ?? undefined));
     }
   };
   // PLACE-05.4: Sits on Floor / Wall / Ceiling, from the product's details.

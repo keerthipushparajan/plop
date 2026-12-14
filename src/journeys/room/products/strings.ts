@@ -26,6 +26,7 @@ export const roomProductStrings = {
   gap: (mm: string, wall: string) => `${mm} to wall ${wall}`,
   through: (mm: string, wall: string) => `${mm} through wall ${wall}`,
   snappedTo: (what: string) => `Snapped to ${what}. Hold Alt to place freely.`,
+  offFloor: (h: string) => `${h} off the floor`,
   onTop: (name: string) => `On the ${name.charAt(0).toLowerCase()}${name.slice(1)}`,
   removeStackTitle: (name: string, n: number) => `${name} has ${n === 1 ? 'something' : `${n} things`} on it`,
   removeStackBody: 'Remove them too, or keep them in the room?',

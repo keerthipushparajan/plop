@@ -34,7 +34,8 @@ interface RoomView3DProps {
   /** PLACE-01: products placed in the room. */
   products?: readonly ShownProduct[];
   /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
-  onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean) => void;
+  /** PLACE-05.6: for a wall thing, `heightMm` is where the pointer meets the wall (up from the floor). */
+  onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   /** PROD-04.1: a product from the find box dropped onto the floor at `point`. */
   onDropProduct?: (productId: string, point: Point) => void;
 }
@@ -84,8 +85,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
   const showCeiling = ceiling?.shown ?? true;
-  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct });
-  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct };
+  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products });
+  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products };
   // VIEW-05.5: what each product's photo says about its colours, worked out once per photo and
   // kept while the view is open. 'reading' while the photo is still being read.
   const looks = useRef(new Map<string, ProductLook | null | 'reading'>());
@@ -185,6 +186,27 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const r = pointerRay(e as PointerEvent).ray;
       return rayOnCeiling(0, fromThree(r.origin), fromThree(r.direction));
     };
+    // PLACE-05.6: a wall thing follows the pointer on the nearest wall it points at, up and down too.
+    const onAWall = (e: { clientX: number; clientY: number }): { point: Point; heightMm: number } | null => {
+      const r = pointerRay(e as PointerEvent).ray;
+      const origin = fromThree(r.origin);
+      const dir = fromThree(r.direction);
+      let best: { point: Point; heightMm: number; dist: number } | null = null;
+      for (const w of walls(latest.current.room.shape)) {
+        const hit = rayOnWall(w, origin, dir);
+        if (!hit || hit.alongMm < 0 || hit.alongMm > w.lengthMm) continue;
+        const point: Point = [w.start[0] + w.along[0] * hit.alongMm, w.start[1] + w.along[1] * hit.alongMm];
+        const dist = Math.hypot(point[0] - origin[0], point[1] - origin[1]);
+        if (!best || dist < best.dist) best = { point, heightMm: hit.heightMm, dist };
+      }
+      return best;
+    };
+    const productAt = (e: { clientX: number; clientY: number }, id: string): { point: Point; heightMm?: number } | null => {
+      const wallThing = latest.current.products?.find((p) => p.id === id)?.mount === 'wall';
+      if (wallThing) return onAWall(e);
+      const p = onFloor(e);
+      return p ? { point: p } : null;
+    };
     const target = (e: PointerEvent, ref: ItemRef): Drag3DTarget | null => {
       const r = pointerRay(e).ray;
       const origin = fromThree(r.origin);
@@ -217,13 +239,13 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       if (press.pick?.kind === 'product') {
         const id = press.pick.id;
         if (!press.started) {
-          const p0 = onFloor({ clientX: press.x, clientY: press.y });
+          const p0 = productAt({ clientX: press.x, clientY: press.y }, id);
           if (!p0) return;
           press.started = true;
-          latest.current.onDragProduct?.(id, p0, 'start', e.altKey);
+          latest.current.onDragProduct?.(id, p0.point, 'start', e.altKey, p0.heightMm);
         }
-        const p = onFloor(e);
-        if (p) latest.current.onDragProduct?.(id, p, 'move', e.altKey);
+        const p = productAt(e, id);
+        if (p) latest.current.onDragProduct?.(id, p.point, 'move', e.altKey, p.heightMm);
         return;
       }
       if (press.pick?.kind !== 'item') return;
@@ -238,8 +260,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       press = null;
       controls.enabled = true;
       if (p.dragging && p.started && p.pick?.kind === 'product') {
-        const at = onFloor(e);
-        if (at) latest.current.onDragProduct?.(p.pick.id, at, 'end', e.altKey);
+        const at = productAt(e, p.pick.id);
+        if (at) latest.current.onDragProduct?.(p.pick.id, at.point, 'end', e.altKey, at.heightMm);
         return;
       }
       if (p.dragging && p.started && p.pick?.kind === 'item') {

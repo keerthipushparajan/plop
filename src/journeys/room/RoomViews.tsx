@@ -63,7 +63,7 @@ interface RoomViewsProps {
   caption?: string;
   /** PLACE-01: products placed in the room, and dragging or dropping them. */
   products?: readonly ShownProduct[];
-  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean) => void;
+  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   onDropProduct?: (productId: string, p: Point) => void;
   /** PLACE-02.0: shown on the plan while a product is dragged. */
   planReadout?: string | null;
