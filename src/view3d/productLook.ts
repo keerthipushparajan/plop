@@ -2,6 +2,7 @@ import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import { shapeFor } from '../core/product/cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels } from '../core/product/palette';
 import { flatColours, outlineOf } from '../core/product/silhouette';
+import { cutOut, middleOf } from '../core/product/cutout';
 import type { ShownProduct } from '../core/room/products';
 import { asPattern, type ProductLook } from './cartoonProduct';
 
@@ -77,13 +78,15 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
   try {
     const img = await load(url);
     const w = img.naturalWidth, h = img.naturalHeight;
-    // Photos taken at home have a room behind the product, so the colours come from the middle
-    // of the photo, where the product is (background removal comes later, PROD-02.2).
+    // Photos taken at home have a room behind the product. PROD-02.8: the product is cut out of
+    // the photo first, so its colours come from the product alone; the middle of the cut-out
+    // gives the main colours and the whole cut-out its edge colour.
     const whole = pixelsOf(img, 0, 0, w, h, SAMPLE);
-    const centre = rug ? whole : pixelsOf(img, w * CENTRE_MARGIN, h * CENTRE_MARGIN, w * (1 - 2 * CENTRE_MARGIN), h * (1 - 2 * CENTRE_MARGIN), SAMPLE);
+    const product = rug ? whole.data : cutOut(whole.data, SAMPLE, SAMPLE);
+    const centre = rug ? { data: product, size: SAMPLE } : middleOf(product, SAMPLE, CENTRE_MARGIN);
     const background = rug ? [] : backgroundOf(whole.data, SAMPLE);
-    const fromCentre = paletteFromPixels(centre.data, SAMPLE, background);
-    const fromWhole = paletteFromPixels(whole.data, SAMPLE, background);
+    const fromCentre = paletteFromPixels(centre.data, centre.size, background);
+    const fromWhole = paletteFromPixels(product, SAMPLE, background);
     const colours = fromCentre && fromWhole ? { ...fromCentre, edge: fromWhole.edge } : fromCentre ?? fromWhole;
     if (!colours) return null;
     const mw = w * MIDDLE, mh = h * MIDDLE;

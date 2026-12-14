@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cartoonParts } from './cartoon';
 import { flatColours, outlineOf, shapeFromOutline, sideOutlineOfParts } from './silhouette';
+import { cutOut } from './cutout';
 
 type Rgb = [number, number, number];
 /** A test photo: `bg` everywhere, then filled rectangles [x0, y0, x1, y1, colour]. */
@@ -35,6 +36,56 @@ describe('VIEW-05.16 cartoons shaped from the photo\'s outline', () => {
     const room = (_x: number, y: number): Rgb => (y < 50 ? [214, 200, 180] : [150, 110, 80]);
     const o = outlineOf(photo(60, 80, room, [[20, 20, 39, 69, [40, 90, 60]]]), 60, 80)!;
     expect(o.box).toEqual({ x0: 20, x1: 39, y0: 20, y1: 69 });
+  });
+
+  // PROD-02.8: busy photos taken at home.
+  const shadedWall = (x: number): Rgb => { const v = 225 - x * 1.2; return [v, v - 10, v - 25]; };
+  const woodFloor = (x: number, y: number): Rgb => ((Math.floor(y / 3) + (x > 30 ? 1 : 0)) % 2 ? [160, 118, 80] : [132, 94, 62]);
+  const busyRoom = (x: number, y: number): Rgb => (y < 50 ? shadedWall(x) : y < 52 ? [245, 242, 236] : woodFloor(x, y));
+  const sofaGreen: Rgb = [46, 92, 64];
+
+  it('PROD-02.8 a wall with light and shade and a patterned wood floor are both left out', () => {
+    const o = outlineOf(photo(60, 80, busyRoom, [[18, 24, 41, 66, sofaGreen]]), 60, 80)!;
+    expect(o.box).toEqual({ x0: 18, x1: 41, y0: 24, y1: 66 });
+  });
+
+  it('PROD-02.8 other furniture poking in at the edge of the photo is left out', () => {
+    const lampAtEdge: [number, number, number, number, Rgb] = [0, 10, 6, 70, [200, 60, 50]];
+    const o = outlineOf(photo(60, 80, busyRoom, [lampAtEdge, [18, 24, 41, 66, sofaGreen]]), 60, 80)!;
+    expect(o.box).toEqual({ x0: 18, x1: 41, y0: 24, y1: 66 });
+  });
+
+  it('PROD-02.8 the soft shadow under the product is left out', () => {
+    const shadowed = (x: number, y: number): Rgb => {
+      const [r, g, b] = busyRoom(x, y);
+      if (y < 52) return [r, g, b];
+      // Darkest right under the product, fading out over a few pixels each side.
+      const d = Math.max(0, Math.min(Math.abs(x - 30) - 12, 6)) / 6;
+      const k = y >= 66 && y <= 72 ? 0.62 + 0.38 * d + (y - 66) * 0.05 : 1;
+      return [r * Math.min(1, k), g * Math.min(1, k), b * Math.min(1, k)];
+    };
+    const o = outlineOf(photo(60, 80, shadowed, [[18, 24, 41, 66, sofaGreen]]), 60, 80)!;
+    expect(o.box.y1).toBeLessThanOrEqual(67);
+    expect(o.box.x0).toBeGreaterThanOrEqual(17);
+    expect(o.box.x1).toBeLessThanOrEqual(42);
+  });
+
+  it('PROD-02.8 legs that do not quite touch the top in the photo stay part of the product', () => {
+    const top: [number, number, number, number, Rgb] = [14, 20, 45, 24, [70, 90, 130]];
+    const legs: [number, number, number, number, Rgb][] = [[15, 26, 17, 62, [60, 40, 30]], [42, 26, 44, 62, [60, 40, 30]]];
+    const o = outlineOf(photo(60, 80, busyRoom, [top, ...legs]), 60, 80)!;
+    expect(o.box).toEqual({ x0: 14, x1: 45, y0: 20, y1: 62 });
+    expect(o.mask[40 * 60 + 16]).toBe(1);
+  });
+
+  it('PROD-02.8 the cut-out keeps only the product, so its colours come from the product alone', () => {
+    const px = photo(60, 80, busyRoom, [[18, 24, 41, 66, sofaGreen]]);
+    const cut = cutOut(px, 60, 80);
+    expect(cut[(40 * 60 + 30) * 4 + 3]).toBe(255);
+    expect(cut[(10 * 60 + 30) * 4 + 3]).toBe(0);
+    expect(cut[(75 * 60 + 30) * 4 + 3]).toBe(0);
+    // A plain photo with nothing in it comes back unchanged.
+    expect(cutOut(photo(20, 20, WHITE, []), 20, 20)[3]).toBe(255);
   });
 
   it('a photo with no product in it gives no outline, so the ready-made shape is used', () => {

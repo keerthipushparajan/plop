@@ -4,6 +4,11 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.21.0 (cleaner cut-outs from busy photos)
+- **Busy photos come out right:** when a product photo was taken at home, plop. now cuts the product out much more cleanly before making its cartoon. Walls with light and shade, wooden or tiled floors, the shadow under the product and other furniture or plants poking in at the edges are left out, so the cartoon gets the product's own outline and colours. Nothing to do differently; products already in your library update by themselves.
+- See-through glass (like a glass table top against a pale wall) can't be told apart from the wall, so it may be left out of the shape. The ready-made table top still shows.
+- Spec 1.46 (PROD-02.8); decision 33. Two ideas are proposed for a yes or no: draw a box around the product (PROD-02.9), and see the cut-out in Add product (PROD-02.10).
+
 ### 0.20.1 (Keerthi's asks: sizes in any unit, duplicate rows, raise a mirror by dragging, lock products, open rooms in 3D)
 - **Type sizes any way you like in Add many:** 54", 54 inches, 4 ft 6, 137 cm, 1.37 m or plain 1372. Press Enter or click away and the box shows the size in millimetres straight away (1372 mm), so you can check it. Something plop. can't read stays as you typed it and is pointed out when you press Add all.
 - **Duplicate a row in Add many:** a new button under the × on each row copies that product right below it (same photos, name, category, sizes and price), so the same product in another size is quick to add. Library cards already had Duplicate in their ⋯ menu.
