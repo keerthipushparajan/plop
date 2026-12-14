@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. paint, finishes and lighting mockup</title>
+<meta name="claude:search" content="Clickable mockup of plop.'s Phase 4: click a wall, floor or ceiling in the 3D room to paint it (colour picker, HEX, name, finish from chalk to gloss, favourites, all walls in one click, compare two colours on the wall), lay tiles, wood or wallpaper on a whole surface or a drawn area, see litres, rolls and tiles needed, switch each light on or off and slide the time of day from morning to night.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{
+  --oat:#F0E6DA;--paper:#FAF5EE;--ink:#3A230A;--ink-muted:#6B5442;--hairline:#D9CBB8;
+  --tomato:#C8361C;--olive:#4F6815;--sage-light:#C9D5C3;--butter:#FFEDAB;--cobalt:#2F6FDB;--warning:#964A0A;
+  --radius-sm:4px;--radius-md:10px;--radius-pill:999px;
+  --f-word:"Shrikhand",Georgia,serif;--f-display:"Fraunces",Georgia,serif;--f-sans:"Space Grotesk",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --desk:light-dark(#E2D6C8,#1E1711);--desk-ink:light-dark(#3A230A,#EADFD2);color-scheme:light dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--desk-ink);font:15px/22px var(--f-sans)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.note{max-width:1240px;margin:14px auto 0;padding:0 16px;font-size:13px;opacity:.85}
+.stage{padding:12px max(2vw,8px) 28px}
+.win{color-scheme:light;max-width:1240px;margin:0 auto;background:var(--oat);color:var(--ink);border-radius:8px;overflow:hidden;box-shadow:0 24px 60px rgba(40,20,0,.28);display:flex;flex-direction:column;height:min(820px,calc(100vh - 80px));min-height:600px}
+.bar{flex:none;display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--hairline)}
+.word{font-family:var(--f-word);color:var(--tomato);font-size:24px}.word i{color:var(--cobalt);font-style:normal}
+.crumb{font-size:14px;color:var(--ink-muted)}.crumb b{color:var(--ink)}
+.spacer{flex:1}
+.total{font-size:13px;border:1px solid var(--hairline);border-radius:var(--radius-pill);padding:6px 14px;background:var(--paper)}
+.body{flex:1;display:grid;grid-template-columns:200px 1fr 320px;min-height:0}
+.left{background:var(--paper);border-right:1px solid var(--hairline);padding:14px;overflow:auto;font-size:14px}
+.left h4{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:14px 0 6px}
+.left button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:var(--radius-sm);padding:7px 8px;cursor:pointer}
+.left button[aria-pressed=true]{background:#E3E8F0;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+.view{position:relative;background:#F3EEE7;display:flex;align-items:center;justify-content:center;padding:18px;min-height:0}
+.view svg{width:100%;height:100%;max-height:100%}
+.surf{cursor:pointer;stroke:#3A230A;stroke-width:1.5;stroke-linejoin:round}
+.surf:hover{filter:brightness(1.04)}
+.surf.sel{stroke:var(--cobalt);stroke-width:4}
+.tools{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-pill);padding:4px 6px}
+.chip{border:1.5px solid var(--hairline);background:var(--paper);border-radius:var(--radius-pill);padding:5px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt);background:#E9F0FC}
+.time{position:absolute;left:16px;bottom:14px;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-md);padding:8px 12px;display:flex;flex-direction:column;gap:6px;width:300px}
+.time label{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.time input{width:100%;accent-color:var(--tomato)}
+.time .chips{display:flex;gap:4px;flex-wrap:wrap}
+.time .chip{padding:3px 9px;font-size:12px}
+.right{background:var(--paper);border-left:1px solid var(--hairline);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--f-display);font-size:28px;line-height:32px;margin:0}
+.muted{color:var(--ink-muted);font-size:13px;margin:0}
+.tabs{display:flex;gap:4px;background:var(--oat);border-radius:var(--radius-pill);padding:4px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:var(--radius-pill);padding:6px 8px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>label,.legend{font-size:12px;font-weight:600;color:var(--ink-muted)}
+.field input[type=text]{min-height:40px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:#fff;padding:6px 10px}
+.colourrow{display:flex;gap:8px;align-items:center}
+.colourrow input[type=color]{width:52px;height:40px;border:1px solid var(--hairline);border-radius:var(--radius-sm);padding:2px;background:#fff;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--hairline);cursor:pointer;padding:0}
+.sw.add{display:grid;place-items:center;background:transparent;border:1px dashed var(--ink-muted);box-shadow:none;font-size:16px;color:var(--ink-muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:var(--radius-md);border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer;font-size:14px}
+.btn.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 #8E2512}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.qty{background:var(--oat);border-radius:var(--radius-md);padding:10px 12px;font-size:14px}
+.qty b{font-family:var(--f-display);font-size:18px}
+.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat{border:1.5px solid var(--hairline);border-radius:var(--radius-md);background:#fff;padding:6px;cursor:pointer;font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:4px;text-align:left}
+.mat[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt)}
+.mat svg{width:100%;height:44px;border-radius:var(--radius-sm)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare div{height:70px;border-radius:var(--radius-md);border:1px solid var(--hairline);display:flex;align-items:flex-end;padding:6px;font:600 11px/1.2 var(--f-mono)}
+.light{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hairline)}
+.light span{flex:1}
+.switch{width:46px;height:26px;border-radius:13px;border:0;background:#CDBFAE;position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true]{background:var(--olive)}
+.switch[aria-checked=true]::after{left:23px}
+.area-note{font-size:13px;background:#FFF6E6;border-left:3px solid var(--butter);padding:8px 10px;border-radius:var(--radius-sm)}
+@media (prefers-reduced-motion:reduce){.switch::after{transition:none}}
+</style>
+</head>
+<body>
+<p class="note"><b>Mockup, not the app.</b> Phase 4 in one room. Click a wall, the floor or the ceiling to give it paint, wallpaper, tiles or wood. Click "Lights" on the left to switch lights and drag the time of day. Nothing here is saved.</p>
+<div class="stage">
+<div class="win">
+  <div class="bar">
+    <span class="word">plop<i>.</i></span>
+    <span class="crumb">Home › Flat › <b>Living room</b></span>
+    <span class="spacer"></span>
+    <span class="total">Room ₹1,12,500 · Paint ₹4,200</span>
+  </div>
+  <div class="body">
+    <nav class="left" aria-label="Room contents">
+      <h4>The room</h4>
+      <button data-pick="A" aria-pressed="false"><span class="dot" data-dot="A"></span>Wall A</button>
+      <button data-pick="B" aria-pressed="false"><span class="dot" data-dot="B"></span>Wall B</button>
+      <button data-pick="D" aria-pressed="false"><span class="dot" data-dot="D"></span>Wall D</button>
+      <button data-pick="floor" aria-pressed="false"><span class="dot" data-dot="floor"></span>Floor</button>
+      <button data-pick="ceiling" aria-pressed="false"><span class="dot" data-dot="ceiling"></span>Ceiling</button>
+      <h4>Light</h4>
+      <button data-pick="lights" aria-pressed="false">Lights and time of day</button>
+      <h4>Products</h4>
+      <button disabled>Linen sofa</button>
+      <button disabled>Rattan pendant</button>
+      <button disabled>Brass floor lamp</button>
+    </nav>
+
+    <div class="view">
+      <svg id="room" viewBox="0 0 800 520" role="img" aria-label="The living room in 3D, facing wall A">
+        <defs>
+          <pattern id="p-tiles" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#EDEAE4"/><path d="M0 0H40V40" fill="none" stroke="#B9B2A6" stroke-width="2"/></pattern>
+          <pattern id="p-terrazzo" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#EFE7DC"/><circle cx="10" cy="12" r="4" fill="#C8361C" opacity=".5"/><circle cx="40" cy="30" r="3" fill="#2F6FDB" opacity=".4"/><circle cx="25" cy="48" r="5" fill="#4F6815" opacity=".4"/><circle cx="52" cy="8" r="2.5" fill="#3A230A" opacity=".4"/></pattern>
+          <pattern id="p-wood" width="160" height="28" patternUnits="userSpaceOnUse"><rect width="160" height="28" fill="#C89A6A"/><path d="M0 14H160M0 28H160M50 0V14M130 14V28" stroke="#8E6438" stroke-width="1.5"/><path d="M10 6c20 3 40-3 60 0M90 20c20 3 40-3 60 0" stroke="#A97B4C" fill="none"/></pattern>
+          <pattern id="p-herring" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#C89A6A"/><path d="M0 20L20 0M20 40L40 20M0 0L40 40M-10 10L10 30M30 -10L50 10" stroke="#8E6438" stroke-width="1.5"/></pattern>
+          <pattern id="p-stripe" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#F4E3C5"/><rect width="12" height="36" fill="#E8743B" opacity=".55"/></pattern>
+          <pattern id="p-squiggle" width="60" height="40" patternUnits="userSpaceOnUse"><rect width="60" height="40" fill="#E3ECE0"/><path d="M0 20c10-12 20 12 30 0s20 12 30 0" stroke="#4F6815" stroke-width="3" fill="none"/></pattern>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".95"/><stop offset=".5" stop-color="#FFC861" stop-opacity=".35"/><stop offset="1" stop-color="#FFC861" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sky1" offset="0" stop-color="#BFE0F5"/><stop id="sky2" offset="1" stop-color="#EAF6FF"/></linearGradient>
+        </defs>
+        <!-- Ceiling, walls, floor: one-point perspective facing wall A. -->
+        <polygon id="s-ceiling" class="surf" data-s="ceiling" points="0,0 800,0 600,110 200,110"/>
+        <polygon id="s-D" class="surf" data-s="D" points="0,0 200,110 200,370 0,520"/>
+        <polygon id="s-B" class="surf" data-s="B" points="800,0 600,110 600,370 800,520"/>
+        <rect id="s-A" class="surf" data-s="A" x="200" y="110" width="400" height="260"/>
+        <g id="compare-split" style="display:none" pointer-events="none"><rect id="cmp-b" x="400" y="110" width="200" height="260" stroke="#3A230A" stroke-width="1.5"/><line x1="400" y1="110" x2="400" y2="370" stroke="#3A230A" stroke-dasharray="6 5"/></g>
+        <rect id="zone" x="230" y="282" width="190" height="62" style="display:none" fill="url(#p-tiles)" stroke="#2F6FDB" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>
+        <polygon id="s-floor" class="surf" data-s="floor" points="200,370 600,370 800,520 0,520"/>
+        <g id="sheens" pointer-events="none">
+          <polygon data-sheen="D" points="0,0 200,110 200,370 0,520" fill="url(#sheen)"/>
+          <polygon data-sheen="B" points="800,0 600,110 600,370 800,520" fill="url(#sheen)"/>
+          <rect data-sheen="A" x="200" y="110" width="400" height="260" fill="url(#sheen)"/>
+          <polygon data-sheen="ceiling" points="0,0 800,0 600,110 200,110" fill="url(#sheen)"/>
+          <polygon data-sheen="floor" points="200,370 600,370 800,520 0,520" fill="url(#sheen)"/>
+        </g>
+        <!-- Window on wall D, door on wall B. -->
+        <polygon id="window" points="50,150 150,190 150,330 50,330" fill="url(#sky)" stroke="#3A230A" stroke-width="2" pointer-events="none"/>
+        <line x1="100" y1="170" x2="100" y2="330" stroke="#3A230A" stroke-width="2" pointer-events="none"/>
+        <polygon points="660,175 735,140 735,470 660,405" fill="#E7D5BE" stroke="#3A230A" stroke-width="2" pointer-events="none"/>
+        <circle cx="672" cy="300" r="4" fill="#3A230A" pointer-events="none"/>
+        <!-- Rug, sofa, floor lamp, pendant (cartoon look). -->
+        <polygon points="250,420 560,420 610,470 200,470" fill="#E8743B" opacity=".85" stroke="#3A230A" stroke-width="1.5" pointer-events="none"/>
+        <g pointer-events="none" stroke="#3A230A" stroke-width="2" stroke-linejoin="round">
+          <rect x="300" y="318" width="210" height="58" rx="12" fill="#B9A48A"/>
+          <rect x="288" y="352" width="234" height="44" rx="12" fill="#C9B497"/>
+          <rect x="315" y="355" width="60" height="22" rx="8" fill="#D8C6AA"/><rect x="380" y="355" width="60" height="22" rx="8" fill="#D8C6AA"/><rect x="445" y="355" width="60" height="22" rx="8" fill="#D8C6AA"/>
+          <rect x="320" y="328" width="34" height="26" rx="6" fill="#4F6815"/>
+          <path d="M300 396v12M510 396v12" stroke-width="3"/>
+          <path d="M560 400V250" stroke-width="3"/><path d="M540 400h40" stroke-width="3"/><path d="M538 250h44l-8-34h-28z" fill="#E7C873"/>
+          <path d="M400 0v60" stroke-width="2"/><path d="M378 60h44l10 30h-64z" fill="#C9965C"/>
+        </g>
+        <ellipse id="glow-pendant" cx="400" cy="110" rx="150" ry="110" fill="url(#glow)" pointer-events="none"/>
+        <ellipse id="glow-lamp" cx="560" cy="250" rx="110" ry="90" fill="url(#glow)" pointer-events="none"/>
+        <rect id="dusk" width="800" height="520" fill="#0B1838" opacity="0" pointer-events="none"/>
+        <ellipse id="glow-pendant-night" cx="400" cy="160" rx="210" ry="180" fill="url(#glow)" opacity="0" pointer-events="none"/>
+        <ellipse id="glow-lamp-night" cx="560" cy="260" rx="150" ry="140" fill="url(#glow)" opacity="0" pointer-events="none"/>
+      </svg>
+      <div class="time" id="timebox">
+        <label for="tod">Time of day: <span id="todname">Midday</span></label>
+        <input id="tod" type="range" min="0" max="3" step="0.01" value="1">
+        <div class="chips" role="group" aria-label="Quick times">
+          <button class="chip" data-t="0">Morning</button><button class="chip" data-t="1" aria-pressed="true">Midday</button><button class="chip" data-t="2">Evening</button><button class="chip" data-t="3">Night</button>
+        </div>
+      </div>
+      <div class="tools"><div class="pill"><span style="font:600 12px var(--f-mono);padding:0 6px">Facing A</span></div></div>
+    </div>
+
+    <aside class="right" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+</div>
+
+<script>
+const state = {
+  sel: null,
+  surf: {
+    A: { kind: 'paint', hex: '#F2E6D3', name: 'Oat milk', finish: 'matte' },
+    B: { kind: 'paint', hex: '#F2E6D3', name: 'Oat milk', finish: 'matte' },
+    D: { kind: 'paint', hex: '#F2E6D3', name: 'Oat milk', finish: 'matte' },
+    floor: { kind: 'material', mat: 'wood', finish: 'satin' },
+    ceiling: { kind: 'paint', hex: '#FFFDF8', name: 'Ceiling white', finish: 'chalk' },
+  },
+  tab: 'paint', compare: false, compareHex: '#6E8B74', zone: false,
+  favourites: ['#F2E6D3', '#6E8B74', '#E8743B', '#2F4A7A', '#E7C873'],
+  lights: { pendant: true, lamp: true }, time: 1,
+};
+const NAMES = { A: 'Wall A', B: 'Wall B', D: 'Wall D', floor: 'Floor', ceiling: 'Ceiling' };
+const FINISHES = ['chalk', 'matte', 'eggshell', 'satin', 'gloss'];
+const SHEEN = { chalk: 0, matte: 0.04, eggshell: 0.1, satin: 0.18, gloss: 0.3 };
+const MATS = {
+  tiles: { label: 'Tiles 60 × 60 cm', fill: 'url(#p-tiles)', unit: 'tiles' },
+  terrazzo: { label: 'Terrazzo', fill: 'url(#p-terrazzo)', unit: 'tiles' },
+  wood: { label: 'Oak planks', fill: 'url(#p-wood)', unit: 'boxes' },
+  herring: { label: 'Herringbone', fill: 'url(#p-herring)', unit: 'boxes' },
+  stripe: { label: 'Stripe wallpaper', fill: 'url(#p-stripe)', unit: 'rolls' },
+  squiggle: { label: 'Squiggle wallpaper', fill: 'url(#p-squiggle)', unit: 'rolls' },
+};
+// The mockup's room: 4.2 m × 3.6 m, 2.7 m high, one window (1.2 × 1.4 m) and one door (0.9 × 2.1 m).
+const AREA = { A: 4.2 * 2.7, C: 4.2 * 2.7, B: 3.6 * 2.7 - 0.9 * 2.1, D: 3.6 * 2.7 - 1.2 * 1.4, floor: 4.2 * 3.6, ceiling: 4.2 * 3.6 };
+const $ = (s) => document.querySelector(s);
+
+function fillOf(key) { const f = state.surf[key]; return f.kind === 'paint' ? f.hex : MATS[f.mat].fill; }
+function draw() {
+  for (const k of Object.keys(NAMES)) {
+    const el = $('#s-' + k);
+    el.setAttribute('fill', fillOf(k));
+    el.classList.toggle('sel', state.sel === k);
+    const dot = document.querySelector(`[data-dot="${k}"]`);
+    dot.style.background = state.surf[k].kind === 'paint' ? state.surf[k].hex : '#C89A6A';
+    document.querySelector(`[data-sheen="${k}"]`).setAttribute('opacity', SHEEN[state.surf[k].finish] ?? 0);
+  }
+  document.querySelectorAll('.left [data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === state.sel)));
+  $('#compare-split').style.display = state.compare && state.sel === 'A' ? '' : 'none';
+  $('#cmp-b').setAttribute('fill', state.compareHex);
+  $('#zone').style.display = state.zone ? '' : 'none';
+  // LIGHT: daylight fades through the day; lamps show more as it gets darker.
+  const t = state.time;
+  const dark = t <= 1 ? 0 : t <= 2 ? (t - 1) * 0.25 : 0.25 + (t - 2) * 0.35;
+  $('#dusk').setAttribute('opacity', dark.toFixed(2));
+  const sky = t < 1 ? ['#FFD9B0', '#FFF1DE'] : t < 2 ? ['#BFE0F5', '#EAF6FF'] : t < 2.6 ? ['#F2A65A', '#7A5BA6'] : ['#0D1A3A', '#1E2E5A'];
+  $('#sky1').setAttribute('stop-color', sky[0]); $('#sky2').setAttribute('stop-color', sky[1]);
+  const lampStrength = Math.min(1, 0.25 + dark * 1.4);
+  for (const [k, id] of [['pendant', 'pendant'], ['lamp', 'lamp']]) {
+    $('#glow-' + id).setAttribute('opacity', state.lights[k] ? (0.35 * lampStrength).toFixed(2) : 0);
+    $('#glow-' + id + '-night').setAttribute('opacity', state.lights[k] ? Math.max(0, (dark - 0.15) * 1.6).toFixed(2) : 0);
+  }
+  $('#tod').value = t;
+  $('#todname').textContent = ['Morning', 'Midday', 'Evening', 'Night'][Math.round(t)];
+  document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(Math.round(t) === Number(b.dataset.t))));
+  panel();
+}
+
+function qtyText(key) {
+  const f = state.surf[key];
+  const area = AREA[key] ?? 0;
+  if (f.kind === 'paint') {
+    const litres = Math.ceil((area * 2 / 10) * 1.1 * 10) / 10;
+    return `<b>${litres} L</b> of paint for 2 coats (${area.toFixed(1)} m², doors and windows left out, 10% extra).`;
+  }
+  const m = MATS[f.mat];
+  if (m.unit === 'rolls') return `<b>${Math.ceil(area / 4.5)} rolls</b> (10 m × 53 cm, pattern repeat 64 cm), counted drop by drop.`;
+  if (m.unit === 'tiles') return `<b>${Math.ceil(area / 0.36 * 1.1)} tiles</b> for ${area.toFixed(1)} m², with 10% extra for cuts.`;
+  return `<b>${Math.ceil(area * (f.mat === 'herring' ? 1.15 : 1.1) / 2.2)} boxes</b> (2.2 m² each), with ${f.mat === 'herring' ? '15' : '10'}% extra.`;
+}
+
+function panel() {
+  const p = $('#panel');
+  if (state.sel === 'lights' || !state.sel) {
+    p.innerHTML = `<h2>Lights</h2>
+      <p class="muted">Switch each light on or off. Drag the time of day (bottom left) to see the room from morning to night.</p>
+      <div>
+        <div class="light"><span>Rattan pendant · 800 lm · 2700 K</span><button class="switch" role="switch" aria-checked="${state.lights.pendant}" aria-label="Rattan pendant" data-light="pendant"></button></div>
+        <div class="light"><span>Brass floor lamp · 450 lm · 2700 K</span><button class="switch" role="switch" aria-checked="${state.lights.lamp}" aria-label="Brass floor lamp" data-light="lamp"></button></div>
+      </div>
+      <div class="btns"><button class="btn" data-all="1">All lights on</button><button class="btn" data-all="0">All lights off</button></div>
+      <p class="muted">Which way the room faces sets where the sun comes from: <b>window on wall D faces west</b> (set once per room).</p>`;
+    return;
+  }
+  const k = state.sel;
+  const f = state.surf[k];
+  const isWall = ['A', 'B', 'D'].includes(k);
+  const tabs = isWall ? [['paint', 'Paint'], ['wallpaper', 'Wallpaper'], ['material', 'Tiles']] : k === 'floor' ? [['material', 'Floor'], ['paint', 'Paint']] : [['paint', 'Paint'], ['wallpaper', 'Wallpaper']];
+  if (!tabs.some(([t]) => t === state.tab)) state.tab = tabs[0][0];
+  let html = `<h2>${NAMES[k]}</h2><div class="tabs" role="tablist">${tabs.map(([t, l]) => `<button role="tab" aria-selected="${state.tab === t}" data-tab="${t}">${l}</button>`).join('')}</div>`;
+  if (state.tab === 'paint') {
+    const hex = f.kind === 'paint' ? f.hex : '#F2E6D3';
+    html += `<div class="field"><span class="legend">Colour</span><div class="colourrow"><input type="color" id="pick" value="${hex}" aria-label="Pick a colour"><input type="text" id="hex" value="${hex.toUpperCase()}" aria-label="HEX code" style="width:110px;font-family:var(--f-mono)"><input type="text" id="cname" value="${f.kind === 'paint' ? f.name : ''}" placeholder="Name it" aria-label="Colour name" style="flex:1"></div></div>
+      <div class="field"><span class="legend">Favourites (all projects)</span><div class="swatches">${state.favourites.map((c) => `<button class="sw" style="background:${c}" data-fav="${c}" aria-label="Use ${c}"></button>`).join('')}<button class="sw add" id="addfav" aria-label="Save this colour to favourites" title="Save to favourites">☆</button></div></div>
+      <div class="field"><span class="legend">Finish</span><div class="chips" role="group" aria-label="Finish">${FINISHES.map((x) => `<button class="chip" data-finish="${x}" aria-pressed="${(f.finish ?? 'matte') === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div></div>
+      <div class="btns">${isWall ? '<button class="btn main" id="allwalls">Use on all walls</button>' : ''}${k === 'A' ? `<button class="btn" id="cmp">${state.compare ? 'Stop comparing' : 'Compare a colour'}</button>` : ''}</div>`;
+    if (state.compare && k === 'A') {
+      html += `<div class="compare"><div style="background:${hex}">${(f.name || 'This')} ${hex.toUpperCase()}</div><div style="background:${state.compareHex};color:#fff">Other ${state.compareHex.toUpperCase()}</div></div>
+        <div class="field"><span class="legend">Compare with</span><div class="colourrow"><input type="color" id="cmppick" value="${state.compareHex}" aria-label="Colour to compare"><button class="btn" id="cmpuse">Use this one</button></div></div>`;
+    }
+  } else {
+    const list = state.tab === 'wallpaper' ? ['stripe', 'squiggle'] : k === 'floor' ? ['wood', 'herring', 'tiles', 'terrazzo'] : ['tiles', 'terrazzo'];
+    html += `<div class="mats">${list.map((m) => `<button class="mat" data-mat="${m}" aria-pressed="${f.kind === 'material' && f.mat === m}"><svg><rect width="100%" height="100%" fill="${MATS[m].fill}"/></svg>${MATS[m].label}</button>`).join('')}<button class="mat" disabled style="justify-content:center;align-items:center;color:var(--ink-muted)">+ Add your own<br>(photo + size)</button></div>`;
+    if (state.tab === 'material' && k === 'floor') html += `<p class="muted">Laying pattern, plank or tile size and grout come with each material. Rugs and furniture sit on top.</p>`;
+  }
+  html += `<div class="qty">${qtyText(k)}</div>`;
+  if (isWall) html += `<div class="btns"><button class="btn" id="zonebtn">${state.zone ? 'Remove the area' : 'Draw an area on this wall'}</button></div>${state.zone ? '<p class="area-note">Splashback area: 1.2 m × 0.6 m, tiles. Drag its corners on the wall or type its size. It shows on top of the paint.</p>' : ''}`;
+  p.innerHTML = html;
+}
+
+function setSurf(k, change) { state.surf[k] = { ...state.surf[k], ...change }; draw(); }
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-s]');
+  if (!t) return;
+  if (t.dataset.s) { state.sel = state.sel === t.dataset.s ? null : t.dataset.s; state.compare = false; draw(); return; }
+  if (t.dataset.pick) { state.sel = state.sel === t.dataset.pick ? null : t.dataset.pick; state.compare = false; draw(); return; }
+  if (t.dataset.tab) { state.tab = t.dataset.tab; panel(); return; }
+  if (t.dataset.finish) { setSurf(state.sel, { finish: t.dataset.finish }); return; }
+  if (t.dataset.fav) { setSurf(state.sel, { kind: 'paint', hex: t.dataset.fav, name: '' }); return; }
+  if (t.dataset.mat) { setSurf(state.sel, { kind: 'material', mat: t.dataset.mat }); return; }
+  if (t.dataset.light) { state.lights[t.dataset.light] = !state.lights[t.dataset.light]; draw(); return; }
+  if (t.dataset.all) { const on = t.dataset.all === '1'; state.lights = { pendant: on, lamp: on }; draw(); return; }
+  if (t.dataset.t) { state.time = Number(t.dataset.t); draw(); return; }
+  if (t.id === 'addfav') { const f = state.surf[state.sel]; if (f.kind === 'paint' && !state.favourites.includes(f.hex)) state.favourites.push(f.hex); panel(); return; }
+  if (t.id === 'allwalls') { const f = state.surf[state.sel]; for (const w of ['A', 'B', 'D']) state.surf[w] = { ...f }; draw(); return; }
+  if (t.id === 'cmp') { state.compare = !state.compare; draw(); return; }
+  if (t.id === 'cmpuse') { setSurf('A', { kind: 'paint', hex: state.compareHex, name: '' }); state.compare = false; draw(); return; }
+  if (t.id === 'zonebtn') { state.zone = !state.zone; draw(); return; }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'pick') setSurf(state.sel, { kind: 'paint', hex: t.value });
+  if (t.id === 'hex' && /^#?[0-9a-f]{6}$/i.test(t.value.trim())) setSurf(state.sel, { kind: 'paint', hex: '#' + t.value.trim().replace('#', '').toLowerCase() });
+  if (t.id === 'cname') state.surf[state.sel].name = t.value;
+  if (t.id === 'cmppick') { state.compareHex = t.value; $('#cmp-b').setAttribute('fill', t.value); }
+  if (t.id === 'tod') { state.time = Number(t.value); draw(); }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.s) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+document.querySelectorAll('.surf').forEach((s) => { s.setAttribute('tabindex', '0'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', NAMES[s.dataset.s]); });
+state.sel = 'A';
+draw();
+</script>
+</body>
+</html>
