@@ -12,8 +12,9 @@ interface PlanProductsProps {
 // its top photo when it has one. A thicker line marks its front. SVG y points down, so the
 // footprint is drawn at (x, -y) and turned by -turnDeg (anticlockwise on the plan).
 export function PlanProducts({ products, selected, onPointerDown, onKeySelect }: PlanProductsProps) {
-  // Rugs first, so everything else sits on top of them.
-  const ordered = [...products].sort((a, b) => Number(b.flat) - Number(a.flat));
+  // Rugs first, so everything else sits on top of them; then lower before higher, so a vase
+  // on a table is drawn over the table and can be clicked (PLACE-09.4).
+  const ordered = [...products].sort((a, b) => Number(b.flat) - Number(a.flat) || a.fromFloorMm - b.fromFloorMm);
   return (
     <g className="plan__products">
       {ordered.map((p) => {

@@ -282,3 +282,59 @@ test('PLACE-05 a mirror hangs flush on a wall at gallery height and slides along
   await expect.poll(() => placed('pendant')?.fromFloorMm).toBe(1800);
   await app.close();
 });
+
+test('PLACE-09 a vase dragged onto a table stands on it, moves and copies with it, and stays when the table goes (Keep them)', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const lib = join(box.projects, '..', 'PLOP Library');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'library.plop.json'), JSON.stringify({ schemaVersion: 1, products: [
+    { ...product('table', 'Oak table', 1200, 600, 750, 20000), category: 'Tables', shape: 'table' },
+    { ...product('vase', 'Blue vase', 200, 200, 300, 1500), category: 'Decor', shape: 'round' },
+  ] }));
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
+  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
+  await find.fill('table');
+  await page.getByRole('option', { name: /Oak table/ }).click();
+  await find.fill('vase');
+  await page.getByRole('option', { name: /Blue vase/ }).click();
+  const of = (id: string) => roomFile(box).products.filter((p: { productId: string }) => p.productId === id);
+  await expect.poll(() => of('vase').length).toBe(1);
+  expect(of('vase')[0].fromFloorMm).toBe(0);
+
+  // PLACE-09.1: drag the vase over the table's top; the readout says where it is going.
+  const vase = page.getByTestId('plan-product').filter({ has: page.locator('[aria-label="Blue vase"]') }).or(page.locator('[data-testid="plan-product"][aria-label="Blue vase"]'));
+  const table = page.locator('[data-testid="plan-product"][aria-label="Oak table"]');
+  const v = (await vase.boundingBox())!;
+  const t = (await table.boundingBox())!;
+  await page.mouse.move(v.x + v.width / 2, v.y + v.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(v.x + v.width / 2 - 10, v.y + v.height / 2 - 10, { steps: 3 });
+  await page.mouse.move(t.x + t.width * 0.3, t.y + t.height / 2, { steps: 6 });
+  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('On the oak table');
+  await page.mouse.up();
+  await expect.poll(() => of('vase')[0].fromFloorMm).toBe(750);
+  const vaseX = of('vase')[0].xMm;
+
+  // PLACE-09.4: the vase is drawn over the table, so it can still be clicked.
+  await page.locator('[data-testid="plan-product"][aria-label="Blue vase"]').click();
+  await expect(page.getByTestId('product-details')).toContainText('Blue vase');
+
+  // PLACE-09.2: moving the table carries the vase; duplicating it copies the vase too.
+  await page.getByRole('group', { name: 'Products' }).getByRole('button', { name: 'Oak table' }).click();
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+ArrowRight');
+  await expect.poll(() => of('vase')[0].xMm).toBe(vaseX + 200);
+  expect(of('vase')[0].fromFloorMm).toBe(750);
+  await page.getByTestId('product-details').getByRole('button', { name: 'Duplicate' }).click();
+  await expect.poll(() => of('vase').length).toBe(2);
+  expect(of('vase').map((p: { fromFloorMm: number }) => p.fromFloorMm)).toEqual([750, 750]);
+
+  // PLACE-09.2: removing a table with something on it asks; Keep them puts the vase down.
+  await page.keyboard.press('Delete');
+  await expect(page.getByRole('dialog', { name: 'Oak table has something on it' })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep them' }).click();
+  await expect.poll(() => of('table').length).toBe(1);
+  expect(of('vase').map((p: { fromFloorMm: number }) => p.fromFloorMm).sort()).toEqual([0, 750]);
+  await app.close();
+});

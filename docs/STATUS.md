@@ -10,6 +10,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ### Builds waiting for Keerthi to try
 - 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.
 - 14 Dec: 0.19.0 (hang things on walls and from the ceiling, PLACE-05). Same PR 11 as 0.18.0, waiting for Keerthi to try it.
+- 14 Dec: 0.20.0 (put things on top of other things, PLACE-09). Also on PR 11.
 - 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories). PR 10 (0.12.0 to 0.17.0) merged into main, all checks green. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
 - 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.

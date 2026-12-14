@@ -3,6 +3,8 @@ import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
 import { hangOnWall, mountFor, startHeight, type Mount } from '../../core/room/mount';
+import { carriedBy, carryAlong, dropCarried, isStacked, surfaceAt, type StackLook } from '../../core/room/stack';
+import { RemoveStackDialog } from './products/RemoveStackDialog';
 import type { PlacedProduct, RoomShape } from '../../core/room/schema';
 import { fitProblems, type FitProblem } from '../../core/room/fit';
 import { AddProduct } from '../library/AddProduct';
@@ -73,7 +75,9 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const dismiss = useCallback(() => setToast(null), []);
   const library = useLibrary();
   // PLACE-02: while a product is dragged, where it was grabbed and what to show.
-  const grab = useRef<{ dx: number; dy: number } | null>(null);
+  const grab = useRef<{ dx: number; dy: number; carried: string[]; stacked: boolean } | null>(null);
+  // PLACE-09.2: removing something with things on it asks first.
+  const [removing, setRemoving] = useState<{ placed: PlacedProduct; carried: string[] } | null>(null);
   const [productReadout, setProductReadout] = useState<string | null>(null);
   // COST-05: products placed in the project's other rooms, for the project total.
   const [otherRooms, setOtherRooms] = useState<string[]>([]);
@@ -170,17 +174,27 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           const hung = p.mount === 'wall' ? hangOnWall(shape, at, footprint(p)) : null;
           return hung ? { ...p, xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : { ...p, xMm: at[0], yMm: at[1] };
         };
-        doCommand({ label: pt.moveLabel(productName(selectedProduct)), apply: (r) => ({ ...r, products: r.products.map((p) => (p.id === selectedProduct ? nudged(p, r.shape) : p)) }) });
+        doCommand({ label: pt.moveLabel(productName(selectedProduct)), apply: (r) => { const p = r.products.find((x) => x.id === selectedProduct); return p ? withCarried(r, p, nudged(p, r.shape)) : r; } });
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        setSelection(null);
-        doCommand({ label: pt.removeLabel(productName(selectedProduct)), apply: (r) => ({ ...r, products: r.products.filter((p) => p.id !== selectedProduct) }) });
+        const pl = history?.present.products.find((p) => p.id === selectedProduct);
+        if (pl) removeProduct(pl);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // PLACE-09: what stacking needs to know about a placed product.
+  const stackLook = (pl: PlacedProduct): StackLook => {
+    const p = library.byId.get(pl.productId);
+    return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant', heightMm: p?.heightMm ?? 600, shape: p?.shape ?? 'box' };
+  };
+  /** PLACE-09.2: one product moves from `before` to `after`, and what stands on it comes along. */
+  const withCarried = (r: RoomFile, before: PlacedProduct, after: PlacedProduct, carried?: string[]): RoomFile => {
+    const ids = new Set(carried ?? carriedBy(r.products, before.id, stackLook));
+    return { ...r, products: carryAlong(r.products, ids, { from: before, to: after }).map((x) => (x.id === after.id ? after : x)) };
+  };
   const productName = (placedId: string) => {
     const pl = history?.present.products.find((p) => p.id === placedId);
     return (pl && library.byId.get(pl.productId)?.name) ?? '?';
@@ -246,12 +260,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return { widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant' };
   };
   const units2 = (mm: number) => formatLength(mm, units);
-  const readoutFor = (pl: PlacedProduct, snappedTo: string[]) => {
+  const readoutFor = (pl: PlacedProduct, snappedTo: string[], onTopOf?: string) => {
     const [cx, cy] = fromCentre(room.shape, [pl.xMm, pl.yMm]);
     const gaps = wallGaps(room.shape, [pl.xMm, pl.yMm], pl.turnDeg, footprint(pl)).slice(0, 2)
       .map((g) => (g.mm < -0.5 ? pt.through(units2(Math.round(-g.mm)), g.wall) : pt.gap(units2(Math.max(0, Math.round(g.mm))), g.wall)));
     const lines = [pt.readout(productName(pl.id), signed(cx, units2), signed(cy, units2)), pt.gaps(gaps)];
-    if (snappedTo.length) lines.push(pt.snappedTo(snappedTo.join(' and ')));
+    if (onTopOf) lines.push(pt.onTop(onTopOf));
+    else if (snappedTo.length) lines.push(pt.snappedTo(snappedTo.join(' and ')));
     return lines.join('\n');
   };
   const priceText = (p: Product) => (p.price ? formatMoney(p.price) : null);
@@ -262,7 +277,11 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     // PLACE-05.2: wall things hang flush on the nearest wall, ceiling things hang from the ceiling.
     const mount = mountFor(product);
     const hung = mount === 'wall' ? hangOnWall(room.shape, at ?? [onFloor.xMm, onFloor.yMm], f) : null;
-    const placed = { ...onFloor, mount, fromFloorMm: startHeight(mount, product, room.ceilingMm), ...(hung ? { xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : {}) };
+    // PLACE-09.1: dropped onto a table (or anything with a top), it stands on that top.
+    const surface = mount === 'floor' && at ? surfaceAt(room.products, at, stackLook, new Set()) : null;
+    const placed = surface
+      ? { ...base, xMm: Math.round(at![0] / 10) * 10, yMm: Math.round(at![1] / 10) * 10, mount, fromFloorMm: surface.topMm }
+      : { ...onFloor, mount, fromFloorMm: startHeight(mount, product, room.ceilingMm), ...(hung ? { xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : {}) };
     markUsed(product.id);
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
     setSelection({ kind: 'product', id: placed.id });
@@ -275,18 +294,23 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     if (!pl) return;
     if (phase === 'start') {
       dragBlocked.current = pl.locked;
-      grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1] };
+      grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1], carried: carriedBy(room.products, pl.id, stackLook), stacked: isStacked(pl, room.products, stackLook) };
       return;
     }
     if (dragBlocked.current || !grab.current) return;
     const wanted: Point = [p[0] + grab.current.dx, p[1] + grab.current.dy];
     // PLACE-05.1: a wall thing slides along the walls, always flush and facing into the room.
     const hung = pl.mount === 'wall' ? hangOnWall(room.shape, wanted, footprint(pl)) : null;
+    // PLACE-09.1: over a table's top it goes onto the table; dragged off something, back to the floor.
+    const { carried, stacked } = grab.current;
+    const surface = pl.mount === 'floor' ? surfaceAt(room.products, wanted, stackLook, new Set([id, ...carried])) : null;
+    const free: Point = [Math.round(wanted[0] / 10) * 10, Math.round(wanted[1] / 10) * 10];
     const result = hung ? { at: hung.at, snapped: [`wall ${wallLetter(hung.wall)}`] }
-      : alt ? { at: [Math.round(wanted[0] / 10) * 10, Math.round(wanted[1] / 10) * 10] as Point, snapped: [] } : snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl));
+      : surface || alt ? { at: free, snapped: [] } : snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl));
     const turnDeg = hung ? hung.turnDeg : pl.turnDeg;
-    const moved = { ...pl, xMm: result.at[0], yMm: result.at[1], turnDeg };
-    const next = (r: RoomFile) => ({ ...r, products: r.products.map((x) => (x.id === id ? { ...x, xMm: moved.xMm, yMm: moved.yMm, turnDeg } : x)) });
+    const fromFloorMm = surface ? surface.topMm : stacked ? 0 : pl.fromFloorMm;
+    const moved = { ...pl, xMm: result.at[0], yMm: result.at[1], turnDeg, fromFloorMm };
+    const next = (r: RoomFile) => withCarried(r, pl, moved, carried);
     if (phase === 'end') {
       grab.current = null;
       setDragged(null);
@@ -294,7 +318,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       doCommand({ label: pt.moveLabel(productName(id)), apply: next });
     } else {
       setDragged(next(room));
-      setProductReadout(readoutFor(moved, result.snapped));
+      setProductReadout(readoutFor(moved, result.snapped, surface ? productName(surface.below.id) : undefined));
     }
   };
   // PLACE-05.4: Sits on Floor / Wall / Ceiling, from the product's details.
@@ -311,16 +335,36 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const moved = before && (before.xMm !== wanted.xMm || before.yMm !== wanted.yMm);
     const hung = wanted.mount === 'wall' && moved ? hangOnWall(room.shape, [wanted.xMm, wanted.yMm], footprint(wanted)) : null;
     const next = hung ? { ...wanted, xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : wanted;
-    doCommand({ label, apply: (r) => ({ ...r, products: r.products.map((x) => (x.id === next.id ? next : x)) }) });
+    doCommand({ label, apply: (r) => { const was = r.products.find((x) => x.id === next.id); return was ? withCarried(r, was, next) : r; } });
   };
   const duplicateProduct = (pl: PlacedProduct) => {
-    const copy = duplicatePlacement(newId(), pl);
-    doCommand({ label: pt.duplicateLabel(productName(pl.id)), apply: (r) => ({ ...r, products: [...r.products, copy] }) });
+    // PLACE-09.2: what stands on it is copied too.
+    // A copy with things on it goes right beside the original, so the two stacks never tangle.
+    const carried = room.products.filter((x) => carriedBy(room.products, pl.id, stackLook).includes(x.id));
+    const step = footprint(pl).widthMm + 100;
+    const beside = (x: PlacedProduct): PlacedProduct => (carried.length
+      ? { ...duplicatePlacement(newId(), x), xMm: x.xMm + step * Math.cos(pl.turnDeg * Math.PI / 180), yMm: x.yMm + step * Math.sin(pl.turnDeg * Math.PI / 180) }
+      : duplicatePlacement(newId(), x));
+    const copy = beside(pl);
+    const copies = [copy, ...carried.map(beside)];
+    doCommand({ label: pt.duplicateLabel(productName(pl.id)), apply: (r) => ({ ...r, products: [...r.products, ...copies] }) });
     setSelection({ kind: 'product', id: copy.id });
   };
   const removeProduct = (pl: PlacedProduct) => {
+    const carried = carriedBy(room.products, pl.id, stackLook);
+    if (carried.length) { setRemoving({ placed: pl, carried }); return; }
     setSelection(null);
     doCommand({ label: pt.removeLabel(productName(pl.id)), apply: (r) => ({ ...r, products: r.products.filter((x) => x.id !== pl.id) }) });
+  };
+  // PLACE-09.2: "Remove them too" takes everything on it; "Keep them" lowers them by its height.
+  const finishRemove = (all: boolean) => {
+    if (!removing) return;
+    const { placed, carried } = removing;
+    const gone = new Set(all ? [placed.id, ...carried] : [placed.id]);
+    const heightMm = library.byId.get(placed.productId)?.heightMm ?? 0;
+    setRemoving(null);
+    setSelection(null);
+    doCommand({ label: pt.removeLabel(productName(placed.id)), apply: (r) => (all ? { ...r, products: r.products.filter((x) => !gone.has(x.id)) } : { ...r, products: dropCarried(r.products, placed, new Set(carried), heightMm) }) });
   };
   // FIT: warnings for the room as it is (or as it will be, while dragging).
   const len0 = (mm: number) => formatLength(mm, units);
@@ -492,6 +536,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => setSelection({ kind: 'product', id })} onDismiss={dismissProblem} />}
         </aside>
       </div>
+      {removing && <RemoveStackDialog name={productName(removing.placed.id)} count={removing.carried.length} onCancel={() => setRemoving(null)} onChoose={finishRemove} />}
       {toast && <Toast message={toast} onDismiss={dismiss} timeoutMs={1800} />}
     </div>
   );

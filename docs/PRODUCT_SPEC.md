@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.43 (14 December 2026: PLACE-05 hanging on walls and from the ceiling in 0.19.0)
+**Spec version:** 1.44 (14 December 2026: PLACE-09 putting things on top of other products in 0.20.0)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -569,10 +569,12 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 #### PLACE-08 Optional floor grid. `Planned`
 - PLACE-08.1 A grid can be switched on over the floor (and over a wall when facing it), with a size you choose (5 cm, 10 cm, 25 cm, 50 cm, or imperial equivalents). Items then also snap to the grid.
 
-#### PLACE-09 Stack products. `Planned`
-- PLACE-09.1 Dragging an item over another item's top surface (table, sideboard, shelf, bed) drops it onto that surface.
-- PLACE-09.2 A stacked item moves, rotates, duplicates and deletes with what it sits on (with a choice to keep it when the item below is deleted).
+#### PLACE-09 Stack products. `Building` (0.20.0; Keerthi asked 13 December 2026: "should be able to place a vase or candles etc on the table")
+- PLACE-09.1 Dragging an item over another item's top surface (table, sideboard, shelf, bed, a box) drops it onto that surface: its height off the floor becomes the top of the thing below, and the readout says "On the <name>". Dropping a product from the library onto a table does the same. Sofas, chairs, lamps, plants, curtains, cushions, rugs, mirrors and wall art are not surfaces (sofas and chairs aren't flat on top). Dragging it off again puts it back on the floor. Only things that stand on the floor stack; wall and ceiling things don't.
+- PLACE-09.1a (0.20.0) PLOP works out what sits on what from where things are: an item rests on another when it stands exactly on its top and its middle is over it. Nothing extra is saved in the room file.
+- PLACE-09.2 A stacked item moves, turns, rises (typed height) and duplicates with what it sits on, including things stacked on things. A copy of something with things on it goes right beside the original (its width plus 100 mm along), not 100 mm along and down, so the two stacks don't tangle. Removing an item with things on it asks: "Remove them too" or "Keep them" (they drop down by the removed item's height, so a tray with candles keeps its candles).
 - PLACE-09.3 Stacked items do not count as clashes.
+- PLACE-09.4 (0.20.0) On the 2D plan, higher things are drawn over lower ones, so a vase on a table can be seen and clicked.
 
 #### PLACE-10 Layer decor. `Planned`
 - PLACE-10.1 Decor can sit in front of other decor or wall items (a vase in front of a painting, partly covering it) and shows correctly overlapped in 2D, 3D and renders.

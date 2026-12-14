@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.20.0 (put things on top of other things)
+- **Things go on tables:** drag a vase, candles or a box over a table, sideboard, shelf, bed or box, and it goes on top: its height becomes the top of the table, and the readout says "On the oak table". Drag it off and it goes back on the floor. Dropping a product from the library straight onto a table does the same. Sofas, chairs, lamps, plants, curtains, cushions, rugs, mirrors and art don't take things on top.
+- **They travel together:** moving, turning or raising the table (drag, arrow keys or typed numbers) takes everything on it along, including things on things (a tray with candles). Duplicating it copies what's on it too, and the copy goes right beside the original instead of overlapping it.
+- **Removing a table with things on it asks first:** "Remove them too" or "Keep them". Keep them puts them down where they were, lower by the table's height.
+- On the 2D plan, things on top are drawn over the table, so you can still click them. Stacked things never get overlap warnings.
+- Nothing new is saved in room files (plop. works out what sits on what from the heights), so no file upgrade. Spec 1.44 (PLACE-09); decision 32.
+
 ### 0.19.0 (hang things on walls and ceilings)
 - **Wall things hang on walls:** mirrors, wall art, curtains and wall lights now go flush on the nearest wall when you put them in a room, facing into the room. Mirrors and art sit with their middle at gallery height (1450 mm), wall lights at 1700 mm, curtains just under the ceiling. Drag them (or use the arrow keys) and they slide along the walls, staying flush.
 - **Ceiling things hang from the ceiling:** pendants, chandeliers, ceiling lights and fans touch the ceiling, hanging down by their height.
