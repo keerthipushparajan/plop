@@ -4,6 +4,22 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.22.0 (Tidy the cut-out, and clean cartoon outlines)
+- **Tidy the cut-out:** a new **✂ Tidy the cut-out** button on the Photos step of Add product and Edit product, once there is a front or side photo. It opens the photo split into pieces, with plop.'s own guess already done: kept parts are bright, left-out parts are faded with tomato stripes, as in the mockup you approved.
+  - Click a piece to keep it or leave it out; drag across the photo to do many at once. The piece under the pointer is outlined in blue.
+  - **Big pieces / Small pieces** changes how big a piece is.
+  - **Draw a box**: drag a box round the product; everything outside is left out and plop. looks again, only inside your box.
+  - **Undo** (or Ctrl+Z) steps back one click, drag or box. **Start again** goes back to plop.'s own guess.
+  - On the right, **Your cartoon** (the turning cartoon) and **The cut-out** (on a checkered background) update as you click.
+  - **Use this cut-out** keeps your choices; they're saved with the product when you save it, as a few clicks, not as a new picture. Every room using the product shows the tidier cartoon.
+  - Choosing a new photo, or removing one, forgets that photo's choices.
+- **Cleaner cartoon outlines (your ask):** every cartoon shaped from a photo now has a smooth, well-defined edge instead of jagged steps. Specks are dropped, small nicks and small holes (a shine, a reflection) are filled, and the edge is smoothed into clean curves. The size stays exact. Big holes, like a jug's handle, stay. This changes how products already in your library look (smoother), with nothing to do.
+- **Truer cartoon colours:** the cartoon's flat colours now come from the product only, not from the wall or plants behind it, so a red vase in front of green plants stays red.
+- **Mirrors keep their glass:** a mirror's outline never has a hole in the middle.
+- Different from the mockup: the cartoon on the right is the real turning 3D cartoon (the mockup had a flat stand-in), and it updates a moment after you stop clicking.
+- Not in this build: a Tidy button on each Add many row (asked you yes or no).
+- The library file moves to version 4. Older libraries open as before. Spec 1.48 (PROD-02.9, PROD-02.10, VIEW-05.17); decisions 34 and 35.
+
 ### 0.21.0 (cleaner cut-outs from busy photos)
 - **Busy photos come out right:** when a product photo was taken at home, plop. now cuts the product out much more cleanly before making its cartoon. Walls with light and shade, wooden or tiled floors, the shadow under the product and other furniture or plants poking in at the edges are left out, so the cartoon gets the product's own outline and colours. Nothing to do differently; products already in your library update by themselves.
 - See-through glass (like a glass table top against a pale wall) can't be told apart from the wall, so it may be left out of the shape. The ready-made table top still shows.

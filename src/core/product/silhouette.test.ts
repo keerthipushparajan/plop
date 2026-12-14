@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cartoonParts } from './cartoon';
-import { flatColours, outlineOf, shapeFromOutline, sideOutlineOfParts } from './silhouette';
+import { cleanMask, flatColours, outlineFromMask, outlineOf, shapeFromOutline, sideOutlineOfParts } from './silhouette';
 import { cutOut } from './cutout';
 
 type Rgb = [number, number, number];
@@ -141,5 +141,57 @@ describe('VIEW-05.16 a sofa with only a front photo', () => {
     expect(topZ).toBeLessThan(0);
     const { min, max } = bounds(m.positions);
     expect(max[2]! - min[2]!).toBeLessThanOrEqual(900.01);
+  });
+});
+
+describe('VIEW-05.17 clean, smooth cartoon outlines', () => {
+  const grid = (w: number, h: number, inside: (x: number, y: number) => boolean) => {
+    const m = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) m[y * w + x] = inside(x, y) ? 1 : 0;
+    return m;
+  };
+
+  it('VIEW-05.17 a nick is filled, a speck dropped, and a thin leg kept', () => {
+    const m = grid(40, 40, (x, y) => (x >= 10 && x <= 29 && y >= 5 && y <= 25) || (x === 12 && y > 25 && y <= 38));
+    m[5 * 40 + 20] = 0; // a nick in the top edge
+    m[2 * 40 + 35] = 1; // a speck
+    const clean = cleanMask(m, 40, 40);
+    expect(clean[5 * 40 + 20]).toBe(1);
+    expect(clean[2 * 40 + 35]).toBe(0);
+    for (let y = 26; y <= 38; y++) expect(clean[y * 40 + 12]).toBe(1);
+  });
+
+  it('VIEW-05.17 a small hole (a highlight) is filled; a big one (a handle) stays, except in a mirror', () => {
+    const m = grid(40, 40, (x, y) => x >= 5 && x <= 34 && y >= 5 && y <= 34 && !(x === 20 && y === 20) && !(x >= 10 && x <= 18 && y >= 10 && y <= 18));
+    const clean = cleanMask(m, 40, 40);
+    expect(clean[20 * 40 + 20]).toBe(1);
+    expect(clean[14 * 40 + 14]).toBe(0);
+    expect(cleanMask(m, 40, 40, 'all')[14 * 40 + 14]).toBe(1);
+  });
+
+  it('VIEW-05.17 the stair steps of a round outline become a smooth curve, still exactly the product\'s size', () => {
+    const n = 40, o = outlineFromMask(grid(n, n, (x, y) => Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) < n / 2 - 2), n, n)!;
+    const mesh = shapeFromOutline(o, null, 500, 500, 500);
+    const b = bounds(mesh.positions);
+    expect(b.min[0]).toBeCloseTo(-250, 3);
+    expect(b.max[0]).toBeCloseTo(250, 3);
+    expect(b.min[1]).toBeCloseTo(0, 3);
+    expect(b.max[1]).toBeCloseTo(500, 3);
+    // Points on the outline (z = 0) sit close to a true circle, far closer than a cell's corner would.
+    let worst = 0;
+    for (let i = 0; i < mesh.positions.length; i += 3) {
+      if (Math.abs(mesh.positions[i + 2]!) > 1e-6) continue;
+      worst = Math.max(worst, Math.abs(Math.hypot(mesh.positions[i]!, mesh.positions[i + 1]! - 250) - 250));
+    }
+    expect(worst).toBeLessThan(6);
+  });
+
+  it('VIEW-05.17 a square product keeps square sides', () => {
+    const o = outlineFromMask(grid(30, 30, (x, y) => x >= 5 && x <= 24 && y >= 5 && y <= 24), 30, 30)!;
+    const mesh = shapeFromOutline(o, null, 600, 600, 600);
+    // The middle of the left side is still on the side (within 2% of the width).
+    let onSide = false;
+    for (let i = 0; i < mesh.positions.length; i += 3) if (Math.abs(mesh.positions[i]! + 300) < 12 && Math.abs(mesh.positions[i + 1]! - 300) < 40) onSide = true;
+    expect(onSide).toBe(true);
   });
 });

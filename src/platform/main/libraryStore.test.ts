@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LibraryStore } from './libraryStore';
+import { LIBRARY_SCHEMA_VERSION } from '../../core/product/schema';
 
 let root: string;
 let photo: string;
@@ -68,7 +69,7 @@ describe('PROD-03 the shared library', () => {
     expect(old!.colours).toEqual({});
     await library.setColours(old!.id, { main: '#123456' });
     expect(readdirSync(join(root, 'backups')).length).toBe(1);
-    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).schemaVersion).toBe(3);
+    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).schemaVersion).toBe(LIBRARY_SCHEMA_VERSION);
   });
 
   it('PROD-01.2 saving a product copies its photo into the library and leaves the original alone', async () => {

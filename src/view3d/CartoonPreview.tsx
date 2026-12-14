@@ -8,7 +8,7 @@ import { lookOf } from './productLook';
 // colours can be checked before saving. The same cartoon the room draws (cartoonProduct), from
 // the photos chosen so far. Three.js is Y-up; the product's own x right, y up, z front.
 
-export type PreviewProduct = Pick<ShownProduct, 'name' | 'notes' | 'shape' | 'category' | 'widthMm' | 'depthMm' | 'heightMm' | 'pictures' | 'colours'>;
+export type PreviewProduct = Pick<ShownProduct, 'name' | 'notes' | 'shape' | 'category' | 'widthMm' | 'depthMm' | 'heightMm' | 'pictures' | 'colours' | 'cutouts'>;
 
 const TURN_PER_SECOND = 0.5;
 const INK = '#3A230A';
@@ -24,14 +24,16 @@ export function CartoonPreview({ product, label }: CartoonPreviewProps) {
   const [look, setLook] = useState<ProductLook | null>(null);
   const [failed, setFailed] = useState(false);
   const { front, side, top } = product.pictures;
+  // PROD-02.10: a tidied cut-out changes the cartoon too.
+  const cutouts = JSON.stringify(product.cutouts ?? {});
 
   // The look of the photos chosen so far (read again only when the photos change).
   useEffect(() => {
     let live = true;
     void lookOf({ ...product, pictures: { front, side, top } }).then((l) => { if (live) setLook(l); });
     return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only for new photos or shape
-  }, [front, side, top, product.shape, product.name]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only for new photos, shape or cut-out
+  }, [front, side, top, product.shape, product.name, cutouts]);
 
   // Renderer, lights and the turning, set up once.
   useEffect(() => {

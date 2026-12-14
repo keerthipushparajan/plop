@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { tidyStepsSchema } from './tidy';
 
 // PROD-01 to PROD-03: a product in the shared library. Lengths in millimetres (CLAUDE.md 9.1),
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 3;
+export const LIBRARY_SCHEMA_VERSION = 4;
 export const LIBRARY_FILE = 'library.plop.json';
 
 /** PROD-01.7: the categories every library starts with. */
@@ -29,6 +30,12 @@ export const CARTOON_COLOUR_ROLES = ['main', 'accent', 'trim', 'light', 'edge'] 
 export type CartoonColourRole = (typeof CARTOON_COLOUR_ROLES)[number];
 export const cartoonColoursSchema = z.partialRecord(z.enum(CARTOON_COLOUR_ROLES), z.string().regex(/^#[0-9a-f]{6}$/i));
 export type CartoonColours = z.infer<typeof cartoonColoursSchema>;
+
+/** PROD-02.9: the photos whose cut-out can be tidied (the ones the cartoon is shaped from). */
+export const TIDY_ANGLES = ['front', 'side'] as const;
+export type TidyAngle = (typeof TIDY_ANGLES)[number];
+export const cutoutsSchema = z.partialRecord(z.enum(TIDY_ANGLES), tidyStepsSchema);
+export type Cutouts = z.infer<typeof cutoutsSchema>;
 
 /** PROD-01.4: settings that notes can pre-select. */
 export const PRODUCT_SETTINGS = ['power', 'clear', 'top', 'warm', 'neutral', 'cool', 'soft', 'focused', 'bright', 'dim'] as const;
@@ -57,6 +64,8 @@ export const productSchema = z.object({
   photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}),
   /** VIEW-05.12: cartoon colours picked by hand; any role left out comes from the photo. */
   colours: cartoonColoursSchema.default({}),
+  /** PROD-02.9.6: Tidy the cut-out choices per photo, as steps (never a picture). Only the front and side photos shape the cartoon. */
+  cutouts: cutoutsSchema.default({}),
   createdAt: z.string(),
   updatedAt: z.string(),
   /** PROD-03.5: deleted from the library, but kept so rooms that use it still show it. */
@@ -74,7 +83,7 @@ export type LibraryFile = z.infer<typeof libraryFileSchema>;
 
 /** What the Add product steps send. Photos are either already in the library ("photos/…") or absolute paths to copy in. */
 export const productInputSchema = productSchema.pick({
-  name: true, category: true, shape: true, widthMm: true, depthMm: true, heightMm: true, price: true, from: true, notes: true, settings: true,
+  name: true, category: true, shape: true, widthMm: true, depthMm: true, heightMm: true, price: true, from: true, notes: true, settings: true, cutouts: true,
 }).extend({ photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}) });
 export type ProductInput = z.input<typeof productInputSchema>;
 

@@ -1,8 +1,10 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import { shapeFor } from '../core/product/cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels } from '../core/product/palette';
-import { flatColours, outlineOf } from '../core/product/silhouette';
+import { flatColours, outlineFromMask, outlineOf, type Holes, type Outline } from '../core/product/silhouette';
 import { cutOut, middleOf } from '../core/product/cutout';
+import { resampleMask } from '../core/product/tidy';
+import { tidiedOf } from './photoPieces';
 import type { ShownProduct } from '../core/room/products';
 import { asPattern, type ProductLook } from './cartoonProduct';
 
@@ -31,16 +33,27 @@ function scaled(img: HTMLImageElement, longest: number, blurPx = 0): { canvas: H
   return { canvas, data: ctx.getImageData(0, 0, canvas.width, canvas.height) };
 }
 
-/** VIEW-05.16: the outline of a photo, read on a small grid. */
-function outlineOfImage(img: HTMLImageElement) {
+type Tidied = Awaited<ReturnType<typeof tidiedOf>>;
+
+/** VIEW-05.16: the outline of a photo, read on a small grid (PROD-02.9: from its tidied cut-out, when it has one). */
+function outlineOfImage(img: HTMLImageElement, tidied: Tidied, holes: Holes) {
   const { data } = scaled(img, OUTLINE_GRID);
-  return outlineOf(data.data, data.width, data.height);
+  if (tidied) return outlineFromMask(resampleMask(tidied.mask, tidied.w, tidied.h, data.width, data.height), data.width, data.height, holes);
+  return outlineOf(data.data, data.width, data.height, holes);
+}
+
+/** PROD-02.9: the photo's pixels with everything outside the tidied cut-out made see-through. */
+function withMask(px: Uint8ClampedArray, size: number, tidied: NonNullable<Tidied>): Uint8ClampedArray {
+  const copy = Uint8ClampedArray.from(px);
+  const mask = resampleMask(tidied.mask, tidied.w, tidied.h, size, size);
+  for (let k = 0; k < size * size; k++) if (!mask[k]) copy[k * 4 + 3] = 0;
+  return copy;
 }
 
 /** VIEW-05.16: the photo in a few flat cartoon colours, as a texture. */
-function cartoonTexture(img: HTMLImageElement): Texture {
+function cartoonTexture(img: HTMLImageElement, outline: Outline): Texture {
   const { canvas, data } = scaled(img, TEXTURE_MAX, 2);
-  flatColours(data.data);
+  flatColours(data.data, undefined, resampleMask(outline.mask, outline.w, outline.h, data.width, data.height));
   canvas.getContext('2d')!.putImageData(data, 0, 0);
   return texture(canvas);
 }
@@ -68,8 +81,10 @@ const texture = (canvas: HTMLCanvasElement): Texture => {
   return t;
 };
 
+type LookInput = Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes' | 'cutouts'>;
+
 /** The look of a product from its pictures, or null when it has no usable photo. */
-export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>): Promise<ProductLook | null> {
+export async function lookOf(p: LookInput): Promise<ProductLook | null> {
   const rug = shapeFor(p) === 'rug';
   // PROD-02.6: wall art shows its whole picture in its frame, like a rug shows its top.
   const art = shapeFor(p) === 'art';
@@ -82,7 +97,9 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
     // the photo first, so its colours come from the product alone; the middle of the cut-out
     // gives the main colours and the whole cut-out its edge colour.
     const whole = pixelsOf(img, 0, 0, w, h, SAMPLE);
-    const product = rug ? whole.data : cutOut(whole.data, SAMPLE, SAMPLE);
+    // PROD-02.9: a cut-out tidied by hand is used as it is.
+    const tidiedFront = rug || art || url !== p.pictures.front ? null : await tidiedOf(url, p.cutouts?.front);
+    const product = rug ? whole.data : tidiedFront ? withMask(whole.data, SAMPLE, tidiedFront) : cutOut(whole.data, SAMPLE, SAMPLE);
     const centre = rug ? { data: product, size: SAMPLE } : middleOf(product, SAMPLE, CENTRE_MARGIN);
     const background = rug ? [] : backgroundOf(whole.data, SAMPLE);
     const fromCentre = paletteFromPixels(centre.data, centre.size, background);
@@ -102,10 +119,13 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
     // VIEW-05.16: the shape from the front photo's outline (and the side photo's, when there is one).
     let shape: ProductLook['shape'] = null;
     if (!rug && !art && p.pictures.front) {
-      const front = outlineOfImage(img);
+      // VIEW-05.17: a mirror's frame holds its glass, so its outline has no holes.
+      const holes: Holes = shapeFor(p) === 'mirror' ? 'all' : 'small';
+      const front = outlineOfImage(img, tidiedFront, holes);
       if (front) {
         const sideImg = p.pictures.side ? await load(p.pictures.side).catch(() => null) : null;
-        shape = { front, side: sideImg ? outlineOfImage(sideImg) : null, texture: cartoonTexture(img) };
+        const tidiedSide = sideImg && p.pictures.side ? await tidiedOf(p.pictures.side, p.cutouts?.side).catch(() => null) : null;
+        shape = { front, side: sideImg ? outlineOfImage(sideImg, tidiedSide, holes) : null, texture: cartoonTexture(img, front) };
       }
     }
     return { palette: { ...colours, patterned }, pattern: patterned ? asPattern(texture(middle.canvas)) : null, photo, shape };
@@ -115,7 +135,7 @@ export async function lookOf(p: Pick<ShownProduct, 'pictures' | 'shape' | 'categ
 }
 
 /** A key that changes when the pictures that decide the look change. */
-export const lookKey = (p: Pick<ShownProduct, 'pictures' | 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>) => `${shapeFor(p)}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}`;
+export const lookKey = (p: LookInput) => `${shapeFor(p)}|${p.pictures.front ?? ''}|${p.pictures.top ?? ''}|${p.pictures.side ?? ''}|${JSON.stringify(p.cutouts ?? {})}`;
 
 const shared = new Map<string, Promise<ProductLook | null>>();
 /** lookOf, read once per set of pictures and shared by the 3D view and the details panel. */

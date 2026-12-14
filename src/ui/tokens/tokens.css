@@ -36,6 +36,10 @@
   --room-fixed: #C9BCD3;
   --product-top: #E7DCEB; /* Product preview shape, lit from above */
   --product-side: #D9CDE2;
+  /* Tidy the cut-out (PROD-02.9), as in the mockup Keerthi approved */
+  --cutout-faded: rgba(250, 245, 238, 0.74); /* Over left-out parts of the photo */
+  --cutout-stripe: rgba(200, 54, 28, 0.55);  /* Tomato stripes over left-out parts */
+  --cutout-checker: #E4DCD2;                 /* Checkered see-through background, with --paper */
 
   /* Type */
   --font-wordmark: "Shrikhand", Georgia, serif;

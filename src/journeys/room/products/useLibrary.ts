@@ -57,7 +57,7 @@ export function useLibrary() {
     return {
       id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg, mount: pl.mount,
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
-      shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '',
+      shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {},
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
     };
   }), [byId, pictures]);

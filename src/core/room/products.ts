@@ -1,6 +1,6 @@
 import { bounds, floorOutline, wallLetter, walls, type Point } from './geometry';
 import type { PlacedProduct, RoomShape } from './schema';
-import type { CartoonColours, ProductCategory, ProductShape } from '../product/schema';
+import type { CartoonColours, Cutouts, ProductCategory, ProductShape } from '../product/schema';
 
 // PLACE-01 to PLACE-04: placing library products in a room. Plan coordinates (CLAUDE.md 9.3):
 // x right, y up, millimetres. A placed product's x/y is the centre of its footprint. People
@@ -150,6 +150,8 @@ export interface ShownProduct {
   /** Flat products (rugs) lie under everything else. */
   flat: boolean;
   pictures: Partial<Record<'front' | 'side' | 'back' | 'top', string>>;
+  /** PROD-02.9: Tidy the cut-out steps for the front and side photos. */
+  cutouts?: Cutouts;
   /** FIT-06.0: has something to check, so the views give it a warning outline. */
   warned?: boolean;
 }

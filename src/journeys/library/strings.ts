@@ -36,6 +36,32 @@ export const libraryStrings = {
   toastCategoryRemoved: (name: string, n: number) => (n === 0 ? `“${name}” removed.` : `“${name}” removed. ${n} product${n === 1 ? '' : 's'} moved to Other.`),
 };
 
+/** PROD-02.9: Tidy the cut-out (wording from the mockup Keerthi approved, 14 December 2026). */
+export const tidyStrings = {
+  open: 'Tidy the cut-out',
+  openHint: 'Click parts of the photo to keep them in the cartoon or leave them out.',
+  title: 'Tidy the cut-out',
+  lede: 'Click a piece to keep it or remove it. Drag across the photo to do many at once.',
+  photos: 'Photos',
+  photoName: (angle: string) => `${angle} photo`,
+  box: 'Draw a box',
+  pieceSize: 'Piece size',
+  big: 'Big pieces',
+  small: 'Small pieces',
+  undo: 'Undo',
+  startAgain: 'Start again',
+  photoLabel: 'Product photo. Faded, striped parts are left out of the cartoon.',
+  how: 'Bright = kept. Faded with stripes = left out. Draw a box and plop. looks again, only inside your box.',
+  cartoon: 'Your cartoon',
+  cutout: 'The cut-out',
+  cutoutLabel: 'The cut-out on a checkered background',
+  saved: 'Saved with the product as a few clicks, not as a new picture.',
+  use: 'Use this cut-out',
+  back: 'Back',
+  loading: 'Splitting the photo into pieces…',
+  failed: "This photo couldn't be opened.",
+};
+
 export const addProductStrings = {
   title: 'Add a product',
   editTitle: 'Edit product',
