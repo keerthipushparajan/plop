@@ -38,8 +38,9 @@ export function CartoonPreview({ product, label }: CartoonPreviewProps) {
     const el = host.current;
     if (!el) return;
     let renderer: WebGLRenderer;
-    try { renderer = new WebGLRenderer({ antialias: true, alpha: true }); } catch { setFailed(true); return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    try { renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' }); } catch { setFailed(true); return; }
+    // A small, slow-turning picture: kept light so it never slows the form around it.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(el.clientWidth || 200, el.clientHeight || 200, false);
     renderer.domElement.className = 'cartoon-preview__canvas';
     el.prepend(renderer.domElement);
@@ -55,17 +56,23 @@ export function CartoonPreview({ product, label }: CartoonPreviewProps) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
     let last = performance.now();
+    let drawn = 0;
     const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      // About 20 pictures a second turning (4 when still) is smooth enough at this speed.
+      if (now - drawn < (still ? 250 : 50) || document.hidden) return;
+      drawn = now;
       if (!still) holder.rotation.y += ((now - last) / 1000) * TURN_PER_SECOND;
       last = now;
       renderer.render(scene, camera);
-      frame = requestAnimationFrame(tick);
     };
     holder.rotation.y = -0.6;
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
       renderer.dispose();
+      // Give the graphics context back straight away rather than when it is garbage collected.
+      renderer.forceContextLoss();
       renderer.domElement.remove();
       stage.current = null;
     };
