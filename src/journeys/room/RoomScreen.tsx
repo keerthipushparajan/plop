@@ -168,6 +168,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       const move = moves[e.key];
       if (move) {
         e.preventDefault();
+        const locked = history?.present.products.find((p) => p.id === selectedProduct)?.locked;
+        if (locked) { setToast({ id: Date.now(), text: pt.lockedMove(productName(selectedProduct)) }); return; }
         const nudged = (p: PlacedProduct, shape: RoomShape): PlacedProduct => {
           const at: Point = [p.xMm + move[0], p.yMm + move[1]];
           // PLACE-05.1: a wall thing stays flush on its wall, sliding along it.
@@ -295,6 +297,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     if (!pl) return;
     if (phase === 'start') {
       dragBlocked.current = pl.locked;
+      // PLACE-02.6: a locked product says so instead of moving.
+      if (pl.locked) setToast({ id: Date.now(), text: pt.lockedMove(productName(pl.id)) });
       grab.current = { dx: pl.xMm - p[0], dy: pl.yMm - p[1], dz: heightMm === undefined ? null : pl.fromFloorMm - heightMm, carried: carriedBy(room.products, pl.id, stackLook), stacked: isStacked(pl, room.products, stackLook) };
       return;
     }

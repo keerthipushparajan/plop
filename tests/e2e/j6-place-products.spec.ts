@@ -380,3 +380,38 @@ test('PLACE-05.6 in 3D a mirror can be dragged up its wall, and the readout says
   expect(placed().yMm).toBe(-20);
   await app.close();
 });
+
+test('PLACE-02.6 a product locked in place does not move by dragging, arrow keys or typing until it is unlocked', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: '2D plan' }).click();
+  await page.getByLabel('Add a product from your library', { exact: true }).first().fill('sofa');
+  await page.getByRole('option', { name: /Linen sofa/ }).click();
+  const placed = () => roomFile(box).products[0];
+  const details = page.getByTestId('product-details');
+  await details.getByRole('button', { name: 'Lock in place' }).click();
+  await expect.poll(() => placed()?.locked).toBe(true);
+  await expect(details.getByText("Locked, so it can't be moved by accident.")).toBeVisible();
+  const { xMm, yMm } = placed();
+  await expect(details.getByLabel('x from centre')).toBeDisabled();
+  await expect(details.getByRole('group', { name: 'Sits on' }).getByRole('button', { name: 'Wall' })).toBeDisabled();
+
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(page.getByText('Linen sofa is locked. Choose "Unlock to move" in its details to move it.')).toBeVisible();
+
+  const sofa = page.getByTestId('plan-product');
+  const b = (await sofa.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2, { steps: 6 });
+  await page.mouse.up();
+  expect([placed().xMm, placed().yMm]).toEqual([xMm, yMm]);
+
+  await page.getByTestId('product-details').getByRole('button', { name: 'Unlock to move' }).click();
+  await expect.poll(() => placed()?.locked).toBe(false);
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect.poll(() => placed().xMm).toBe(xMm + 100);
+  await app.close();
+});

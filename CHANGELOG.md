@@ -4,11 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
-### 0.20.1 (Keerthi's asks: sizes in any unit, duplicate rows, raise a mirror by dragging)
+### 0.20.1 (Keerthi's asks: sizes in any unit, duplicate rows, raise a mirror by dragging, lock products)
 - **Type sizes any way you like in Add many:** 54", 54 inches, 4 ft 6, 137 cm, 1.37 m or plain 1372. Press Enter or click away and the box shows the size in millimetres straight away (1372 mm), so you can check it. Something plop. can't read stays as you typed it and is pointed out when you press Add all.
 - **Duplicate a row in Add many:** a new button under the × on each row copies that product right below it (same photos, name, category, sizes and price), so the same product in another size is quick to add. Library cards already had Duplicate in their ⋯ menu.
 - **Drag a mirror higher or lower in 3D:** in the 3D view, mirrors, art, curtains and wall lights now follow the pointer up and down their wall as well as along it. The readout shows the height off the floor. On the 2D plan (seen from above) they still slide along the wall; you can type the height in the details.
-- Spec 1.45 (PROD-05.6, PROD-05.7, PLACE-05.6).
+- **Lock a product in place:** a new **Lock in place** button in a product's details, like doors and features have. A locked product won't move when dragged or nudged with the arrow keys (a short note says it's locked), and its position boxes are greyed until you press **Unlock to move**.
+- Spec 1.45 (PROD-05.6, PROD-05.7, PLACE-05.6, PLACE-02.6).
 
 ### 0.20.0 (put things on top of other things)
 - **Things go on tables:** drag a vase, candles or a box over a table, sideboard, shelf, bed or box, and it goes on top: its height becomes the top of the table, and the readout says "On the oak table". Drag it off and it goes back on the floor. Dropping a product from the library straight onto a table does the same. Sofas, chairs, lamps, plants, curtains, cushions, rugs, mirrors and art don't take things on top.

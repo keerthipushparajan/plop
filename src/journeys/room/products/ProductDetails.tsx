@@ -62,6 +62,8 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
           {len(product.widthMm)} × {len(product.depthMm)} × {len(product.heightMm)} · {product.price ? formatMoney(product.price) : t.noPrice}
         </p>
       )}
+      {/* PLACE-02.6: a locked product's position fields can't be changed until it is unlocked. */}
+      <fieldset className="product-details__place" disabled={placed.locked}>
       {onMount && (
         <fieldset className="field">
           <legend>{t.sitsOn}</legend>
@@ -90,6 +92,11 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
             </button>
           </div>
         </div>
+      </div>
+      </fieldset>
+      <div className="product-details__lock">
+        <Button onClick={() => onChange({ ...placed, locked: !placed.locked }, placed.locked ? t.unlockLabel(name) : t.lockLabel(name))}>{placed.locked ? t.unlock : t.lock}</Button>
+        <p className="room-screen__note">{placed.locked ? t.lockedNote : t.unlockedNote}</p>
       </div>
       {product && !product.deleted && shown && onColours && <CartoonColours shown={shown} onChange={onColours} />}
       <div className="product-details__buttons">

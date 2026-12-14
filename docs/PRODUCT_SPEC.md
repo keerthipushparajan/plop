@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit, PROD-05.7 duplicate a row in Add many, PLACE-05.6 drag wall things up and down in 3D, 0.20.1)
+**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit, PROD-05.7 duplicate a row in Add many, PLACE-05.6 drag wall things up and down in 3D, PLACE-02.6 lock products in place, 0.20.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -558,6 +558,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-02.2 While dragging, live measurements show the distance to the nearest walls (and to the nearest item) on each side.
 - PLACE-02.3 Arrow keys nudge 10 mm; Shift+arrow nudges 100 mm.
 - PLACE-02.4 (0.11.0, agreed by Keerthi 13 December 2026) Delete (or Backspace) removes the selected product from the room; Undo brings it back.
+- PLACE-02.6 (0.20.1, Keerthi asked 14 December 2026: "an option to lock the positions of products also once they have been placed") **Lock in place** in a product's details, as for fixed features (FIX-01.2). A locked product can't be dragged (in 2D or 3D) or nudged with the arrow keys; trying says "<name> is locked. Choose \"Unlock to move\" in its details to move it." Its position, height, turn and Sits on can't be changed until **Unlock to move** is pressed. It can still be duplicated, edited (colours, product details) and removed. Things on a locked table can still be moved on their own. Lock and unlock are each one undo step and are saved with the room.
 - PLACE-02.5 (0.11.0) A product dropped or added lands at floor level; the room's centre is the middle of the box that holds the room's outline.
 
 #### PLACE-03 Rotate in any direction. `Building` (0.11.0: turning; tilting later)
