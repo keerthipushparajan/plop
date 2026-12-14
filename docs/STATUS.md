@@ -6,6 +6,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ### Checks to watch
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
+- 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Watching the full run.
 
 ### Builds waiting for Keerthi to try
 - 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.

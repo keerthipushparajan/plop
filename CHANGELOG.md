@@ -9,6 +9,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 - **They travel together:** moving, turning or raising the table (drag, arrow keys or typed numbers) takes everything on it along, including things on things (a tray with candles). Duplicating it copies what's on it too, and the copy goes right beside the original instead of overlapping it.
 - **Removing a table with things on it asks first:** "Remove them too" or "Keep them". Keep them puts them down where they were, lower by the table's height.
 - On the 2D plan, things on top are drawn over the table, so you can still click them. Stacked things never get overlap warnings.
+- The cartoon preview in Add product is drawn more lightly (about 20 pictures a second), so the form stays quick on computers without a strong graphics chip. It looks the same.
 - Nothing new is saved in room files (plop. works out what sits on what from the heights), so no file upgrade. Spec 1.44 (PLACE-09); decision 32.
 
 ### 0.19.0 (hang things on walls and ceilings)
