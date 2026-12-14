@@ -32,6 +32,8 @@ interface BulkRowProps {
   /** Problems show only after Add all was pressed once, or after the box was left. */
   showProblems: boolean;
   sizePlaceholder: string;
+  /** PROD-05.6: what a typed size becomes when the box is left or Enter is pressed (it stays as typed if unreadable). */
+  tidySize: (typed: string) => string;
   pricePlaceholder: string;
   onChange: (change: Partial<BulkItem>) => void;
   onName: (name: string) => void;
@@ -40,7 +42,7 @@ interface BulkRowProps {
   onRemove: () => void;
 }
 
-export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove }: BulkRowProps) {
+export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove }: BulkRowProps) {
   const n = index + 1;
   const id = (what: string) => `bulk-${item.key}-${what}`;
   const bad = showProblems && (problems.name || Object.values(problems.sizes).some(Boolean) || problems.price);
@@ -79,7 +81,9 @@ export function BulkRow({ item, index, categories, problems, showProblems, sizeP
       {(['width', 'depth', 'height'] as const).map((k) => (
         <div className="field bulk-row__size" key={k}>
           <label htmlFor={id(k)}>{t[k]}</label>
-          <input id={id(k)} className="field__input" inputMode="decimal" value={item[k]} placeholder={sizePlaceholder} aria-invalid={showProblems && problems.sizes[k]} onChange={(e) => onChange({ [k]: e.target.value })} />
+          <input id={id(k)} className="field__input" inputMode="decimal" value={item[k]} placeholder={sizePlaceholder} aria-invalid={showProblems && problems.sizes[k]} onChange={(e) => onChange({ [k]: e.target.value })}
+            onBlur={(e) => { const tidy = tidySize(e.target.value); if (tidy !== e.target.value) onChange({ [k]: tidy }); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const v = e.currentTarget.value; const tidy = tidySize(v); if (tidy !== v) onChange({ [k]: tidy }); } }} />
         </div>
       ))}
       <div className="field">

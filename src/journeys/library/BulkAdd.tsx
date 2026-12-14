@@ -4,7 +4,7 @@ import { nameFromFile } from '../../core/product/fileNames';
 import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, type PhotoAngle, type ProductInput } from '../../core/product/schema';
 import { kindFromWords } from '../../core/product/words';
 import type { UnitSystem } from '../../core/settings';
-import { parseLength } from '../../core/units';
+import { formatLength, parseLength } from '../../core/units';
 import type { PickedPhoto } from '../../core/bridge';
 import { Button } from '../../ui/components/Button';
 import { Wordmark } from '../../ui/components/Wordmark';
@@ -144,7 +144,7 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
         <div className="bulk__rows">
           {checked.map(({ it, problems }, i) => (
             <BulkRow key={it.key} item={it} index={i} categories={categories.includes(it.category) ? categories : [...categories, it.category]} problems={problems} showProblems={tried}
-              sizePlaceholder={sizePlaceholder} pricePlaceholder={pricePlaceholder}
+              sizePlaceholder={sizePlaceholder} tidySize={(typed) => { const read = parseLength(typed, unitSystem); return read.ok ? formatLength(read.mm, unitSystem) : typed; }} pricePlaceholder={pricePlaceholder}
               onChange={(c) => change(it.key, c)} onName={(name) => rename(it, name)}
               onAddPhoto={(a) => void addAngle(it, a)} onRemovePhoto={(a) => removeAngle(it, a)}
               onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))} />

@@ -221,6 +221,14 @@ test('PROD-05 Add many products: 22 photos become 22 rows on one page, more phot
     await row(n).getByLabel('Depth').fill('50 cm');
     await row(n).getByLabel('Height').fill('900');
   }
+  // PROD-05.6: any unit; Enter or leaving the box shows it in millimetres straight away.
+  await row(2).getByLabel('Width').fill('54"');
+  await row(2).getByLabel('Width').press('Enter');
+  await expect(row(2).getByLabel('Width')).toHaveValue('1372 mm');
+  await row(2).getByLabel('Height').fill('30 inches');
+  await row(2).getByLabel('Price').click();
+  await expect(row(2).getByLabel('Height')).toHaveValue('762 mm');
+  await expect(row(2).getByLabel('Depth')).toHaveValue('500 mm');
   await row(3).getByLabel('Price').fill('84,000');
   await expect(page.getByText('21 products ready to add')).toBeVisible();
   await page.getByRole('button', { name: 'Add all 21 to Library' }).click();
