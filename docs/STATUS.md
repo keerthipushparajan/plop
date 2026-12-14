@@ -13,6 +13,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Needs Keerthi to check GitHub billing (Settings > Billing and plans). Locally all 275 unit and 50 journey tests pass on 8cbc1ab.
 
 ### Builds waiting for Keerthi to try
+- 14 Dec: 0.22.0 (Tidy the cut-out, PROD-02.9/02.10; clean smooth cartoon outlines and product-only colours, VIEW-05.17, Keerthi's ask). PR 12, stacked on PR 11. Checked with Keerthi's 4 photos: a box round the red vase, jug and blue vase gives a clean cut-out; the carved mirror needs a drag along its frame (plop.'s own guess picks the reflection), and the floor under it then needs a drag to leave it out.
+- 14 Dec: small known look issue, seen while checking 0.22.0 and also there before it: the turning cartoon preview sometimes shows a faint dotted dark line down the middle of round photo-shaped products. Not caused by the new smoothing (it shows with smoothing off too). To look into next.
 - 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.
 - 14 Dec: 0.19.0 (hang things on walls and from the ceiling, PLACE-05). Same PR 11 as 0.18.0, waiting for Keerthi to try it.
 - 14 Dec: 0.20.0 (put things on top of other things, PLACE-09). Also on PR 11.
@@ -26,6 +28,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 14 Dec: a Tidy the cut-out button on each Add many row (PROD-02.9.1). Asked in chat; not built until Keerthi answers.
 - 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
