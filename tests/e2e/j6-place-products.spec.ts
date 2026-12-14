@@ -238,3 +238,47 @@ test('PROD-03.8 Edit product from the room: change it, save, and the room shows 
   await expect(page.getByTestId('product-details')).toContainText('2200');
   await app.close();
 });
+
+test('PLACE-05 a mirror hangs flush on a wall at gallery height and slides along walls; a pendant hangs from the ceiling; Sits on switches', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const lib = join(box.projects, '..', 'PLOP Library');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'library.plop.json'), JSON.stringify({ schemaVersion: 1, products: [
+    { ...product('mirror', 'Arched mirror', 600, 40, 900, 9000), category: 'Decor', shape: 'mirror' },
+    { ...product('pendant', 'Rattan pendant', 450, 450, 600, 4000), category: 'Lighting', shape: 'lamp' },
+  ] }));
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const placed = (id: string) => roomFile(box).products.find((p: { productId: string }) => p.productId === id);
+
+  await page.keyboard.press('/');
+  await page.keyboard.type('mirror');
+  await page.getByRole('option', { name: /Arched mirror/ }).click();
+  const details = page.getByTestId('product-details');
+  const sitsOn = details.getByRole('group', { name: 'Sits on' });
+  await expect(sitsOn.getByRole('button', { name: 'Wall' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => placed('mirror')?.mount).toBe('wall');
+  const m = placed('mirror');
+  // The room is 4200 × 3600 (x 0..4200, y -3600..0): flush on a wall, facing in, middle at 1450 mm.
+  expect(m.fromFloorMm).toBe(1000);
+  const flush = [Math.abs(m.yMm + 20) < 0.5, Math.abs(m.xMm - 4180) < 0.5, Math.abs(m.yMm + 3580) < 0.5, Math.abs(m.xMm - 20) < 0.5];
+  expect(flush.some(Boolean)).toBe(true);
+
+  // PLACE-05.1: moving it slides it along its wall; it stays flush.
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowUp');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
+  await expect.poll(() => { const p = placed('mirror'); return [Math.abs(p.yMm + 20) < 0.5, Math.abs(p.xMm - 4180) < 0.5, Math.abs(p.yMm + 3580) < 0.5, Math.abs(p.xMm - 20) < 0.5].some(Boolean); }).toBe(true);
+  await expect.poll(() => placed('mirror')?.fromFloorMm).toBe(1000);
+
+  // Sits on Floor puts it down; Wall hangs it again.
+  await sitsOn.getByRole('button', { name: 'Floor' }).click();
+  await expect.poll(() => placed('mirror')?.fromFloorMm).toBe(0);
+  await sitsOn.getByRole('button', { name: 'Wall' }).click();
+  await expect.poll(() => placed('mirror')?.fromFloorMm).toBe(1000);
+
+  await page.getByLabel('Add a product from your library', { exact: true }).first().fill('pendant');
+  await page.getByRole('option', { name: /Rattan pendant/ }).click();
+  await expect(page.getByTestId('product-details').getByRole('group', { name: 'Sits on' }).getByRole('button', { name: 'Ceiling' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => placed('pendant')?.fromFloorMm).toBe(1800);
+  await app.close();
+});

@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.19.0 (hang things on walls and ceilings)
+- **Wall things hang on walls:** mirrors, wall art, curtains and wall lights now go flush on the nearest wall when you put them in a room, facing into the room. Mirrors and art sit with their middle at gallery height (1450 mm), wall lights at 1700 mm, curtains just under the ceiling. Drag them (or use the arrow keys) and they slide along the walls, staying flush.
+- **Ceiling things hang from the ceiling:** pendants, chandeliers, ceiling lights and fans touch the ceiling, hanging down by their height.
+- **Sits on: Floor / Wall / Ceiling** in a product's details, to change where it goes. The height box still works as before; typing a new position for a wall thing puts it on the wall nearest that spot.
+- Curtains hang behind a sofa without an overlap warning (they're fabric), but still warn if they cover a picture.
+- Room files move to version 5. Older rooms open with everything on the floor, as before. Spec 1.43 (PLACE-05); decision 31.
+
 ### 0.18.0 (Add many products, cartoon preview)
 - **Add many products:** a new **Add many** button in the Library, beside Add product. Pick (or drop, or paste) as many photos as you like; each one becomes its own product, all on one page, one below the other. Each row has its photo, small **+** boxes for side, back and top photos, then name, category, width, depth, height and price. Names come from the file names (camera names like IMG_2041 are left for you to type), and the name picks the category. **Add all to Library** adds them in one go.
 - Different from the mockup: the Add all button is always pressable. Pressing it with rows still missing a name or size marks those rows in orange and takes you to the first one, instead of the button being greyed out.

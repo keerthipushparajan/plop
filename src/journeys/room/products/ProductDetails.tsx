@@ -10,6 +10,7 @@ import { LengthField } from '../../../ui/components/LengthField';
 import type { CartoonColours as Picked } from '../../../core/product/schema';
 import type { ShownProduct } from '../../../core/room/products';
 import { CartoonColours } from './CartoonColours';
+import type { Mount } from '../../../core/room/mount';
 import { roomProductStrings as t } from './strings';
 
 interface ProductDetailsProps {
@@ -27,13 +28,17 @@ interface ProductDetailsProps {
   onColours?: (colours: Picked) => void;
   /** PROD-03.8: edit the product itself (photos, sizes, notes…) in the library. */
   onEdit?: () => void;
+  /** PLACE-05.4: stands on the floor, hangs on a wall, or hangs from the ceiling. */
+  onMount?: (mount: Mount) => void;
 }
+
+const MOUNTS: Mount[] = ['floor', 'wall', 'ceiling'];
 
 const FAR_MM = 50000;
 
 // PLACE-04.2: the side panel shows position (from the room's centre), height off the floor
 // and the angle, all editable; PLACE-03.1 turn buttons step 15°.
-export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit }: ProductDetailsProps) {
+export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit, onMount }: ProductDetailsProps) {
   const name = product?.name ?? '?';
   const [x, y] = fromCentre(shape, [placed.xMm, placed.yMm]);
   const [turnText, setTurnText] = useState(`${placed.turnDeg}°`);
@@ -56,6 +61,14 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
         <p className="label-caps">
           {len(product.widthMm)} × {len(product.depthMm)} × {len(product.heightMm)} · {product.price ? formatMoney(product.price) : t.noPrice}
         </p>
+      )}
+      {onMount && (
+        <fieldset className="field">
+          <legend>{t.sitsOn}</legend>
+          <div className="add-room__chips" role="group" aria-label={t.sitsOn}>
+            {MOUNTS.map((m) => <button key={m} type="button" className="add-room__chip" aria-pressed={placed.mount === m} onClick={() => onMount(m)}>{t.mounts[m]}</button>)}
+          </div>
+        </fieldset>
       )}
       <div className="product-details__row">
         <LengthField key={`x${placed.id}`} label={t.xFromCentre} mm={Math.round(x)} unitSystem={unitSystem} min={-FAR_MM} max={FAR_MM} signed onChange={(mm) => moveTo(mm, y)} />

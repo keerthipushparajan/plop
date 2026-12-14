@@ -118,7 +118,7 @@ export function newPlacement(id: string, productId: string, shape: RoomShape, ex
   const c = roomCentre(shape);
   const n = existing.length % 6;
   const p = at ?? [c[0] + n * 150, c[1] - n * 150];
-  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, dismissed: [], hidden: false, locked: false };
+  return { id, productId, xMm: Math.round(p[0] / 10) * 10, yMm: Math.round(p[1] / 10) * 10, fromFloorMm: 0, turnDeg: 0, mount: 'floor', dismissed: [], hidden: false, locked: false };
 }
 
 /** PLACE-06.1: a copy 100 mm along and 100 mm down. */

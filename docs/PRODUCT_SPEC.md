@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.42 (14 December 2026: PROD-05 Add many products and VIEW-05.15 cartoon preview in 0.18.0)
+**Spec version:** 1.43 (14 December 2026: PLACE-05 hanging on walls and from the ceiling in 0.19.0)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -547,7 +547,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 
 #### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)
 - PLACE-01.1 Drag from the library or click to place; the item lands on the floor (or wall, for wall items like mirrors and shelves).
-- PLACE-01.2 (Keerthi, 12 December 2026) Ceiling products (pendant lights, ceiling lights, spotlights, fans) go on the ceiling: drop them onto the ceiling in 3D or onto the plan, or select the ceiling and press **Add product**. A pendant hangs down by its typed drop length.
+- PLACE-01.2 (Keerthi, 12 December 2026) Ceiling products (pendant lights, ceiling lights, spotlights, fans) go on the ceiling: drop them onto the ceiling in 3D or onto the plan, or select the ceiling and press **Add product**. A pendant hangs down by its typed drop length. (0.19.0: ceiling products are found and placed like any product and hang from the ceiling by themselves, PLACE-05.2; dropping onto the ceiling in 3D comes later.)
 - PLACE-01.3 (agreed by Keerthi 12 December 2026, from the products mockup) When a product lands in the room, a short message says so and how much it adds to the total ("Velvet armchair added. ₹32,000 joins the total.").
 
 #### PLACE-02 Move by dragging, with smart snapping. `Building` (0.11.0: snaps to 10 mm, flush to walls and to the room's centre lines; snapping to other items later)
@@ -578,8 +578,12 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-10.1 Decor can sit in front of other decor or wall items (a vase in front of a painting, partly covering it) and shows correctly overlapped in 2D, 3D and renders.
 - PLACE-10.2 "Bring forward" and "Send back" (nudge towards or away from the wall) adjust layering precisely.
 
-#### PLACE-05 Height and wall items. `Planned`
-- PLACE-05.1 Items can be raised off the floor (shelves, wall lights, pictures) by typing a height.
+#### PLACE-05 Height, wall and ceiling items. `Building` (0.11.0: typed height; 0.19.0: hanging on walls and from the ceiling, agreed by Keerthi 14 December 2026)
+- PLACE-05.1 Items can be raised off the floor by typing a height. Wall things hang **flush on the nearest wall, facing into the room**; dragging them or nudging with the arrow keys slides them along the walls (onto the next wall round a corner), always flush and never past a corner.
+- PLACE-05.2 Where a product goes when it is put in a room: mirrors, wall art, curtains and wall lights (words like sconce, wall lamp, wall shelf, clock, macrame) on a **wall**; pendants, chandeliers, ceiling lights and fans on the **ceiling**; everything else on the **floor**.
+- PLACE-05.3 Starting heights: pictures and mirrors with their middle at 1450 mm (gallery height), wall lights at 1700 mm, curtains 50 mm under the ceiling, and a wall thing's top always under the ceiling. Ceiling things touch the ceiling (their typed height includes the drop).
+- PLACE-05.4 A placed product's details have **Sits on: Floor / Wall / Ceiling** to change it; its height can still be typed. Rooms saved before 0.19.0 open with every product on the floor (room file version 5). Typing a new position for a wall thing puts it flush on the wall nearest that spot.
+- PLACE-05.5 Curtains are soft: they hang behind sofas and other floor furniture without an overlap warning (FIT-01), but still clash with other wall things.
 
 #### PLACE-06 Duplicate, align, lock, hide, delete. `Building` (0.11.0: duplicate and remove)
 - PLACE-06.1 Duplicate places a copy 100 mm offset; align lines selected items up by edge or centre; locked items can't be moved by dragging.

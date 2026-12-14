@@ -17,6 +17,8 @@ export interface FitProduct {
   flat: boolean;
   /** "Needs space in front (doors, drawers)" (PROD-01.4). */
   needsFront: boolean;
+  /** PLACE-05: curtains are soft and drape behind furniture, so they don't clash with what stands on the floor. */
+  curtain?: boolean;
 }
 
 export type FitKind = 'wall' | 'ceiling' | 'overlap' | 'door' | 'window' | 'fixed' | 'front';
@@ -161,6 +163,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       if (o === p) break;
       const g = look(o.productId);
       if (g.flat || !heightsOverlap(p.fromFloorMm, top, o.fromFloorMm, o.fromFloorMm + g.heightMm)) continue;
+      if ((f.curtain && o.mount === 'floor') || (g.curtain && p.mount === 'floor')) continue;
       if (overlaps(shape, shapeOf(o, g))) add('overlap', o.id, words.overlap(f.name, lower(g.name)), words.overlapFix);
     }
 
