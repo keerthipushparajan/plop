@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.46 (14 December 2026: PROD-02.8 busy photos cut out automatically in 0.21.0; PROD-02.9, PROD-02.10 proposed)
+**Spec version:** 1.47 (14 December 2026: Keerthi agreed PROD-02.9 and PROD-02.10 with their own interaction, Tidy the cut-out; mockup awaiting OK)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -519,8 +519,14 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-02.1 Every product appears in 2D and 3D at exactly its typed dimensions, in proportion to the room.
 - PROD-02.2 Background removal and shape choice are previewed live before saving.
 - PROD-02.8 (0.21.0, Keerthi chose this step 14 December 2026) **Busy photos taken at home.** The product is cut out of its photo automatically, with plain pixel maths (no AI): the background's colours are learnt from the photo's edge, the product's from its middle; the background is flooded in from the edge, following light and shade across a wall and darker shadows on the floor, and can only reach in through gaps wider than a pixel or two; other furniture or plants poking in at the edge, and patches of shadow, are dropped; pieces close to the product (legs) stay. The cartoon's shape and its colours both come from the cut-out. See-through glass the colour of the wall can't be told apart from it and is left out. Checked against made-up busy scenes in the tests; Keerthi's real photos still to come.
-- PROD-02.9 `Proposed` (14 December 2026) **Draw a box around the product** in Add product, for really cluttered photos: everything outside the box is ignored.
-- PROD-02.10 `Proposed` (14 December 2026) **See the cut-out**: Add product's photo preview shows the product cut out on a checkered background, so you can see what plop. kept before saving.
+- PROD-02.9 `Planned` (agreed 14 December 2026, mockup `design/mockups/phase3-tidy-cutout-mockup.html` awaiting Keerthi's OK) **Tidy the cut-out.** Keerthi's words: "user should be able to see the cartoon image and then user should be able to click on some areas which should be excluded or included from the source image while creating the cartoon image".
+  - PROD-02.9.1 A **Tidy the cut-out** button in Add product, Edit product and each Add many row opens the photo split into pieces, with the automatic guess already applied. Kept parts show bright; left-out parts show faded with stripes.
+  - PROD-02.9.2 Clicking a piece flips it between kept and left out. Dragging across the photo does the same to every piece it passes over (all kept, or all left out, matching the first piece's flip).
+  - PROD-02.9.3 **Big pieces / Small pieces** switches how large a piece is (similar neighbouring colours joined, or small patches).
+  - PROD-02.9.4 **Draw a box**: drag a box round the product; everything outside is left out and plop. guesses again inside it.
+  - PROD-02.9.5 **Undo** (and Ctrl/Cmd+Z) steps back one click, drag or box; **Start again** goes back to the automatic guess.
+  - PROD-02.9.6 Choices are saved with the product as a short list of clicks and boxes (text), never as a new picture (APP-09), and give the same cut-out every time they are replayed.
+- PROD-02.10 `Planned` (agreed 14 December 2026) **See the result while tidying**: beside the photo, the cartoon and the cut-out on a checkered background update after every click, so you see what plop. kept before saving.
 - PROD-02.4 On the 2D plan a product shows as its real footprint with a small top-view picture or outline.
 - PROD-02.6 (Keerthi asked for a mirror shape and agreed the list, 14 December 2026; 0.17.0) More shapes: **Mirror** (thin shiny panel, outline from the photo, so round, arched or rectangular), **Wall art / frame**, **Plant**, **Curtain**, **Cushion / throw**. Wall art shows its photo flat inside its frame; mirror glass is a pale silvery blue with two cartoon shine streaks. Name words pick them ("arched mirror", "botanical print", "linen curtains", "monstera"), all in Decor. Until wall hanging (PLACE-05) they stand on the floor or at a typed height.
 - PROD-02.7 (Keerthi asked and agreed, 14 December 2026; 0.17.0) **+ New category…** at the end of Add product's category list. Own categories are saved in the Library, show in its filter, and can be renamed or removed from the Library's filter row when picked (products in a removed category move to Other, after a yes). A name already there (any upper/lower case) isn't added twice.
