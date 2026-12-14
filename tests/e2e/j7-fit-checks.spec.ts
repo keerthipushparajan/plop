@@ -38,6 +38,8 @@ test('FIT-06.2 summary; FIT-01.1 overlap warning; FIT-06.3 contents dot; FIT-06.
   await page.getByLabel('Width (walls B and D)').fill('3600');
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
 
   // No products yet: no fit panel (calm by default).
   await expect(page.getByTestId('fit-hints')).toHaveCount(0);

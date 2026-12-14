@@ -66,7 +66,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const [selection, setSelection] = useState<Selection>(null);
   const [dragged, setDragged] = useState<RoomFile | null>(null);
   const [dragging, setDragging] = useState<ItemRef | null>(null);
-  const views = useRoomViews();
+  // VIEW-01.11 (Keerthi, 14 December 2026): the room opens showing only the 3D model.
+  const views = useRoomViews('3d');
   const dragBlocked = useRef(false);
   const [showWalls, setShowWalls] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);

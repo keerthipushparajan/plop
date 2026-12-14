@@ -39,6 +39,10 @@ test('J3 add a room: ROOM-01.1 a 4200 × 3600 room shows exactly those lengths, 
   await page.getByRole('button', { name: 'Create room' }).click();
 
   await expect(page.getByTestId('room-screen')).toBeVisible();
+
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   const folder = join(box.projects, 'Our flat', 'rooms', 'Living room');
   expect(existsSync(join(folder, 'photos'))).toBe(true);
   expect(roomFile(box.projects, 'Our flat', 'Living room')).toMatchObject({ name: 'Living room', type: 'living', ceilingMm: 2400, shape: { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 } });
@@ -83,6 +87,8 @@ test('ROOM-01.2 an unusual size asks "Are you sure?" but is not blocked', async 
   await expect(page.getByText('Are you sure? That is an unusual length for a wall.')).toBeVisible();
   await page.getByRole('button', { name: 'Create room' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   expect(roomFile(box.projects, 'Flat', 'Cupboard').shape.lengthMm).toBe(400);
   await app.close();
 });
@@ -94,6 +100,8 @@ test('ROOM-05.1 and APP-02.1: change a wall length, then undo and redo it; the c
   await newProject(page, 'Flat');
   await addRectangleRoom(page, 'Bedroom', '4200', '3600');
   await page.getByRole('button', { name: 'Create room' }).click();
+  // VIEW-01.11: the room opens in 3D only; the plan's lengths are checked here.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
 
   await page.getByRole('button', { name: 'Walls (4)' }).click();
   await page.getByTestId('details').waitFor();

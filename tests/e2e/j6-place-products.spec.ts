@@ -37,6 +37,8 @@ async function emptyRoom(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3600');
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   // The room loads just after the screen appears; "/" only works once the find box is there.
   await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
 }
@@ -168,6 +170,8 @@ test('PROD-04.3 the + beside Add a product opens Add product from the room; the 
   // Cancel goes back to the room as it was.
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   await expect(page.getByTestId('plan-product')).toHaveCount(0);
 
   // The list under the box ends with "Add a new product" too.
@@ -184,6 +188,10 @@ test('PROD-04.3 the + beside Add a product opens Add product from the room; the 
   await page.getByRole('button', { name: 'Save to library' }).click();
 
   await expect(page.getByTestId('room-screen')).toBeVisible();
+
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   await expect(page.getByTestId('plan-product')).toHaveCount(1);
   await expect(page.getByTestId('product-details')).toContainText('Oak coffee table');
   const lib = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
@@ -235,6 +243,8 @@ test('PROD-03.8 Edit product from the room: change it, save, and the room shows 
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.widthMm).toBe(2200);
   // Still selected, and its details show the new size.
   await expect(page.getByTestId('product-details')).toContainText('2200');

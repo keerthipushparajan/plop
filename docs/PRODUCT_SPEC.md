@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit, PROD-05.7 duplicate a row in Add many, PLACE-05.6 drag wall things up and down in 3D, PLACE-02.6 lock products in place, 0.20.1)
+**Spec version:** 1.45 (14 December 2026: PROD-05.6 sizes in any unit, PROD-05.7 duplicate a row in Add many, PLACE-05.6 drag wall things up and down in 3D, PLACE-02.6 lock products in place, VIEW-01.11 room opens in 3D, 0.20.1)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -447,7 +447,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
 
 #### VIEW-01 2D plan and 3D view. `Building`
-- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other. The room screen and the add-a-room preview open side by side, as in the room builder mockup.
+- VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other. The add-a-room preview opens side by side, as in the room builder mockup; the room screen opens in 3D only (VIEW-01.11).
 - VIEW-01.2 2D shows room boundaries, wall letters, doors and door swings, windows, sockets, lights and clearances. On the room screen a wall's length shows when that wall is selected; in the add-a-room preview every length shows. Labels never overlap unreadably.
 - VIEW-01.3 3D opens at eye height (1500 mm) looking at a wall, like standing in the room: floor below, ceiling above. Zoom, pan and turn with mouse, touch or pen; the room always stays upright. A "walk" mode at eye height is `Later`.
 - VIEW-01.4 The wall between you and the room is cut away in 3D so you can see inside.
@@ -457,6 +457,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
 - VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
 - VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
+- VIEW-01.11 (0.20.1, Keerthi asked 14 December 2026: "when the room working space is opened, show only the 3d model by default") The room screen opens showing **only the 3D view**. 2D plan and Side by side are one click away in the view switch. The add-a-room preview still opens side by side.
 
 #### VIEW-05 Cartoon look while designing. `Building` (0.13.0: cartoon products; Keerthi's idea, agreed 13 December 2026)
 - VIEW-05.1 While a room is being designed, the 3D view uses a simple, cute, playful cartoon look: soft flat colours, clean outlines, and each product drawn as a cartoon version of itself. Without AI a photo can't become a 3D shape by itself, so PLOP picks a rounded furniture shape (sofa, armchair, chair, table, bed, shelf, lamp, rug and more, from the product's category and shape), stretches it to the product's exact size, and colours it from the product's photos (main colours, and the pattern for fabrics and rugs). It is quick to draw on the Surface Pro 9, and nobody expects it to look like a photo.
