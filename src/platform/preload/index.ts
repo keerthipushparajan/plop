@@ -51,6 +51,7 @@ const bridge: PlopBridge = {
   library: {
     list: () => call('library:list'),
     add: (input) => call('library:add', input),
+    addMany: (inputs) => call('library:addMany', inputs),
     update: (id, input) => call('library:update', id, input),
     duplicate: (id) => call('library:duplicate', id),
     setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),

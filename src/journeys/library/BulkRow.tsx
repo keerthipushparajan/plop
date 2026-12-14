@@ -1,0 +1,94 @@
+import { categoryName, ANGLE_NAMES, bulkAddStrings as t } from './strings';
+import type { PhotoAngle } from '../../core/product/schema';
+
+// PROD-05.2 / 05.3: one product in Add many products: its photo, extra photos, name, category,
+// size and price, in one row. The row holds what was typed; BulkAdd checks and saves.
+
+export type Slot = { value: string; thumb: string | null };
+
+export interface BulkItem {
+  key: number;
+  photos: Partial<Record<PhotoAngle, Slot>>;
+  name: string;
+  category: string;
+  /** VIEW-05.13: until a category is picked by hand, the name's words choose it. */
+  categoryPicked: boolean;
+  width: string;
+  depth: string;
+  height: string;
+  price: string;
+}
+
+export type SizeKey = 'width' | 'depth' | 'height';
+export interface RowProblems { name: boolean; sizes: Record<SizeKey, boolean>; price: boolean }
+
+const EXTRA: PhotoAngle[] = ['side', 'back', 'top'];
+
+interface BulkRowProps {
+  item: BulkItem;
+  index: number;
+  categories: string[];
+  problems: RowProblems;
+  /** Problems show only after Add all was pressed once, or after the box was left. */
+  showProblems: boolean;
+  sizePlaceholder: string;
+  pricePlaceholder: string;
+  onChange: (change: Partial<BulkItem>) => void;
+  onName: (name: string) => void;
+  onAddPhoto: (angle: PhotoAngle) => void;
+  onRemovePhoto: (angle: PhotoAngle) => void;
+  onRemove: () => void;
+}
+
+export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove }: BulkRowProps) {
+  const n = index + 1;
+  const id = (what: string) => `bulk-${item.key}-${what}`;
+  const bad = showProblems && (problems.name || Object.values(problems.sizes).some(Boolean) || problems.price);
+  const front = item.photos.front;
+  return (
+    <div className={`bulk-row${bad ? ' has-problem' : ''}`} role="group" aria-label={t.row(n)} data-testid="bulk-row">
+      <div className="bulk-row__num" aria-hidden="true">{n}</div>
+      <div className="bulk-row__pics">
+        <div className="bulk-row__photo">{front?.thumb ? <img src={front.thumb} alt={t.photoOf(n)} /> : <span className="bulk-row__nophoto" />}</div>
+        <div className="bulk-row__extra">
+          {EXTRA.map((a) => {
+            const slot = item.photos[a];
+            return slot ? (
+              <button key={a} type="button" className="bulk-row__angle is-full" aria-label={t.removeAngle(ANGLE_NAMES[a], n)} title={t.removeAngle(ANGLE_NAMES[a], n)} onClick={() => onRemovePhoto(a)}>
+                {slot.thumb ? <img src={slot.thumb} alt="" /> : '✓'}
+              </button>
+            ) : (
+              <button key={a} type="button" className="bulk-row__angle" aria-label={t.addAngle(ANGLE_NAMES[a], n)} title={t.addAngle(ANGLE_NAMES[a], n)} onClick={() => onAddPhoto(a)}>
+                +<span>{ANGLE_NAMES[a].charAt(0)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="field bulk-row__name">
+        <label htmlFor={id('name')}>{t.name}</label>
+        <input id={id('name')} className="field__input" value={item.name} maxLength={120} placeholder={t.namePlaceholder} aria-invalid={showProblems && problems.name} onChange={(e) => onName(e.target.value)} />
+        {showProblems && problems.name && <span className="field__problem">{t.nameNeeded}</span>}
+      </div>
+      <div className="field">
+        <label htmlFor={id('category')}>{t.category}</label>
+        <select id={id('category')} className="field__input" value={item.category} onChange={(e) => onChange({ category: e.target.value, categoryPicked: true })}>
+          {categories.map((c) => <option key={c} value={c}>{categoryName(c)}</option>)}
+        </select>
+      </div>
+      {(['width', 'depth', 'height'] as const).map((k) => (
+        <div className="field bulk-row__size" key={k}>
+          <label htmlFor={id(k)}>{t[k]}</label>
+          <input id={id(k)} className="field__input" inputMode="decimal" value={item[k]} placeholder={sizePlaceholder} aria-invalid={showProblems && problems.sizes[k]} onChange={(e) => onChange({ [k]: e.target.value })} />
+        </div>
+      ))}
+      <div className="field">
+        <label htmlFor={id('price')}>{t.price}</label>
+        <input id={id('price')} className="field__input" inputMode="decimal" value={item.price} placeholder={pricePlaceholder} aria-invalid={problems.price} onChange={(e) => onChange({ price: e.target.value })} />
+        {problems.price && <span className="field__problem">{t.priceProblem}</span>}
+      </div>
+      <button type="button" className="bulk-row__remove" aria-label={t.leaveOut(n)} title={t.leaveOut(n)} onClick={onRemove}>×</button>
+      {showProblems && Object.values(problems.sizes).some(Boolean) && <span className="field__problem bulk-row__size-problem">{t.sizeNeeded}</span>}
+    </div>
+  );
+}

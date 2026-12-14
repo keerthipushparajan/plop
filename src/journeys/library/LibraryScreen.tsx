@@ -6,8 +6,9 @@ import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { AddProduct } from './AddProduct';
+import { BulkAdd } from './BulkAdd';
 import { ProductCard, type ProductAction } from './ProductCard';
-import { categoryName, libraryStrings as t } from './strings';
+import { bulkAddStrings, categoryName, libraryStrings as t } from './strings';
 import '../home/home.css';
 import '../home/project-card.css';
 import './library.css';
@@ -31,6 +32,8 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   const [wizard, setWizard] = useState<{ editing?: Product } | null>(null);
+  // PROD-05: Add many products.
+  const [bulk, setBulk] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const say = (text: string, onUndo?: () => void) => setToast({ id: ++toastId, text, onUndo, undoLabel: t.undo });
@@ -61,6 +64,14 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
       });
     }
   };
+
+  if (bulk) {
+    return (
+      <BulkAdd unitSystem={settings.unitSystem} currency={settings.currency}
+        onCancel={() => setBulk(false)}
+        onAdded={(n) => { setBulk(false); say(bulkAddStrings.added(n)); void refresh(); }} />
+    );
+  }
 
   if (wizard) {
     return (
@@ -103,7 +114,10 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
             <h1>{t.title}</h1>
             {products !== null && <div className="home__count label-caps">{t.count(live.length)}</div>}
           </div>
-          <Button variant="main" big icon={<PlusIcon />} onClick={() => setWizard({})}>{t.addProduct}</Button>
+          <div className="library__adds">
+            <Button big onClick={() => setBulk(true)}>{bulkAddStrings.open}</Button>
+            <Button variant="main" big icon={<PlusIcon />} onClick={() => setWizard({})}>{t.addProduct}</Button>
+          </div>
         </div>
         {live.length > 0 && (
           <div className="library__tools">

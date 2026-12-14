@@ -4,7 +4,11 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ## Open
 
+### Checks to watch
+- 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
+
 ### Builds waiting for Keerthi to try
+- 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.
 - 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories). PR 10 (0.12.0 to 0.17.0) merged into main, all checks green. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
 - 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
@@ -15,7 +19,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 14 Dec: Add many products mockup (PROD-05, Keerthi's own design) waiting for Keerthi's OK before building. VIEW-05.15 (cartoon preview in Add product) and the side-photo question still unanswered.
+- 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
 ### Opening splash reported missing in 0.5.0

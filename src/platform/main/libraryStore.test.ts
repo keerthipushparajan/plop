@@ -32,6 +32,19 @@ describe('PROD-03 the shared library', () => {
     expect((await library.list()).find((p) => p.id === a.id)!.colours).toEqual({});
   });
 
+  it('PROD-05.4 adds many products in one save, all or none, each photo stored once', async () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({ ...chair, name: `Chair ${i + 1}`, photos: { front: photo } }));
+    const added = await library.addMany(many);
+    expect(added).toHaveLength(25);
+    const list = await library.list();
+    expect(list.map((p) => p.name).slice(0, 3)).toEqual(['Chair 1', 'Chair 2', 'Chair 3']);
+    expect(new Set(list.map((p) => p.photos.front))).toEqual(new Set(['photos/chair front.jpg']));
+    expect(readdirSync(join(root, 'photos'))).toEqual(['chair front.jpg']);
+    await expect(library.addMany([{ ...chair, name: 'Fine' }, { ...chair, name: '' }])).rejects.toThrow();
+    expect(await library.list()).toHaveLength(25);
+    await expect(library.addMany([])).rejects.toThrow();
+  });
+
   it('PROD-02.7 own categories: added once (any case, never a built-in), renamed with their products, removed to Other', async () => {
     expect(await library.categories()).toEqual([]);
     expect(await library.addCategory('  Kids room ')).toEqual(['Kids room']);

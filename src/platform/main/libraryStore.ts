@@ -16,6 +16,9 @@ import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 
 const KEEP_BACKUPS = 5;
 
+/** PROD-05: the most products one Add many can add at once. */
+export const MAX_ADD_MANY = 200;
+
 export class LibraryStore {
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -82,6 +85,24 @@ export class LibraryStore {
       const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false };
       await this.write({ ...file, products: [product, ...file.products] });
       return product;
+    });
+  }
+
+  /**
+   * PROD-05.4: adds many products in one go (Add many products). Every one is checked first, so
+   * either all are added or none are; the library is written (and backed up) once.
+   */
+  addMany(inputs: unknown): Promise<Product[]> {
+    return this.serial(async () => {
+      if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > MAX_ADD_MANY) throw new Error('Expected a list of products');
+      const parsed = inputs.map((input) => productInputSchema.parse(input));
+      const file = await this.read();
+      const at = this.now().toISOString();
+      const added: Product[] = [];
+      for (const one of parsed) added.push({ ...one, id: randomUUID(), photos: await this.photos(one.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false });
+      // Newest first, as with one product; the batch keeps the order it was listed in.
+      await this.write({ ...file, products: [...added, ...file.products] });
+      return added;
     });
   }
 

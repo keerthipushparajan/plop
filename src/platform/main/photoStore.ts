@@ -24,8 +24,19 @@ export async function checkPhotoPaths(input: unknown): Promise<string[]> {
   return ok;
 }
 
+// PROD-05: adding many products copies many photos, and each copy compares against every photo
+// already there. Fingerprints are remembered by path, size and change time, so each picture is
+// read once per run of plop. instead of once per product added.
+const prints = new Map<string, string>();
 async function fingerprint(path: string): Promise<string> {
-  return createHash('sha256').update(await fs.readFile(path)).digest('hex');
+  const stat = await fs.stat(path);
+  const key = `${path}|${stat.size}|${stat.mtimeMs}`;
+  const known = prints.get(key);
+  if (known) return known;
+  const print = createHash('sha256').update(await fs.readFile(path)).digest('hex');
+  if (prints.size > 5000) prints.clear();
+  prints.set(key, print);
+  return print;
 }
 
 /**

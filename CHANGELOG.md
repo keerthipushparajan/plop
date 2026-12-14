@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.18.0 (Add many products, cartoon preview)
+- **Add many products:** a new **Add many** button in the Library, beside Add product. Pick (or drop, or paste) as many photos as you like; each one becomes its own product, all on one page, one below the other. Each row has its photo, small **+** boxes for side, back and top photos, then name, category, width, depth, height and price. Names come from the file names (camera names like IMG_2041 are left for you to type), and the name picks the category. **Add all to Library** adds them in one go.
+- Different from the mockup: the Add all button is always pressable. Pressing it with rows still missing a name or size marks those rows in orange and takes you to the first one, instead of the button being greyed out.
+- **Cartoon preview in Add product:** a small "In your room" card in the corner of the preview shows the product's cartoon turning slowly, so you can check its shape and colours before saving.
+- Adding many photos is quicker behind the scenes: plop. remembers each library photo's fingerprint instead of re-reading every photo for every product.
+- Spec 1.42 (PROD-05, VIEW-05.15).
+
 ### 0.17.0 (more shapes and your own categories, Keerthi's ask)
 - **New shapes in Add product:** Mirror, Wall art, Plant, Curtain and Cushion. A mirror is a framed pale silvery glass with a cartoon shine; wall art shows its photo inside the frame; plants get a pot and a leafy bush; curtains hang in soft pleats from a rod. Typing "mirror", "print", "curtains", "cushion" or a plant's name picks the shape and Decor for you.
 - **Your own categories:** pick **+ New category…** at the end of the category list in Add product, type a name, press Add. It shows in the Library's filter row; pick it there to **Rename** it or **Remove category** (its products move to Other).
