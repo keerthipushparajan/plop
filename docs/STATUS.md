@@ -10,6 +10,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec: on one Windows run (294fc70) the L-shaped room test (ROOM-02.1) waited over 5 s for the room screen to open; the same code passed in 4.3 s on the next run. Watching for slow room-screen opening on CI.
 - 14 Dec: one count check in the Add product journeys (j5) failed once in a local run; 20 repeats after that all passed. Not pinned down yet; watching.
 
+- 15 Dec: still blocked. The repo is still private and the PR 12 checks (Windows and Mac) were stopped before any step by the same billing message. Locally everything passes on PR 12's head (309 unit, 52 journey tests). Waiting on Keerthi: make the repo public or fix the billing, then re-run PR 11 and PR 12 checks.
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Needs Keerthi to check GitHub billing (Settings > Billing and plans). Locally all 275 unit and 50 journey tests pass on 8cbc1ab.
 
 ### Builds waiting for Keerthi to try

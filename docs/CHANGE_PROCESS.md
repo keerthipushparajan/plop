@@ -53,7 +53,7 @@ When you say **wrap up** (or "EOD"), Claude does all of this without you typing 
 4. Updates the readable copies of the spec and this document in the project files.
 5. Sends one short summary: what's done, what's waiting on you (yes/no questions, builds to try), and what comes next.
 
-If a day ends without "wrap up", Claude runs it for that day as soon as you mention it, before starting anything new (13 December 2026). You don't have to remember it at all: after more than an hour with no word from you, Claude runs the wrap up by itself, and it wraps up at natural stopping points before going quiet (13 December 2026).
+If a day ends without "wrap up", Claude runs it for that day as soon as you mention it, before starting anything new (13 December 2026). You don't have to remember it at all: after more than an hour with no word from you, Claude runs the wrap up by itself, and it wraps up at natural stopping points before going quiet (13 December 2026). Because Claude can't notice silence on its own, it sets itself a reminder about an hour ahead whenever it shares a build and goes quiet, and that reminder runs the wrap up if you haven't written (added 15 December 2026, after the 14 December wrap up was missed).
 
 ## Learnings become rules
 
