@@ -10,7 +10,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec: on one Windows run (294fc70) the L-shaped room test (ROOM-02.1) waited over 5 s for the room screen to open; the same code passed in 4.3 s on the next run. Watching for slow room-screen opening on CI.
 - 14 Dec: one count check in the Add product journeys (j5) failed once in a local run; 20 repeats after that all passed. Not pinned down yet; watching.
 
-- 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Needs Keerthi to check GitHub billing (Settings > Billing and plans). Locally all 275 unit and 50 journey tests pass on 8cbc1ab.
+- 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Needs Keerthi to check GitHub billing (Settings > Billing and plans). Locally all 275 unit and 50 journey tests pass on 8cbc1ab. **Resolved 15 Dec ~05:40Z:** checks run again; PR 11 head 7544a0b green on Windows and Mac.
 
 ### Builds waiting for Keerthi to try
 - 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.
