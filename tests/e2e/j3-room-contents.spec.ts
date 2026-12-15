@@ -83,6 +83,10 @@ test('J3 a room with a door, a window, an AC unit, a ceiling light and a photo',
   await page.getByRole('button', { name: 'Create room', exact: true }).click();
 
   await expect(page.getByTestId('room-screen')).toBeVisible();
+
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   const saved = roomFile(box.projects, 'Flat', 'Living room');
   expect(saved.openings.map((o: { kind: string }) => o.kind)).toEqual(['door', 'window']);
   expect(saved.openings[1]).toMatchObject({ wall: 0, fromCornerMm: 500, widthMm: 1200, sillMm: 900 });

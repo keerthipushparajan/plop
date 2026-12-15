@@ -4,6 +4,41 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.21.0 (cleaner cut-outs from busy photos)
+- **Busy photos come out right:** when a product photo was taken at home, plop. now cuts the product out much more cleanly before making its cartoon. Walls with light and shade, wooden or tiled floors, the shadow under the product and other furniture or plants poking in at the edges are left out, so the cartoon gets the product's own outline and colours. Nothing to do differently; products already in your library update by themselves.
+- See-through glass (like a glass table top against a pale wall) can't be told apart from the wall, so it may be left out of the shape. The ready-made table top still shows.
+- Spec 1.46 (PROD-02.8); decision 33. Two ideas are proposed for a yes or no: draw a box around the product (PROD-02.9), and see the cut-out in Add product (PROD-02.10).
+
+### 0.20.1 (Keerthi's asks: sizes in any unit, duplicate rows, raise a mirror by dragging, lock products, open rooms in 3D)
+- **Type sizes any way you like in Add many:** 54", 54 inches, 4 ft 6, 137 cm, 1.37 m or plain 1372. Press Enter or click away and the box shows the size in millimetres straight away (1372 mm), so you can check it. Something plop. can't read stays as you typed it and is pointed out when you press Add all.
+- **Duplicate a row in Add many:** a new button under the × on each row copies that product right below it (same photos, name, category, sizes and price), so the same product in another size is quick to add. Library cards already had Duplicate in their ⋯ menu.
+- **Drag a mirror higher or lower in 3D:** in the 3D view, mirrors, art, curtains and wall lights now follow the pointer up and down their wall as well as along it. The readout shows the height off the floor. On the 2D plan (seen from above) they still slide along the wall; you can type the height in the details.
+- **Lock a product in place:** a new **Lock in place** button in a product's details, like doors and features have. A locked product won't move when dragged or nudged with the arrow keys (a short note says it's locked), and its position boxes are greyed until you press **Unlock to move**.
+- **Rooms open in 3D:** opening a room now shows only the 3D view. 2D plan and Side by side are still one click away at the top. The add-a-room steps still show both side by side.
+- Spec 1.45 (PROD-05.6, PROD-05.7, PLACE-05.6, PLACE-02.6, VIEW-01.11).
+
+### 0.20.0 (put things on top of other things)
+- **Things go on tables:** drag a vase, candles or a box over a table, sideboard, shelf, bed or box, and it goes on top: its height becomes the top of the table, and the readout says "On the oak table". Drag it off and it goes back on the floor. Dropping a product from the library straight onto a table does the same. Sofas, chairs, lamps, plants, curtains, cushions, rugs, mirrors and art don't take things on top.
+- **They travel together:** moving, turning or raising the table (drag, arrow keys or typed numbers) takes everything on it along, including things on things (a tray with candles). Duplicating it copies what's on it too, and the copy goes right beside the original instead of overlapping it.
+- **Removing a table with things on it asks first:** "Remove them too" or "Keep them". Keep them puts them down where they were, lower by the table's height.
+- On the 2D plan, things on top are drawn over the table, so you can still click them. Stacked things never get overlap warnings.
+- The cartoon preview in Add product is drawn more lightly (about 20 pictures a second), so the form stays quick on computers without a strong graphics chip. It looks the same.
+- Nothing new is saved in room files (plop. works out what sits on what from the heights), so no file upgrade. Spec 1.44 (PLACE-09); decision 32.
+
+### 0.19.0 (hang things on walls and ceilings)
+- **Wall things hang on walls:** mirrors, wall art, curtains and wall lights now go flush on the nearest wall when you put them in a room, facing into the room. Mirrors and art sit with their middle at gallery height (1450 mm), wall lights at 1700 mm, curtains just under the ceiling. Drag them (or use the arrow keys) and they slide along the walls, staying flush.
+- **Ceiling things hang from the ceiling:** pendants, chandeliers, ceiling lights and fans touch the ceiling, hanging down by their height.
+- **Sits on: Floor / Wall / Ceiling** in a product's details, to change where it goes. The height box still works as before; typing a new position for a wall thing puts it on the wall nearest that spot.
+- Curtains hang behind a sofa without an overlap warning (they're fabric), but still warn if they cover a picture.
+- Room files move to version 5. Older rooms open with everything on the floor, as before. Spec 1.43 (PLACE-05); decision 31.
+
+### 0.18.0 (Add many products, cartoon preview)
+- **Add many products:** a new **Add many** button in the Library, beside Add product. Pick (or drop, or paste) as many photos as you like; each one becomes its own product, all on one page, one below the other. Each row has its photo, small **+** boxes for side, back and top photos, then name, category, width, depth, height and price. Names come from the file names (camera names like IMG_2041 are left for you to type), and the name picks the category. **Add all to Library** adds them in one go.
+- Different from the mockup: the Add all button is always pressable. Pressing it with rows still missing a name or size marks those rows in orange and takes you to the first one, instead of the button being greyed out.
+- **Cartoon preview in Add product:** a small "In your room" card in the corner of the preview shows the product's cartoon turning slowly, so you can check its shape and colours before saving.
+- Adding many photos is quicker behind the scenes: plop. remembers each library photo's fingerprint instead of re-reading every photo for every product.
+- Spec 1.42 (PROD-05, VIEW-05.15).
+
 ### 0.17.0 (more shapes and your own categories, Keerthi's ask)
 - **New shapes in Add product:** Mirror, Wall art, Plant, Curtain and Cushion. A mirror is a framed pale silvery glass with a cartoon shine; wall art shows its photo inside the frame; plants get a pot and a leafy bush; curtains hang in soft pleats from a rod. Typing "mirror", "print", "curtains", "cushion" or a plant's name picks the shape and Decor for you.
 - **Your own categories:** pick **+ New category…** at the end of the category list in Add product, type a name, press Add. It shows in the Library's filter row; pick it there to **Rename** it or **Remove category** (its products move to Other).

@@ -55,7 +55,7 @@ export function useLibrary() {
     // VIEW-05.13: the shape it is drawn as, from its words or category when left on Box.
     const drawn = shapeFor({ ...look, notes: p?.notes ?? '' });
     return {
-      id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg,
+      id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg, mount: pl.mount,
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
       shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '',
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,

@@ -12,6 +12,7 @@ import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { ProductPreview } from './ProductPreview';
+import { CartoonPreview, type PreviewProduct } from '../../view3d/CartoonPreview';
 import {
   addProductStrings as t, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
 } from './strings';
@@ -100,6 +101,13 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
       setPhotos(slots);
     });
   }, [editing]);
+
+  // VIEW-05.15: what the cartoon preview draws, from the photos and sizes chosen so far.
+  const frontThumb = photos.front?.thumb ?? undefined, sideThumb = photos.side?.thumb ?? undefined, topThumb = photos.top?.thumb ?? undefined;
+  const preview = useMemo<PreviewProduct>(() => ({
+    name, notes, shape, category, widthMm, depthMm, heightMm, colours: editing?.colours,
+    pictures: { front: frontThumb, side: sideThumb, top: topThumb },
+  }), [name, notes, shape, category, widthMm, depthMm, heightMm, editing?.colours, frontThumb, sideThumb, topThumb]);
 
   const parsedPrice = useMemo(() => parsePrice(price, priceCurrency), [price, priceCurrency]);
   const named = name.trim().length > 0;
@@ -302,6 +310,10 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
         <div className="add-product__preview-area">
           <CropMarks />
           <ProductPreview widthMm={widthMm} depthMm={depthMm} heightMm={heightMm} round={shape === 'round' || shape === 'lamp'} front={photos.front?.thumb ?? null} unitSystem={unitSystem} />
+          <div className="add-product__cartoon">
+            <span className="label-caps">{t.cartoonPreview}</span>
+            <CartoonPreview product={preview} label={t.cartoonPreviewLabel} />
+          </div>
         </div>
       </section>
     </div>

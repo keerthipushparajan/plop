@@ -14,9 +14,9 @@ export type ViewMode = '2d' | '3d' | 'both';
 type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
 
 /** The view switch and which wall the 3D view faces, kept by the screen that shows the views. */
-export function useRoomViews() {
-  // The room builder mockup opens side by side (VIEW-01.1).
-  const [view, setView] = useState<ViewMode>('both');
+export function useRoomViews(start: ViewMode = 'both') {
+  // The add-a-room preview opens side by side (VIEW-01.1); the room screen opens in 3D only (VIEW-01.11).
+  const [view, setView] = useState<ViewMode>(start);
   const [face, setFace] = useState({ index: 0, seq: 0 });
   // VIEW-01.9: starts shown, and stays as left while on this screen.
   const [ceilingShown, setCeilingShown] = useState(true);
@@ -63,7 +63,7 @@ interface RoomViewsProps {
   caption?: string;
   /** PLACE-01: products placed in the room, and dragging or dropping them. */
   products?: readonly ShownProduct[];
-  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean) => void;
+  onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   onDropProduct?: (productId: string, p: Point) => void;
   /** PLACE-02.0: shown on the plan while a product is dragged. */
   planReadout?: string | null;

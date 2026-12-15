@@ -21,6 +21,10 @@ describe('spec 4.1 typing measurements the way people do', () => {
     expect(mm('3200')).toBe(3200);
     expect(mm('12', 'imperial')).toBe(304.8);
   });
+  it('PROD-05.6 inches on their own, in metric projects too', () => {
+    for (const typed of ['54"', '54 inches', '54 inch', '54in', "54''", '54 in']) expect(parseLength(typed, 'metric')).toEqual({ ok: true, mm: 1371.6 });
+  });
+
   it('4.1 feet and inches in all the usual spellings', () => {
     for (const typed of [`10' 6"`, `10'6"`, '10ft 6in', '10 ft 6 in', '10 feet 6 inches', `10' 6`, '10′ 6″']) {
       expect(mm(typed, 'imperial')).toBe(3200.4);

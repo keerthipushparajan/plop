@@ -36,6 +36,8 @@ test('ROOM-02.1 an L-shaped room: the sides must add up before it can be made', 
   await expect(page.getByText('Wall E should be A + C')).toHaveCount(0);
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   expect(roomFile(box.projects, 'Lounge').shape).toEqual({ kind: 'l-shape', wallsMm: [3000, 1440, 1680, 2160, 4680, 3600] });
   // On the room screen, E follows A + C (ROOM-05.1).
   await page.getByTestId('wall-A').click();
@@ -86,6 +88,8 @@ test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing
   await expect(page.getByText('first corner')).toHaveCount(0);
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   const shape = roomFile(box.projects, 'Bay room').shape;
   expect(shape.kind).toBe('walls');
   expect(shape.walls).toHaveLength(5);
@@ -130,6 +134,8 @@ test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side fol
   await expect(page.getByText('The dotted side is left open')).toBeVisible();
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
+  // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
+  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   expect(roomFile(box.projects, 'Entry').shape).toMatchObject({ kind: 'walls', openSide: true });
   await app.close();
 });

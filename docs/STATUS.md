@@ -4,8 +4,19 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 ## Open
 
+### Checks to watch
+- 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
+- 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Full run green on Windows and Mac (fa29596).
+- 14 Dec: on one Windows run (294fc70) the L-shaped room test (ROOM-02.1) waited over 5 s for the room screen to open; the same code passed in 4.3 s on the next run. Watching for slow room-screen opening on CI.
+- 14 Dec: one count check in the Add product journeys (j5) failed once in a local run; 20 repeats after that all passed. Not pinned down yet; watching.
+
+- 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Needs Keerthi to check GitHub billing (Settings > Billing and plans). Locally all 275 unit and 50 journey tests pass on 8cbc1ab. **Resolved 15 Dec ~05:40Z:** checks run again; PR 11 head 7544a0b green on Windows and Mac.
+
 ### Builds waiting for Keerthi to try
-- 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories) on PR 10. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
+- 14 Dec: 0.18.0 (Add many products, cartoon preview). Keerthi will give feedback after trying it with real product photos. Side photos: Keerthi usually has them, but taken at a slight slant, not straight from the side; the cartoon uses the side outline only to shape the depth within the typed depth, so a slant shows as a slightly off profile. More trials with real photos needed.
+- 14 Dec: 0.19.0 (hang things on walls and from the ceiling, PLACE-05). Same PR 11 as 0.18.0, waiting for Keerthi to try it.
+- 14 Dec: 0.20.0 (put things on top of other things, PLACE-09). Also on PR 11.
+- 14 Dec: 0.17.0 (Mirror, Wall art, Plant, Curtain, Cushion shapes; own categories). PR 10 (0.12.0 to 0.17.0) merged into main, all checks green. Next agreed: bulk add (mockup first), wall and ceiling hanging, stacking. Feng shui / Vastu hints (HARM-01) planned after paint, lighting and Reveal.
 - 14 Dec: Keerthi reported "in the way of the door" for a console clear of the door on the plan. Cause: the check used a square in front of the door, the plan draws a quarter circle. Fixed in 0.16.3 (FIT-03.2) on PR 10, with a test.
 - 13 Dec: PR 9 (0.10.0 and 0.11.0) merged into main. Keerthi skipped straight to trying 0.12.0.
 - 13 Dec: 0.12.0 (fit checks), 0.12.1 (quieter 3D controls) 0.13.0 (cartoon products) and 0.13.1 (new products from the room; Box products get furniture shapes; home photo backgrounds ignored) on PR 10, zips shared. Waiting for Keerthi to try 0.13.1 and pick the merge card.
@@ -15,7 +26,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 14 Dec: Add many products mockup (PROD-05, Keerthi's own design) waiting for Keerthi's OK before building. VIEW-05.15 (cartoon preview in Add product) and the side-photo question still unanswered.
+- 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.
 - 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
 
 ### Opening splash reported missing in 0.5.0

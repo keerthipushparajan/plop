@@ -77,6 +77,8 @@ export interface PlopBridge {
     /** Every product, deleted ones included (rooms may still use them). */
     list(): Promise<Product[]>;
     add(input: ProductInput): Promise<Product>;
+    /** PROD-05.4: all of them or none, in one save. */
+    addMany(inputs: ProductInput[]): Promise<Product[]>;
     update(id: string, input: ProductInput): Promise<Product>;
     duplicate(id: string): Promise<Product>;
     setDeleted(id: string, deleted: boolean): Promise<void>;

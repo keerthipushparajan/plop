@@ -87,6 +87,8 @@ export const addProductStrings = {
   previewLabel: (w: string, d: string, h: string) => `Preview of the product, ${w} wide, ${d} deep and ${h} high, beside a 1.7 metre person`,
   frontGoesHere: 'Front photo goes here',
   person: '1.7 m person',
+  cartoonPreview: 'In your room',
+  cartoonPreviewLabel: 'How this product will look in your room, turning slowly',
   failed: 'Couldn’t save. Nothing was lost; please try again.',
 };
 
@@ -109,3 +111,43 @@ export const SETTING_NAMES: Record<ProductSetting, string> = {
 };
 export const FURNITURE_SETTINGS: ProductSetting[] = ['power', 'clear', 'top'];
 export const LIGHT_SETTINGS: ProductSetting[] = ['warm', 'neutral', 'cool', 'soft', 'focused', 'bright', 'dim'];
+
+// PROD-05: Add many products (Keerthi's design, 14 December 2026).
+export const bulkAddStrings = {
+  open: 'Add many',
+  crumb: 'Add many products',
+  title: 'Add many products',
+  lede: 'One photo for each product. Fill in the sizes below, then add them all at once. Each row can take more photos (side, back, top).',
+  drop: 'Drop photos here, paste them, or',
+  pick: 'Pick photos',
+  pickMore: 'Pick more photos',
+  pickHint: 'Pick 20, 50, as many as you like. Each one becomes its own product.',
+  count: (n: number) => `${n} product${n === 1 ? '' : 's'}, one below the other`,
+  row: (n: number) => `Product ${n}`,
+  photoOf: (n: number) => `Photo of product ${n}`,
+  addAngle: (angle: string, n: number) => `Add a ${angle.toLowerCase()} photo of product ${n}`,
+  removeAngle: (angle: string, n: number) => `Remove the ${angle.toLowerCase()} photo of product ${n}`,
+  name: 'Name',
+  namePlaceholder: 'Name it',
+  nameNeeded: 'Give it a name',
+  category: 'Category',
+  width: 'Width',
+  depth: 'Depth',
+  height: 'Height',
+  sizeNeeded: 'Type its size',
+  price: 'Price',
+  priceProblem: 'Type a number',
+  leaveOut: (n: number) => `Leave product ${n} out`,
+  duplicateRow: (n: number) => `Duplicate product ${n} (for another size)`,
+  none: 'No products yet',
+  ready: (n: number) => `${n} product${n === 1 ? '' : 's'} ready to add`,
+  needs: (n: number) => `${n} need${n === 1 ? 's' : ''} a name or size (marked in orange)`,
+  addAll: (n: number) => (n ? `Add all ${n} to Library` : 'Add all to Library'),
+  adding: 'Adding…',
+  added: (n: number) => `${n} product${n === 1 ? '' : 's'} added to your library. Time to decorate!`,
+  failed: 'Couldn’t add them. Nothing was lost; please try again.',
+  cancel: 'Cancel',
+  leaveAsk: (n: number) => `Leave without adding ${n} product${n === 1 ? '' : 's'}?`,
+  leave: 'Leave',
+  stay: 'Stay',
+};

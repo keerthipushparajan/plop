@@ -142,6 +142,8 @@ test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, sh
 
   for (const shape of ['Mirror', 'Wall art', 'Plant', 'Curtain', 'Cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mirror', exact: true }).click();
+  // VIEW-05.15: a small turning cartoon of the product sits in the preview.
+  await expect(page.getByRole('img', { name: 'How this product will look in your room, turning slowly' }).locator('canvas')).toBeVisible();
   await page.getByLabel('Width').fill('600');
   await page.getByLabel('Depth').fill('30');
   await page.getByLabel('Height').fill('900');
@@ -173,5 +175,80 @@ test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, sh
   await expect(page.getByRole('button', { name: 'Entry' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Other', exact: true }).click();
   await expect(page.getByTestId('product-card')).toContainText('Arched mirror');
+  await app.close();
+});
+
+test('PROD-05 Add many products: 22 photos become 22 rows on one page, more photos per row, names from files, one button adds them all', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const names = ['arched-brass-mirror', 'leopard_side_table', 'Linen sofa', 'IMG_2041', ...Array.from({ length: 18 }, (_, i) => `chair-${i + 1}`)];
+  const photos = names.map((n, i) => {
+    const file = join(box.appData, '..', `${n}.png`);
+    // Each picture different, so none is taken as a copy of another.
+    const png = Buffer.from(PNG, 'base64');
+    writeFileSync(file, Buffer.concat([png, Buffer.from([i])]));
+    return file;
+  });
+  const { app, page } = await launchPlop({ ...box, photos });
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Add many' }).click();
+  await page.getByRole('button', { name: 'Pick photos' }).click();
+
+  const rows = page.getByTestId('bulk-row');
+  await expect(rows).toHaveCount(22);
+  await expect(page.getByText('22 products, one below the other')).toBeVisible();
+  const row = (n: number) => page.getByRole('group', { name: `Product ${n}`, exact: true });
+  await expect(row(1).getByLabel('Name')).toHaveValue('Arched brass mirror');
+  await expect(row(1).getByLabel('Category')).toHaveValue('Decor');
+  await expect(row(2).getByLabel('Name')).toHaveValue('Leopard side table');
+  await expect(row(2).getByLabel('Category')).toHaveValue('Tables');
+  await expect(row(4).getByLabel('Name')).toHaveValue('');
+
+  // PROD-05.3: more photos for a product, right in its row.
+  await row(1).getByRole('button', { name: 'Add a side photo of product 1' }).click();
+  await expect(row(1).getByRole('button', { name: 'Remove the side photo of product 1' })).toBeVisible();
+
+  // PROD-05.4: rows still missing something are pointed out; nothing is lost.
+  await page.getByRole('button', { name: 'Add all 22 to Library' }).click();
+  await expect(page.getByText('22 need a name or size')).toBeVisible();
+  await expect(row(4).getByText('Give it a name')).toBeVisible();
+  await row(22).getByRole('button', { name: 'Leave product 22 out' }).click();
+  await expect(rows).toHaveCount(21);
+  await row(4).getByLabel('Name').fill('Rattan pendant');
+  await expect(row(4).getByLabel('Category')).toHaveValue('Lighting');
+  for (let n = 1; n <= 21; n++) {
+    await row(n).getByLabel('Width').fill('600');
+    await row(n).getByLabel('Depth').fill('50 cm');
+    await row(n).getByLabel('Height').fill('900');
+  }
+  // PROD-05.6: any unit; Enter or leaving the box shows it in millimetres straight away.
+  await row(2).getByLabel('Width').fill('54"');
+  await row(2).getByLabel('Width').press('Enter');
+  await expect(row(2).getByLabel('Width')).toHaveValue('1372 mm');
+  await row(2).getByLabel('Height').fill('30 inches');
+  await row(2).getByLabel('Price').click();
+  await expect(row(2).getByLabel('Height')).toHaveValue('762 mm');
+  await expect(row(2).getByLabel('Depth')).toHaveValue('500 mm');
+  await row(3).getByLabel('Price').fill('84,000');
+  await expect(page.getByText('21 products ready to add')).toBeVisible();
+  // PROD-05.7: the same sofa in a bigger size, straight below it.
+  await row(3).getByRole('button', { name: 'Duplicate product 3 (for another size)' }).click();
+  await expect(rows).toHaveCount(22);
+  await expect(row(4).getByLabel('Name')).toHaveValue('Linen sofa');
+  await expect(row(4).getByLabel('Price')).toHaveValue('84,000');
+  await row(4).getByLabel('Width').fill('2400');
+  await expect(page.getByText('22 products ready to add')).toBeVisible();
+  await page.getByRole('button', { name: 'Add all 22 to Library' }).click();
+
+  await expect(page.getByText('22 products added to your library. Time to decorate!')).toBeVisible();
+  await expect(page.getByTestId('product-card')).toHaveCount(22);
+  const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  expect(saved.products).toHaveLength(22);
+  expect(saved.products.filter((p: { name: string }) => p.name === 'Linen sofa').map((p: { widthMm: number }) => p.widthMm).sort()).toEqual([2400, 600]);
+  const mirror = saved.products.find((p: { name: string }) => p.name === 'Arched brass mirror');
+  expect(mirror.depthMm).toBe(500);
+  expect(Object.keys(mirror.photos).sort()).toEqual(['front', 'side']);
+  expect(saved.products.find((p: { name: string }) => p.name === 'Linen sofa').price).toEqual({ minor: 8400000, currency: 'INR' });
+  expect(saved.products.find((p: { name: string }) => p.name === 'Rattan pendant').settings).toEqual(['power']);
   await app.close();
 });

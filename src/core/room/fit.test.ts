@@ -18,11 +18,12 @@ const products: Record<string, FitProduct> = {
   rug: { name: 'Rug', widthMm: 2000, depthMm: 1400, heightMm: 10, round: false, flat: true, needsFront: false },
   shelf: { name: 'Tall shelf', widthMm: 800, depthMm: 350, heightMm: 1900, round: false, flat: false, needsFront: false },
   wardrobe: { name: 'Wardrobe', widthMm: 1000, depthMm: 600, heightMm: 2000, round: false, flat: false, needsFront: true },
+  curtain: { name: 'Linen curtains', widthMm: 1400, depthMm: 120, heightMm: 2300, round: false, flat: false, needsFront: false, curtain: true },
   lamp: { name: 'Lamp', widthMm: 400, depthMm: 400, heightMm: 1500, round: true, flat: false, needsFront: false },
 };
 const look = (id: string) => products[id]!;
 const put = (id: string, productId: string, x: number, y: number, extra: Partial<PlacedProduct> = {}): PlacedProduct =>
-  ({ id, productId, xMm: x, yMm: y, fromFloorMm: 0, turnDeg: 0, dismissed: [], hidden: false, locked: false, ...extra });
+  ({ id, productId, xMm: x, yMm: y, fromFloorMm: 0, turnDeg: 0, mount: 'floor', dismissed: [], hidden: false, locked: false, ...extra });
 const room = (products: PlacedProduct[], more: Partial<FitRoom> = {}): FitRoom => ({
   shape: { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 }, ceilingMm: 2400, openings: [], fixed: [], products, ...more,
 });
@@ -67,6 +68,14 @@ describe('FIT warnings', () => {
     // (3050, -2850) is inside the old square strip but about 1130 mm from the hinge.
     expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [door] }))).toEqual([]);
     expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [{ ...door, hinge: 'right' as const }] }))).toEqual(['t:door']);
+  });
+
+  it('PLACE-05 curtains drape behind floor furniture without a warning, but still clash with other wall things', () => {
+    const sofa = put('s', 'sofa', 2100, -460);
+    const curtains = put('c', 'curtain', 2100, -60, { mount: 'wall', fromFloorMm: 50 });
+    expect(kinds(room([sofa, curtains]))).toEqual([]);
+    const shelf = put('h', 'shelf', 2100, -175, { mount: 'wall', fromFloorMm: 300 });
+    expect(kinds(room([curtains, shelf]))).toEqual(['h:overlap']);
   });
 
   it('FIT-05.1 clashing with a fixed feature, and radiators need 150 mm in front', () => {

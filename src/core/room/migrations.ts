@@ -13,6 +13,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
     const shape = old.shape as Raw | undefined;
     return { ...old, schemaVersion: 4, ...(shape?.kind === 'walls' ? { shape: { ...shape, openSide: false } } : {}) };
   },
+  // 4 -> 5: products can hang on a wall or from the ceiling (PLACE-05). Old ones all stand on the floor.
+  4: (old) => ({ ...old, schemaVersion: 5, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, mount: 'floor' })) }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

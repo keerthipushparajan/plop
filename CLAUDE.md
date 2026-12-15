@@ -110,6 +110,7 @@ Rules that keep this healthy:
 - Imported 3D models over about 100,000 triangles get a warning and an offer to use a simpler shape.
 - High-quality renders may take minutes, but they run with a progress bar and a cancel button, and the app stays responsive.
 - Typing a dimension updates the 2D and 3D views in under 100 ms.
+- Anything that animates all the time (like the turning cartoon preview) is capped at about 20 frames a second, pauses when hidden and releases its graphics when it closes. At full speed with software graphics it slowed the whole Add product screen four- to five-fold on the Windows test machine (14 December 2026), and a computer without a strong graphics chip would feel the same.
 
 ## 11. Electron security
 

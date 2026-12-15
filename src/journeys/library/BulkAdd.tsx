@@ -1,0 +1,164 @@
+import { useEffect, useMemo, useState } from 'react';
+import { formatMoney, parsePrice } from '../../core/money';
+import { nameFromFile } from '../../core/product/fileNames';
+import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, type PhotoAngle, type ProductInput } from '../../core/product/schema';
+import { kindFromWords } from '../../core/product/words';
+import type { UnitSystem } from '../../core/settings';
+import { formatLength, parseLength } from '../../core/units';
+import type { PickedPhoto } from '../../core/bridge';
+import { Button } from '../../ui/components/Button';
+import { Wordmark } from '../../ui/components/Wordmark';
+import { BulkRow, type BulkItem, type RowProblems, type SizeKey } from './BulkRow';
+import { bulkAddStrings as t } from './strings';
+import './library.css';
+
+// PROD-05: Add many products, as Keerthi described it (14 December 2026): pick 20 or more photos,
+// each photo is its own product, all on one page one below the other, more photos per row, and
+// one button that adds them all to the library.
+
+interface BulkAddProps {
+  unitSystem: UnitSystem;
+  currency: string;
+  onCancel: () => void;
+  onAdded: (count: number) => void;
+}
+
+let nextKey = 1;
+const SIZES: SizeKey[] = ['width', 'depth', 'height'];
+
+/** A new row for one photo: its name from the file name, and a category from the name's words. */
+function rowFor(photo: PickedPhoto): BulkItem {
+  const name = nameFromFile(photo.name);
+  return {
+    key: nextKey++, photos: { front: { value: photo.path, thumb: photo.thumb } }, name,
+    category: kindFromWords(name)?.category ?? 'Other', categoryPicked: false, width: '', depth: '', height: '', price: '',
+  };
+}
+
+export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProps) {
+  const [items, setItems] = useState<BulkItem[]>([]);
+  const [own, setOwn] = useState<string[]>([]);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => { void window.plop.library.categories().then(setOwn).catch(() => undefined); }, []);
+  const categories = [...PRODUCT_CATEGORIES, ...own];
+
+  const addPhotos = (picked: PickedPhoto[]) => { if (picked.length) setItems((now) => [...now, ...picked.map(rowFor)]); };
+  const change = (key: number, c: Partial<BulkItem>) => setItems((now) => now.map((it) => (it.key === key ? { ...it, ...c } : it)));
+  const rename = (item: BulkItem, name: string) => {
+    const kind = item.categoryPicked ? null : kindFromWords(name);
+    change(item.key, { name, ...(kind ? { category: kind.category } : {}) });
+  };
+  const addAngle = async (item: BulkItem, angle: PhotoAngle) => {
+    const [photo] = await window.plop.photos.pick('product');
+    if (photo) change(item.key, { photos: { ...item.photos, [angle]: { value: photo.path, thumb: photo.thumb } } });
+  };
+  const removeAngle = (item: BulkItem, angle: PhotoAngle) => {
+    const photos = { ...item.photos };
+    delete photos[angle];
+    change(item.key, { photos });
+  };
+
+  // Pasted pictures become new rows too (PROD-05.1); typing in a box is left alone.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
+      if (!files.length) return;
+      e.preventDefault();
+      void window.plop.photos.fromPaste(files).then(addPhotos);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
+  const checked = useMemo(() => items.map((it) => {
+    const sizes = Object.fromEntries(SIZES.map((k) => {
+      const read = parseLength(it[k], unitSystem);
+      return [k, read.ok && read.mm >= MIN_PRODUCT_MM && read.mm <= MAX_PRODUCT_MM ? read.mm : null];
+    })) as Record<SizeKey, number | null>;
+    const price = parsePrice(it.price, currency);
+    const problems: RowProblems = { name: !it.name.trim(), sizes: { width: sizes.width === null, depth: sizes.depth === null, height: sizes.height === null }, price: price === 'invalid' };
+    const ok = !problems.name && !problems.price && SIZES.every((k) => sizes[k] !== null);
+    return { it, sizes, price, problems, ok };
+  }), [items, unitSystem, currency]);
+  const needing = checked.filter((c) => !c.ok).length;
+
+  const addAll = async () => {
+    setTried(true);
+    if (!items.length || needing) {
+      // Show the first row that needs something.
+      requestAnimationFrame(() => document.querySelector('.bulk-row.has-problem')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      return;
+    }
+    setBusy(true); setFailed(false);
+    const inputs: ProductInput[] = checked.map(({ it, sizes, price }) => {
+      const kind = kindFromWords(it.name);
+      return {
+        name: it.name.trim(), category: it.category, shape: 'box', widthMm: sizes.width!, depthMm: sizes.depth!, heightMm: sizes.height!,
+        price: price === 'invalid' ? null : price, from: '', notes: '',
+        // PROD-01.4: a light needs power; the words don't need to pick a shape, Box follows the name (VIEW-05.13).
+        settings: kind?.category === 'Lighting' ? ['power'] : [],
+        photos: Object.fromEntries(Object.entries(it.photos).map(([a, s]) => [a, s!.value])),
+      };
+    });
+    try {
+      const added = await window.plop.library.addMany(inputs);
+      onAdded(added.length);
+    } catch {
+      setFailed(true); setBusy(false);
+    }
+  };
+
+  const sizePlaceholder = unitSystem === 'metric' ? 'mm' : 'ft in';
+  const pricePlaceholder = formatMoney({ minor: 0, currency }).replace(/[\d.,\s]+/, ' …');
+
+  return (
+    <div className="home library bulk" data-testid="bulk-add"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => { e.preventDefault(); void window.plop.photos.fromDrop([...e.dataTransfer.files]).then(addPhotos); }}>
+      <header className="home__bar">
+        <Wordmark size="small" />
+        <span className="bulk__crumb">{t.crumb}</span>
+        <span className="library__spacer" />
+        {leaving ? (
+          <span className="bulk__leave" role="alert">
+            {t.leaveAsk(items.length)}
+            <Button onClick={onCancel}>{t.leave}</Button>
+            <Button variant="quiet" onClick={() => setLeaving(false)}>{t.stay}</Button>
+          </span>
+        ) : (
+          <Button variant="quiet" onClick={() => (items.length ? setLeaving(true) : onCancel())}>{t.cancel}</Button>
+        )}
+      </header>
+      <main className="home__main bulk__main">
+        <h1>{t.title}</h1>
+        <p className="add-room__lede">{t.lede}</p>
+        <div className={`bulk__drop${items.length ? ' is-small' : ''}`}>
+          <p><b>{t.drop}</b></p>
+          <Button variant="main" onClick={async () => addPhotos(await window.plop.photos.pick('product'))}>{items.length ? t.pickMore : t.pick}</Button>
+          {!items.length && <p className="bulk__hint">{t.pickHint}</p>}
+        </div>
+        {items.length > 0 && <div className="bulk__count label-caps">{t.count(items.length)}</div>}
+        <div className="bulk__rows">
+          {checked.map(({ it, problems }, i) => (
+            <BulkRow key={it.key} item={it} index={i} categories={categories.includes(it.category) ? categories : [...categories, it.category]} problems={problems} showProblems={tried}
+              sizePlaceholder={sizePlaceholder} tidySize={(typed) => { const read = parseLength(typed, unitSystem); return read.ok ? formatLength(read.mm, unitSystem) : typed; }} pricePlaceholder={pricePlaceholder}
+              onChange={(c) => change(it.key, c)} onName={(name) => rename(it, name)}
+              onAddPhoto={(a) => void addAngle(it, a)} onRemovePhoto={(a) => removeAngle(it, a)}
+              onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))}
+              onDuplicate={() => setItems((now) => now.flatMap((x) => (x.key === it.key ? [x, { ...x, key: nextKey++ }] : [x])))} />
+          ))}
+        </div>
+      </main>
+      <footer className="bulk__foot">
+        <span className="bulk__sum">{items.length ? t.ready(items.length - needing) : t.none}</span>
+        {needing > 0 && items.length > 0 && <span className="bulk__needs">{t.needs(needing)}</span>}
+        {failed && <span className="bulk__needs" role="alert">{t.failed}</span>}
+        <span className="library__spacer" />
+        <Button variant="main" big onClick={() => void addAll()} disabled={busy || !items.length}>{busy ? t.adding : t.addAll(items.length)}</Button>
+      </footer>
+    </div>
+  );
+}

@@ -68,3 +68,7 @@
 .room-screen__warn { width: 8px; height: 8px; margin-left: auto; flex: none; border-radius: 50%; background: var(--warning); }
 .room-views__tools .find-product__results { left: auto; right: 0; }
 .room-views__tools .find-product { flex: none; width: 290px; }
+/* PLACE-02.6: the position fields sit in one fieldset so locking disables them all at once. */
+.product-details__place { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.product-details__lock { display: flex; flex-direction: column; gap: var(--space-1); }
+.product-details__lock .room-screen__note { margin: 0; }

@@ -27,12 +27,16 @@ async function roomWithWindow(page: Page) {
   await expect(page.getByTestId('room-screen')).toBeVisible();
 }
 
-test('VIEW-01.1 the switch shows the plan, the 3D or both; VIEW-02.1 the arrows turn to face the next wall', async () => {
+test('VIEW-01.11 a room opens showing only the 3D view; VIEW-01.1 the switch shows the plan, the 3D or both; VIEW-02.1 the arrows turn to face the next wall', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await roomWithWindow(page);
 
   const switcher = page.getByRole('group', { name: 'View', exact: true });
+  await expect(switcher.getByRole('button', { name: '3D', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('view3d')).toBeVisible();
+  await expect(page.getByTestId('wall-A')).toHaveCount(0);
+  await switcher.getByRole('button', { name: 'Side by side' }).click();
   await expect(switcher.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('view3d')).toBeVisible();
   await expect(page.getByTestId('wall-A')).toBeVisible();
