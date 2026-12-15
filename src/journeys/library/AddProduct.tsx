@@ -4,17 +4,18 @@ import { findCurrency } from '../../core/currencies';
 import { formatMoney, parsePrice } from '../../core/money';
 import { settingsFromNotes, updatePicks } from '../../core/product/notes';
 import {
-  MAX_CATEGORY_LENGTH, MAX_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, PRODUCT_SHAPES,
-  type PhotoAngle, type Product, type ProductCategory, type ProductSetting, type ProductShape,
+  MAX_CATEGORY_LENGTH, MAX_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, PRODUCT_SHAPES, TIDY_ANGLES,
+  type Cutouts, type PhotoAngle, type TidyAngle, type Product, type ProductCategory, type ProductSetting, type ProductShape,
 } from '../../core/product/schema';
 import type { UnitSystem } from '../../core/settings';
 import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { ProductPreview } from './ProductPreview';
+import { TidyCutout } from './TidyCutout';
 import { CartoonPreview, type PreviewProduct } from '../../view3d/CartoonPreview';
 import {
-  addProductStrings as t, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
+  addProductStrings as t, tidyStrings, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
 } from './strings';
 import '../room/add-room.css';
 import './library.css';
@@ -90,6 +91,25 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const [busy, setBusy] = useState(false);
   const [pasteFailed, setPasteFailed] = useState(false);
   const [failed, setFailed] = useState(false);
+  // PROD-02.9: Tidy the cut-out choices, and the larger photos it (and the cartoon) are read from.
+  const [cutouts, setCutouts] = useState<Cutouts>(editing?.cutouts ?? {});
+  const [tidying, setTidying] = useState(false);
+  const [large, setLarge] = useState<Partial<Record<TidyAngle, string>>>({});
+  const frontFile = photos.front?.value, sideFile = photos.side?.value;
+  useEffect(() => {
+    let live = true;
+    const files: Partial<Record<TidyAngle, string | undefined>> = { front: frontFile, side: sideFile };
+    void Promise.all(TIDY_ANGLES.map(async (a) => [a, files[a] ? await window.plop.photos.large(files[a]!).catch(() => null) : null] as const))
+      .then((got) => { if (live) setLarge(Object.fromEntries(got.filter(([, url]) => url)) as Partial<Record<TidyAngle, string>>); });
+    return () => { live = false; };
+  }, [frontFile, sideFile]);
+  // A new or removed photo starts with plop.'s own guess again.
+  const forgetCutout = (angle: PhotoAngle) => setCutouts((now) => {
+    if (!(angle in now)) return now;
+    const next = { ...now };
+    delete next[angle as TidyAngle];
+    return next;
+  });
 
   // Editing: show the product's own photos.
   useEffect(() => {
@@ -103,11 +123,12 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   }, [editing]);
 
   // VIEW-05.15: what the cartoon preview draws, from the photos and sizes chosen so far.
-  const frontThumb = photos.front?.thumb ?? undefined, sideThumb = photos.side?.thumb ?? undefined, topThumb = photos.top?.thumb ?? undefined;
+  // PROD-02.9: the larger photos, as the room uses, so a tidied cut-out looks the same in both.
+  const frontThumb = large.front ?? photos.front?.thumb ?? undefined, sideThumb = large.side ?? photos.side?.thumb ?? undefined, topThumb = photos.top?.thumb ?? undefined;
   const preview = useMemo<PreviewProduct>(() => ({
-    name, notes, shape, category, widthMm, depthMm, heightMm, colours: editing?.colours,
+    name, notes, shape, category, widthMm, depthMm, heightMm, colours: editing?.colours, cutouts,
     pictures: { front: frontThumb, side: sideThumb, top: topThumb },
-  }), [name, notes, shape, category, widthMm, depthMm, heightMm, editing?.colours, frontThumb, sideThumb, topThumb]);
+  }), [name, notes, shape, category, widthMm, depthMm, heightMm, editing?.colours, cutouts, frontThumb, sideThumb, topThumb]);
 
   const parsedPrice = useMemo(() => parsePrice(price, priceCurrency), [price, priceCurrency]);
   const named = name.trim().length > 0;
@@ -119,7 +140,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     setPhotos((now) => {
       const next = { ...now };
       const free = angle ? [angle] : PHOTO_ANGLES.filter((a) => !next[a]);
-      chosen.slice(0, free.length).forEach((p, i) => { next[free[i]!] = { value: p.path, thumb: p.thumb }; });
+      chosen.slice(0, free.length).forEach((p, i) => { next[free[i]!] = { value: p.path, thumb: p.thumb }; forgetCutout(free[i]!); });
       return next;
     });
   };
@@ -157,6 +178,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
       // Light settings only make sense for lights; furniture settings for everything.
       settings: settings.filter((k) => isLight || !LIGHT_SETTINGS.includes(k)),
       photos: Object.fromEntries(PHOTO_ANGLES.filter((a) => photos[a]).map((a) => [a, photos[a]!.value])),
+      cutouts: Object.fromEntries(TIDY_ANGLES.filter((a) => photos[a] && cutouts[a]?.length).map((a) => [a, cutouts[a]!])),
     };
     try {
       onSaved(editing ? await window.plop.library.update(editing.id, input) : await window.plop.library.add(input));
@@ -167,6 +189,13 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   };
 
   const shown = settingsFromNotes(notes).filter((k) => isLight || !LIGHT_SETTINGS.includes(k));
+
+  if (tidying) {
+    return (
+      <TidyCutout photos={large} cutouts={cutouts} product={preview}
+        onUse={(chosen) => { setCutouts(chosen); setTidying(false); }} onBack={() => setTidying(false)} />
+    );
+  }
 
   return (
     <div className="add-room add-product" data-testid="add-product">
@@ -197,7 +226,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
                 return (
                   <button key={a} type="button" className={`add-product__slot${slot ? ' is-full' : ''}`}
                     aria-label={slot ? t.removePhoto(ANGLE_NAMES[a]) : t.addPhoto(ANGLE_NAMES[a])}
-                    onClick={() => (slot ? setPhotos((now) => { const next = { ...now }; delete next[a]; return next; }) : void pick(a))}>
+                    onClick={() => { if (slot) { setPhotos((now) => { const next = { ...now }; delete next[a]; return next; }); forgetCutout(a); } else void pick(a); }}>
                     <span className="add-product__slot-name">{ANGLE_NAMES[a]}</span>
                     {slot ? (slot.thumb ? <img src={slot.thumb} alt="" /> : <span className="add-product__slot-need">✓</span>) : <span className="add-product__slot-need">{t.slotEmpty[a]}</span>}
                     {slot && <span className="add-product__slot-remove" aria-hidden="true">×</span>}
@@ -206,6 +235,13 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
               })}
             </div>
             <div><Button onClick={() => void pick()}>{t.choosePhotos}</Button></div>
+            {/* PROD-02.9.1: tidy what the cartoon is cut out from. */}
+            {(large.front || large.side) && (
+              <div className="add-product__tidy">
+                <Button onClick={() => setTidying(true)}>✂ {tidyStrings.open}</Button>
+                <span className="field__hint">{tidyStrings.openHint}</span>
+              </div>
+            )}
           </>
         )}
         {step === 1 && (

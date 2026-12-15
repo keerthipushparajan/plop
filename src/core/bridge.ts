@@ -102,6 +102,8 @@ export interface PlopBridge {
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
     /** PROD-01.9: pictures pasted with Ctrl+V (Cmd+V on Mac): copied files or copied pictures. */
     fromPaste(files: File[]): Promise<PickedPhoto[]>;
+    /** PROD-02.9: a larger preview of a chosen photo (absolute path) or a library photo ("photos/…"), for Tidy the cut-out. */
+    large(photo: string): Promise<string | null>;
   };
 }
 

@@ -38,15 +38,72 @@ const MIN_PRODUCT_SHARE = 0.01;
 
 
 /** VIEW-05.16 step 1: the product's outline, or null when the photo has no clear product (PROD-02.8: busy photos too). */
-export function outlineOf(px: ArrayLike<number>, w: number, h: number): Outline | null {
+export function outlineOf(px: ArrayLike<number>, w: number, h: number, holes: Holes = 'small'): Outline | null {
   if (w < 4 || h < 4) return null;
-  const mask = productMask(px, w, h);
+  return outlineFromMask(productMask(px, w, h), w, h, holes);
+}
+
+/** Which holes inside the product are filled: small ones, or all (a mirror's frame holds its glass). */
+export type Holes = 'small' | 'all';
+
+/** The outline of a mask that is already known (PROD-02.9: a tidied cut-out), or null when it is nearly empty. */
+export function outlineFromMask(raw: Uint8Array, w: number, h: number, holes: Holes = 'small'): Outline | null {
+  if (w < 4 || h < 4) return null;
+  const mask = cleanMask(raw, w, h, holes);
   let x0 = w, x1 = -1, y0 = h, y1 = -1, count = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) {
     count++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }
   if (count < w * h * MIN_PRODUCT_SHARE || x1 - x0 < 2 || y1 - y0 < 2) return null;
   return { w, h, mask, box: { x0, x1, y0, y1 } };
+}
+
+/**
+ * VIEW-05.17: tidies the mask's edge before it becomes a shape, so the cartoon's outline is clean
+ * (Keerthi, 14 December 2026: "boundaries can be well defined in the cartoon"). A cell with none
+ * of its eight neighbours in the product is a speck and is dropped; a gap with five or more of
+ * its neighbours in the product is a nick and is filled. Thin parts (a table leg one cell wide) stay. Small holes inside the product
+ * (a highlight, a reflection) are filled; big ones (a mug's handle, a chair's back) stay. A mirror's
+ * frame always holds its glass, so for mirrors every hole is filled.
+ */
+export function cleanMask(raw: Uint8Array, w: number, h: number, holes: Holes = 'small'): Uint8Array {
+  let mask = Uint8Array.from(raw);
+  const at = (m: Uint8Array, x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : m[y * w + x]!);
+  for (let round = 0; round < 2; round++) {
+    const next = Uint8Array.from(mask);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let around = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) around += at(mask, x + dx, y + dy);
+      if (mask[y * w + x] && around === 0) next[y * w + x] = 0;
+      else if (!mask[y * w + x] && around >= 5) next[y * w + x] = 1;
+    }
+    mask = next;
+  }
+  fillHoles(mask, w, h, holes === 'all' ? Infinity : SMALL_HOLE_SHARE);
+  return mask;
+}
+
+/** A hole smaller than this share of the product is filled (VIEW-05.17). */
+const SMALL_HOLE_SHARE = 0.02;
+
+function fillHoles(mask: Uint8Array, w: number, h: number, share: number): void {
+  let area = 0;
+  for (let k = 0; k < w * h; k++) area += mask[k]!;
+  const seen = new Uint8Array(w * h);
+  for (let start = 0; start < w * h; start++) {
+    if (mask[start] || seen[start]) continue;
+    const hole = [start];
+    seen[start] = 1;
+    let open = false;
+    for (let q = 0; q < hole.length; q++) {
+      const k = hole[q]!, x = k % w, y = (k - x) / w;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) open = true;
+      for (const m of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k >= w ? k - w : -1, k < w * (h - 1) ? k + w : -1]) {
+        if (m >= 0 && !mask[m] && !seen[m]) { seen[m] = 1; hole.push(m); }
+      }
+    }
+    if (!open && hole.length < area * share) for (const k of hole) mask[k] = 1;
+  }
 }
 
 /**
@@ -93,19 +150,24 @@ export function shapeFromOutline(front: Outline, side: Outline | null, widthMm: 
 
   // Points sit on the corners of the cells. Corners on the edge of the outline are at z = 0 and
   // shared by the front and back sheets, so the shape is closed and its outline has no gaps.
-  const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
+  const positions: number[] = [], indices: number[] = [];
   const ids = new Map<number, number>();
-  const corner = (i: number, j: number, sign: 1 | -1) => {
+  const cornerI: number[] = [], cornerJ: number[] = [], cornerSign: number[] = [];
+  const keyOf = (i: number, j: number, sign: 1 | -1) => {
     const all = inside(i - 1, j - 1) && inside(i, j - 1) && inside(i - 1, j) && inside(i, j);
-    const key = ((j * (w + 1) + i) * 3) + (all ? (sign > 0 ? 1 : 2) : 0);
+    return ((j * (w + 1) + i) * 3) + (all ? (sign > 0 ? 1 : 2) : 0);
+  };
+  const corner = (i: number, j: number, sign: 1 | -1) => {
+    const key = keyOf(i, j, sign);
     const found = ids.get(key);
     if (found !== undefined) return found;
+    const all = key % 3 !== 0;
     // Edge corners sit on the middle of the cells next to them; others are pushed out to the surface.
     const near = [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].filter(([a, b]) => inside(a!, b!)).map(([a, b]) => b! * w + a!);
     const centre = near.reduce((sum, k) => sum + middle[k]!, 0) / near.length;
     const z = centre + (all ? (sign * near.reduce((sum, k) => sum + half[k]!, 0)) / 4 : 0);
     positions.push((i - cx) * sx, (box.y1 + 1 - j) * sy, z);
-    uvs.push(i / w, 1 - j / h);
+    cornerI.push(i); cornerJ.push(j); cornerSign.push(all ? sign : 0);
     const id = positions.length / 3 - 1;
     ids.set(key, id);
     return id;
@@ -118,19 +180,92 @@ export function shapeFromOutline(front: Outline, side: Outline | null, widthMm: 
       if (sign > 0) indices.push(a, d, b, b, d, c); else indices.push(a, b, d, b, c, d);
     }
   }
+
+  smoothOutline(positions, cornerI, cornerJ, cornerSign, inside, (i, j, sign) => ids.get(keyOf(i, j, sign)));
+  // Smoothing rounds the corners a little; the shape is stretched back to exactly the product's
+  // width and height, standing on the floor (CLAUDE.md 4.4).
+  const left = (box.x0 - cx) * sx, right = (box.x1 + 1 - cx) * sx;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let k = 0; k < positions.length; k += 3) {
+    minX = Math.min(minX, positions[k]!); maxX = Math.max(maxX, positions[k]!);
+    minY = Math.min(minY, positions[k + 1]!); maxY = Math.max(maxY, positions[k + 1]!);
+  }
+  const uvs: number[] = [];
+  for (let k = 0; k < positions.length; k += 3) {
+    const x = left + ((positions[k]! - minX) / Math.max(1e-6, maxX - minX)) * (right - left);
+    const y = ((positions[k + 1]! - minY) / Math.max(1e-6, maxY - minY)) * heightMm;
+    positions[k] = x; positions[k + 1] = y;
+    // The photo is pinned where the point now is, so its colours follow the smoothed edge.
+    uvs.push((x / sx + cx) / w, 1 - (box.y1 + 1 - y / sy) / h);
+  }
   return { positions: Float32Array.from(positions), uvs: Float32Array.from(uvs), indices: Uint32Array.from(indices) };
+}
+
+/** Rounds per smoothing pass (each pass is a shrink step then a grow step, so the shape keeps its size). */
+const SMOOTH_PASSES = 16;
+const SMOOTH_IN = 0.5;
+const SMOOTH_OUT = -0.53;
+
+/**
+ * VIEW-05.17: the outline's stair steps (one per grid cell) smoothed into clean curves, moving
+ * points only across the photo (x and y), never in depth. A point on the outline follows its two
+ * neighbours along the outline; a point on the front or back follows its four neighbours on the
+ * grid (on a flat grid they cancel out, so only points near the outline move). Taubin smoothing:
+ * alternate shrink and grow steps, so the shape rounds off without getting smaller.
+ */
+function smoothOutline(
+  positions: number[], ci: number[], cj: number[], cs: number[],
+  inside: (x: number, y: number) => boolean,
+  idAt: (i: number, j: number, sign: 1 | -1) => number | undefined,
+): void {
+  const count = ci.length;
+  const neighbours: number[][] = Array.from({ length: count }, () => []);
+  for (let v = 0; v < count; v++) {
+    const i = ci[v]!, j = cj[v]!, sign = cs[v]!;
+    const link = (ii: number, jj: number) => {
+      const id = idAt(ii, jj, sign === 0 ? 1 : (sign as 1 | -1));
+      if (id !== undefined && id !== v) neighbours[v]!.push(id);
+    };
+    if (sign === 0) {
+      // Along the outline: a side of a cell with the product on one side only.
+      if (inside(i, j - 1) !== inside(i, j)) link(i + 1, j);
+      if (inside(i - 1, j - 1) !== inside(i - 1, j)) link(i - 1, j);
+      if (inside(i - 1, j) !== inside(i, j)) link(i, j + 1);
+      if (inside(i - 1, j - 1) !== inside(i, j - 1)) link(i, j - 1);
+    } else {
+      link(i + 1, j); link(i - 1, j); link(i, j + 1); link(i, j - 1);
+    }
+  }
+  const step = (factor: number) => {
+    const moved = positions.slice();
+    for (let v = 0; v < count; v++) {
+      const list = neighbours[v]!;
+      if (list.length < 2) continue;
+      let ax = 0, ay = 0;
+      for (const n of list) { ax += positions[n * 3]!; ay += positions[n * 3 + 1]!; }
+      moved[v * 3] = positions[v * 3]! + factor * (ax / list.length - positions[v * 3]!);
+      moved[v * 3 + 1] = positions[v * 3 + 1]! + factor * (ay / list.length - positions[v * 3 + 1]!);
+    }
+    for (let k = 0; k < positions.length; k++) positions[k] = moved[k]!;
+  };
+  for (let pass = 0; pass < SMOOTH_PASSES; pass++) { step(SMOOTH_IN); step(SMOOTH_OUT); }
 }
 
 /**
  * VIEW-05.16: the photo in a few flat cartoon colours (spots and patterns stay), with the same
  * gentle retro lift as VIEW-05.4. Groups the product's colours (k-means) and paints each pixel
- * its group's colour. Changes `px` in place; near-white pixels are left as they are.
+ * its group's colour. Changes `px` in place; near-white pixels are left as they are. `product`
+ * (1 per pixel where the product is) limits which pixels the colours are learnt from.
  */
-export function flatColours(px: Uint8ClampedArray | Uint8Array, groupsWanted = 6): void {
+export function flatColours(px: Uint8ClampedArray | Uint8Array, groupsWanted = 6, product?: Uint8Array): void {
   const isLight = (i: number) => px[i]! + px[i + 1]! + px[i + 2]! >= 720;
   const sample: Rgb[] = [];
-  const step = Math.max(1, Math.floor(px.length / 4 / 4000));
-  for (let i = 0; i < px.length; i += 4 * step) if (!isLight(i)) sample.push([px[i]!, px[i + 1]!, px[i + 2]!]);
+  // VIEW-05.17: with the cut-out known, the colours are learnt from the product alone, so a
+  // green plant or a pink wall behind it doesn't tint the cartoon.
+  const counted = (i: number) => !isLight(i) && (!product || product[i / 4] === 1);
+  const pixels = product ? product.reduce((n, v) => n + v, 0) : px.length / 4;
+  const step = Math.max(1, Math.floor(pixels / 4000));
+  for (let i = 0, seen = 0; i < px.length; i += 4) if (counted(i) && seen++ % step === 0) sample.push([px[i]!, px[i + 1]!, px[i + 2]!]);
   if (!sample.length) return;
   const k = Math.min(groupsWanted, sample.length);
   // Start from evenly spread colours, darkest to lightest, so the result is the same every time.

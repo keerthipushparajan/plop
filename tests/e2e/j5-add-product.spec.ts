@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { BUSY, writeBusyPhoto } from './testPhoto';
 
 // A tiny real PNG (2 × 2 pixels), so the photo preview has something to read.
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==';
@@ -250,5 +251,93 @@ test('PROD-05 Add many products: 22 photos become 22 rows on one page, more phot
   expect(Object.keys(mirror.photos).sort()).toEqual(['front', 'side']);
   expect(saved.products.find((p: { name: string }) => p.name === 'Linen sofa').price).toEqual({ minor: 8400000, currency: 'INR' });
   expect(saved.products.find((p: { name: string }) => p.name === 'Rattan pendant').settings).toEqual(['power']);
+  await app.close();
+});
+
+// PROD-02.9 / 02.10: Tidy the cut-out, in Add product and again in Edit product.
+test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as steps; PROD-02.10 the cartoon and cut-out show beside the photo', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const photo = join(box.appData, '..', 'Green vase.png');
+  writeBusyPhoto(photo);
+  const { app, page } = await launchPlop({ ...box, photos: [photo] });
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Add product' }).click();
+  await expect(page.getByRole('button', { name: /Tidy the cut-out/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add a front photo' }).click();
+
+  // PROD-02.9.1: the button opens the photo split into pieces.
+  await page.getByRole('button', { name: /Tidy the cut-out/ }).click();
+  const tidy = page.getByTestId('tidy-cutout');
+  await expect(tidy.getByRole('heading', { name: 'Tidy the cut-out' })).toBeVisible();
+  const canvas = page.getByTestId('tidy-photo');
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  // PROD-02.10: the cartoon and the cut-out beside it.
+  await expect(tidy.getByTestId('cartoon-preview')).toBeVisible();
+  await expect(tidy.getByTestId('tidy-cut')).toBeVisible();
+  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
+  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeDisabled();
+
+  const point = async ([u, v]: readonly [number, number]) => {
+    const r = (await canvas.boundingBox())!;
+    return { x: r.x + u * r.width, y: r.y + v * r.height };
+  };
+  // PROD-02.9.2: a click on the wall flips it.
+  const wall = await point(BUSY.wall);
+  await page.mouse.click(wall.x, wall.y);
+  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeEnabled();
+  // PROD-02.9.5: Undo takes it back; Ctrl+Z too.
+  await tidy.getByRole('button', { name: /Undo/ }).click();
+  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
+  await page.mouse.click(wall.x, wall.y);
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
+
+  // PROD-02.9.3 small pieces, then a drag over the pot.
+  await tidy.getByRole('button', { name: 'Small pieces' }).click();
+  await expect(tidy.getByRole('button', { name: 'Small pieces' })).toHaveAttribute('aria-pressed', 'true');
+  const pot = await point(BUSY.pot);
+  await page.mouse.move(pot.x, pot.y - 20);
+  await page.mouse.down();
+  await page.mouse.move(pot.x, pot.y + 20, { steps: 8 });
+  await page.mouse.up();
+  // PROD-02.9.4: a box round the vase.
+  await tidy.getByRole('button', { name: /Draw a box/ }).click();
+  const a = await point([0.33, 0.2]), b = await point([0.67, 0.8]);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(tidy.getByRole('button', { name: /Draw a box/ })).toHaveAttribute('aria-pressed', 'false');
+  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
+
+  await page.getByRole('button', { name: 'Price and details' }).click();
+  await page.getByLabel('Name').fill('Green vase');
+  await page.getByRole('button', { name: 'Notes' }).click();
+  await page.getByRole('button', { name: 'Save to library' }).click();
+  await expect(page.getByTestId('product-card')).toHaveCount(1);
+
+  // PROD-02.9.6: saved as a short list of steps (text), with no new picture.
+  const library = join(box.projects, '..', 'PLOP Library');
+  const saved = JSON.parse(readFileSync(join(library, 'library.plop.json'), 'utf8'));
+  const steps = saved.products[0].cutouts.front;
+  expect(steps).toHaveLength(2);
+  expect(steps[0]).toMatchObject({ flip: expect.any(String), pieces: 'small' });
+  expect(steps[1].box).toHaveLength(4);
+  expect(readdirSync(join(library, 'photos'))).toHaveLength(1);
+
+  // Edit product: the steps come back, and Start again goes back to plop.'s own guess.
+  await page.getByRole('button', { name: 'More for Green vase' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: /Tidy the cut-out/ }).click();
+  await expect(page.getByTestId('tidy-photo')).toBeVisible({ timeout: 15_000 });
+  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeEnabled();
+  await tidy.getByRole('button', { name: 'Start again' }).click();
+  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeDisabled();
+  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
+  await page.getByRole('button', { name: 'Notes' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  expect(JSON.parse(readFileSync(join(library, 'library.plop.json'), 'utf8')).products[0].cutouts).toEqual({});
   await app.close();
 });

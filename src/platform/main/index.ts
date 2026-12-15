@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell } from 'electron';
 import { promises as fs } from 'node:fs';
-import { basename, delimiter, join, relative, sep } from 'node:path';
+import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
 import { LibraryStore } from './libraryStore';
@@ -224,6 +224,15 @@ void app.whenReady().then(() => {
       chosen = picked.filePaths;
     }
     return previews(await checkPhotoPaths(chosen));
+  });
+  // PROD-02.9: the same 1024-pixel preview the room's 3D view uses, so a tidied cut-out matches there.
+  ipcMain.handle('photos:large', async (_e, photo: unknown) => {
+    const value = text(photo);
+    try {
+      if (!isAbsolute(value)) return thumbnail(library.photoPath(value), 1024);
+      const [ok] = await checkPhotoPaths([value]);
+      return ok ? thumbnail(ok, 1024) : null;
+    } catch { return null; }
   });
   ipcMain.handle('photos:preview', async (_e, paths: unknown) => previews(await checkPhotoPaths(paths)));
   // PROD-01.9: pictures pasted from the clipboard, kept in PLOP's own cache until saved to the library.
