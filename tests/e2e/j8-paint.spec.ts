@@ -93,3 +93,31 @@ test('J8 FIN-01 paint a wall by HEX with a name, all walls in one click, the flo
   expect(saved.paint.walls['2']).toEqual({ hex: '#F2E6D3', name: 'Oat milk', finish: 'satin', coats: 3, coverageM2: 10 });
   await app.close();
 });
+
+test('FIN-01.1 the colour picker keeps working after the first pick (0.24.0 bug); FIN-01.4 all walls; FIN-01.5 No paint on a wall', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  const paint = page.getByTestId('details').getByTestId('paint-panel');
+  await page.getByRole('button', { name: /Walls \(4\)/ }).click();
+  await page.getByRole('button', { name: 'Wall A', exact: true }).click();
+
+  // Three picks in a row: each one must paint the wall (0.24.0 only took the first).
+  for (const hex of ['#ff0000', '#0000ff', '#00aa00']) {
+    await paint.getByLabel('Pick a colour').fill(hex);
+    await expect(paint.getByLabel('HEX code')).toHaveValue(hex.toUpperCase());
+  }
+  await expect.poll(() => roomFile(box).paint?.walls?.['0']?.hex).toBe('#00AA00');
+
+  await paint.getByRole('button', { name: 'Use on all walls' }).click();
+  await expect.poll(() => Object.values(roomFile(box).paint.walls).map((p) => (p as { hex: string }).hex)).toEqual(['#00AA00', '#00AA00', '#00AA00', '#00AA00']);
+  // The picker still works on another wall after that.
+  await page.getByRole('button', { name: 'Wall B', exact: true }).click();
+  await paint.getByLabel('Pick a colour').fill('#123456');
+  await expect(paint.getByLabel('HEX code')).toHaveValue('#123456');
+
+  await paint.getByRole('button', { name: 'No paint' }).click();
+  await expect(paint.getByText('No paint yet. Pick a colour to paint it.')).toBeVisible();
+  await expect.poll(() => roomFile(box).paint.walls['1']).toBeUndefined();
+  await app.close();
+});

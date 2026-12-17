@@ -54,6 +54,8 @@ export function PaintPanel({ paint, ownHex, areaMm2, isWall, onChange, onAllWall
     el.addEventListener('change', done);
     return () => el.removeEventListener('change', done);
   }, []);
+  useEffect(() => { if (picker.current) picker.current.value = hex.toLowerCase(); }, [hex]);
+  useEffect(() => { if (comparer.current && compare) comparer.current.value = compare.toLowerCase(); }, [compare]);
   const comparing = !!compare;
   const comparer = useRef<HTMLInputElement>(null);
   const compareRef = useRef(onCompare);
@@ -75,7 +77,7 @@ export function PaintPanel({ paint, ownHex, areaMm2, isWall, onChange, onAllWall
       <h3 className="label-caps">{t.title}</h3>
       {!paint && <p className="room-screen__note">{t.noPaint}</p>}
       <div className="paint__row">
-        <input ref={picker} type="color" className="paint__picker" aria-label={t.pick} defaultValue={hex.toLowerCase()} key={hex} />
+        <input ref={picker} type="color" className="paint__picker" aria-label={t.pick} defaultValue={hex.toLowerCase()} />
         <input className="field__input paint__hex" aria-label={t.hex} value={typed} spellCheck={false} aria-invalid={badHex}
           onChange={(e) => setTyped(e.target.value)} onBlur={commitHex} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitHex(); } }} />
         <input className="field__input paint__name" aria-label={t.name} placeholder={t.namePlaceholder} value={name} maxLength={60} disabled={!paint}
@@ -126,7 +128,7 @@ export function PaintPanel({ paint, ownHex, areaMm2, isWall, onChange, onAllWall
               <div className="paint__big" style={{ background: paint.hex }}><span>{paint.name || t.thisOne} {paint.hex}</span></div>
               <div className="paint__big" style={{ background: compare }}><span>{t.other} {compare}</span></div>
               <div className="paint__row">
-                <input ref={comparer} type="color" className="paint__picker" aria-label={t.compareWith} defaultValue={compare.toLowerCase()} key={compare} />
+                <input ref={comparer} type="color" className="paint__picker" aria-label={t.compareWith} defaultValue={compare.toLowerCase()} />
                 <Button onClick={() => { onChange({ ...paint, hex: compare, name: '' }); onCompare(null); }}>{t.useOther}</Button>
               </div>
             </div>

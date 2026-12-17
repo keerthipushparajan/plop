@@ -14,6 +14,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
+- 17 Dec: Keerthi tried 0.24.0: colour picker changed the wall only once, Use on all walls and No paint seemed not to work, finishes look the same. Cause: the picker was remounted after each pick and lost its listener (the other two buttons worked; checked with screenshots). Fixed in 0.24.1 with a test that failed before the fix. Finishes: sheen comes with lights (step 2). Keerthi likes how the cartoons look now.
 - 17 Dec: 0.24.0 (paint walls, floor and ceiling, FIN-01/02; step 1 of Phase 4). Waiting for Keerthi to try it. PR 13 (0.23.0) merged 17 Dec after green checks (Keerthi's card).
 - 17 Dec: 0.23.0 (✂ Tidy the cut-out on each Add many row, Keerthi said yes; dotted line on round cartoons fixed, VIEW-05.18). Waiting for Keerthi to try it.
 - 15 Dec ~06:00Z: PR 11 (0.18.0 to 0.21.0) and PR 12 (0.22.0) merged into main after green Windows and Mac checks (Keerthi chose to wait for the checks). Keerthi still to try 0.22.0.

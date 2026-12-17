@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.24.1 (Paint fixes from your try of 0.24.0)
+- **The colour picker now works every time (you found this).** In 0.24.0 it only took the first colour you picked; after that, picking another colour did nothing. Cause: the picker was quietly swapped for a fresh copy after each pick, and the fresh copy wasn't listening. It now stays the same picker, so every pick paints straight away, on any wall, the floor or the ceiling.
+- **Use on all walls and No paint:** both worked once a colour had been typed, but because the picker stopped after one pick, it looked as if they did nothing. Checked again on their own: Use on all walls paints every wall the colour you see, and No paint takes the wall back to its own colour. A new test now picks three colours in a row, uses Use on all walls and No paint, and fails if any of them stop working.
+- **Finishes don't look different in 3D yet:** that's expected for now. The 3D room has no lights yet, so chalk, matte and gloss can't shine differently. The sheen arrives with lights and time of day (step 2, next). The finish you choose is already saved and used for the litres.
+- Nothing else changes. Spec unchanged (FIN-01.1, FIN-01.4, FIN-01.5).
+
 ### 0.24.0 (Paint, step 1 of paint and lighting)
 - **Paint any wall, the floor or the ceiling**, as in the mockup you approved. Click it in the 3D view or in the list on the left; its details now start with a **Paint** section, with its measurements underneath (under a new "Measurements" heading).
   - Pick a colour with the colour picker, or type a HEX code (#F2E6D3, F2E6D3 or #abc all work), and give it a name.
