@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney, parsePrice } from '../../core/money';
 import { nameFromFile } from '../../core/product/fileNames';
-import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, type PhotoAngle, type ProductInput } from '../../core/product/schema';
+import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, TIDY_ANGLES, type Cutouts, type PhotoAngle, type ProductInput, type TidyAngle } from '../../core/product/schema';
 import { kindFromWords } from '../../core/product/words';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength, parseLength } from '../../core/units';
 import type { PickedPhoto } from '../../core/bridge';
 import { Button } from '../../ui/components/Button';
 import { Wordmark } from '../../ui/components/Wordmark';
+import type { PreviewProduct } from '../../view3d/CartoonPreview';
 import { BulkRow, type BulkItem, type RowProblems, type SizeKey } from './BulkRow';
 import { bulkAddStrings as t } from './strings';
+import { TidyCutout } from './TidyCutout';
 import './library.css';
 
 // PROD-05: Add many products, as Keerthi described it (14 December 2026): pick 20 or more photos,
@@ -25,14 +27,24 @@ interface BulkAddProps {
 
 let nextKey = 1;
 const SIZES: SizeKey[] = ['width', 'depth', 'height'];
+/** PROD-02.9.1: the cartoon's size in Tidy the cut-out until the row's own size is typed. */
+const STAND_IN_MM = 500;
 
 /** A new row for one photo: its name from the file name, and a category from the name's words. */
 function rowFor(photo: PickedPhoto): BulkItem {
   const name = nameFromFile(photo.name);
   return {
     key: nextKey++, photos: { front: { value: photo.path, thumb: photo.thumb } }, name,
-    category: kindFromWords(name)?.category ?? 'Other', categoryPicked: false, width: '', depth: '', height: '', price: '',
+    category: kindFromWords(name)?.category ?? 'Other', categoryPicked: false, width: '', depth: '', height: '', price: '', cutouts: {},
   };
+}
+
+/** A new or removed photo starts with plop.'s own guess again (PROD-02.9.1). */
+function withoutCutout(cutouts: Cutouts, angle: PhotoAngle): Cutouts {
+  if (!(angle in cutouts)) return cutouts;
+  const next = { ...cutouts };
+  delete next[angle as TidyAngle];
+  return next;
 }
 
 export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProps) {
@@ -53,12 +65,12 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
   };
   const addAngle = async (item: BulkItem, angle: PhotoAngle) => {
     const [photo] = await window.plop.photos.pick('product');
-    if (photo) change(item.key, { photos: { ...item.photos, [angle]: { value: photo.path, thumb: photo.thumb } } });
+    if (photo) change(item.key, { photos: { ...item.photos, [angle]: { value: photo.path, thumb: photo.thumb } }, cutouts: withoutCutout(item.cutouts, angle) });
   };
   const removeAngle = (item: BulkItem, angle: PhotoAngle) => {
     const photos = { ...item.photos };
     delete photos[angle];
-    change(item.key, { photos });
+    change(item.key, { photos, cutouts: withoutCutout(item.cutouts, angle) });
   };
 
   // Pasted pictures become new rows too (PROD-05.1); typing in a box is left alone.
@@ -85,6 +97,34 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
   }), [items, unitSystem, currency]);
   const needing = checked.filter((c) => !c.ok).length;
 
+  // PROD-02.9.1: Tidy the cut-out for one row, with the larger photos the room uses.
+  const [tidying, setTidying] = useState<{ key: number; large: Partial<Record<TidyAngle, string>> } | null>(null);
+  const openTidy = async (item: BulkItem) => {
+    const got = await Promise.all(TIDY_ANGLES.map(async (a) => [a, item.photos[a] ? await window.plop.photos.large(item.photos[a]!.value).catch(() => null) : null] as const));
+    const large = Object.fromEntries(got.filter(([, url]) => url)) as Partial<Record<TidyAngle, string>>;
+    if (!Object.keys(large).length) return;
+    scrolled.current = document.querySelector('.bulk__main')?.scrollTop ?? 0;
+    setTidying({ key: item.key, large });
+  };
+  // Back from tidying, the list is where it was.
+  const scrolled = useRef(0);
+  const closeTidy = () => {
+    setTidying(null);
+    requestAnimationFrame(() => { const main = document.querySelector('.bulk__main'); if (main) main.scrollTop = scrolled.current; });
+  };
+  const tidyingRow = useMemo(() => {
+    const found = tidying && checked.find((c) => c.it.key === tidying.key);
+    if (!found) return null;
+    const { it, sizes } = found;
+    const preview: PreviewProduct = {
+      name: it.name, notes: '', shape: 'box', category: it.category, cutouts: it.cutouts,
+      // Until a size is typed, a stand-in keeps the cartoon in proportion to the photo.
+      widthMm: sizes.width ?? STAND_IN_MM, depthMm: sizes.depth ?? STAND_IN_MM, heightMm: sizes.height ?? STAND_IN_MM,
+      pictures: { front: tidying.large.front, side: tidying.large.side },
+    };
+    return { item: it, large: tidying.large, preview };
+  }, [tidying, checked]);
+
   const addAll = async () => {
     setTried(true);
     if (!items.length || needing) {
@@ -101,6 +141,7 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
         // PROD-01.4: a light needs power; the words don't need to pick a shape, Box follows the name (VIEW-05.13).
         settings: kind?.category === 'Lighting' ? ['power'] : [],
         photos: Object.fromEntries(Object.entries(it.photos).map(([a, s]) => [a, s!.value])),
+        cutouts: Object.fromEntries(TIDY_ANGLES.filter((a) => it.photos[a] && it.cutouts[a]?.length).map((a) => [a, it.cutouts[a]!])),
       };
     });
     try {
@@ -112,6 +153,13 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
   };
 
   const sizePlaceholder = unitSystem === 'metric' ? 'mm' : 'ft in';
+
+  if (tidyingRow) {
+    return (
+      <TidyCutout photos={tidyingRow.large} cutouts={tidyingRow.item.cutouts} product={tidyingRow.preview}
+        onUse={(chosen) => { change(tidyingRow.item.key, { cutouts: chosen }); closeTidy(); }} onBack={closeTidy} />
+    );
+  }
   const pricePlaceholder = formatMoney({ minor: 0, currency }).replace(/[\d.,\s]+/, ' …');
 
   return (
@@ -148,7 +196,8 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
               onChange={(c) => change(it.key, c)} onName={(name) => rename(it, name)}
               onAddPhoto={(a) => void addAngle(it, a)} onRemovePhoto={(a) => removeAngle(it, a)}
               onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))}
-              onDuplicate={() => setItems((now) => now.flatMap((x) => (x.key === it.key ? [x, { ...x, key: nextKey++ }] : [x])))} />
+              onDuplicate={() => setItems((now) => now.flatMap((x) => (x.key === it.key ? [x, { ...x, key: nextKey++ }] : [x])))}
+              onTidy={() => void openTidy(it)} />
           ))}
         </div>
       </main>

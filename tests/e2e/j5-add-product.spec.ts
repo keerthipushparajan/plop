@@ -341,3 +341,62 @@ test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as ste
   expect(JSON.parse(readFileSync(join(library, 'library.plop.json'), 'utf8')).products[0].cutouts).toEqual({});
   await app.close();
 });
+
+// PROD-02.9.1: the same Tidy the cut-out from a row of Add many (Keerthi, 17 December 2026).
+test('PROD-02.9.1 Tidy the cut-out from an Add many row: a box is kept with that row and saved with its product', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const vase = join(box.appData, '..', 'Green vase.png');
+  writeBusyPhoto(vase);
+  const plain = join(box.appData, '..', 'Paper lamp.png');
+  writeFileSync(plain, Buffer.from(PNG, 'base64'));
+  const { app, page } = await launchPlop({ ...box, photos: [vase, plain] });
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Add many' }).click();
+  await page.getByRole('button', { name: 'Pick photos' }).click();
+  const row = (n: number) => page.getByRole('group', { name: `Product ${n}`, exact: true });
+  await expect(page.getByTestId('bulk-row')).toHaveCount(2);
+  await row(1).getByLabel('Width').fill('300');
+
+  await row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' }).click();
+  const tidy = page.getByTestId('tidy-cutout');
+  const canvas = page.getByTestId('tidy-photo');
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  await expect(tidy.getByTestId('cartoon-preview')).toBeVisible();
+  // Back leaves the row as it was.
+  await tidy.getByRole('button', { name: /Back/ }).click();
+  await expect(row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' })).toBeVisible();
+  await expect(row(1).getByLabel('Width')).toHaveValue('300 mm');
+
+  await row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' }).click();
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  const r = (await canvas.boundingBox())!;
+  await tidy.getByRole('button', { name: /Draw a box/ }).click();
+  await page.mouse.move(r.x + 0.33 * r.width, r.y + 0.2 * r.height);
+  await page.mouse.down();
+  await page.mouse.move(r.x + 0.67 * r.width, r.y + 0.8 * r.height, { steps: 6 });
+  await page.mouse.up();
+  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
+  // The row shows it was tidied; the typed width is still there.
+  await expect(row(1).getByRole('button', { name: 'Tidy the cut-out of product 1 (tidied)' })).toBeVisible();
+  await expect(row(1).getByLabel('Width')).toHaveValue('300 mm');
+
+  // A duplicate keeps the choices; a new front photo would forget them (same rule as Add product).
+  await row(1).getByRole('button', { name: 'Duplicate product 1 (for another size)' }).click();
+  await expect(row(2).getByRole('button', { name: 'Tidy the cut-out of product 2 (tidied)' })).toBeVisible();
+  await expect(row(3).getByRole('button', { name: 'Tidy the cut-out of product 3' })).toBeVisible();
+
+  for (const n of [1, 2, 3]) {
+    if (n !== 1) await row(n).getByLabel('Width').fill('300');
+    await row(n).getByLabel('Depth').fill('300');
+    await row(n).getByLabel('Height').fill('500');
+  }
+  await page.getByRole('button', { name: 'Add all 3 to Library' }).click();
+  await expect(page.getByTestId('product-card')).toHaveCount(3);
+  const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
+  const vases = saved.products.filter((p: { name: string }) => p.name === 'Green vase');
+  expect(vases).toHaveLength(2);
+  for (const v of vases) expect(v.cutouts.front[0].box).toHaveLength(4);
+  expect(saved.products.find((p: { name: string }) => p.name === 'Paper lamp').cutouts).toEqual({});
+  await app.close();
+});

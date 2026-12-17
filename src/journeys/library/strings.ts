@@ -165,6 +165,9 @@ export const bulkAddStrings = {
   priceProblem: 'Type a number',
   leaveOut: (n: number) => `Leave product ${n} out`,
   duplicateRow: (n: number) => `Duplicate product ${n} (for another size)`,
+  /** PROD-02.9.1: Tidy the cut-out from an Add many row. */
+  tidyRow: (n: number) => `Tidy the cut-out of product ${n}`,
+  tidiedRow: (n: number) => `Tidy the cut-out of product ${n} (tidied)`,
   none: 'No products yet',
   ready: (n: number) => `${n} product${n === 1 ? '' : 's'} ready to add`,
   needs: (n: number) => `${n} need${n === 1 ? 's' : ''} a name or size (marked in orange)`,

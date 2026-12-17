@@ -1,5 +1,5 @@
 import { categoryName, ANGLE_NAMES, bulkAddStrings as t } from './strings';
-import type { PhotoAngle } from '../../core/product/schema';
+import type { Cutouts, PhotoAngle } from '../../core/product/schema';
 
 // PROD-05.2 / 05.3: one product in Add many products: its photo, extra photos, name, category,
 // size and price, in one row. The row holds what was typed; BulkAdd checks and saves.
@@ -17,6 +17,8 @@ export interface BulkItem {
   depth: string;
   height: string;
   price: string;
+  /** PROD-02.9.1: Tidy the cut-out choices for this row's front and side photos. */
+  cutouts: Cutouts;
 }
 
 export type SizeKey = 'width' | 'depth' | 'height';
@@ -42,13 +44,17 @@ interface BulkRowProps {
   onRemove: () => void;
   /** PROD-05.7: the same product in another size. */
   onDuplicate: () => void;
+  /** PROD-02.9.1: open Tidy the cut-out for this row. */
+  onTidy: () => void;
 }
 
-export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove, onDuplicate }: BulkRowProps) {
+export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove, onDuplicate, onTidy }: BulkRowProps) {
   const n = index + 1;
   const id = (what: string) => `bulk-${item.key}-${what}`;
   const bad = showProblems && (problems.name || Object.values(problems.sizes).some(Boolean) || problems.price);
   const front = item.photos.front;
+  const canTidy = !!(item.photos.front || item.photos.side);
+  const tidied = Object.values(item.cutouts).some((steps) => steps?.length);
   return (
     <div className={`bulk-row${bad ? ' has-problem' : ''}`} role="group" aria-label={t.row(n)} data-testid="bulk-row">
       <div className="bulk-row__num" aria-hidden="true">{n}</div>
@@ -67,6 +73,11 @@ export function BulkRow({ item, index, categories, problems, showProblems, sizeP
               </button>
             );
           })}
+          {canTidy && (
+            <button type="button" className={`bulk-row__angle bulk-row__tidy${tidied ? ' is-tidied' : ''}`} aria-label={tidied ? t.tidiedRow(n) : t.tidyRow(n)} title={tidied ? t.tidiedRow(n) : t.tidyRow(n)} onClick={onTidy}>
+              <span aria-hidden="true">✂</span>
+            </button>
+          )}
         </div>
       </div>
       <div className="field bulk-row__name">

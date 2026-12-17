@@ -37,7 +37,13 @@ button,input,select{font:inherit;color:inherit}
 .surf{cursor:pointer;stroke:#3A230A;stroke-width:1.5;stroke-linejoin:round}
 .surf:hover{filter:brightness(1.04)}
 .surf.sel{stroke:var(--cobalt);stroke-width:4}
-.tools{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;align-items:center}
+.tools{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;font-size:13px}
+.tools .faint{color:var(--ink-muted);padding:0 40px 0 8px}.tools .plus{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#DCE5D0}
+.tools .mono{font:600 11px var(--f-mono)}.tools .box{width:14px;height:14px;border-radius:3px;background:var(--cobalt);color:#fff;font-size:10px;display:grid;place-items:center}
+.views{position:absolute;right:16px;top:14px;font-size:13px}.views span{padding:5px 10px;border-radius:var(--radius-pill)}.views .on{background:var(--ink);color:var(--paper)}
+.undo{margin-left:14px;font-size:18px;color:var(--ink)}
+.left .hint{font-size:13px;color:var(--ink-muted);margin:0 0 4px}.left .group{display:block;padding:7px 8px;font-size:14px}.left .sub{padding-left:22px}
+.left h4 .new{font:600 10px var(--f-mono);background:var(--tomato);color:#fff;border-radius:var(--radius-pill);padding:2px 6px;margin-left:4px;letter-spacing:.04em}
 .pill{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-pill);padding:4px 6px}
 .chip{border:1.5px solid var(--hairline);background:var(--paper);border-radius:var(--radius-pill);padding:5px 12px;cursor:pointer;font-size:13px;font-weight:600}
 .chip[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt);background:#E9F0FC}
@@ -83,24 +89,28 @@ h2{font-family:var(--f-display);font-size:28px;line-height:32px;margin:0}
 </style>
 </head>
 <body>
-<p class="note"><b>Mockup, not the app.</b> Phase 4 in one room. Click a wall, the floor or the ceiling to give it paint, wallpaper, tiles or wood. Click "Lights" on the left to switch lights and drag the time of day. Nothing here is saved.</p>
+<p class="note"><b>Mockup, not the app.</b> Paint, wallpaper, tiles and lighting in the room screen you already have. Click a wall, the floor or the ceiling (in the room or in the list) to give it paint, wallpaper, tiles or wood. Click "Lights and time of day" on the left to switch lights and drag the time of day. New here: the finish panel on the right, the Light section on the left, and the time-of-day box in the 3D view. Nothing here is saved.</p>
 <div class="stage">
 <div class="win">
   <div class="bar">
     <span class="word">plop<i>.</i></span>
     <span class="crumb">Home › Flat › <b>Living room</b></span>
     <span class="spacer"></span>
-    <span class="total">Room ₹1,12,500 · Paint ₹4,200</span>
+    <span class="total">Room ₹1,12,500 &nbsp; Project ₹3,40,000</span><span class="undo" aria-hidden="true">↶ &nbsp;↷</span>
   </div>
   <div class="body">
     <nav class="left" aria-label="Room contents">
+      <p class="hint">Click anything to see it.</p>
       <h4>The room</h4>
-      <button data-pick="A" aria-pressed="false"><span class="dot" data-dot="A"></span>Wall A</button>
-      <button data-pick="B" aria-pressed="false"><span class="dot" data-dot="B"></span>Wall B</button>
-      <button data-pick="D" aria-pressed="false"><span class="dot" data-dot="D"></span>Wall D</button>
+      <span class="group">Walls (4) ▾</span>
+      <button data-pick="A" aria-pressed="false" class="sub"><span class="dot" data-dot="A"></span>Wall A</button>
+      <button data-pick="B" aria-pressed="false" class="sub"><span class="dot" data-dot="B"></span>Wall B</button>
+      <button disabled class="sub" title="Behind you in this view: turn the room to paint it"><span class="dot"></span>Wall C</button>
+      <button data-pick="D" aria-pressed="false" class="sub"><span class="dot" data-dot="D"></span>Wall D</button>
       <button data-pick="floor" aria-pressed="false"><span class="dot" data-dot="floor"></span>Floor</button>
       <button data-pick="ceiling" aria-pressed="false"><span class="dot" data-dot="ceiling"></span>Ceiling</button>
-      <h4>Light</h4>
+      <button disabled>Photos</button>
+      <h4>Light <span class="new">new</span></h4>
       <button data-pick="lights" aria-pressed="false">Lights and time of day</button>
       <h4>Products</h4>
       <button disabled>Linen sofa</button>
@@ -165,7 +175,8 @@ h2{font-family:var(--f-display);font-size:28px;line-height:32px;margin:0}
           <button class="chip" data-t="0">Morning</button><button class="chip" data-t="1" aria-pressed="true">Midday</button><button class="chip" data-t="2">Evening</button><button class="chip" data-t="3">Night</button>
         </div>
       </div>
-      <div class="tools"><div class="pill"><span style="font:600 12px var(--f-mono);padding:0 6px">Facing A</span></div></div>
+      <div class="views pill" aria-hidden="true"><span>2D plan</span><span class="on">3D</span><span>Side by side</span></div>
+      <div class="tools" aria-hidden="true"><div class="pill"><span class="faint">Add a product</span><span class="plus">+</span></div><div class="pill"><span>↺</span><span class="mono">A</span><span>↻</span></div><div class="pill"><span class="box">✓</span><span>Ceiling</span></div></div>
     </div>
 
     <aside class="right" id="panel" aria-live="polite"></aside>
@@ -285,12 +296,19 @@ function panel() {
   p.innerHTML = html;
 }
 
+// A surface opens on the tab of the finish it already has.
+function select(k) {
+  state.sel = k; state.compare = false;
+  const f = k && state.surf[k];
+  if (f) state.tab = f.kind === 'paint' ? 'paint' : MATS[f.mat]?.unit === 'rolls' ? 'wallpaper' : 'material';
+}
+
 function setSurf(k, change) { state.surf[k] = { ...state.surf[k], ...change }; draw(); }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,[data-s]');
   if (!t) return;
-  if (t.dataset.s) { state.sel = state.sel === t.dataset.s ? null : t.dataset.s; state.compare = false; draw(); return; }
-  if (t.dataset.pick) { state.sel = state.sel === t.dataset.pick ? null : t.dataset.pick; state.compare = false; draw(); return; }
+  if (t.dataset.s) { select(state.sel === t.dataset.s ? null : t.dataset.s); draw(); return; }
+  if (t.dataset.pick) { select(state.sel === t.dataset.pick ? null : t.dataset.pick); draw(); return; }
   if (t.dataset.tab) { state.tab = t.dataset.tab; panel(); return; }
   if (t.dataset.finish) { setSurf(state.sel, { finish: t.dataset.finish }); return; }
   if (t.dataset.fav) { setSurf(state.sel, { kind: 'paint', hex: t.dataset.fav, name: '' }); return; }

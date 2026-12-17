@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.23.0 (Tidy in Add many, and no more dotted line on cartoons)
+- **Tidy the cut-out in Add many (you said yes):** each row in Add many has a small **✂** button beside its extra photos, once it has a front or side photo. It opens the same Tidy the cut-out screen as Add product, for that row's photos. **Use this cut-out** keeps your choices with that row, and **Add all** saves them with the product. Back on the list, you're where you left off, and the ✂ turns green to show that row was tidied.
+  - The turning cartoon on that screen uses the row's typed size; until a size is typed it uses a stand-in size, so its proportions still follow the photo.
+  - Duplicating a row copies its choices. Choosing a new photo for a row, or removing one, forgets that photo's choices (same as Add product).
+- **No more dotted line on round cartoons (known issue from 0.22.0, fixed):** the faint dark dotted line down the middle of round cartoons, and the little dark ticks near their edges, are gone. They were bits of the ink outline poking through where the shape had small ridges. The outline is now pushed out along a softened direction, and the cartoon's front and back are smoothed a little in depth too, so it shows only round the edge. Sizes are unchanged. Products already in your library look cleaner by themselves.
+- Nothing else changes. Spec 1.49 (PROD-02.9.1, VIEW-05.18).
+
 ### 0.22.0 (Tidy the cut-out, and clean cartoon outlines)
 - **Tidy the cut-out:** a new **✂ Tidy the cut-out** button on the Photos step of Add product and Edit product, once there is a front or side photo. It opens the photo split into pieces, with plop.'s own guess already done: kept parts are bright, left-out parts are faded with tomato stripes, as in the mockup you approved.
   - Click a piece to keep it or leave it out; drag across the photo to do many at once. The piece under the pointer is outlined in blue.
