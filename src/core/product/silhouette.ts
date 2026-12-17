@@ -207,8 +207,9 @@ const SMOOTH_IN = 0.5;
 const SMOOTH_OUT = -0.53;
 
 /**
- * VIEW-05.17: the outline's stair steps (one per grid cell) smoothed into clean curves, moving
- * points only across the photo (x and y), never in depth. A point on the outline follows its two
+ * VIEW-05.17: the outline's stair steps (one per grid cell) smoothed into clean curves. Points
+ * on the outline move only across the photo (x and y), never in depth; points on the front and
+ * back are also smoothed in depth (VIEW-05.18). A point on the outline follows its two
  * neighbours along the outline; a point on the front or back follows its four neighbours on the
  * grid (on a flat grid they cancel out, so only points near the outline move). Taubin smoothing:
  * alternate shrink and grow steps, so the shape rounds off without getting smaller.
@@ -245,10 +246,22 @@ function smoothOutline(
       for (const n of list) { ax += positions[n * 3]!; ay += positions[n * 3 + 1]!; }
       moved[v * 3] = positions[v * 3]! + factor * (ax / list.length - positions[v * 3]!);
       moved[v * 3 + 1] = positions[v * 3 + 1]! + factor * (ay / list.length - positions[v * 3 + 1]!);
+      // Points on the front and back are smoothed in depth too, so the rows of the grid don't
+      // leave ridges (each row's depth comes from its own width). The ink outline, pushed out
+      // along the surface, folds over any ridge sharper than itself and shows as dark specks.
+      if (cs[v] !== 0) {
+        let az = 0;
+        for (const n of list) az += positions[n * 3 + 2]!;
+        moved[v * 3 + 2] = positions[v * 3 + 2]! + factor * (az / list.length - positions[v * 3 + 2]!);
+      }
     }
     for (let k = 0; k < positions.length; k++) positions[k] = moved[k]!;
   };
+  let low = Infinity, high = -Infinity;
+  for (let k = 2; k < positions.length; k += 3) { low = Math.min(low, positions[k]!); high = Math.max(high, positions[k]!); }
   for (let pass = 0; pass < SMOOTH_PASSES; pass++) { step(SMOOTH_IN); step(SMOOTH_OUT); }
+  // Never deeper than before (VIEW-05.7): the grow steps can push a point a hair past the front.
+  for (let k = 2; k < positions.length; k += 3) positions[k] = Math.min(high, Math.max(low, positions[k]!));
 }
 
 /**

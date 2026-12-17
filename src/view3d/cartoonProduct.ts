@@ -1,6 +1,7 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
 import type { CartoonColourRole } from '../core/product/schema';
 import { categoryColour, cartoonParts, shapeFor, type CartoonPart } from '../core/product/cartoon';
+import { inkHull } from '../core/product/inkHull';
 import { retroGrade, type Palette } from '../core/product/palette';
 import { BOXY_SECTION, ROUND_SECTION, shapeFromOutline, sideOutlineOfParts, type Outline } from '../core/product/silhouette';
 import type { ShownProduct } from '../core/room/products';
@@ -158,10 +159,11 @@ function shapeGeometry(look: ProductLook, p: ShownProduct) {
   body.setAttribute('uv', new BufferAttribute(mesh.uvs, 2));
   body.setIndex(new BufferAttribute(mesh.indices, 1));
   body.computeVertexNormals();
-  // The ink outline: the same shape pushed out along its normals.
-  const hull = body.clone();
-  const pos = hull.attributes.position!, nor = hull.attributes.normal!;
-  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * OUTLINE_MM, pos.getY(i) + nor.getY(i) * OUTLINE_MM, pos.getZ(i) + nor.getZ(i) * OUTLINE_MM);
+  // The ink outline: the same shape pushed out along its softened normals (VIEW-05.18), so it
+  // shows only round the edge and never as specks on the cartoon.
+  const hull = new BufferGeometry();
+  hull.setAttribute('position', new BufferAttribute(inkHull(mesh.positions, mesh.indices, OUTLINE_MM), 3));
+  hull.setIndex(new BufferAttribute(mesh.indices, 1));
   body.userData.kept = hull.userData.kept = true;
   const made = { body, hull };
   if (sizes.size > 8) sizes.clear();
