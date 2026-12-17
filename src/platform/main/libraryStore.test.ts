@@ -28,9 +28,16 @@ describe('PROD-03 the shared library', () => {
     expect(again).toEqual([{ hex: '#F2E6D3', name: 'Oat' }, { hex: '#2F6FDB', name: '' }]);
     await expect(library.addPaintFavourite({ hex: 'blue' })).rejects.toThrow();
     expect(await library.removePaintFavourite('#2F6FDB')).toEqual([{ hex: '#F2E6D3', name: 'Oat' }]);
-    for (let i = 0; i < 30; i++) await library.addPaintFavourite({ hex: `#0000${String(i).padStart(2, '0')}` });
-    expect(await library.paintFavourites()).toHaveLength(24);
-    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).paintFavourites[0].hex).toBe('#000029');
+    // At most 24 are kept: with 24 saved, one more pushes the oldest out. (Written straight to the
+    // file: 25 saves one by one took over 5 s on GitHub's Windows machine.)
+    const file = JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8'));
+    file.paintFavourites = Array.from({ length: 24 }, (_, i) => ({ hex: `#0000${String(i).padStart(2, '0')}`, name: '' }));
+    writeFileSync(join(root, 'library.plop.json'), JSON.stringify(file));
+    const full = await library.addPaintFavourite({ hex: '#FFFFFF' });
+    expect(full).toHaveLength(24);
+    expect(full[0]!.hex).toBe('#FFFFFF');
+    expect(full.some((f) => f.hex === '#000023')).toBe(false);
+    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).paintFavourites[0].hex).toBe('#FFFFFF');
   });
 
   it('VIEW-05.12 hand-picked cartoon colours are saved with the product, and {} goes back to the photo colours', async () => {
