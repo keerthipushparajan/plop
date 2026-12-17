@@ -38,6 +38,10 @@ import { shapeStrings } from './shapeStrings';
 import { AngleField } from '../../ui/components/AngleField';
 import { addRoomStrings, roomStrings as t } from './strings';
 import './room.css';
+import { onAllWalls, paintAreaMm2, paintOf, withPaint, type PaintSurface } from '../../core/room/paint';
+import type { Paint } from '../../core/room/schema';
+import { PaintPanel } from './paint/PaintPanel';
+import { paintStrings } from './paint/strings';
 
 /** What the details panel shows: anything the plan can select, or the room's photos. */
 type Selection = PlanSelection | { kind: 'photos' };
@@ -128,6 +132,15 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   }, [saveLatest]);
 
   const doCommand = useCallback((command: Command<RoomFile>) => setHistory((h) => (h ? run(h, command, same) : h)), []);
+  // FIN-01: paint on a wall, the floor or the ceiling, one undoable step each.
+  const [compare, setCompare] = useState<{ wall: number; hex: string } | null>(null);
+  const paintPanel = (surface: PaintSurface, what: string, ownToken: string) => room && (
+    <PaintPanel key={JSON.stringify(surface)} paint={paintOf(room.paint, surface)} ownHex={ownColour(ownToken)} areaMm2={paintAreaMm2(room, surface)} isWall={surface.kind === 'wall'}
+      onChange={(value: Paint | undefined) => doCommand({ label: value ? paintStrings.painted(what) : paintStrings.unpainted(what), apply: (r) => ({ ...r, paint: withPaint(r.paint, surface, value) }) })}
+      onAllWalls={surface.kind === 'wall' ? (value) => doCommand({ label: paintStrings.paintedAll, apply: (r) => ({ ...r, paint: onAllWalls(r.paint, r, value) }) }) : undefined}
+      compare={surface.kind === 'wall' && compare?.wall === surface.index ? compare.hex : null}
+      onCompare={surface.kind === 'wall' ? (hex) => setCompare(hex ? { wall: surface.index, hex } : null) : undefined} />
+  );
   const doUndo = useCallback(() => {
     if (!history || !canUndo(history)) return;
     setToast({ id: Date.now(), text: t.undone(undoLabel(history)!) });
@@ -218,6 +231,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return { room: roomMinor, project: projectMinor, other };
   }, [history, library.byId, otherRooms, project.currency]);
 
+  // FIN-01.3: comparing a colour only lasts while its wall is selected.
+  useEffect(() => { if (compare && !(selection?.kind === 'wall' && selection.index === compare.wall)) setCompare(null); }, [selection, compare]);
+  const compareRoom = useMemo(() => {
+    const base = dragged ?? room;
+    return compare && base ? { ...base, compare } : null;
+  }, [dragged, room, compare]);
   if (loadFailed) return <div className="room-screen__failed"><p>{t.loadFailed}</p><Button onClick={onBackToProject}>{project.name}</Button></div>;
   if (!history || !room) return <div className="room-screen" aria-busy="true" />;
 
@@ -225,6 +244,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const units = project.unitSystem;
   // While dragging, the plan and the typed numbers show where the item is going (ROOM-08.5).
   const shown = dragged ?? room;
+  const viewRoom = compareRoom ?? shown;
   // Selecting something turns the 3D view to face it (VIEW-02.2); clicking it again lets go.
   const pick = (s: Selection) => {
     const again = !!selection && !!s && JSON.stringify(selection) === JSON.stringify(s);
@@ -480,7 +500,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
         </nav>
 
         <section className="room-screen__view">
-          <RoomViews room={shown} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
+          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' ? null : selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
             toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }} />} />
@@ -515,6 +535,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {selection?.kind === 'wall' && ws[selection.index] && (
             <>
               <h2>{t.wall(wallLetter(selection.index))}</h2>
+              {paintPanel({ kind: 'wall', index: selection.index }, t.wall(wallLetter(selection.index)), '--room-wall')}
+              <h3 className="label-caps">{t.measurements}</h3>
               <LengthField key={`w${selection.index}`} label={t.length} mm={ws[selection.index]!.lengthMm} unitSystem={units} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm}
                 onChange={(mm) => setWall(selection.index, mm)} warn={(mm) => (unusualWall(mm) ? addRoomStrings.unusualWall : null)} />
               {room.shape.kind === 'rectangle' && <p className="room-screen__note">{t.lengthNote}</p>}
@@ -532,6 +554,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {selection?.kind === 'floor' && (
             <>
               <h2>{t.floor}</h2>
+              {paintPanel({ kind: 'floor' }, t.floor.toLowerCase(), '--room-floor')}
+              <h3 className="label-caps">{t.measurements}</h3>
               <p className="room-screen__fact"><span>{t.area}</span> <b>{(areaMm2(room.shape) / 1e6).toFixed(2)} m²</b></p>
               <p className="room-screen__note">{t.floorNote}</p>
             </>
@@ -539,6 +563,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {selection?.kind === 'ceiling' && (
             <>
               <h2>{t.ceiling}</h2>
+              {paintPanel({ kind: 'ceiling' }, t.ceiling.toLowerCase(), '--room-ceiling')}
+              <h3 className="label-caps">{t.measurements}</h3>
               <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
               <p className="room-screen__note">{t.ceilingNote}</p>
             </>
@@ -551,6 +577,9 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     </div>
   );
 }
+
+/** The colour a surface shows with no paint, from the design tokens. */
+const ownColour = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim().toUpperCase() || '#FFFFFF';
 
 const listOf = (kind: ItemKind) => (kind === 'opening' ? 'openings' : kind === 'fixed' ? 'fixed' : 'sockets') as 'openings' | 'fixed' | 'sockets';
 

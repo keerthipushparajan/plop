@@ -2,7 +2,7 @@ import { BoxGeometry, BufferGeometry, CircleGeometry, DoubleSide, EdgesGeometry,
 import { floorOutline, onWall, walls, type Point, type Wall } from '../core/room/geometry';
 import { ceilingPoint, fixedHeights, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
-import type { RoomFile } from '../core/room/schema';
+import type { RoomFile, RoomPaint } from '../core/room/schema';
 import { toThree } from './adapter';
 import { cartoonProduct, type ProductLook } from './cartoonProduct';
 
@@ -10,7 +10,12 @@ import { cartoonProduct, type ProductLook } from './cartoonProduct';
 // windows, fixed features, sockets and lights. A flat, drawn look with ink outlines, like the
 // room builder mockup. Every clickable mesh says what it is in userData.pick.
 
-export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
+export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'> & {
+  /** FIN-01.5: paint on the walls, floor and ceiling; left out, the room keeps its own colours. */
+  paint?: RoomPaint;
+  /** FIN-01.3: a second colour on the right half of one wall, to compare. */
+  compare?: { wall: number; hex: string } | null;
+};
 export type Pick3D = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
 
 export interface RoomColours {
@@ -56,10 +61,11 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
 
   const corners = floorOutline(room.shape);
   const floorGeo = flat(corners, 0);
-  add(new Mesh(floorGeo, basic(same({ kind: 'floor' }) ? colours.floorSelected : colours.floor)), { kind: 'floor' });
+  // FIN-01.5: painted surfaces show their paint; the rest keep the room's own colours.
+  add(new Mesh(floorGeo, basic(room.paint?.floor?.hex ?? (same({ kind: 'floor' }) ? colours.floorSelected : colours.floor))), { kind: 'floor' });
   add(edges(floorGeo, same({ kind: 'floor' })), null);
   const ceilingGeo = flat(corners, room.ceilingMm);
-  add(new Mesh(ceilingGeo, basic(colours.ceiling)), { kind: 'ceiling' }, { ceiling: true });
+  add(new Mesh(ceilingGeo, basic(room.paint?.ceiling?.hex ?? colours.ceiling)), { kind: 'ceiling' }, { ceiling: true });
 
   const ws = walls(room.shape);
   for (const w of ws) {
@@ -67,9 +73,15 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     const parts = new Group();
     parts.userData = { wall: w.index };
     const geo = quad(w, 0, w.lengthMm, 0, room.ceilingMm);
-    const mesh = new Mesh(geo, basic(colours.wall));
+    const mesh = new Mesh(geo, basic(room.paint?.walls[String(w.index)]?.hex ?? colours.wall));
     mesh.userData = { pick, wallSurface: true, along: w.along };
     parts.add(mesh);
+    if (room.compare?.wall === w.index) {
+      // FIN-01.3: the other colour on the wall's right half (as seen from inside), just in front of it.
+      const half = new Mesh(quad(w, w.lengthMm / 2, w.lengthMm, 0, room.ceilingMm, 1), basic(room.compare.hex));
+      half.userData = { pick, compare: true };
+      parts.add(half);
+    }
     const line = edges(geo, same(pick));
     line.userData = { pick: null };
     parts.add(line);

@@ -20,6 +20,19 @@ beforeEach(() => {
 });
 
 describe('PROD-03 the shared library', () => {
+  it('FIN-01.2 favourite paint colours: newest first, the same colour once, forgotten on request, kept across projects', async () => {
+    expect(await library.paintFavourites()).toEqual([]);
+    await library.addPaintFavourite({ hex: '#F2E6D3', name: 'Oat milk' });
+    await library.addPaintFavourite({ hex: '#2F6FDB', name: '' });
+    const again = await library.addPaintFavourite({ hex: '#F2E6D3', name: 'Oat' });
+    expect(again).toEqual([{ hex: '#F2E6D3', name: 'Oat' }, { hex: '#2F6FDB', name: '' }]);
+    await expect(library.addPaintFavourite({ hex: 'blue' })).rejects.toThrow();
+    expect(await library.removePaintFavourite('#2F6FDB')).toEqual([{ hex: '#F2E6D3', name: 'Oat' }]);
+    for (let i = 0; i < 30; i++) await library.addPaintFavourite({ hex: `#0000${String(i).padStart(2, '0')}` });
+    expect(await library.paintFavourites()).toHaveLength(24);
+    expect(JSON.parse(readFileSync(join(root, 'library.plop.json'), 'utf8')).paintFavourites[0].hex).toBe('#000029');
+  });
+
   it('VIEW-05.12 hand-picked cartoon colours are saved with the product, and {} goes back to the photo colours', async () => {
     const a = await library.add({ ...chair, photos: { front: photo } });
     expect(a.colours).toEqual({});

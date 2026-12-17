@@ -39,4 +39,12 @@ describe('library migrations (CLAUDE.md 7)', () => {
   it('a library from a newer plop. is refused, not overwritten', () => {
     expect(() => libraryFileSchema.parse(upgradeLibrary({ schemaVersion: 99, products: [] }))).toThrow();
   });
+  it('FIN-01.2 a version 4 library opens with no favourite colours yet, its tidied cut-outs kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/library/library-v4.json'), 'utf8'));
+    const file = libraryFileSchema.parse(upgradeLibrary(old));
+    expect(file.schemaVersion).toBe(LIBRARY_SCHEMA_VERSION);
+    expect(file.paintFavourites).toEqual([]);
+    expect(file.products[0]!.cutouts).toEqual(old.products[0].cutouts);
+    expect(file.categories).toEqual(old.categories);
+  });
 });

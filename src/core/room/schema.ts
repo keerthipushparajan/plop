@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 5;
+export const ROOM_SCHEMA_VERSION = 6;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -103,6 +103,32 @@ export const placedProductSchema = z.object({
 });
 export type PlacedProduct = z.infer<typeof placedProductSchema>;
 
+/** FIN-02.1: how shiny a paint is, from flat chalk to shiny gloss. */
+export const PAINT_FINISHES = ['chalk', 'matte', 'eggshell', 'satin', 'gloss'] as const;
+export type PaintFinish = (typeof PAINT_FINISHES)[number];
+
+/** FIN-01 / FIN-02 (schema 6): one surface's paint. Colours are #RRGGBB in capitals. */
+export const paintSchema = z.object({
+  hex: z.string().regex(/^#[0-9A-F]{6}$/),
+  name: z.string().max(60).default(''),
+  finish: z.enum(PAINT_FINISHES).default('matte'),
+  coats: z.number().int().min(1).max(4).default(2),
+  /** Square metres one litre covers (the tin says). */
+  coverageM2: z.number().min(1).max(30).default(10),
+});
+export type Paint = z.infer<typeof paintSchema>;
+
+/**
+ * FIN-01 (schema 6): paint on each wall (by wall number as text: "0" is wall A), the floor
+ * and the ceiling. A surface with no paint keeps the room's own colours.
+ */
+export const roomPaintSchema = z.object({
+  walls: z.record(z.string().regex(/^\d+$/), paintSchema).default({}),
+  floor: paintSchema.optional(),
+  ceiling: paintSchema.optional(),
+});
+export type RoomPaint = z.infer<typeof roomPaintSchema>;
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -119,6 +145,8 @@ export const roomFileSchema = z.object({
   photos: z.array(z.object({ file: z.string().min(1) })).default([]),
   /** PLACE-01 (schema 2): products from the library placed in this room. */
   products: z.array(placedProductSchema).default([]),
+  /** FIN-01 (schema 6): paint on the walls, floor and ceiling. */
+  paint: roomPaintSchema.default({ walls: {} }),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -138,5 +166,5 @@ export interface RoomSummary {
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, ...input };
 }

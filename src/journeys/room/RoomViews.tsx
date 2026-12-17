@@ -6,12 +6,13 @@ import type { RoomFile } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
 import { PlanView, type DragPhase, type PlanContents, type PlanSelection } from '../../plan2d/PlanView';
+import type { Room3D } from '../../view3d/buildRoom';
 import { RoomView3D, type Drag3DTarget } from '../../view3d/RoomView3D';
 import { viewStrings as t } from './viewStrings';
 import './views.css';
 
 export type ViewMode = '2d' | '3d' | 'both';
-type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
+type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'> & Partial<Pick<Room3D, 'paint' | 'compare'>>;
 
 /** The view switch and which wall the 3D view faces, kept by the screen that shows the views. */
 export function useRoomViews(start: ViewMode = 'both') {

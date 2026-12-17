@@ -15,6 +15,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   },
   // 4 -> 5: products can hang on a wall or from the ceiling (PLACE-05). Old ones all stand on the floor.
   4: (old) => ({ ...old, schemaVersion: 5, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, mount: 'floor' })) }),
+  // 5 -> 6: walls, floor and ceiling can be painted (FIN-01). Old rooms have no paint.
+  5: (old) => ({ ...old, schemaVersion: 6, paint: { walls: {} } }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

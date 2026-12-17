@@ -1,4 +1,4 @@
-import type { CartoonColours, Product, ProductInput } from './product/schema';
+import type { CartoonColours, FavouritePaint, Product, ProductInput } from './product/schema';
 import type { ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
@@ -84,6 +84,10 @@ export interface PlopBridge {
     setDeleted(id: string, deleted: boolean): Promise<void>;
     /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
     setColours(id: string, colours: CartoonColours): Promise<Product>;
+    /** FIN-01.2: favourite paint colours, newest first; each change returns the new list. */
+    paintFavourites(): Promise<FavouritePaint[]>;
+    addPaintFavourite(fav: FavouritePaint): Promise<FavouritePaint[]>;
+    removePaintFavourite(hex: string): Promise<FavouritePaint[]>;
     /** PROD-02.7: the user's own categories; each change returns the new list. */
     categories(): Promise<string[]>;
     addCategory(name: string): Promise<string[]>;

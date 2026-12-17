@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  cartoonColoursSchema, categoryNameSchema, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, categoryNameSchema, favouritePaintSchema, MAX_FAVOURITE_PAINTS, type FavouritePaint, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
 import { upgradeLibrary } from '../../core/product/migrations';
@@ -152,6 +152,32 @@ export class LibraryStore {
       const product: Product = { ...old, colours: parsed, updatedAt: this.now().toISOString() };
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
       return product;
+    });
+  }
+
+  /** FIN-01.2: favourite paint colours, newest first. */
+  async paintFavourites(): Promise<FavouritePaint[]> {
+    return (await this.read()).paintFavourites;
+  }
+
+  /** FIN-01.2: saves a favourite colour (the same colour again moves to the front, with its new name). Returns the list. */
+  addPaintFavourite(input: unknown): Promise<FavouritePaint[]> {
+    return this.serial(async () => {
+      const fav = favouritePaintSchema.parse(input);
+      const file = await this.read();
+      const paintFavourites = [fav, ...file.paintFavourites.filter((f) => f.hex !== fav.hex)].slice(0, MAX_FAVOURITE_PAINTS);
+      await this.write({ ...file, paintFavourites });
+      return paintFavourites;
+    });
+  }
+
+  /** FIN-01.2: forgets a favourite colour. Returns the list. */
+  removePaintFavourite(hex: unknown): Promise<FavouritePaint[]> {
+    return this.serial(async () => {
+      const file = await this.read();
+      const paintFavourites = file.paintFavourites.filter((f) => f.hex !== hex);
+      await this.write({ ...file, paintFavourites });
+      return paintFavourites;
     });
   }
 

@@ -10,6 +10,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   2: (old) => ({ ...old, schemaVersion: 3, categories: [] }),
   // 3 -> 4: products can keep Tidy the cut-out steps for their photos (PROD-02.9). Old ones have none.
   3: (old) => ({ ...old, schemaVersion: 4, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, cutouts: {} })) }),
+  // 4 -> 5: the library keeps favourite paint colours (FIN-01.2). Old ones have none.
+  4: (old) => ({ ...old, schemaVersion: 5, paintFavourites: [] }),
 };
 
 /** Returns the library upgraded to the newest shape. Anything unrecognised is returned as is. */

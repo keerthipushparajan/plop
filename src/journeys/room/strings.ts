@@ -59,6 +59,8 @@ export const roomStrings = {
   walls: (n: number) => `Walls (${n})`,
   wall: (letter: string) => `Wall ${letter}`,
   floor: 'Floor',
+  /** FIN-01.0: the measurements under a surface's paint. */
+  measurements: 'Measurements',
   ceiling: 'Ceiling',
   photos: (n: number) => (n ? `Photos (${n})` : 'Photos'),
   hiddenTag: '(hidden)',

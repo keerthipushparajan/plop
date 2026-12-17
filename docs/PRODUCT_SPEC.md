@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.49 (17 December 2026: Keerthi said yes to a Tidy the cut-out button on each Add many row, PROD-02.9.1; the dotted line on round cartoons fixed, VIEW-05.18)
+**Spec version:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -648,28 +648,32 @@ A **Measure** button (shortcut M) for quick checks, without changing anything.
 
 ### Phase 4: Finishes and lighting
 
-#### FIN-01 Paint colours. `Planned`
+#### FIN-01 Paint colours. `Building` (0.24.0; mockup `design/mockups/phase4-finishes-lighting-mockup.html` approved by Keerthi on 17 December 2026: "yes lets move ahead")
+- FIN-01.0 Clicking a wall, the floor or the ceiling (in the 3D view or in the room list) shows its **Paint** section at the top of the details panel, with its measurements below it as before.
 - FIN-01.1 Pick a colour with a colour picker or by typing its HEX code. Colours can be given a name of your choice.
-- FIN-01.2 **Favourite colours** are saved across all projects.
-- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours).
-- FIN-01.4 **All walls in one click**, or a different paint on each wall.
+- FIN-01.2 **Favourite colours** are saved across all projects (kept with the library, in Documents/PLOP Library). ☆ saves the current colour; clicking a favourite uses it.
+- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours). In 0.24.0: two colours, the selected wall split down the middle in 3D; **Use this one** keeps the other colour.
+- FIN-01.4 **All walls in one click**, or a different paint on each wall. **Use on all walls** copies this wall's paint (colour, name, finish) to every wall, as one undoable step.
+- FIN-01.5 The 3D view shows each wall, the floor and the ceiling in its paint colour. A surface with no paint keeps today's colours. **No paint** takes the paint off again. Every paint change can be undone.
 
-#### FIN-02 Paint finish. `Planned`
-- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss. The finish changes how the wall reflects light in 3D and renders.
-- FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste, rounded up to the tin sizes entered.
+#### FIN-02 Paint finish. `Building` (0.24.0)
+- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss (matte to start with). The finish changes how the wall reflects light in 3D and renders. (In 0.24.0 the finish is saved and counted; its sheen shows in 3D from the lights step, LIGHT-01.)
+- FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste. Coats 1 to 4 (2 to start with); coverage 10 m² per litre unless typed. Shown under the paint, rounded up to the next 0.1 litre. Rounding to the tin sizes entered comes with costs (Phase 5).
 
-#### FIN-03 Wallpaper. `Planned`
-- FIN-03.1 Wallpapers have a pattern image, texture and finish, roll width and length, and pattern repeat.
-- FIN-03.2 Apply to all walls, one full wall, or part of a wall (`FIN-05`).
-- FIN-03.3 Rolls needed are calculated drop by drop, accounting for pattern repeat and openings.
+#### FIN-03 Tiles, wood and wallpaper are products. `Planned` (Keerthi, 17 December 2026)
+Keerthi's words: "tiles, wood, wallpapers are all products.. user will have to upload a sample so that the same can be replicated.. also user should be able to custom select where to put these products.. it should allow one wall at a time or partial walls.. or laying tiles or wallpaper in certain specific design.."
+- FIN-03.1 Tiles, wood (planks, laminate, vinyl) and wallpaper are added to the library like any product (Add product, Add many), with a **sample photo** of the real thing. plop. repeats the sample to cover the surface at its true size, so it looks like the real tile, wood or paper.
+- FIN-03.2 Each has the size of one piece: a tile's width and height; a plank's width and length; a wallpaper roll's width and length plus its pattern repeat. A price per piece, box (with pieces per box) or roll.
+- FIN-03.3 They show in the finish panel's lists (Wallpaper, Tiles and wood) for any wall, the floor or the ceiling, alongside an **Add your own (photo + size)** shortcut to Add product.
+- FIN-03.4 Rolls needed are worked out drop by drop, with the pattern repeat and openings; tiles and planks by area plus waste (10%, or 15% for diagonal and herringbone), as pieces and boxes.
 
-#### FIN-04 Tiles, flooring and other materials. `Planned`
-Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, grout colour and width, and laying pattern (straight, brick, herringbone, diagonal).
-- FIN-04.1 Tiles show at their true size and pattern on floors and walls.
-- FIN-04.2 Area plus waste (10% default, 15% for diagonal or herringbone) and number of tiles or boxes are shown.
+#### FIN-04 Where it goes, and in what design. `Planned` (Keerthi, 17 December 2026)
+- FIN-04.1 **You choose where:** one wall at a time, all walls, the floor, the ceiling, or **part of a wall** (an area you draw, `FIN-05`).
+- FIN-04.2 **Laying design:** tiles and wood can be laid straight, brick (half offset), herringbone or diagonal, horizontal or vertical; wallpaper straight or half-drop. The design shows in 3D at true size.
+- FIN-04.3 `Planned` (Claude's idea; Keerthi said yes on 17 December 2026) Two products in one design: a checkerboard of two tiles, or a border of one tile round another.
 
 #### FIN-05 Partial areas (zones). `Planned`
-- FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish: tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
+- FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish (paint, or a tile, wood or wallpaper product): tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
 - FIN-05.2 Any number of areas per surface; areas can be moved, resized, duplicated and deleted.
 - FIN-05.3 Rugs and other products sit on top of any floor finish.
 
@@ -681,7 +685,7 @@ Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, g
 - FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.
 
 #### FIN-08 Finishes library. `Planned`
-- FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products.
+- FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products. (Tiles, wood and wallpaper are library products, FIN-03; favourite paint colours are kept across projects, FIN-01.2.)
 
 #### LIGHT-01 Light fittings. `Planned`
 Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens) and warmth (2700K to 6500K).

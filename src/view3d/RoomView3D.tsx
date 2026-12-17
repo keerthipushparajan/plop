@@ -15,6 +15,10 @@ import './view3d.css';
 export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'ceiling'; point: Point };
 export type DragPhase = 'start' | 'move' | 'end';
 
+/** How much darker a painted wall looks when seen at an angle (like --room-wall-side against --room-wall). */
+const SIDE_SHADE = 0.94;
+type Color = { color: { set: (c: string) => { multiplyScalar: (n: number) => unknown } } };
+
 interface RoomView3DProps {
   room: Room3D;
   selection: Pick3D | null;
@@ -128,10 +132,14 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         if (index !== undefined && ws[index]) {
           child.visible = wallFacesCamera(ws[index]!, cam);
           // Walls you look at straight on are paper; walls seen at an angle a touch darker.
-          const surface = child.children.find((c) => c.userData.wallSurface) as Mesh | undefined;
-          if (surface) {
-            const lit = Math.abs(ws[index]!.along[0] * right[0] + ws[index]!.along[1] * right[1]);
-            (surface.material as unknown as { color: { set: (c: string) => void } }).color.set(lit > 0.9 ? s.colours.wall : s.colours.wallSide);
+          // FIN-01.5: a painted wall keeps its paint, a touch darker at an angle in the same way.
+          const lit = Math.abs(ws[index]!.along[0] * right[0] + ws[index]!.along[1] * right[1]) > 0.9;
+          const paintHex = latest.current.room.paint?.walls[String(index)]?.hex;
+          for (const c of child.children) {
+            const own = c.userData.wallSurface ? paintHex : c.userData.compare ? latest.current.room.compare?.hex : undefined;
+            if (!c.userData.wallSurface && !c.userData.compare) continue;
+            const colour = (c as Mesh).material as unknown as Color;
+            if (own) colour.color.set(own).multiplyScalar(lit ? 1 : SIDE_SHADE); else colour.color.set(lit ? s.colours.wall : s.colours.wallSide);
           }
         }
         // From above the ceiling you look down into the room, so the ceiling steps aside.

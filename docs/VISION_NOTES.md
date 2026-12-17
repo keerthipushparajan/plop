@@ -49,3 +49,7 @@ Keerthi's brainstorm messages from 10 December 2026, copied exactly (spelling ke
 > there should be an option to bulk upload product pictures and bulk add products.. for faster logging of products so we can get to the fun part of decorating.. and yes, lets add wall hanging stuff and cieling hanging stuff.. like lights etc. lets also build out keeping things on top of products.. for example.. should be able to place a vase or candles etc on the table
 
 > for the bulk upload of the products.. let the user upload 20+ product images.. each image corresponds to a different product and allow to enter dimensions.. all in one page.. one below the other.. allow entering more pics per product at this page.. but all products should be in one page.. one below the other.. and then hit one button to upload all those products to library..
+
+## 10. Finishes are products (17 December 2026)
+
+> yes lets move ahead.. tiles, wood, wallpapers are all products.. user will have to upload a sample so that the same can be replicated.. also user should be able to custom select where to put these products.. it should allow one wall at a time or partial walls.. or laying tiles or wallpaper in certain specific design..
