@@ -4,6 +4,17 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.24.0 (Paint, step 1 of paint and lighting)
+- **Paint any wall, the floor or the ceiling**, as in the mockup you approved. Click it in the 3D view or in the list on the left; its details now start with a **Paint** section, with its measurements underneath (under a new "Measurements" heading).
+  - Pick a colour with the colour picker, or type a HEX code (#F2E6D3, F2E6D3 or #abc all work), and give it a name.
+  - **Favourites:** ☆ saves the colour; click a favourite to use it. They're kept with your library, so every project has them. Right-click a favourite to forget it.
+  - **Finish:** chalk, matte (to start with), eggshell, satin or gloss.
+  - **How much paint:** litres for the wall (doors and windows left out), with coats (2 to start with) and how much a litre covers (10 m² to start with) that you can change, plus 10% extra.
+  - **Use on all walls** paints every wall the same in one go. **Compare a colour** splits the wall in 3D between your colour and another one, with big swatches side by side; **Use this one** keeps the other colour. **No paint** takes the paint off.
+  - Every paint change can be undone, and it's saved with the room.
+- Not in this build yet: the finish's sheen in 3D (it comes with real lights, step 2), wallpaper, tiles and wood (step 3), drawn areas on a wall, and rounding litres to tin sizes (with costs).
+- Room files move to version 6 and the library file to version 5. Older ones open as before. Spec 1.50 (FIN-01, FIN-02); FIN-03 to FIN-05 rewritten in your words; two products in one design (FIN-04.3) planned.
+
 ### 0.23.0 (Tidy in Add many, and no more dotted line on cartoons)
 - **Tidy the cut-out in Add many (you said yes):** each row in Add many has a small **✂** button beside its extra photos, once it has a front or side photo. It opens the same Tidy the cut-out screen as Add product, for that row's photos. **Use this cut-out** keeps your choices with that row, and **Add all** saves them with the product. Back on the list, you're where you left off, and the ✂ turns green to show that row was tidied.
   - The turning cartoon on that screen uses the row's typed size; until a size is typed it uses a stand-in size, so its proportions still follow the photo.

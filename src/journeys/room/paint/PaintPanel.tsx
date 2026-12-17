@@ -115,7 +115,7 @@ export function PaintPanel({ paint, ownHex, areaMm2, isWall, onChange, onAllWall
                 onBlur={(e) => { const v = Number(e.target.value); if (v >= 1 && v <= 30 && v !== paint.coverageM2) onChange({ ...paint, coverageM2: v }); else e.target.value = String(paint.coverageM2); }} />
             </label>
           </div>
-          <p className="paint__qty" data-testid="paint-litres"><b>{t.litres(String(litresFor(areaMm2, paint)))}</b>{t.litresNote(paint.coats, m2, isWall)}</p>
+          <p className="paint__qty" data-testid="paint-litres"><b>{t.litres(litresFor(areaMm2, paint).toFixed(1))}</b>{t.litresNote(paint.coats, m2, isWall)}</p>
           <div className="paint__buttons">
             {isWall && onAllWalls && <Button variant="main" onClick={() => onAllWalls(paint)}>{t.allWalls}</Button>}
             {isWall && onCompare && <Button onClick={() => onCompare(compare ? null : '#4F6815')}>{compare ? t.stopCompare : t.compare}</Button>}

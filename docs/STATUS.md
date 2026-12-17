@@ -14,6 +14,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
+- 17 Dec: 0.24.0 (paint walls, floor and ceiling, FIN-01/02; step 1 of Phase 4). Waiting for Keerthi to try it. PR 13 (0.23.0) merged 17 Dec after green checks (Keerthi's card).
 - 17 Dec: 0.23.0 (✂ Tidy the cut-out on each Add many row, Keerthi said yes; dotted line on round cartoons fixed, VIEW-05.18). Waiting for Keerthi to try it.
 - 15 Dec ~06:00Z: PR 11 (0.18.0 to 0.21.0) and PR 12 (0.22.0) merged into main after green Windows and Mac checks (Keerthi chose to wait for the checks). Keerthi still to try 0.22.0.
 - 14 Dec: 0.22.0 (Tidy the cut-out, PROD-02.9/02.10; clean smooth cartoon outlines and product-only colours, VIEW-05.17, Keerthi's ask). PR 12 (merged 15 Dec). Checked with Keerthi's 4 photos: a box round the red vase, jug and blue vase gives a clean cut-out; the carved mirror needs a drag along its frame (plop.'s own guess picks the reflection), and the floor under it then needs a drag to leave it out.
@@ -32,6 +33,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 17 Dec: answered yes: two products in one design (FIN-04.3, checkerboard or border). Planned for step 3.
 - 17 Dec: answered yes ("ok lets do it"): a Tidy the cut-out button on each Add many row, built in 0.23.0.
 - 14 Dec: a Tidy the cut-out button on each Add many row (PROD-02.9.1). Asked in chat; not built until Keerthi answers.
 - 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.
