@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
+import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
 import type { PlacedProduct } from '../../../core/room/schema';
 
@@ -59,6 +60,7 @@ export function useLibrary() {
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
       shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {},
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
+      ...(isLight(look, drawn) ? { light: lightOf(pl, look.heightMm) } : {}),
     };
   }), [byId, pictures]);
 

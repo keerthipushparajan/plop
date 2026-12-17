@@ -53,3 +53,9 @@ Keerthi's brainstorm messages from 10 December 2026, copied exactly (spelling ke
 ## 10. Finishes are products (17 December 2026)
 
 > yes lets move ahead.. tiles, wood, wallpapers are all products.. user will have to upload a sample so that the same can be replicated.. also user should be able to custom select where to put these products.. it should allow one wall at a time or partial walls.. or laying tiles or wallpaper in certain specific design..
+
+## 11. Curtains (17 December 2026)
+
+Keerthi's words, as written:
+
+> along with wallpaper and titles, we should also have curtains as a product.. the app should be able to take the sample fabric for the curtain and alllow the user to toggle with length of curtains on windows, doors, archway, entryway etc. user should also be able to add and use the product curtain rod or the designer sides of the curtain rod.. user should be able to tie the curtain or keep it flowing..

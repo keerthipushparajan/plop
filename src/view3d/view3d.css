@@ -19,3 +19,11 @@
 .view3d__ceiling[aria-pressed='true']::before { background: var(--cobalt); border-color: var(--cobalt); box-shadow: inset 0 0 0 2px var(--paper); }
 .view3d__ceiling:hover { background: var(--sage-light); }
 .view3d__ceiling:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+/* LIGHT-02.1: the Time of day box. */
+.view3d { container-type: inline-size; }
+.view3d__corner { position: absolute; left: var(--space-3); bottom: var(--space-3); width: 310px; }
+.view3d__controls--beside-corner { left: calc(var(--space-3) + 310px + var(--space-2)); }
+@container (max-width: 860px) {
+  .view3d__corner { bottom: auto; top: calc(var(--space-3) + 24px); }
+  .view3d__controls--beside-corner { left: var(--space-3); }
+}

@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 6;
+export const ROOM_SCHEMA_VERSION = 7;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -88,6 +88,14 @@ export const socketSchema = z.object({
  * plan coordinates (x right, y up, millimetres). turnDeg turns it anticlockwise as seen from
  * above; at 0 its front faces down the plan (towards -y), so its back is against wall A.
  */
+/** LIGHT-01.0 (schema 7): the bulb of a light placed in the room. */
+export const placedLightSchema = z.object({
+  on: z.boolean().default(true),
+  lumens: z.number().int().min(50).max(10000),
+  kelvin: z.number().int().min(1000).max(10000),
+});
+export type PlacedLight = z.infer<typeof placedLightSchema>;
+
 export const placedProductSchema = z.object({
   id,
   productId: z.string().min(1),
@@ -99,6 +107,8 @@ export const placedProductSchema = z.object({
   mount: z.enum(['floor', 'wall', 'ceiling']).default('floor'),
   /** FIT (schema 3): warnings the person said are fine ("I know, that's fine"), by warning key. */
   dismissed: z.array(z.string()).default([]),
+  /** LIGHT-01 (schema 7): a light's own bulb; left out, it has the bulb a new light starts with. */
+  light: placedLightSchema.optional(),
   ...viewState,
 });
 export type PlacedProduct = z.infer<typeof placedProductSchema>;
@@ -147,6 +157,8 @@ export const roomFileSchema = z.object({
   products: z.array(placedProductSchema).default([]),
   /** FIN-01 (schema 6): paint on the walls, floor and ceiling. */
   paint: roomPaintSchema.default({ walls: {} }),
+  /** LIGHT-02.3 (schema 7): compass bearing wall A faces (0 north, 90 east), or null if not set. */
+  wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -166,5 +178,5 @@ export interface RoomSummary {
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, ...input };
 }

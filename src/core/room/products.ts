@@ -1,5 +1,5 @@
 import { bounds, floorOutline, wallLetter, walls, type Point } from './geometry';
-import type { PlacedProduct, RoomShape } from './schema';
+import type { PlacedLight, PlacedProduct, RoomShape } from './schema';
 import type { CartoonColours, Cutouts, ProductCategory, ProductShape } from '../product/schema';
 
 // PLACE-01 to PLACE-04: placing library products in a room. Plan coordinates (CLAUDE.md 9.3):
@@ -150,6 +150,8 @@ export interface ShownProduct {
   /** Flat products (rugs) lie under everything else. */
   flat: boolean;
   pictures: Partial<Record<'front' | 'side' | 'back' | 'top', string>>;
+  /** LIGHT-01: a light's bulb (only lights have one). */
+  light?: PlacedLight;
   /** PROD-02.9: Tidy the cut-out steps for the front and side photos. */
   cutouts?: Cutouts;
   /** FIT-06.0: has something to check, so the views give it a warning outline. */

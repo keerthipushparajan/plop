@@ -4,6 +4,20 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.25.0 (Lights and time of day, step 2 of paint and lighting)
+- **Lights**, as in the mockup you approved. Anything in your library's **Lighting** category, or drawn as a lamp, is now a light.
+  - A new **Light** heading in the list on the left has **Lights and time of day**. It opens the **Lights** panel: every light in the room with its brightness, warmth and an on/off switch, plus **All lights on** and **All lights off**.
+  - Click a light in the room and its details now start with a **Light** section: an on/off switch, **Brightness** in lumens and **Warmth** (Warm, Soft, Neutral, Daylight).
+  - A new light starts on and Warm: 800 lm if it hangs from the ceiling, 450 lm for a floor lamp (1 m or taller), 300 lm otherwise. The bulb belongs to that light in that room.
+  - A light that's on shows a soft glow at its bulb and a warm pool of light on the walls, floor and products around it.
+- **Time of day:** a box in the 3D view with a slider from 6 am to 11 pm and Morning, Midday, Evening and Night buttons. The room always opens at Midday. The time isn't saved and isn't an undo step, because it's a way of looking at the room rather than a change to it.
+  - In the morning and evening the light is warmer, and lamps show more as it gets darker. At night only your lamps light the room, with a faint moonlight so you can still see the outlines. Windows are bright by day and deep blue at night.
+  - **Which way does wall A face?** (N, NE, E, SE, S, SW, W, NW) is in the Lights panel, set once per room. The sun rises in the east, is in the south at midday and sets in the west, so a window that faces the sun gets a patch of sunlight coming in. Until you set it, plop. takes wall A as facing north and says so. The panel also says which way each window faces.
+- **Finishes now look different:** chalk is completely flat, matte nearly flat, eggshell and satin have a soft sheen, and gloss shows a clear shine where light bounces towards you.
+- **What changes on screens you've already approved:** the room is now lit. At Midday, with no lamps on, it looks the same as before (checked colour by colour; walls, floor and ceiling are within one or two shades). Lamps add a little light even at midday, and a sunny window adds its patch of sun. When the 3D view is narrow (side by side), the Time of day box sits at the top left so it never covers the Add a product box or the turn buttons.
+- Not in this build yet: shadows (they're the heaviest thing for the Surface; we'll look again with Reveal), curtains, wallpaper, tiles and wood (step 3).
+- Room files move to version 7. Older rooms open as before. Spec 1.51 (LIGHT-01 to LIGHT-03); curtains (FIN-09) are planned for step 3, in your words.
+
 ### 0.24.1 (Paint fixes from your try of 0.24.0)
 - **The colour picker now works every time (you found this).** In 0.24.0 it only took the first colour you picked; after that, picking another colour did nothing. Cause: the picker was quietly swapped for a fresh copy after each pick, and the fresh copy wasn't listening. It now stays the same picker, so every pick paints straight away, on any wall, the floor or the ceiling.
 - **Use on all walls and No paint:** both worked once a colour had been typed, but because the picker stopped after one pick, it looked as if they did nothing. Checked again on their own: Use on all walls paints every wall the colour you see, and No paint takes the wall back to its own colour. A new test now picks three colours in a row, uses Use on all walls and No paint, and fails if any of them stop working.

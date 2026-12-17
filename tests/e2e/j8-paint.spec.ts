@@ -88,7 +88,7 @@ test('J8 FIN-01 paint a wall by HEX with a name, all walls in one click, the flo
   // Saved in the room file (room schema 6).
   await expect.poll(() => roomFile(box).paint?.floor?.hex).toBe('#F2E6D3');
   const saved = roomFile(box);
-  expect(saved.schemaVersion).toBe(6);
+  expect(saved.schemaVersion).toBe(7);
   expect(Object.keys(saved.paint.walls).sort()).toEqual(['0', '1', '2', '3']);
   expect(saved.paint.walls['2']).toEqual({ hex: '#F2E6D3', name: 'Oat milk', finish: 'satin', coats: 3, coverageM2: 10 });
   await app.close();
