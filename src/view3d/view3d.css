@@ -24,6 +24,7 @@
 .view3d__corner { position: absolute; left: var(--space-3); bottom: var(--space-3); width: 310px; }
 .view3d__controls--beside-corner { left: calc(var(--space-3) + 310px + var(--space-2)); }
 @container (max-width: 860px) {
-  .view3d__corner { bottom: auto; top: calc(var(--space-3) + 24px); }
+  .view3d__corner { bottom: auto; top: calc(var(--space-3) + 24px); width: 230px; }
+  .view3d__corner .time-of-day { padding: var(--space-1) var(--space-2); }
   .view3d__controls--beside-corner { left: var(--space-3); }
 }
