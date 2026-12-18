@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.53 (18 December 2026: Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed)
-**Earlier:** 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
+**Spec version:** 1.54 (18 December 2026: step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10)
+**Earlier:** 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
@@ -685,7 +685,8 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-09.6 `Planned` (Keerthi said yes) The rod starts 15 cm wider than the opening on each side and 15 cm above it (both can be changed).
 - FIN-09.7 `Planned` (Keerthi said yes) Fabric needed is worked out from the rod width gathered to twice its width, the length and hems, in metres of the fabric's width.
 - FIN-09.9 `Planned` (Keerthi, 18 December 2026: "we should allow for double layered curtains also along with single layer") **Single** or **Double** layer. A double curtain has a back layer (for example a sheer) and a front layer, each with its own fabric, on a double rod; tied back or flowing, length and panels are set for each layer, and fabric is counted for both.
-- FIN-09.8 `Proposed` Today's free-standing **Curtain** shape (PROD-02.6) stays for curtains that aren't on an opening (a room divider); curtains on windows and doors are made this new way.
+- FIN-09.8 `Planned` (Keerthi said yes, 18 December 2026) Today's free-standing **Curtain** shape (PROD-02.6) stays for curtains that aren't on an opening (a room divider); curtains on windows and doors are made this new way.
+- FIN-09.10 `Planned` (Keerthi, 18 December 2026: "curtains should look flowy and gathered.. not like a rug hanging on the wall.. also there should be an option to keep the curtains open or tied up with a little curtain tie.. velcro kind of thing") In 3D a curtain hangs in **soft, gathered folds** (a wavy pleated surface, deeper near the rod, gently swinging out near the hem), never a flat sheet. **Tied back** gathers each panel to the side of the opening at about two thirds down, with a **small fabric tie band** (like a velcro tieback) wrapped around it, and the fabric flares out below the tie.
 - FIN-03.5 `Planned` (Keerthi said yes: it is Add product, for wallpaper, curtains and tiles) + Add your own opens a short **Add a sample** form: sample photo (drop, paste or choose), what it is (Tile, Wood, Wallpaper, Curtain fabric, Curtain rod, Rod ends), its sizes, name and price. It saves to the library like any product.
 
 #### FIN-05 Partial areas (zones). `Planned`

@@ -63,3 +63,7 @@ Keerthi's words, as written:
 Keerthi on the step 3 mockup (18 December 2026), as written:
 
 > let curtain lengths be quick button, but if needed user should be able to enter the exact dimensions also.. also, we should allow for double layered curtains also along with single layer.. point 2 is good. 3 is good. 4 - i dont understand this point.. 5 is fine assuming you mean this is like adding a product but for wallpaper, curtains, tiles..
+
+18 December 2026, after the step 3 mockup (on keeping the free-standing curtain shape: "sure gotit"):
+
+> also curtains should look flowy and gathered.. not like a rug hanging on the wall.. also there should be an option to keep the curtains open or tied up with a little curtain tie.. velcro kind of thing.. i am just trying to explain.. i am sure the way the curtain looks will look better than in the mockup, cause in the app we have 3d models
