@@ -101,7 +101,7 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   await expect(finish.getByTestId('finish-amount').nth(0)).toContainText('139 tiles of Green zellige');
 
   // Undo goes back a step at a time.
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await expect(finish.getByTestId('second-tile')).toContainText('every other tile');
 
   // FIN-05.5: This wall spreads the area's finish over the whole wall again.
