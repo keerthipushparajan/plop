@@ -219,7 +219,7 @@ test('VIEW-05.12 a product\'s cartoon colours show as swatches; a picked colour 
   await colours.getByLabel('Change the main colour').fill('#2e6b4f');
   await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({ main: '#2E6B4F' });
   // The old (version 1) library was upgraded when it was saved.
-  expect(libraryFile().schemaVersion).toBe(4);
+  expect(libraryFile().schemaVersion).toBe(5);
 
   await colours.getByRole('button', { name: 'Use photo colours' }).click();
   await expect.poll(() => libraryFile().products.find((p: { id: string }) => p.id === 'sofa')?.colours).toEqual({});
@@ -376,6 +376,9 @@ test('PLACE-05.6 in 3D a mirror can be dragged up its wall, and the readout says
   // Find the mirror on screen: the middle column, scanning for the spot that picks it.
   let grabY = -1;
   for (let y = c.y + c.height * 0.2; y < c.y + c.height * 0.7; y += 10) {
+    // Only points where the room itself shows (not the Time of day box over it, LIGHT-02.1).
+    const onCanvas = await page.evaluate(([x, yy]) => document.elementFromPoint(x!, yy!)?.tagName === 'CANVAS', [c.x + c.width / 2, y]);
+    if (!onCanvas) continue;
     await page.mouse.click(c.x + c.width / 2, y);
     if (await details.isVisible() && (await details.textContent())?.includes('Arched mirror')) { grabY = y; break; }
   }

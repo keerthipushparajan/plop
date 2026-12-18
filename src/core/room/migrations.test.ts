@@ -36,10 +36,31 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v4.json'), 'utf8'));
     expect(roomVersion(old)).toBe(4);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(5);
+    expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
     expect(room.shape).toEqual(old.shape);
     expect(room.products.length).toBeGreaterThan(0);
     expect(room.products.every((p) => p.mount === 'floor')).toBe(true);
+  });
+
+  it('FIN-01 a room saved by 0.19.0 to 0.23.0 (schema 5) opens with no paint, everything else unchanged', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v5.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(5);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
+    expect(room.paint).toEqual({ walls: {} });
+    expect(room.openings).toEqual(old.openings);
+    expect(room.products).toEqual(old.products);
+  });
+
+  it('LIGHT-02.3 a room saved by 0.24.0 to 0.24.1 (schema 6) opens with its paint, facing not set, lights with their first bulb', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v6.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(6);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(7);
+    expect(room.wallAFacesDeg).toBeNull();
+    expect(room.paint).toEqual(old.paint);
+    expect(room.products).toEqual(old.products);
+    expect(room.products.every((p) => p.light === undefined)).toBe(true);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

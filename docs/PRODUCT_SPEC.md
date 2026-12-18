@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.49 (17 December 2026: Keerthi said yes to a Tidy the cut-out button on each Add many row, PROD-02.9.1; the dotted line on round cartoons fixed, VIEW-05.18)
+**Spec version:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
+**Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
@@ -648,28 +649,40 @@ A **Measure** button (shortcut M) for quick checks, without changing anything.
 
 ### Phase 4: Finishes and lighting
 
-#### FIN-01 Paint colours. `Planned`
+#### FIN-01 Paint colours. `Building` (0.24.0; mockup `design/mockups/phase4-finishes-lighting-mockup.html` approved by Keerthi on 17 December 2026: "yes lets move ahead")
+- FIN-01.0 Clicking a wall, the floor or the ceiling (in the 3D view or in the room list) shows its **Paint** section at the top of the details panel, with its measurements below it as before.
 - FIN-01.1 Pick a colour with a colour picker or by typing its HEX code. Colours can be given a name of your choice.
-- FIN-01.2 **Favourite colours** are saved across all projects.
-- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours).
-- FIN-01.4 **All walls in one click**, or a different paint on each wall.
+- FIN-01.2 **Favourite colours** are saved across all projects (kept with the library, in Documents/PLOP Library). ☆ saves the current colour; clicking a favourite uses it.
+- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours). In 0.24.0: two colours, the selected wall split down the middle in 3D; **Use this one** keeps the other colour.
+- FIN-01.4 **All walls in one click**, or a different paint on each wall. **Use on all walls** copies this wall's paint (colour, name, finish) to every wall, as one undoable step.
+- FIN-01.5 The 3D view shows each wall, the floor and the ceiling in its paint colour. A surface with no paint keeps today's colours. **No paint** takes the paint off again. Every paint change can be undone.
 
-#### FIN-02 Paint finish. `Planned`
-- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss. The finish changes how the wall reflects light in 3D and renders.
-- FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste, rounded up to the tin sizes entered.
+#### FIN-02 Paint finish. `Building` (0.24.0)
+- FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss (matte to start with). The finish changes how the wall reflects light in 3D and renders. (In 0.24.0 the finish was saved and counted only; from 0.25.0 its sheen shows in 3D, LIGHT-02.4.)
+- FIN-02.2 Paint quantity: litres = (painted area − openings) × coats ÷ coverage, plus 10% waste. Coats 1 to 4 (2 to start with); coverage 10 m² per litre unless typed. Shown under the paint, rounded up to the next 0.1 litre. Rounding to the tin sizes entered comes with costs (Phase 5).
 
-#### FIN-03 Wallpaper. `Planned`
-- FIN-03.1 Wallpapers have a pattern image, texture and finish, roll width and length, and pattern repeat.
-- FIN-03.2 Apply to all walls, one full wall, or part of a wall (`FIN-05`).
-- FIN-03.3 Rolls needed are calculated drop by drop, accounting for pattern repeat and openings.
+#### FIN-03 Tiles, wood and wallpaper are products. `Planned` (Keerthi, 17 December 2026)
+Keerthi's words: "tiles, wood, wallpapers are all products.. user will have to upload a sample so that the same can be replicated.. also user should be able to custom select where to put these products.. it should allow one wall at a time or partial walls.. or laying tiles or wallpaper in certain specific design.."
+- FIN-03.1 Tiles, wood (planks, laminate, vinyl) and wallpaper are added to the library like any product (Add product, Add many), with a **sample photo** of the real thing. plop. repeats the sample to cover the surface at its true size, so it looks like the real tile, wood or paper.
+- FIN-03.2 Each has the size of one piece: a tile's width and height; a plank's width and length; a wallpaper roll's width and length plus its pattern repeat. A price per piece, box (with pieces per box) or roll.
+- FIN-03.3 They show in the finish panel's lists (Wallpaper, Tiles and wood) for any wall, the floor or the ceiling, alongside an **Add your own (photo + size)** shortcut to Add product.
+- FIN-03.4 Rolls needed are worked out drop by drop, with the pattern repeat and openings; tiles and planks by area plus waste (10%, or 15% for diagonal and herringbone), as pieces and boxes.
 
-#### FIN-04 Tiles, flooring and other materials. `Planned`
-Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, grout colour and width, and laying pattern (straight, brick, herringbone, diagonal).
-- FIN-04.1 Tiles show at their true size and pattern on floors and walls.
-- FIN-04.2 Area plus waste (10% default, 15% for diagonal or herringbone) and number of tiles or boxes are shown.
+#### FIN-04 Where it goes, and in what design. `Planned` (Keerthi, 17 December 2026)
+- FIN-04.1 **You choose where:** one wall at a time, all walls, the floor, the ceiling, or **part of a wall** (an area you draw, `FIN-05`).
+- FIN-04.2 **Laying design:** tiles and wood can be laid straight, brick (half offset), herringbone or diagonal, horizontal or vertical; wallpaper straight or half-drop. The design shows in 3D at true size.
+- FIN-04.3 `Planned` (Claude's idea; Keerthi said yes on 17 December 2026) Two products in one design: a checkerboard of two tiles, or a border of one tile round another.
+
+#### FIN-09 Curtains from a fabric sample. `Planned` (step 3, with wallpaper, tiles and wood)
+Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and tiles, we should also have curtains as a product.. the app should be able to take the sample fabric for the curtain and allow the user to toggle with length of curtains on windows, doors, archway, entryway etc. user should also be able to add and use the product curtain rod or the designer sides of the curtain rod.. user should be able to tie the curtain or keep it flowing.."
+- FIN-09.1 A curtain is a library product made from a **photo of the fabric sample** (like wallpaper, FIN-03), with its price. The fabric's pattern is repeated across the curtain in 3D, gathered in soft folds.
+- FIN-09.2 A curtain is hung **on a window, door, archway or entryway**: pick the opening and the curtain fits its width. Its **length** can be changed (for example sill length, below the sill, or to the floor).
+- FIN-09.3 **Curtain rods** are products too, and so are the **decorative ends** of a rod (finials). A curtain hangs from the rod chosen for it.
+- FIN-09.4 Each curtain can be **tied back** or left **flowing**.
+- How the length is chosen (quick buttons or a typed length), whether one rod can carry two curtains, and how this fits with today's Curtain shape (PROD-02.6) are settled in the step 3 mockup.
 
 #### FIN-05 Partial areas (zones). `Planned`
-- FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish: tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
+- FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish (paint, or a tile, wood or wallpaper product): tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
 - FIN-05.2 Any number of areas per surface; areas can be moved, resized, duplicated and deleted.
 - FIN-05.3 Rugs and other products sit on top of any floor finish.
 
@@ -681,20 +694,26 @@ Tiles, wood, laminate, stone, carpet, vinyl, with picture, tile or plank size, g
 - FIN-07.1 Any product placed in a room can be repainted (for example a wooden bed painted green) without changing the library product. The photos wrapped on the product are tinted to the new colour, keeping their texture and shading.
 
 #### FIN-08 Finishes library. `Planned`
-- FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products.
+- FIN-08.1 Paints, wallpapers and materials you add are saved in the library across projects, like products. (Tiles, wood and wallpaper are library products, FIN-03; favourite paint colours are kept across projects, FIN-01.2.)
 
-#### LIGHT-01 Light fittings. `Planned`
+#### LIGHT-01 Light fittings. `Building` (0.25.0)
 Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens) and warmth (2700K to 6500K).
-- LIGHT-01.1 Lights show their glow in 3D.
-- LIGHT-01.2 Every light product (lamps, pendants, spots) has its own **on/off button**, right on the item when selected and in the room contents list, plus "all lights on/off".
+- LIGHT-01.0 A product is a light when it is in the **Lighting** category or is drawn as a lamp. Each light placed in a room has its own bulb: **brightness** in lumens and **warmth** (Warm 2700 K, Soft 3000 K, Neutral 4000 K, Daylight 6500 K). A new light starts switched on, Warm, at 800 lm if it hangs from the ceiling, 450 lm if it stands on the floor and is 1 m or taller (a floor lamp), and 300 lm otherwise (a table or wall lamp). The bulb belongs to that light in that room, so the same lamp can have a different bulb elsewhere.
+- LIGHT-01.1 Lights show their glow in 3D: a soft glow at the bulb and a pool of light on the walls, floor and products near it. Switched off, a light shows neither.
+- LIGHT-01.2 Every light has its own **on/off switch**: in its details when it is selected, and in the **Lights** panel, opened from **Lights and time of day** under a new **Light** heading in the list on the left (as in the mockup). The Lights panel lists every light in the room (name, brightness, warmth, switch) and has **All lights on** and **All lights off**. Each switch can be undone and is saved with the room.
 - LIGHT-01.3 How a light looks depends on the time of day: a warm lamp barely shows at bright midday and glows strongly at night, so you see how light really plays in the room.
+- LIGHT-01.4 Brightness and warmth can be changed in the light's details (brightness 50 to 10,000 lm). Undoable and saved.
 
-#### LIGHT-02 Day and night. `Planned`
-- LIGHT-02.1 A time-of-day slider (and quick buttons: morning, midday, evening, night) changes daylight through the windows; which way the room faces (compass direction) is set once per room.
-- LIGHT-02.2 At night only the room's own lights light the room, so you can see how it really feels after dark.
+#### LIGHT-02 Day and night. `Building` (0.25.0)
+- LIGHT-02.1 A **Time of day** box in the bottom left corner of the 3D view: a slider from 6 am to 11 pm, its name above it (Morning, Midday, Evening, Night), and quick buttons Morning (8 am), Midday (1 pm), Evening (5:30 pm) and Night (10 pm). The room opens at Midday. The time of day is a way of looking at the room, not a change to it: it isn't saved and isn't an undo step.
+- LIGHT-02.2 At night only the room's own lights light the room (with a faint moonlight so outlines still show), so you can see how it really feels after dark. Windows look bright by day and deep blue at night.
+- LIGHT-02.3 **Which way wall A faces** (N, NE, E, SE, S, SW, W, NW) is set once per room in the Lights panel; plop. works out every other wall from it, and the panel says which way each window faces. The sun rises in the east, is in the south at midday and sets in the west: a window facing the sun gets a patch of sunlight coming in, warmer in the morning and evening. Until it's set, plop. takes wall A as facing north and says so in the panel. Undoable and saved with the room.
+- LIGHT-02.4 Lit 3D shows the paint finish (FIN-02.1): chalk is the flattest, then matte, eggshell, satin, and gloss shows a clear shine where light reflects towards you.
+- LIGHT-02.5 At Midday, with no lamps on and no sun coming in, the room looks as bright as it did before lights came, so nothing you approved changes by surprise; walls seen at an angle are still a touch darker. Lamps add a little light even at midday (LIGHT-01.3).
+- LIGHT-02.6 When the 3D view is narrow (side by side), the Time of day box moves to the top left so it never covers the controls along the bottom (VIEW-01.10).
 
-#### LIGHT-03 Performance. `Planned`
-- LIGHT-03.1 With up to 12 lights on, the 3D view stays smooth on the Surface Pro 9 (lower-quality live shadows are used automatically if needed).
+#### LIGHT-03 Performance. `Building` (0.25.0)
+- LIGHT-03.1 With up to 12 lights on, the 3D view stays smooth on the Surface Pro 9. Past 12, the 12 brightest light the room and the rest show only their glow. No live shadows yet (they cost the most on the Surface; to be looked at again with Reveal).
 
 ### Phase 5: Costs and design options
 

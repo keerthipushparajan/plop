@@ -1,0 +1,22 @@
+/* LIGHT-01 / LIGHT-02: the lights panel, a light's details and the Time of day box. Tokens only. */
+.lights-panel__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+.lights-panel__light { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--hairline); }
+.lights-panel__light > span { flex: 1; }
+.lights-panel__all { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.light-fields { margin-bottom: var(--space-4); }
+.light-fields__k { color: var(--ink-muted); font-size: var(--size-small); }
+
+.time-of-day {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card); font-size: var(--size-small);
+}
+.time-of-day input[type='range'] { width: 100%; accent-color: var(--cobalt); }
+.time-of-day__chips { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.time-of-day__chip {
+  border: 1px solid var(--hairline); background: var(--oat); color: var(--ink);
+  border-radius: var(--radius-pill); padding: 2px var(--space-2); font: inherit; cursor: pointer;
+}
+.time-of-day__chip[aria-pressed='true'] { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
+.time-of-day__chip:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }

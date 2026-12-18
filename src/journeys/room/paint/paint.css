@@ -1,0 +1,24 @@
+/* FIN-01 / FIN-02: the Paint section of a wall's, the floor's or the ceiling's details. */
+.paint { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--hairline); }
+.paint h3 { margin: 0; }
+.paint__row { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
+.paint__picker { width: 44px; height: 40px; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper); cursor: pointer; }
+.paint__hex { width: 104px; font-family: var(--font-mono); text-transform: uppercase; }
+.paint__name { flex: 1; min-width: 90px; }
+.paint__label { font-size: var(--size-small); color: var(--ink-muted); }
+.paint__swatches { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.paint__swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--hairline); padding: 0; cursor: pointer; }
+.paint__swatch:hover { outline: 2px solid var(--cobalt); outline-offset: 1px; }
+.paint__swatch--add { background: transparent; border-style: dashed; color: var(--ink-muted); }
+.paint__chips { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.paint__chip { padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-size: var(--size-small); color: var(--ink); cursor: pointer; }
+.paint__chip[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); background: var(--oat); font-weight: 600; }
+.paint__small { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--size-small); color: var(--ink-muted); }
+.paint__small .field__input { width: 110px; }
+.paint__qty { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--oat); font-size: var(--size-small); }
+.paint__qty b { font: 700 var(--size-title) var(--font-display); }
+.paint__buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.paint__compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.paint__compare .paint__row { grid-column: 1 / -1; }
+.paint__big { height: 72px; border-radius: var(--radius-md); border: 1px solid var(--hairline); display: flex; align-items: flex-end; padding: var(--space-2); }
+.paint__big span { background: var(--paper); border-radius: var(--radius-sm); padding: 2px 6px; font: 600 var(--size-label) var(--font-mono); }

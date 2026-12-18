@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { DirectionalLight, HemisphereLight, PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh } from 'three';
+import { PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
 import { itemWall, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
 import { fromThree, toThree } from './adapter';
-import { buildRoom, disposeRoom, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
+import { buildRoom, builtOf, disposeRoom, PRODUCT_LAYER, ROOM_LAYER, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
+import { addSceneLights, setTimeOfDay, type SceneLights } from './lighting';
+import { OPENING_HOUR } from '../core/room/light';
 import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
@@ -14,6 +16,10 @@ import './view3d.css';
 
 export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'ceiling'; point: Point };
 export type DragPhase = 'start' | 'move' | 'end';
+
+/** How much darker a painted wall looks when seen at an angle (like --room-wall-side against --room-wall). */
+const SIDE_SHADE = 0.94;
+
 
 interface RoomView3DProps {
   room: Room3D;
@@ -38,6 +44,10 @@ interface RoomView3DProps {
   onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   /** PROD-04.1: a product from the find box dropped onto the floor at `point`. */
   onDropProduct?: (productId: string, point: Point) => void;
+  /** LIGHT-02.1: the time of day, in hours (13.5 is 1:30 pm); left out, Midday. */
+  hour?: number;
+  /** LIGHT-02.1: shown in the bottom left corner (the Time of day box). */
+  corner?: ReactNode;
 }
 
 /** PROD-04.1: same as the plan's PRODUCT_DRAG_TYPE (kept here so the 3D view needs nothing from the plan). */
@@ -65,6 +75,7 @@ interface Stage {
   group: Group | null;
   colours: RoomColours;
   render: () => void;
+  lights: SceneLights;
 }
 
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
@@ -79,14 +90,14 @@ function fovFor(aspect: number): number {
   return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
 }
 
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct, tools }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct, tools, hour = OPENING_HOUR, corner }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
   const showCeiling = ceiling?.shown ?? true;
-  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products });
-  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products };
+  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products, hour });
+  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products, hour };
   // VIEW-05.5: what each product's photo says about its colours, worked out once per photo and
   // kept while the view is open. 'reading' while the photo is still being read.
   const looks = useRef(new Map<string, ProductLook | null | 'reading'>());
@@ -128,26 +139,43 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         if (index !== undefined && ws[index]) {
           child.visible = wallFacesCamera(ws[index]!, cam);
           // Walls you look at straight on are paper; walls seen at an angle a touch darker.
-          const surface = child.children.find((c) => c.userData.wallSurface) as Mesh | undefined;
-          if (surface) {
-            const lit = Math.abs(ws[index]!.along[0] * right[0] + ws[index]!.along[1] * right[1]);
-            (surface.material as unknown as { color: { set: (c: string) => void } }).color.set(lit > 0.9 ? s.colours.wall : s.colours.wallSide);
+          // FIN-01.5: a painted wall keeps its paint, a touch darker at an angle in the same way.
+          const lit = Math.abs(ws[index]!.along[0] * right[0] + ws[index]!.along[1] * right[1]) > 0.9;
+          const paintHex = latest.current.room.paint?.walls[String(index)]?.hex;
+          for (const c of child.children) {
+            if (!c.userData.wallSurface && !c.userData.compare) continue;
+            const own = c.userData.wallSurface ? paintHex : latest.current.room.compare?.hex;
+            const colour = ((c as Mesh).material as MeshPhongMaterial).color;
+            if (own) colour.set(own).multiplyScalar(lit ? 1 : SIDE_SHADE); else colour.set(lit ? s.colours.wall : s.colours.wallSide);
           }
         }
         // From above the ceiling you look down into the room, so the ceiling steps aside.
         // VIEW-01.9: the Show ceiling switch can hide it too.
         if (child.userData.ceiling) child.visible = latest.current.showCeiling && camPlan[2] < latest.current.room.ceilingMm;
       });
+      // LIGHT-02: every light set for the time of day; walls seen at an angle come out a touch
+      // darker by themselves, from the light where you stand.
+      const built = builtOf(s.group);
+      const a = ws[0];
+      setTimeOfDay(s.lights, built.lighting, latest.current.hour, camera, controls.target, a ? [-a.inward[0], -a.inward[1]] : [0, -1], latest.current.room.wallAFacesDeg ?? 0, built.glass, s.colours.window);
+      // The room first, then the products over it with their own light (buildRoom, layers).
+      renderer.clear();
+      camera.layers.set(ROOM_LAYER);
       renderer.render(scene, camera);
+      camera.layers.set(PRODUCT_LAYER);
+      renderer.render(scene, camera);
+      camera.layers.set(ROOM_LAYER);
       const faced = nearestFacedWall(latest.current.room.shape, cam, [fromThree(controls.target)[0], fromThree(controls.target)[1]]);
       setFacing((cur) => (cur === faced ? cur : faced));
     };
-    stage.current = { renderer, scene, camera, controls, group: null, colours: readColours(), render };
-    // VIEW-05: soft light for the cartoon products (the room itself is drawn flat and unlit).
-    scene.add(new HemisphereLight('#fff8ee', '#e0cdb0', 2.0));
-    const sun = new DirectionalLight('#ffffff', 1.3);
-    sun.position.set(2500, 6000, 3500);
-    scene.add(sun);
+    renderer.autoClear = false;
+    const lights = addSceneLights(scene);
+    // The sky and the light from where you stand light the room; the cartoons keep their own.
+    lights.sky.layers.set(ROOM_LAYER);
+    lights.eye.layers.set(ROOM_LAYER);
+    lights.productSky.layers.set(PRODUCT_LAYER);
+    lights.productSun.layers.set(PRODUCT_LAYER);
+    stage.current = { renderer, scene, camera, controls, group: null, colours: readColours(), render, lights };
     const made = looks.current;
     controls.addEventListener('change', render);
 
@@ -166,6 +194,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
 
     // Pointer handling, in the capture phase so a press on an item never also turns the view.
     const ray = new Raycaster();
+    // Products are on their own layer (buildRoom); clicks reach every layer.
+    ray.layers.enableAll();
     const pointerRay = (e: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -332,7 +362,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     return () => { live = false; };
   }, [products]);
 
-  useEffect(() => { stage.current?.render(); }, [showCeiling]);
+  useEffect(() => { stage.current?.render(); }, [showCeiling, hour]);
 
   // VIEW-02.1 / 02.3: face the asked-for wall, turning smoothly; a new room shape re-aims at once.
   const aimed = useRef<string | null>(null);
@@ -390,7 +420,10 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
       {/* VIEW-01.10: quiet controls together in the bottom right corner, with any extra tools
           (the Add a product box on the room screen) just left of them. */}
-      <div className="view3d__controls">
+      {/* LIGHT-02.1: the Time of day box, bottom left; in a narrow view (side by side) it moves to
+          the top left so the controls keep their row along the bottom (VIEW-01.10). */}
+      {corner && !failed && <div className="view3d__corner">{corner}</div>}
+      <div className={`view3d__controls${corner && !failed ? ' view3d__controls--beside-corner' : ''}`}>
         {tools}
         {!failed && (<>
           <div className="view3d__turn">

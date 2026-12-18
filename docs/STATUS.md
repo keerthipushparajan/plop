@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
 - 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Full run green on Windows and Mac (fa29596).
 - 14 Dec: on one Windows run (294fc70) the L-shaped room test (ROOM-02.1) waited over 5 s for the room screen to open; the same code passed in 4.3 s on the next run. Watching for slow room-screen opening on CI.
@@ -14,6 +15,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
+- 17 Dec: 0.25.0 (lights and time of day, LIGHT-01 to 03; finish sheen now visible). Waiting for Keerthi to try it. Watch: speed on the Surface with many lamps (up to 12 really light the room); no shadows yet.
+- 17 Dec: Keerthi tried 0.24.0: colour picker changed the wall only once, Use on all walls and No paint seemed not to work, finishes look the same. Cause: the picker was remounted after each pick and lost its listener (the other two buttons worked; checked with screenshots). Fixed in 0.24.1 with a test that failed before the fix. Finishes: sheen comes with lights (step 2). Keerthi likes how the cartoons look now.
+- 17 Dec: 0.24.0 (paint walls, floor and ceiling, FIN-01/02; step 1 of Phase 4). Waiting for Keerthi to try it. PR 13 (0.23.0) merged 17 Dec after green checks (Keerthi's card).
 - 17 Dec: 0.23.0 (✂ Tidy the cut-out on each Add many row, Keerthi said yes; dotted line on round cartoons fixed, VIEW-05.18). Waiting for Keerthi to try it.
 - 15 Dec ~06:00Z: PR 11 (0.18.0 to 0.21.0) and PR 12 (0.22.0) merged into main after green Windows and Mac checks (Keerthi chose to wait for the checks). Keerthi still to try 0.22.0.
 - 14 Dec: 0.22.0 (Tidy the cut-out, PROD-02.9/02.10; clean smooth cartoon outlines and product-only colours, VIEW-05.17, Keerthi's ask). PR 12 (merged 15 Dec). Checked with Keerthi's 4 photos: a box round the red vase, jug and blue vase gives a clean cut-out; the carved mirror needs a drag along its frame (plop.'s own guess picks the reflection), and the floor under it then needs a drag to leave it out.
@@ -32,6 +36,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 17 Dec: Keerthi asked for curtains (fabric sample, hang on windows/doors/archways/entryways, change length, rods and decorative rod ends, tied back or flowing). In the spec as FIN-09, planned for step 3. Open questions for the step 3 mockup: how the length is chosen, one rod carrying two curtains, and how it fits with today's Curtain shape.
+- 17 Dec: answered yes: two products in one design (FIN-04.3, checkerboard or border). Planned for step 3.
 - 17 Dec: answered yes ("ok lets do it"): a Tidy the cut-out button on each Add many row, built in 0.23.0.
 - 14 Dec: a Tidy the cut-out button on each Add many row (PROD-02.9.1). Asked in chat; not built until Keerthi answers.
 - 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.

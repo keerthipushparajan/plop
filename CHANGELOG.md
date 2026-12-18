@@ -4,6 +4,37 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.25.0 (Lights and time of day, step 2 of paint and lighting)
+- **Lights**, as in the mockup you approved. Anything in your library's **Lighting** category, or drawn as a lamp, is now a light.
+  - A new **Light** heading in the list on the left has **Lights and time of day**. It opens the **Lights** panel: every light in the room with its brightness, warmth and an on/off switch, plus **All lights on** and **All lights off**.
+  - Click a light in the room and its details now start with a **Light** section: an on/off switch, **Brightness** in lumens and **Warmth** (Warm, Soft, Neutral, Daylight).
+  - A new light starts on and Warm: 800 lm if it hangs from the ceiling, 450 lm for a floor lamp (1 m or taller), 300 lm otherwise. The bulb belongs to that light in that room.
+  - A light that's on shows a soft glow at its bulb and a warm pool of light on the walls, floor and products around it.
+- **Time of day:** a box in the 3D view with a slider from 6 am to 11 pm and Morning, Midday, Evening and Night buttons. The room always opens at Midday. The time isn't saved and isn't an undo step, because it's a way of looking at the room rather than a change to it.
+  - In the morning and evening the light is warmer, and lamps show more as it gets darker. At night only your lamps light the room, with a faint moonlight so you can still see the outlines. Windows are bright by day and deep blue at night.
+  - **Which way does wall A face?** (N, NE, E, SE, S, SW, W, NW) is in the Lights panel, set once per room. The sun rises in the east, is in the south at midday and sets in the west, so a window that faces the sun gets a patch of sunlight coming in. Until you set it, plop. takes wall A as facing north and says so. The panel also says which way each window faces.
+- **Finishes now look different:** chalk is completely flat, matte nearly flat, eggshell and satin have a soft sheen, and gloss shows a clear shine where light bounces towards you.
+- **What changes on screens you've already approved:** the room is now lit. At Midday, with no lamps on, it looks the same as before (checked colour by colour; walls, floor and ceiling are within one or two shades). Lamps add a little light even at midday, and a sunny window adds its patch of sun. When the 3D view is narrow (side by side), the Time of day box sits at the top left so it never covers the Add a product box or the turn buttons.
+- Not in this build yet: shadows (they're the heaviest thing for the Surface; we'll look again with Reveal), curtains, wallpaper, tiles and wood (step 3).
+- Room files move to version 7. Older rooms open as before. Spec 1.51 (LIGHT-01 to LIGHT-03); curtains (FIN-09) are planned for step 3, in your words.
+
+### 0.24.1 (Paint fixes from your try of 0.24.0)
+- **The colour picker now works every time (you found this).** In 0.24.0 it only took the first colour you picked; after that, picking another colour did nothing. Cause: the picker was quietly swapped for a fresh copy after each pick, and the fresh copy wasn't listening. It now stays the same picker, so every pick paints straight away, on any wall, the floor or the ceiling.
+- **Use on all walls and No paint:** both worked once a colour had been typed, but because the picker stopped after one pick, it looked as if they did nothing. Checked again on their own: Use on all walls paints every wall the colour you see, and No paint takes the wall back to its own colour. A new test now picks three colours in a row, uses Use on all walls and No paint, and fails if any of them stop working.
+- **Finishes don't look different in 3D yet:** that's expected for now. The 3D room has no lights yet, so chalk, matte and gloss can't shine differently. The sheen arrives with lights and time of day (step 2, next). The finish you choose is already saved and used for the litres.
+- Nothing else changes. Spec unchanged (FIN-01.1, FIN-01.4, FIN-01.5).
+
+### 0.24.0 (Paint, step 1 of paint and lighting)
+- **Paint any wall, the floor or the ceiling**, as in the mockup you approved. Click it in the 3D view or in the list on the left; its details now start with a **Paint** section, with its measurements underneath (under a new "Measurements" heading).
+  - Pick a colour with the colour picker, or type a HEX code (#F2E6D3, F2E6D3 or #abc all work), and give it a name.
+  - **Favourites:** ☆ saves the colour; click a favourite to use it. They're kept with your library, so every project has them. Right-click a favourite to forget it.
+  - **Finish:** chalk, matte (to start with), eggshell, satin or gloss.
+  - **How much paint:** litres for the wall (doors and windows left out), with coats (2 to start with) and how much a litre covers (10 m² to start with) that you can change, plus 10% extra.
+  - **Use on all walls** paints every wall the same in one go. **Compare a colour** splits the wall in 3D between your colour and another one, with big swatches side by side; **Use this one** keeps the other colour. **No paint** takes the paint off.
+  - Every paint change can be undone, and it's saved with the room.
+- Not in this build yet: the finish's sheen in 3D (it comes with real lights, step 2), wallpaper, tiles and wood (step 3), drawn areas on a wall, and rounding litres to tin sizes (with costs).
+- Room files move to version 6 and the library file to version 5. Older ones open as before. Spec 1.50 (FIN-01, FIN-02); FIN-03 to FIN-05 rewritten in your words; two products in one design (FIN-04.3) planned.
+
 ### 0.23.0 (Tidy in Add many, and no more dotted line on cartoons)
 - **Tidy the cut-out in Add many (you said yes):** each row in Add many has a small **✂** button beside its extra photos, once it has a front or side photo. It opens the same Tidy the cut-out screen as Add product, for that row's photos. **Use this cut-out** keeps your choices with that row, and **Add all** saves them with the product. Back on the list, you're where you left off, and the ✂ turns green to show that row was tidied.
   - The turning cartoon on that screen uses the row's typed size; until a size is typed it uses a stand-in size, so its proportions still follow the photo.

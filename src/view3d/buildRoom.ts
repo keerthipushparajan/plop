@@ -1,16 +1,37 @@
-import { BoxGeometry, BufferGeometry, CircleGeometry, DoubleSide, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, type Material, type Object3D } from 'three';
+import { BoxGeometry, BufferGeometry, CircleGeometry, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhongMaterial, Shape, ShapeGeometry, type Material, type Object3D } from 'three';
 import { floorOutline, onWall, walls, type Point, type Wall } from '../core/room/geometry';
 import { ceilingPoint, fixedHeights, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
-import type { RoomFile } from '../core/room/schema';
+import { FINISH_SHINE } from '../core/room/light';
+import type { PaintFinish, RoomFile, RoomPaint } from '../core/room/schema';
 import { toThree } from './adapter';
 import { cartoonProduct, type ProductLook } from './cartoonProduct';
+import { addRoomLights, type RoomLighting } from './lighting';
 
 // Builds the 3D room from the model (VIEW-01.3): floor, ceiling, walls, and on them the doors,
 // windows, fixed features, sockets and lights. A flat, drawn look with ink outlines, like the
 // room builder mockup. Every clickable mesh says what it is in userData.pick.
 
-export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'>;
+export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'> & {
+  /** FIN-01.5: paint on the walls, floor and ceiling; left out, the room keeps its own colours. */
+  paint?: RoomPaint;
+  /** FIN-01.3: a second colour on the right half of one wall, to compare. */
+  compare?: { wall: number; hex: string } | null;
+  /** LIGHT-02.3: compass bearing wall A faces; left out or null, plop. takes north. */
+  wallAFacesDeg?: number | null;
+};
+
+/**
+ * LIGHT: the room and the products are drawn in two passes with their own lights (layers), so
+ * the cartoons keep the soft light they were designed with and the room's surfaces are lit by
+ * daylight and lamps. Lamps and sunlight light both.
+ */
+export const ROOM_LAYER = 0;
+export const PRODUCT_LAYER = 1;
+
+/** What the view needs to light a built room: its lights and its window glass. */
+export interface BuiltRoom { lighting: RoomLighting | null; glass: Mesh[] }
+export const builtOf = (g: Group): BuiltRoom => g.userData.built as BuiltRoom;
 export type Pick3D = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
 
 export interface RoomColours {
@@ -51,15 +72,22 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   const group = new Group();
   const same = (p: Pick3D) => JSON.stringify(p) === JSON.stringify(selected);
   const basic = (colour: string, opacity = 1): Material => new MeshBasicMaterial({ color: colour, side: DoubleSide, transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // LIGHT-02.4: surfaces take the light; painted ones shine as much as their finish (unpainted: matte).
+  const lit = (colour: string, finish: PaintFinish = 'matte', opacity = 1): Material => {
+    const shine = FINISH_SHINE[finish];
+    return new MeshPhongMaterial({ color: colour, side: DoubleSide, transparent: opacity < 1, opacity, shininess: shine.shininess, specular: new Color(shine.specular, shine.specular, shine.specular), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  };
+  const glass: Mesh[] = [];
   const edges = (geometry: BufferGeometry, on: boolean, colour = colours.ink) => new LineSegments(new EdgesGeometry(geometry, 1), new LineBasicMaterial({ color: on ? colours.cobalt : colour, linewidth: 1 }));
   const add = (mesh: Object3D, pick: Pick3D | null, extra: Record<string, unknown> = {}) => { mesh.userData = { pick, ...extra }; group.add(mesh); return mesh; };
 
   const corners = floorOutline(room.shape);
   const floorGeo = flat(corners, 0);
-  add(new Mesh(floorGeo, basic(same({ kind: 'floor' }) ? colours.floorSelected : colours.floor)), { kind: 'floor' });
+  // FIN-01.5: painted surfaces show their paint; the rest keep the room's own colours.
+  add(new Mesh(floorGeo, lit(room.paint?.floor?.hex ?? (same({ kind: 'floor' }) ? colours.floorSelected : colours.floor), room.paint?.floor?.finish)), { kind: 'floor' });
   add(edges(floorGeo, same({ kind: 'floor' })), null);
   const ceilingGeo = flat(corners, room.ceilingMm);
-  add(new Mesh(ceilingGeo, basic(colours.ceiling)), { kind: 'ceiling' }, { ceiling: true });
+  add(new Mesh(ceilingGeo, lit(room.paint?.ceiling?.hex ?? colours.ceiling, room.paint?.ceiling?.finish)), { kind: 'ceiling' }, { ceiling: true });
 
   const ws = walls(room.shape);
   for (const w of ws) {
@@ -67,9 +95,16 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     const parts = new Group();
     parts.userData = { wall: w.index };
     const geo = quad(w, 0, w.lengthMm, 0, room.ceilingMm);
-    const mesh = new Mesh(geo, basic(colours.wall));
+    const wallPaint = room.paint?.walls[String(w.index)];
+    const mesh = new Mesh(geo, lit(wallPaint?.hex ?? colours.wall, wallPaint?.finish));
     mesh.userData = { pick, wallSurface: true, along: w.along };
     parts.add(mesh);
+    if (room.compare?.wall === w.index) {
+      // FIN-01.3: the other colour on the wall's right half (as seen from inside), just in front of it.
+      const half = new Mesh(quad(w, w.lengthMm / 2, w.lengthMm, 0, room.ceilingMm, 1), lit(room.compare.hex, wallPaint?.finish));
+      half.userData = { pick, compare: true };
+      parts.add(half);
+    }
     const line = edges(geo, same(pick));
     line.userData = { pick: null };
     parts.add(line);
@@ -83,7 +118,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.depthMm / 2);
       box.rotateY(Math.atan2(w.along[1], w.along[0]));
       box.translate(c[0], (z0 + z1) / 2, -c[1]);
-      const m = new Mesh(box, basic(colours.fixed, 0.75));
+      const m = new Mesh(box, lit(colours.fixed, 'matte', 0.75));
       m.userData = { pick: { kind: 'item', ref }, item: ref };
       parts.add(m);
       const l = edges(box, same({ kind: 'item', ref }), colours.ink);
@@ -96,7 +131,9 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const z0 = o.kind === 'window' ? o.sillMm : 0;
       const g = quad(w, o.fromCornerMm, o.fromCornerMm + o.widthMm, z0, z0 + o.heightMm, ON_WALL_MM);
       const colour = o.kind === 'window' ? colours.window : o.kind === 'door' ? colours.door : colours.archway;
-      const m = new Mesh(g, basic(colour));
+      // LIGHT-02.2: window glass is bright by day and deep blue at night (set by the view).
+      const m = new Mesh(g, o.kind === 'window' ? basic(colour) : lit(colour));
+      if (o.kind === 'window') glass.push(m);
       m.userData = { pick: { kind: 'item', ref }, item: ref };
       parts.add(m);
       const l = edges(g, same({ kind: 'item', ref }));
@@ -110,7 +147,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const t = s.place.fromCornerMm;
       const h = s.place.fromFloorMm;
       const g = quad(w, t - half, t + half, h - SOCKET_HALF_MM, h + SOCKET_HALF_MM, ON_WALL_MM * 2);
-      const m = new Mesh(g, basic(s.kind === 'light' ? colours.butter : colours.paper));
+      const m = new Mesh(g, lit(s.kind === 'light' ? colours.butter : colours.paper));
       m.userData = { pick: { kind: 'item', ref }, item: ref };
       parts.add(m);
       const l = edges(g, same({ kind: 'item', ref }), colours.tomato);
@@ -127,14 +164,27 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     const g = new CircleGeometry(130, 24);
     g.rotateX(Math.PI / 2);
     g.translate(p[0], room.ceilingMm - ON_WALL_MM, -p[1]);
-    const m = new Mesh(g, basic(s.kind === 'light' ? colours.butter : colours.paper));
+    const m = new Mesh(g, lit(s.kind === 'light' ? colours.butter : colours.paper));
     m.userData = { pick: { kind: 'item', ref }, item: ref, ceiling: true };
     group.add(m);
     const l = edges(g, same({ kind: 'item', ref }), colours.tomato);
     l.userData = { pick: null, ceiling: true };
     group.add(l);
   }
-  if (products) for (const p of products.list) group.add(buildProduct(p, colours, same({ kind: 'product', id: p.id }), products.look(p)));
+  const built: BuiltRoom = { lighting: null, glass };
+  if (products) {
+    for (const p of products.list) {
+      const g = buildProduct(p, colours, same({ kind: 'product', id: p.id }), products.look(p));
+      g.traverse((o) => o.layers.set(PRODUCT_LAYER));
+      group.add(g);
+    }
+    // LIGHT-01 / LIGHT-02.3: lamps and sunlight light the room and the products (both layers);
+    // a lamp's glow is drawn with the products, after the room.
+    built.lighting = addRoomLights(group, room, products.list);
+    for (const l of [...built.lighting.lamps.map((x) => x.light), ...built.lighting.windows.map((x) => x.light)]) l.layers.enable(PRODUCT_LAYER);
+    for (const g of built.lighting.glows) g.sprite.layers.set(PRODUCT_LAYER);
+  }
+  group.userData.built = built;
   return group;
 }
 

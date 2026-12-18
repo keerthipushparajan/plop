@@ -5,7 +5,7 @@ import { tidyStepsSchema } from './tidy';
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 4;
+export const LIBRARY_SCHEMA_VERSION = 5;
 export const LIBRARY_FILE = 'library.plop.json';
 
 /** PROD-01.7: the categories every library starts with. */
@@ -73,10 +73,18 @@ export const productSchema = z.object({
 });
 export type Product = z.infer<typeof productSchema>;
 
+/** FIN-01.2: a favourite paint colour, kept across all projects. */
+export const favouritePaintSchema = z.object({ hex: z.string().regex(/^#[0-9A-F]{6}$/), name: z.string().max(60).default('') });
+export type FavouritePaint = z.infer<typeof favouritePaintSchema>;
+/** FIN-01.2: how many favourite colours are kept (newest first). */
+export const MAX_FAVOURITE_PAINTS = 24;
+
 export const libraryFileSchema = z.object({
   schemaVersion: z.literal(LIBRARY_SCHEMA_VERSION),
   /** PROD-02.7: the user's own categories, in the order they were made. */
   categories: z.array(categoryNameSchema).default([]),
+  /** FIN-01.2 (library schema 5): favourite paint colours, newest first. */
+  paintFavourites: z.array(favouritePaintSchema).max(MAX_FAVOURITE_PAINTS).default([]),
   products: z.array(productSchema),
 });
 export type LibraryFile = z.infer<typeof libraryFileSchema>;
@@ -87,7 +95,7 @@ export const productInputSchema = productSchema.pick({
 }).extend({ photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}) });
 export type ProductInput = z.input<typeof productInputSchema>;
 
-export const emptyLibrary = (): LibraryFile => ({ schemaVersion: LIBRARY_SCHEMA_VERSION, categories: [], products: [] });
+export const emptyLibrary = (): LibraryFile => ({ schemaVersion: LIBRARY_SCHEMA_VERSION, categories: [], paintFavourites: [], products: [] });
 
 /** PROD-03.2: search by name, category, notes, where it's from; filter by category. */
 export function filterProducts(products: readonly Product[], search: string, category: ProductCategory | 'All'): Product[] {
