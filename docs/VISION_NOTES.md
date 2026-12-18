@@ -59,3 +59,7 @@ Keerthi's brainstorm messages from 10 December 2026, copied exactly (spelling ke
 Keerthi's words, as written:
 
 > along with wallpaper and titles, we should also have curtains as a product.. the app should be able to take the sample fabric for the curtain and alllow the user to toggle with length of curtains on windows, doors, archway, entryway etc. user should also be able to add and use the product curtain rod or the designer sides of the curtain rod.. user should be able to tie the curtain or keep it flowing..
+
+Keerthi on the step 3 mockup (18 December 2026), as written:
+
+> let curtain lengths be quick button, but if needed user should be able to enter the exact dimensions also.. also, we should allow for double layered curtains also along with single layer.. point 2 is good. 3 is good. 4 - i dont understand this point.. 5 is fine assuming you mean this is like adding a product but for wallpaper, curtains, tiles..

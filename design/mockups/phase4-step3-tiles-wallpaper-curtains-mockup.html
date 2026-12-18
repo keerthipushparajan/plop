@@ -88,7 +88,7 @@ select{min-height:40px;border:1px solid var(--hairline);border-radius:var(--radi
 </style>
 </head>
 <body>
-<p class="note"><b>Mockup, not the app.</b> Step 3 of paint and lighting, in the room screen you already have. <b>Click a wall, the floor or the ceiling</b> to give it wallpaper, tiles or wood from your library, choose where it goes and how it's laid. <b>Click the window or the door</b> to hang a curtain: fabric, rod, rod ends, one or a pair, length, tied back or flowing. <b>+ Add your own</b> shows the short Add product form for a sample. Nothing here is saved.</p>
+<p class="note"><b>Mockup, not the app.</b> Step 3 of paint and lighting, in the room screen you already have. <b>Click a wall, the floor or the ceiling</b> to give it wallpaper, tiles or wood from your library, choose where it goes and how it's laid. <b>Click the window or the door</b> to hang a curtain: fabric, single or double layer, rod, rod ends, one or a pair, length (quick buttons or exact), tied back or flowing. <b>+ Add your own</b> shows the short Add product form for a sample. Nothing here is saved.</p>
 <div class="stage">
 <div class="win">
   <div class="bar">
@@ -189,6 +189,7 @@ const P = {
   squiggle: { kind: 'wallpaper', name: 'Squiggle wallpaper', size: '53 cm × 10 m, repeat 64 cm', price: '₹3,100 a roll', base: '#E3ECE0', accent: '#4F6815' },
   linen:    { kind: 'fabric', name: 'Oat linen', size: '140 cm wide', price: '₹650 a metre', base: '#E8DCC6', accent: '#D8C9AE' },
   ikat:     { kind: 'fabric', name: 'Blue ikat', size: '140 cm wide', price: '₹980 a metre', base: '#2F4A7A', accent: '#E8DCC6' },
+  sheer:    { kind: 'fabric', name: 'White sheer', size: '280 cm wide', price: '₹420 a metre', base: '#FFFFFF', accent: '#EDE7DD', sheer: true },
   velvet:   { kind: 'fabric', name: 'Rust velvet', size: '140 cm wide', price: '₹1,250 a metre', base: '#B5532E', accent: '#C9673F' },
   brassRod: { kind: 'rod', name: 'Brass rod', size: '1.5 m to 2.8 m', price: '₹2,200', colour: '#C99A3A' },
   blackRod: { kind: 'rod', name: 'Black iron rod', size: '1.2 m to 2.4 m', price: '₹1,600', colour: '#2C2A28' },
@@ -223,7 +224,7 @@ function patternFor(id, design, second) {
     else body = `<rect width="${w}" height="${h}" fill="${p.base}"/>${motif}`;
   } else if (p.kind === 'fabric') {
     w = 24; h = 24;
-    body = id === 'ikat' ? `<rect width="24" height="24" fill="${p.base}"/><path d="M12 2l6 10-6 10-6-10z" fill="${p.accent}" opacity=".8"/>` : `<rect width="24" height="24" fill="${p.base}"/><path d="M0 6H24M0 18H24" stroke="${p.accent}" stroke-width="2" opacity=".6"/>`;
+    body = id === 'sheer' ? `<rect width="24" height="24" fill="${p.base}"/><path d="M0 12H24" stroke="${p.accent}" stroke-width="1"/>` : id === 'ikat' ? `<rect width="24" height="24" fill="${p.base}"/><path d="M12 2l6 10-6 10-6-10z" fill="${p.accent}" opacity=".8"/>` : `<rect width="24" height="24" fill="${p.base}"/><path d="M0 6H24M0 18H24" stroke="${p.accent}" stroke-width="2" opacity=".6"/>`;
   }
   const border = second === 'border' ? '' : '';
   document.getElementById('defs').insertAdjacentHTML('beforeend', `<pattern id="${pid}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${transform ? ` patternTransform="${transform}"` : ''}>${body}${border}</pattern>`);
@@ -278,7 +279,9 @@ function drawCurtain(key, c) {
     ? panel(o.x0, o.x0 + w * 0.42, 'left') + panel(o.x1 - w * 0.42, o.x1, 'right')
     : panel(o.x0, o.x0 + w * 0.55, 'left');
   const end = (x) => ends.shape === 'ball' ? `<circle cx="${x}" cy="${yAt(x)}" r="6" fill="${ends.colour}" stroke="#3A230A"/>` : `<path d="M${x} ${yAt(x) - 8} q8 8 0 16 q-8 -8 0 -16z" fill="${ends.colour}" stroke="#3A230A"/>`;
-  return `<line x1="${o.x0 - 8}" y1="${yAt(o.x0 - 8)}" x2="${o.x1 + 8}" y2="${yAt(o.x1 + 8)}" stroke="${rod}" stroke-width="5" stroke-linecap="round"/>${panels}${end(o.x0 - 12)}${end(o.x1 + 12)}`;
+  // FIN-09.9: the back layer (a sheer) hangs straight across the whole rod, behind the front layer.
+  const back = c.layers === 'double' ? (() => { const bb = bottom + 6; return `<path d="M${o.x0} ${yAt(o.x0) + 6} L${o.x1} ${yAt(o.x1) + 6} L${o.x1} ${bb + w * o.skew * 0.3} L${o.x0} ${bb} Z" fill="url(#${patternFor(c.back, 'straight')})" fill-opacity="${P[c.back].sheer ? 0.6 : 1}" stroke="#3A230A" stroke-opacity=".5" stroke-width="1"/>`; })() : '';
+  return back + `<line x1="${o.x0 - 8}" y1="${yAt(o.x0 - 8) + 6}" x2="${o.x1 + 8}" y2="${yAt(o.x1 + 8) + 6}" stroke="${rod}" stroke-width="3" stroke-linecap="round" style="display:${c.layers === 'double' ? '' : 'none'}"/><line x1="${o.x0 - 8}" y1="${yAt(o.x0 - 8)}" x2="${o.x1 + 8}" y2="${yAt(o.x1 + 8)}" stroke="${rod}" stroke-width="5" stroke-linecap="round"/>${panels}${end(o.x0 - 12)}${end(o.x1 + 12)}`;
 }
 
 function draw() {
@@ -355,17 +358,19 @@ function curtainPanel(k) {
   const c = state.curtains[k];
   let html = `<h2>${NAMES[k]}</h2><p class="muted">${k === 'window' ? '1.2 m × 1.4 m on wall D, sill at 0.9 m' : '0.9 m × 2.1 m on wall B'}. The opening's sizes are below, as today.</p><h3>Curtain <span class="new">new</span></h3>`;
   if (!c) return html + `<p class="muted">Hang a curtain on this ${k}: pick a fabric from your library.</p><div class="mats">${['linen', 'ikat', 'velvet'].map((id) => `<button class="mat" data-fabric="${id}">${swatch(id)}${P[id].name}<small>${P[id].price}</small></button>`).join('')}<button class="mat add" data-add="fabric">+ Add your own<br><small>fabric sample photo</small></button></div>`;
-  html += `<div class="field"><span class="legend">Fabric</span><div class="mats">${['linen', 'ikat', 'velvet'].map((id) => `<button class="mat" data-fabric="${id}" aria-pressed="${c.fabric === id}">${swatch(id)}${P[id].name}</button>`).join('')}</div></div>`;
+  html += `<div class="field"><span class="legend">Layers</span><div class="chips"><button class="chip" data-layers="single" aria-pressed="${c.layers !== 'double'}">Single</button><button class="chip" data-layers="double" aria-pressed="${c.layers === 'double'}">Double</button></div></div>`;
+  if (c.layers === 'double') html += `<div class="field"><span class="legend">Back layer fabric (hangs behind, on its own rod)</span><div class="mats">${['sheer', 'linen'].map((id) => `<button class="mat" data-back="${id}" aria-pressed="${c.back === id}">${swatch(id)}${P[id].name}</button>`).join('')}</div></div>`;
+  html += `<div class="field"><span class="legend">${c.layers === 'double' ? 'Front layer fabric' : 'Fabric'}</span><div class="mats">${['linen', 'ikat', 'velvet'].map((id) => `<button class="mat" data-fabric="${id}" aria-pressed="${c.fabric === id}">${swatch(id)}${P[id].name}</button>`).join('')}</div></div>`;
   html += `<div class="field"><span class="legend">Panels</span><div class="chips"><button class="chip" data-panels="pair" aria-pressed="${c.panels === 'pair'}">A pair</button><button class="chip" data-panels="one" aria-pressed="${c.panels === 'one'}">One panel</button></div></div>`;
   const lens = k === 'window' ? [['sill', 'To the sill'], ['below', 'Below the sill'], ['floor', 'To the floor']] : [['sill', 'Door height'], ['below', 'Just above floor'], ['floor', 'To the floor']];
   const typed = { window: { sill: '1.45 m', below: '1.75 m', floor: '2.35 m' }, door: { sill: '2.1 m', below: '2.2 m', floor: '2.25 m' } }[k][c.length];
-  html += `<div class="field"><span class="legend">Length</span><div class="chips">${lens.map(([v, l]) => `<button class="chip" data-len="${v}" aria-pressed="${c.length === v}">${l}</button>`).join('')}</div><div class="row"><div class="field"><span class="legend">Or type it (from the rod)</span><input type="text" value="${typed}"></div></div></div>`;
+  html += `<div class="field"><span class="legend">Length</span><div class="chips">${lens.map(([v, l]) => `<button class="chip" data-len="${v}" aria-pressed="${c.length === v}">${l}</button>`).join('')}</div><div class="row"><div class="field"><span class="legend">Or type the exact length (from the rod)</span><input type="text" value="${typed}"></div><div class="field"><span class="legend">Rod width</span><input type="text" value="${k === 'window' ? '1.5 m' : '1.2 m'}"></div></div></div>`;
   html += `<div class="field"><span class="legend">Hang</span><div class="chips"><button class="chip" data-tie="flowing" aria-pressed="${c.tie === 'flowing'}">Flowing</button><button class="chip" data-tie="tied" aria-pressed="${c.tie === 'tied'}">Tied back</button></div></div>`;
   html += `<div class="field"><span class="legend">Rod</span><div class="chips">${['brassRod', 'blackRod'].map((id) => `<button class="chip" data-rod="${id}" aria-pressed="${c.rod === id}"><span class="dot" style="background:${P[id].colour}"></span>${P[id].name}</button>`).join('')}<button class="chip" data-add="rod">+ Add your own</button></div></div>`;
   html += `<div class="field"><span class="legend">Rod ends</span><div class="chips">${['ball', 'leaf'].map((id) => `<button class="chip" data-ends="${id}" aria-pressed="${c.ends === id}"><span class="dot" style="background:${P[id].colour};border-radius:50%"></span>${P[id].name}</button>`).join('')}<button class="chip" data-add="ends">+ Add your own</button></div></div>`;
   const width = k === 'window' ? 1.5 : 1.2;
   const metres = (Math.ceil(width * 2 / 1.4) * (k === 'window' ? { sill: 1.6, below: 1.9, floor: 2.5 } : { sill: 2.25, below: 2.35, floor: 2.4 })[c.length]).toFixed(1);
-  html += `<div class="qty">Rod <b>${width} m</b> (the ${k} plus 15 cm each side), hung 15 cm above it. Fabric: <b>${metres} m</b> of ${P[c.fabric].name.toLowerCase()} for ${c.panels === 'pair' ? 'a pair' : 'one panel'}, gathered to twice the width, with hems.</div>`;
+  html += `<div class="qty">Rod <b>${width} m</b> (the ${k} plus 15 cm each side), hung 15 cm above it. Fabric: <b>${metres} m</b> of ${P[c.fabric].name.toLowerCase()} for ${c.panels === 'pair' ? 'a pair' : 'one panel'}, gathered to twice the width, with hems.${c.layers === 'double' ? ` Back layer: <b>${(Number(metres) * 0.6).toFixed(1)} m</b> of ${P[c.back].name.toLowerCase()} (${P[c.back].size}), plus a double rod.` : ''}</div>`;
   html += `<div class="btns"><button class="btn" data-uncurtain>Take the curtain down</button></div>`;
   return html;
 }
@@ -414,8 +419,8 @@ document.addEventListener('click', (e) => {
   if (d.two !== undefined) { setTarget({ two: d.two, design: 'straight' }); draw(); return; }
   if (d.remove !== undefined) { if (state.where === 'part') { state.zone = null; state.where = 'wall'; } else state.surf[state.sel] = { kind: 'paint', hex: state.sel === 'floor' ? '#DCC3A1' : '#F2E6D3' }; draw(); return; }
   const k = state.sel;
-  if (d.fabric) { state.curtains[k] = { ...(state.curtains[k] || { panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball' }), fabric: d.fabric }; draw(); return; }
-  for (const key of ['panels', 'len', 'tie', 'rod', 'ends']) if (d[key] && state.curtains[k]) { state.curtains[k][key === 'len' ? 'length' : key] = d[key]; draw(); return; }
+  if (d.fabric) { state.curtains[k] = { ...(state.curtains[k] || { panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball', layers: 'single', back: 'sheer' }), fabric: d.fabric }; draw(); return; }
+  for (const key of ['panels', 'len', 'tie', 'rod', 'ends', 'layers', 'back']) if (d[key] && state.curtains[k]) { state.curtains[k][key === 'len' ? 'length' : key] = d[key]; draw(); return; }
   if (d.uncurtain !== undefined) { state.curtains[k] = null; draw(); return; }
 });
 document.addEventListener('keydown', (e) => {
@@ -424,7 +429,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.querySelectorAll('[data-s]').forEach((s) => { s.setAttribute('tabindex', '0'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', NAMES[s.dataset.s]); });
 // Start: wall A selected on Wallpaper; the window already has a pair of linen curtains, flowing to the floor.
-state.curtains.window = { fabric: 'linen', panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball' };
+state.curtains.window = { fabric: 'linen', panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball', layers: 'single', back: 'sheer' };
 patternFor('zellige', 'straight');
 draw();
 </script>
