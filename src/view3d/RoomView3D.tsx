@@ -11,6 +11,7 @@ import { OPENING_HOUR } from '../core/room/light';
 import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
+import { finishImage } from './finishTexture';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
@@ -144,7 +145,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
           const paintHex = latest.current.room.paint?.walls[String(index)]?.hex;
           for (const c of child.children) {
             if (!c.userData.wallSurface && !c.userData.compare) continue;
-            const own = c.userData.wallSurface ? paintHex : latest.current.room.compare?.hex;
+            const own = c.userData.wallSurface ? (c.userData.finished ? '#FFFFFF' : paintHex) : latest.current.room.compare?.hex;
             const colour = ((c as Mesh).material as MeshPhongMaterial).color;
             if (own) colour.set(own).multiplyScalar(lit ? 1 : SIDE_SHADE); else colour.set(lit ? s.colours.wall : s.colours.wallSide);
           }
@@ -345,7 +346,9 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     if (!s) return;
     if (s.group) { s.scene.remove(s.group); disposeRoom(s.group); }
     const look = (p: ShownProduct) => { const l = looks.current.get(lookKey(p)); return l && l !== 'reading' ? l : null; };
-    s.group = buildRoom(room, s.colours, selection, products ? { list: products, look } : undefined);
+    // FIN-03.1: finish photos are read once; the room is redrawn when one is ready.
+    const image = (url: string) => finishImage(url, () => setLookVersion((v) => v + 1));
+    s.group = buildRoom(room, s.colours, selection, products ? { list: products, look } : undefined, image);
     s.scene.add(s.group);
     s.render();
   }, [room, selection, products, lookVersion]);

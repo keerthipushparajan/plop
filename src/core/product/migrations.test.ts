@@ -47,4 +47,12 @@ describe('library migrations (CLAUDE.md 7)', () => {
     expect(file.products[0]!.cutouts).toEqual(old.products[0].cutouts);
     expect(file.categories).toEqual(old.categories);
   });
+  it('FIN-03 a version 5 library opens with every product as furniture or decor (no sample), favourites kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/library/library-v5.json'), 'utf8'));
+    const file = libraryFileSchema.parse(upgradeLibrary(old));
+    expect(file.schemaVersion).toBe(LIBRARY_SCHEMA_VERSION);
+    expect(file.products.every((p) => p.sample === null)).toBe(true);
+    expect(file.paintFavourites).toEqual(old.paintFavourites);
+    expect(file.products[0]!.cutouts).toEqual(old.products[0].cutouts);
+  });
 });

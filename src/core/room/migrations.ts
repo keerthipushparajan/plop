@@ -20,6 +20,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   // 6 -> 7: lights have their own bulb and rooms know which way they face (LIGHT-01, LIGHT-02).
   // Old lights keep the bulb a new light starts with; old rooms haven't said which way they face.
   6: (old) => ({ ...old, schemaVersion: 7, wallAFacesDeg: null }),
+  // 7 -> 8: walls, floor and ceiling can have wallpaper, tiles or wood (FIN-03, FIN-04). Old rooms have none.
+  7: (old) => ({ ...old, schemaVersion: 8, finishes: { walls: {} } }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

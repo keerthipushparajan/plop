@@ -56,11 +56,22 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v6.json'), 'utf8'));
     expect(roomVersion(old)).toBe(6);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(7);
+    expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
     expect(room.wallAFacesDeg).toBeNull();
     expect(room.paint).toEqual(old.paint);
     expect(room.products).toEqual(old.products);
     expect(room.products.every((p) => p.light === undefined)).toBe(true);
+  });
+
+  it('FIN-04.1 a room saved by 0.25.0 (schema 7) opens with no wallpaper, tiles or wood, its paint, facing and lights kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v7.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(7);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(8);
+    expect(room.finishes).toEqual({ walls: {} });
+    expect(room.paint).toEqual(old.paint);
+    expect(room.wallAFacesDeg).toBe(90);
+    expect(room.products).toEqual(old.products);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

@@ -4,6 +4,20 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.26.0 (Wallpaper, tiles and wood, step 3 of paint and lighting)
+- **Wallpaper, tiles and wood**, as in the step 3 mockup you approved. Click a wall, the floor or the ceiling and its details now start with tabs: **Paint**, **Wallpaper** and **Tiles and wood** for a wall; **Tiles and wood** and **Paint** for the floor; **Paint** and **Wallpaper** for the ceiling. It opens on Paint, as before, unless the surface already has wallpaper, tiles or wood.
+  - **From your library:** the samples you've added, each with its photo and the size of one piece, and **+ Add your own**.
+  - **Add a sample** (the short Add product you said yes to): a photo of the real tile, plank or wallpaper (drop it, paste it with Ctrl+V or click to choose), what it is (Tile, Wood or Wallpaper), the size of one piece (a wallpaper roll's width, length and pattern repeat), a name and a price (per tile or plank, per box with how many are in it, or per roll). It's saved to your library and goes straight onto the surface you added it from.
+  - **In 3D the surface wears your real photo, repeated at its true size**, laid piece by piece: tiles with light grout lines, planks with thin joints (each plank a touch lighter or darker, like a real floor). Tiles and wood have a soft sheen; wallpaper is matte.
+  - **Where:** This wall or All walls (in one step; This wall afterwards keeps it on this wall only).
+  - **Laying design:** Straight, Brick, Herringbone and Diagonal for tiles; Straight, Brick and Herringbone for wood; Straight and Half-drop for wallpaper. **Horizontal** or **Vertical** for tiles and wood.
+  - **How much to buy:** tiles or planks by area plus 10% (15% for herringbone and diagonal), in boxes when sold by the box; wallpaper rolls counted drop by drop with the pattern repeat, leaving out doors and windows that fill a whole drop. Every surface with the same sample is counted together ("for walls A, B, C and D"), with the price.
+  - **Take it off** brings the paint back. Every change can be undone and is saved with the room.
+- **In the library**, samples have their own **Finishes** filter and show the size of one piece; clicking one opens Add a sample to edit it. They aren't offered in the room's Add a product box.
+- **What changes on screens you've already approved:** the Paint section now sits under the tabs (it's the same Paint panel). The floor's "Flooring is chosen later, with finishes." note is gone, because flooring is here now.
+- **Not in this build yet:** part of a wall (FIN-05), two tiles in one design (checkerboard and border), and the tile and wallpaper amounts in the running total (that comes with costs). Curtains are next, in 0.27.0.
+- Room files move to version 8 and the library file to version 6. Older ones open as before. Spec 1.55 (FIN-03, FIN-04.1, FIN-04.2, FIN-03.5); curtains look flowy and gathered with a little tie for tied back (FIN-09.10), in your words.
+
 ### 0.25.0 (Lights and time of day, step 2 of paint and lighting)
 - **Lights**, as in the mockup you approved. Anything in your library's **Lighting** category, or drawn as a lamp, is now a light.
   - A new **Light** heading in the list on the left has **Lights and time of day**. It opens the **Lights** panel: every light in the room with its brightness, warmth and an on/off switch, plus **All lights on** and **All lights off**.

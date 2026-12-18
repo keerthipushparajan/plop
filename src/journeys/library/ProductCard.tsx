@@ -3,6 +3,7 @@ import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
+import { finishStrings } from '../room/finish/strings';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { libraryStrings as t } from './strings';
 
@@ -46,7 +47,10 @@ export function ProductCard({ product, thumb, unitSystem, fresh, usedIn, onActio
         </span>
         <span className="project-card__info">
           <span className="project-card__name">{product.name}</span>
-          <span className="product-card__dims">{len(product.widthMm)} × {len(product.depthMm)} × {len(product.heightMm)}</span>
+          <span className="product-card__dims">{product.sample
+            // FIN-03.2: a sample shows the size of one piece (a tile, a plank, a roll).
+            ? finishStrings.size(product.sample.kind, len(product.sample.widthMm), len(product.sample.lengthMm), product.sample.repeatMm > 0 ? len(product.sample.repeatMm) : null)
+            : `${len(product.widthMm)} × ${len(product.depthMm)} × ${len(product.heightMm)}`}</span>
           <span className="product-card__price">{product.price ? formatMoney(product.price) : t.noPrice}</span>
           <span className="product-card__used">{usedIn ?? t.notUsed}</span>
         </span>

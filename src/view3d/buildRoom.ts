@@ -7,6 +7,8 @@ import type { PaintFinish, RoomFile, RoomPaint } from '../core/room/schema';
 import { toThree } from './adapter';
 import { cartoonProduct, type ProductLook } from './cartoonProduct';
 import { addRoomLights, type RoomLighting } from './lighting';
+import { FINISH_LOOK, finishTexture, type Finish3D, type Finishes3D } from './finishTexture';
+import { surfaceSize } from '../core/room/finish';
 
 // Builds the 3D room from the model (VIEW-01.3): floor, ceiling, walls, and on them the doors,
 // windows, fixed features, sockets and lights. A flat, drawn look with ink outlines, like the
@@ -19,6 +21,8 @@ export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed'
   compare?: { wall: number; hex: string } | null;
   /** LIGHT-02.3: compass bearing wall A faces; left out or null, plop. takes north. */
   wallAFacesDeg?: number | null;
+  /** FIN-03 / FIN-04: wallpaper, tiles and wood (with their photos), drawn over the paint. */
+  finishLooks?: Finishes3D;
 };
 
 /**
@@ -44,18 +48,29 @@ export interface RoomColours {
 const ON_WALL_MM = 4;
 const SOCKET_HALF_MM = 45;
 
-function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0): BufferGeometry {
+function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0, uvHeight?: number): BufferGeometry {
   const pts = [onWall(w, t0, into), onWall(w, t1, into)];
   const v = [toThree(pts[0]!, z0), toThree(pts[1]!, z0), toThree(pts[1]!, z1), toThree(pts[0]!, z1)];
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flatMap((p) => [p!.x, p!.y, p!.z]), 3));
+  // FIN-04: a wall's picture runs along it (u) and up it (v), over its whole length and height.
+  const u = (t: number) => t / Math.max(1, w.lengthMm);
+  const h = (z: number) => z / Math.max(1, uvHeight ?? z1);
+  g.setAttribute('uv', new Float32BufferAttribute([u(t0), h(z0), u(t1), h(z0), u(t1), h(z1), u(t0), h(z0), u(t1), h(z1), u(t0), h(z1)], 2));
   g.computeVertexNormals();
   return g;
 }
 
-function flat(points: Point[], heightMm: number): BufferGeometry {
+function flat(points: Point[], heightMm: number, box?: { minX: number; minY: number; widthMm: number; heightMm: number }): BufferGeometry {
   const shape = new Shape(points.map((p) => ({ x: p[0], y: p[1] }) as never));
   const g = new ShapeGeometry(shape);
+  if (box) {
+    // FIN-04: the floor's (or ceiling's) picture covers the outline's box, in plan x and y.
+    const pos = g.getAttribute('position');
+    const uv: number[] = [];
+    for (let i = 0; i < pos.count; i++) uv.push((pos.getX(i) - box.minX) / Math.max(1, box.widthMm), (pos.getY(i) - box.minY) / Math.max(1, box.heightMm));
+    g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  }
   // ShapeGeometry lies in x/y; stand it on the floor (or ceiling) the adapter's way.
   g.rotateX(-Math.PI / 2);
   g.translate(0, heightMm, 0);
@@ -68,7 +83,10 @@ export interface Products3D {
   look: (p: ShownProduct) => ProductLook | null;
 }
 
-export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D | null, products?: Products3D): Group {
+/** FIN-04: a finish's photo, when it has been read (the view rebuilds once it has). */
+export type FinishImage = (url: string) => HTMLImageElement | null;
+
+export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D | null, products?: Products3D, image?: FinishImage): Group {
   const group = new Group();
   const same = (p: Pick3D) => JSON.stringify(p) === JSON.stringify(selected);
   const basic = (colour: string, opacity = 1): Material => new MeshBasicMaterial({ color: colour, side: DoubleSide, transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -77,17 +95,27 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     const shine = FINISH_SHINE[finish];
     return new MeshPhongMaterial({ color: colour, side: DoubleSide, transparent: opacity < 1, opacity, shininess: shine.shininess, specular: new Color(shine.specular, shine.specular, shine.specular), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   };
+  // FIN-03.1: a surface with wallpaper, tiles or wood wears the sample's picture, at true size.
+  const dressed = (f: Finish3D | undefined, size: { widthMm: number; heightMm: number }): Material | null => {
+    const img = f && image?.(f.picture);
+    const map = img && f ? finishTexture(img, f, size.widthMm, size.heightMm) : null;
+    if (!map || !f) return null;
+    const m = lit('#FFFFFF', FINISH_LOOK[f.sample.kind === 'wood' || f.sample.kind === 'wallpaper' ? f.sample.kind : 'tile']) as MeshPhongMaterial;
+    m.map = map;
+    return m;
+  };
   const glass: Mesh[] = [];
   const edges = (geometry: BufferGeometry, on: boolean, colour = colours.ink) => new LineSegments(new EdgesGeometry(geometry, 1), new LineBasicMaterial({ color: on ? colours.cobalt : colour, linewidth: 1 }));
   const add = (mesh: Object3D, pick: Pick3D | null, extra: Record<string, unknown> = {}) => { mesh.userData = { pick, ...extra }; group.add(mesh); return mesh; };
 
   const corners = floorOutline(room.shape);
-  const floorGeo = flat(corners, 0);
+  const box = surfaceSize(room, { kind: 'floor' });
+  const floorGeo = flat(corners, 0, box);
   // FIN-01.5: painted surfaces show their paint; the rest keep the room's own colours.
-  add(new Mesh(floorGeo, lit(room.paint?.floor?.hex ?? (same({ kind: 'floor' }) ? colours.floorSelected : colours.floor), room.paint?.floor?.finish)), { kind: 'floor' });
+  add(new Mesh(floorGeo, dressed(room.finishLooks?.floor, box) ?? lit(room.paint?.floor?.hex ?? (same({ kind: 'floor' }) ? colours.floorSelected : colours.floor), room.paint?.floor?.finish)), { kind: 'floor' });
   add(edges(floorGeo, same({ kind: 'floor' })), null);
-  const ceilingGeo = flat(corners, room.ceilingMm);
-  add(new Mesh(ceilingGeo, lit(room.paint?.ceiling?.hex ?? colours.ceiling, room.paint?.ceiling?.finish)), { kind: 'ceiling' }, { ceiling: true });
+  const ceilingGeo = flat(corners, room.ceilingMm, box);
+  add(new Mesh(ceilingGeo, dressed(room.finishLooks?.ceiling, box) ?? lit(room.paint?.ceiling?.hex ?? colours.ceiling, room.paint?.ceiling?.finish)), { kind: 'ceiling' }, { ceiling: true });
 
   const ws = walls(room.shape);
   for (const w of ws) {
@@ -96,8 +124,10 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     parts.userData = { wall: w.index };
     const geo = quad(w, 0, w.lengthMm, 0, room.ceilingMm);
     const wallPaint = room.paint?.walls[String(w.index)];
-    const mesh = new Mesh(geo, lit(wallPaint?.hex ?? colours.wall, wallPaint?.finish));
-    mesh.userData = { pick, wallSurface: true, along: w.along };
+    const wallFinish = dressed(room.finishLooks?.walls[String(w.index)], { widthMm: w.lengthMm, heightMm: room.ceilingMm });
+    const mesh = new Mesh(geo, wallFinish ?? lit(wallPaint?.hex ?? colours.wall, wallPaint?.finish));
+    // FIN-03: a finished wall is shaded like the rest, but from white, so the picture keeps its colours.
+    mesh.userData = { pick, wallSurface: true, along: w.along, finished: !!wallFinish };
     parts.add(mesh);
     if (room.compare?.wall === w.index) {
       // FIN-01.3: the other colour on the wall's right half (as seen from inside), just in front of it.

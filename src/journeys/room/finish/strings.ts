@@ -1,0 +1,67 @@
+import type { PriceUnit, SampleKind } from '../../../core/product/schema';
+import type { LayingDesign } from '../../../core/room/schema';
+
+// FIN-03 / FIN-04 / FIN-03.5: words for wallpaper, tiles and wood, and the Add a sample form.
+export const finishStrings = {
+  tabs: { paint: 'Paint', wallpaper: 'Wallpaper', tiles: 'Tiles and wood' },
+  tabsLabel: 'Paint, wallpaper, tiles or wood',
+  fromLibrary: 'From your library',
+  addOwn: '+ Add your own',
+  addOwnNote: 'sample photo + size',
+  pickOne: (what: string) => `Pick one to put it on ${what}. It covers the paint; taking it off brings the paint back.`,
+  where: 'Where',
+  thisWall: 'This wall',
+  allOfIt: 'All of it',
+  allWalls: 'All walls',
+  design: 'Laying design',
+  direction: 'Direction',
+  directions: { horizontal: 'Horizontal', vertical: 'Vertical' },
+  designs: { straight: 'Straight', brick: 'Brick', herringbone: 'Herringbone', diagonal: 'Diagonal', halfDrop: 'Half-drop' } as Record<LayingDesign, string>,
+  takeOff: 'Take it off',
+  // Undo labels.
+  put: (name: string, what: string) => `${name} on ${what}`,
+  putAll: (name: string) => `${name} on all walls`,
+  laid: (what: string) => `Laying design on ${what}`,
+  takenOff: (what: string) => `Took the finish off ${what}`,
+  // FIN-03.4: how much to buy.
+  rolls: (n: number) => `${n} ${n === 1 ? 'roll' : 'rolls'}`,
+  tiles: (n: number, wood: boolean) => (wood ? `${n} ${n === 1 ? 'plank' : 'planks'}` : `${n} ${n === 1 ? 'tile' : 'tiles'}`),
+  boxes: (n: number, pieces: string) => `${n} ${n === 1 ? 'box' : 'boxes'} (${pieces})`,
+  rollsNote: (where: string, drops: number) => ` for ${where}: ${drops} ${drops === 1 ? 'drop' : 'drops'}, counted one by one with the pattern repeat. Doors and windows that fill a whole drop are left out.`,
+  tilesNote: (where: string, m2: string, extra: number) => ` for ${where} (${m2} m²), with ${extra}% extra for cuts.`,
+  cost: (total: string, each: string, unit: string) => ` ${total} at ${each} ${unit}.`,
+  priceUnits: { piece: 'each', box: 'a box', roll: 'a roll', metre: 'a metre', pair: 'a pair' } as Record<PriceUnit, string>,
+  wallList: (letters: string[]) => (letters.length === 1 ? `wall ${letters[0]}` : `walls ${letters.slice(0, -1).join(', ')} and ${letters[letters.length - 1]}`),
+  theFloor: 'the floor',
+  theCeiling: 'the ceiling',
+  // Sizes shown under a sample.
+  size: (kind: SampleKind, w: string, l: string, repeat: string | null) =>
+    kind === 'wallpaper' ? `${w} × ${l}${repeat ? `, repeat ${repeat}` : ''}` : `${w} × ${l}`,
+
+  // FIN-03.5: Add a sample.
+  addTitle: 'Add a sample',
+  editTitle: 'Edit sample',
+  addLede: 'A photo of the real tile, plank or wallpaper, straight on. plop. repeats it at its true size. It goes into your library like any product.',
+  photo: 'Sample photo: drop it here, paste it (Ctrl+V) or click to choose',
+  photoPaste: (keys: string) => `Sample photo: drop it here, paste it (${keys}) or click to choose`,
+  changePhoto: 'Change the photo',
+  photoMissing: 'Add a photo of the sample',
+  whatIsIt: 'What is it?',
+  kinds: { tile: 'Tile', wood: 'Wood', wallpaper: 'Wallpaper', fabric: 'Curtain fabric', rod: 'Curtain rod', rodEnds: 'Rod ends' } as Record<SampleKind, string>,
+  name: 'Name',
+  namePlaceholder: { tile: 'Green zellige', wood: 'Oak planks', wallpaper: 'Squiggle wallpaper', fabric: 'Oat linen', rod: 'Brass rod', rodEnds: 'Brass ball ends' } as Record<SampleKind, string>,
+  nameMissing: 'Give it a name',
+  tileWidth: 'Tile width', tileHeight: 'Tile height',
+  plankWidth: 'Plank width', plankLength: 'Plank length',
+  rollWidth: 'Roll width', rollLength: 'Roll length', repeat: 'Pattern repeat (0 if none)',
+  price: 'Price',
+  priceFor: 'The price is for',
+  priceForChoices: { piece: { tile: 'One tile', wood: 'One plank' }, box: 'A box', roll: 'A roll' },
+  perBox: { tile: 'Tiles in a box', wood: 'Planks in a box' },
+  priceProblem: 'Type a price like 2900 or 84.50',
+  perBoxProblem: 'Type how many are in a box',
+  cancel: 'Cancel',
+  save: 'Add to library',
+  saveEdit: 'Save changes',
+  saveFailed: "Couldn't save the sample. Try again.",
+};

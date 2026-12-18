@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { filterProducts, MAX_CATEGORY_LENGTH, PRODUCT_CATEGORIES, type Product, type ProductCategory } from '../../core/product/schema';
+import { filterProducts, isSample, MAX_CATEGORY_LENGTH, PRODUCT_CATEGORIES, SAMPLE_CATEGORY, type Product, type ProductCategory } from '../../core/product/schema';
+import { AddSample } from '../room/finish/AddSample';
 import type { Settings } from '../../core/settings';
 import { Button, PlusIcon } from '../../ui/components/Button';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
@@ -73,6 +74,15 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
     );
   }
 
+  // FIN-03.5: a sample is edited in the short Add a sample form, over the library.
+  if (wizard?.editing?.sample) {
+    const editing = wizard.editing;
+    return (
+      <AddSample kind={editing.sample!.kind} unitSystem={settings.unitSystem} currency={settings.currency} editing={editing}
+        onCancel={() => setWizard(null)}
+        onSaved={(saved) => { setWizard(null); setFresh(saved.id); say(t.toastSaved); void refresh(); }} />
+    );
+  }
   if (wizard) {
     return (
       <AddProduct
@@ -126,7 +136,7 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
               <input type="search" placeholder={t.search} aria-label={t.searchLabel} value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
             <div className="add-room__chips" role="group" aria-label={t.categoryLabel}>
-              {['All', ...PRODUCT_CATEGORIES, ...own].map((c) => (
+              {['All', ...PRODUCT_CATEGORIES, ...own, ...(live.some(isSample) && !own.includes(SAMPLE_CATEGORY) ? [SAMPLE_CATEGORY] : [])].map((c) => (
                 <button key={c} type="button" className="add-room__chip" aria-pressed={c === category} onClick={() => chooseCategory(c)}>{c === 'All' ? t.all : categoryName(c)}</button>
               ))}
             </div>
