@@ -68,7 +68,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     expect(roomVersion(old)).toBe(7);
     const room = roomFileSchema.parse(upgradeRoom(old));
     expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
-    expect(room.finishes).toEqual({ walls: {} });
+    expect(room.finishes).toEqual({ walls: {}, areas: [] });
     expect(room.paint).toEqual(old.paint);
     expect(room.wallAFacesDeg).toBe(90);
     expect(room.products).toEqual(old.products);
@@ -78,11 +78,24 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v8.json'), 'utf8'));
     expect(roomVersion(old)).toBe(8);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room.schemaVersion).toBe(9);
+    expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
     expect(room.curtains).toEqual({});
-    expect(room.finishes).toEqual(old.finishes);
+    expect(room.finishes.walls['1']).toEqual({ ...old.finishes.walls['1'], second: null });
+    expect(room.finishes.floor).toEqual({ ...old.finishes.floor, second: null });
     expect(room.paint).toEqual(old.paint);
     expect(room.openings).toEqual(old.openings);
+  });
+
+  it('FIN-05 a room saved by 0.27.0 (schema 9) opens with no wall areas and one tile per finish, its curtains kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v9.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(9);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room.schemaVersion).toBe(10);
+    expect(room.finishes.areas).toEqual([]);
+    expect(room.finishes.walls['1']).toEqual({ productId: 'tile-1', design: 'herringbone', direction: 'vertical', second: null });
+    expect(room.finishes.floor?.second).toBeNull();
+    expect(room.curtains).toEqual(old.curtains);
+    expect(room.paint).toEqual(old.paint);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

@@ -49,6 +49,8 @@ export interface RoomColours {
 
 /** Small offsets so things on a wall draw just in front of it, never flickering through it. */
 const ON_WALL_MM = 4;
+/** FIN-05: an area sits between the wall and its doors and windows. */
+const AREA_ON_WALL_MM = 2;
 const SOCKET_HALF_MM = 45;
 
 function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0, uvHeight?: number): BufferGeometry {
@@ -101,7 +103,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   // FIN-03.1: a surface with wallpaper, tiles or wood wears the sample's picture, at true size.
   const dressed = (f: Finish3D | undefined, size: { widthMm: number; heightMm: number }): Material | null => {
     const img = f && image?.(f.picture);
-    const map = img && f ? finishTexture(img, f, size.widthMm, size.heightMm) : null;
+    const map = img && f ? finishTexture(img, f, size.widthMm, size.heightMm, f.second ? image?.(f.second.picture) : null) : null;
     if (!map || !f) return null;
     const m = lit('#FFFFFF', FINISH_LOOK[f.sample.kind === 'wood' || f.sample.kind === 'wallpaper' ? f.sample.kind : 'tile']) as MeshPhongMaterial;
     m.map = map;
@@ -141,6 +143,20 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
     const line = edges(geo, same(pick));
     line.userData = { pick: null };
     parts.add(line);
+    // FIN-05.5: part of the wall with its own finish, just in front of the wall (doors and windows draw over it).
+    for (const a of room.finishLooks?.areas ?? []) {
+      if (a.wall !== w.index) continue;
+      const t0 = Math.max(0, a.fromCornerMm), t1 = Math.min(w.lengthMm, a.fromCornerMm + a.widthMm);
+      const z0 = Math.max(0, a.fromFloorMm), z1 = Math.min(room.ceilingMm, a.fromFloorMm + a.heightMm);
+      const look = dressed(a.look, { widthMm: t1 - t0, heightMm: z1 - z0 });
+      if (!look || t1 <= t0 || z1 <= z0) continue;
+      const g = quad(w, t0, t1, z0, z1, AREA_ON_WALL_MM);
+      // Its picture starts at the area's own lower left corner.
+      g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+      const m = new Mesh(g, look);
+      m.userData = { pick, wallSurface: true, along: w.along, finished: true, area: true };
+      parts.add(m);
+    }
 
     for (const f of room.fixed) {
       if (f.hidden || f.wall !== w.index) continue;

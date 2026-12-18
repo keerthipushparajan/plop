@@ -50,6 +50,7 @@ import { TimeOfDay } from './lights/TimeOfDay';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
 import { finishOf, finishOnAllWalls, withFinish, type Surface } from '../../core/room/finish';
+import { areaOn, fitArea, intoArea, spreadArea, withArea } from '../../core/room/finishArea';
 import { isSample, type SampleKind } from '../../core/product/schema';
 import { FinishPanel, tabOf } from './finish/FinishPanel';
 import { SurfacePanel } from './finish/SurfacePanel';
@@ -123,7 +124,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const room = history?.present ?? null;
   const { wantPictures } = library;
   // FIN-03.1: finish samples' photos are wanted too, for the 3D view.
-  useEffect(() => { if (room) wantPictures([...room.products, ...Object.values(room.finishes.walls), ...(room.finishes.floor ? [room.finishes.floor] : []), ...(room.finishes.ceiling ? [room.finishes.ceiling] : []),
+  useEffect(() => { if (room) wantPictures([...room.products, ...[...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling, ...room.finishes.areas.map((a) => a.finish)]
+    .flatMap((f) => (f ? [{ productId: f.productId }, ...(f.second ? [{ productId: f.second.productId }] : [])] : [])),
     ...Object.values(room.curtains).flatMap((c) => [c.fabricId, c.backFabricId, c.rodId, c.endsId].flatMap((productId) => (productId ? [{ productId }] : [])))]); }, [room, wantPictures]);
   const unsaved = useRef<RoomFile | null>(null);
   const saveLatest = useCallback(async () => {
@@ -161,19 +163,25 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       onCompare={surface.kind === 'wall' ? (hex) => setCompare(hex ? { wall: surface.index, hex } : null) : undefined} />
   );
   // FIN-03 / FIN-04: Paint, Wallpaper, and Tiles and wood tabs on each surface.
-  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; surface: Surface; what: string } | null>(null);
+  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; surface: Surface; what: string; forSecond: boolean } | null>(null);
   const samples = useMemo(() => library.products.filter((p) => !p.deleted && isSample(p)), [library.products]);
   const inSentence = (what: string) => (what.toLowerCase().startsWith('wall') ? what : `the ${what}`);
   const surfacePanel = (surface: Surface, what: string, ownToken: string) => room && (
     <SurfacePanel key={JSON.stringify(surface)} surface={surface}
-      start={tabOf(library.byId.get(finishOf(room.finishes, surface)?.productId ?? '')?.sample?.kind) ?? 'paint'}
+      start={tabOf(library.byId.get((surface.kind === 'wall' ? areaOn(room.finishes, surface.index)?.finish : undefined)?.productId ?? finishOf(room.finishes, surface)?.productId ?? '')?.sample?.kind) ?? 'paint'}
       paint={paintPanel(surface, what, ownToken)}
       finish={(tab) => (
         <FinishPanel room={room} surface={surface} what={inSentence(what)} tab={tab} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
           onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, value) }) })}
-          onAllWalls={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: finishOnAllWalls(r.finishes, r, value) }) }) : undefined}
+          onAllWalls={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: finishOnAllWalls(withArea(r.finishes, surface.index, undefined), r, value) }) }) : undefined}
           onOnlyThisWall={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: { ...r.finishes, walls: { [String(surface.index)]: value } } }) }) : undefined}
-          onAddSample={(kind) => setAddingSample({ kind, surface, what })} />
+          onPart={surface.kind === 'wall' ? (value, label) => { const id = newId(); doCommand({ label, apply: (r) => ({ ...r, finishes: intoArea(r.finishes, r, surface.index, value, id) }) }); } : undefined}
+          onArea={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => {
+            const wall = walls(r.shape).find((w) => w.index === surface.index);
+            return { ...r, finishes: withArea(r.finishes, surface.index, value && wall ? fitArea(value, wall.lengthMm, r.ceilingMm) : undefined) };
+          } }) : undefined}
+          onSpread={surface.kind === 'wall' ? (label) => doCommand({ label, apply: (r) => ({ ...r, finishes: spreadArea(r.finishes, surface.index) }) }) : undefined}
+          onAddSample={(kind, forSecond) => setAddingSample({ kind, surface, what, forSecond: !!forSecond })} />
       )} />
   );
   // FIN-09: a curtain on a window, door or archway.
@@ -538,7 +546,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             <span>{t.walls(ws.length)}</span><span aria-hidden="true">{showWalls ? '▾' : '▸'}</span>
           </button>
           {showWalls && ws.map((w) => (
-            <ListItem key={w.index} selected={isSel({ kind: 'wall', index: w.index })} onClick={() => pick({ kind: 'wall', index: w.index })}>{t.wall(wallLetter(w.index))}</ListItem>
+            <ListItem key={w.index} selected={isSel({ kind: 'wall', index: w.index })} onClick={() => pick({ kind: 'wall', index: w.index })}>{t.wall(wallLetter(w.index))}{areaOn(room.finishes, w.index) && <span className="room-screen__hidden"> {finishStrings.partTag}</span>}</ListItem>
           ))}
           <ListItem selected={isSel({ kind: 'floor' })} onClick={() => pick({ kind: 'floor' })}>{t.floor}</ListItem>
           <ListItem selected={isSel({ kind: 'ceiling' })} onClick={() => pick({ kind: 'ceiling' })}>{t.ceiling}</ListItem>
@@ -655,10 +663,18 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
         <AddSample kind={addingSample.kind} unitSystem={units} currency={project.currency} onCancel={() => setAddingSample(null)}
           onSaved={(saved) => {
             // FIN-03.5: a new sample goes straight onto the surface it was added from.
-            const { surface, what } = addingSample;
+            const { surface, what, forSecond } = addingSample;
             setAddingSample(null);
             void library.refresh();
-            doCommand({ label: finishStrings.put(saved.name, inSentence(what)), apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, { productId: saved.id, design: 'straight', direction: 'horizontal' }) }) });
+            doCommand({ label: finishStrings.put(saved.name, inSentence(what)), apply: (r) => {
+              // FIN-05: on a wall with an area, it goes on the area. FIN-04.4: added as the second tile, it becomes that.
+              const area = surface.kind === 'wall' ? areaOn(r.finishes, surface.index) : undefined;
+              const current = area?.finish ?? finishOf(r.finishes, surface);
+              const value = forSecond && current ? { ...current, design: 'straight' as const, second: { productId: saved.id, pattern: current.second?.pattern ?? 'checker' as const } }
+                : { productId: saved.id, design: 'straight' as const, direction: 'horizontal' as const, second: null };
+              if (area && surface.kind === 'wall') return { ...r, finishes: withArea(r.finishes, surface.index, { ...area, finish: value }) };
+              return { ...r, finishes: withFinish(r.finishes, surface, value) };
+            } });
           }} />
       )}
       {addingCurtainPart && (

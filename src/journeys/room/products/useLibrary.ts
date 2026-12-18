@@ -68,16 +68,19 @@ export function useLibrary() {
 
   /** FIN-03.1: the room's wallpaper, tiles and wood with their sample photos, once those are read. */
   const finishes3D = useCallback((finishes: RoomFinishes): Finishes3D => {
+    const photoOf = (id: string) => { const p = byId.get(id); const file = p?.photos.front; const picture = file ? pictures[file] : null; return p?.sample && picture ? { picture, sample: p.sample } : null; };
     const one = (f: SurfaceFinish | undefined): Finish3D | undefined => {
-      const p = f ? byId.get(f.productId) : undefined;
-      const file = p?.photos.front;
-      const picture = file ? pictures[file] : null;
-      return f && p?.sample && picture ? { picture, sample: p.sample, design: f.design, direction: f.direction } : undefined;
+      const got = f ? photoOf(f.productId) : null;
+      if (!f || !got) return undefined;
+      // FIN-04.3: the second tile joins in once its photo is read.
+      const two = f.second ? photoOf(f.second.productId) : null;
+      return { ...got, design: f.design, direction: f.direction, ...(two && f.second ? { second: { ...two, pattern: f.second.pattern } } : {}) };
     };
     const walls: Record<string, Finish3D> = {};
     for (const [k, f] of Object.entries(finishes.walls)) { const x = one(f); if (x) walls[k] = x; }
     const floor = one(finishes.floor), ceiling = one(finishes.ceiling);
-    return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}) };
+    const areas = finishes.areas.flatMap((a) => { const look = one(a.finish); return look ? [{ wall: a.wall, fromCornerMm: a.fromCornerMm, fromFloorMm: a.fromFloorMm, widthMm: a.widthMm, heightMm: a.heightMm, look }] : []; });
+    return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}), areas };
   }, [byId, pictures]);
 
   /** FIN-09: the room's curtains with their fabric, rod and rod-end photos, once the fabric's is read. */

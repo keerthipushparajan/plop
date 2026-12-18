@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 9;
+export const ROOM_SCHEMA_VERSION = 10;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -146,19 +146,42 @@ export type LayingDesign = (typeof LAYING_DESIGNS)[number];
 export const LAYING_DIRECTIONS = ['horizontal', 'vertical'] as const;
 export type LayingDirection = (typeof LAYING_DIRECTIONS)[number];
 
+/** FIN-04.3 (schema 10): two tiles in one design. */
+export const TWO_TILE_PATTERNS = ['checker', 'border'] as const;
+export type TwoTilePattern = (typeof TWO_TILE_PATTERNS)[number];
+
 /** FIN-03 / FIN-04 (schema 8): a tile, wood or wallpaper sample from the library covering one surface. */
 export const surfaceFinishSchema = z.object({
   productId: z.string().min(1),
   design: z.enum(LAYING_DESIGNS).default('straight'),
   direction: z.enum(LAYING_DIRECTIONS).default('horizontal'),
+  /** FIN-04.3 (schema 10): a second tile as a checkerboard or a border, laid straight in the first tile's size. */
+  second: z.object({ productId: z.string().min(1), pattern: z.enum(TWO_TILE_PATTERNS) }).nullable().default(null),
 });
 export type SurfaceFinish = z.infer<typeof surfaceFinishSchema>;
+
+/**
+ * FIN-05 (schema 10): part of a wall with its own finish. `fromCornerMm` is along the wall from
+ * its starting corner (the left as seen from inside), `fromFloorMm` up from the floor.
+ */
+export const wallAreaSchema = z.object({
+  id,
+  wall: z.number().int().min(0),
+  fromCornerMm: z.number().min(0),
+  fromFloorMm: z.number().min(0),
+  widthMm: z.number().min(10),
+  heightMm: z.number().min(10),
+  finish: surfaceFinishSchema,
+});
+export type WallArea = z.infer<typeof wallAreaSchema>;
 
 /** FIN-04.1 (schema 8): finishes on each wall (by wall number as text), the floor and the ceiling. They cover the paint, which is kept. */
 export const roomFinishesSchema = z.object({
   walls: z.record(z.string().regex(/^\d+$/), surfaceFinishSchema).default({}),
   floor: surfaceFinishSchema.optional(),
   ceiling: surfaceFinishSchema.optional(),
+  /** FIN-05 (schema 10): areas on walls, drawn over the wall's paint or finish (one per wall for now). */
+  areas: z.array(wallAreaSchema).default([]),
 });
 export type RoomFinishes = z.infer<typeof roomFinishesSchema>;
 
@@ -208,7 +231,7 @@ export const roomFileSchema = z.object({
   /** LIGHT-02.3 (schema 7): compass bearing wall A faces (0 north, 90 east), or null if not set. */
   wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
   /** FIN-03 / FIN-04 (schema 8): wallpaper, tiles and wood on the walls, floor and ceiling. */
-  finishes: roomFinishesSchema.default({ walls: {} }),
+  finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
   /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
   curtains: z.record(z.string(), curtainSchema).default({}),
   createdAt: z.string(),
@@ -232,5 +255,5 @@ export interface RoomSummary {
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {} }, curtains: {}, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, ...input };
 }

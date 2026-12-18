@@ -4,6 +4,19 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.28.0 (Part of a wall and two-tile designs, step 3 of paint and lighting)
+- **Part of a wall**, as in the step 3 mockup you approved. On a wall with a tile or wallpaper, **Where** now has a third choice, **Part of this wall**. It moves the tile or wallpaper into an area and the rest of the wall shows its paint again.
+  - The area starts as a half wall: the wall's whole width, from the floor up to 1.2 m. Type its **Width**, **Height** and **From the floor** in any unit. **From the left corner** (as seen from inside the room) is one extra box that wasn't in the mockup. It lets a splashback start part way along the wall. The area never grows past its wall.
+  - The area has its own laying design and direction. In 3D it shows on the wall at true size, with doors and windows drawn over it.
+  - **This wall** spreads it over the whole wall again, **All walls** puts it on every wall, and **Take it off** removes the area. The list shows "Wall A (part)".
+  - **How much to buy** counts the area on its own, leaving out any window or door inside it. The wall's paint now leaves the area out.
+- **Two tiles in one design**, also from the mockup (you said yes on 17 December). A tile on a wall, the floor or part of a wall has **Just this one**, **Checkerboard** or **Border**. The second tile starts as the first other tile in your library, and **Change** lets you pick another or add your own.
+  - A checkerboard swaps tile every other piece. A border is one row of the second tile round the edge. Both are laid straight, in the first tile's size, so picking a laying design such as Herringbone goes back to Just this one.
+  - **How much to buy** shows each tile on its own line, with its own boxes and price.
+- **What changes on screens you've already approved:** the Where chips on a wall gain Part of this wall. Tiles gain the Two tiles in one design chips. The amounts now name the tile ("528 tiles of Green zellige").
+- **Not in this build yet:** dragging the area's edges on the wall in 3D (the mockup mentions it; for now you type the sizes, and it's listed as an idea to agree). Areas on the floor or ceiling, shapes other than rectangles, and more than one area on a wall come later. Flowers in vases are next.
+- Room files move to version 10. Older ones open as before. Spec 1.58 (FIN-05.4 to 05.6, FIN-04.3 to 04.5).
+
 ### 0.27.0 (Curtains, step 3 of paint and lighting)
 - **Curtains on windows, doors and archways**, as in the step 3 mockup you approved. Click a window (in the room or the list) and its details now start with a **Curtain** section, with its measurements below as before. Pick a fabric from your library, or **+ Add your own** to add a photo of the fabric with its width and price a metre.
   - **Layers:** Single or **Double** (your idea). A double curtain has a back layer, such as a white sheer, hanging straight across on its own rod behind the front fabric.
