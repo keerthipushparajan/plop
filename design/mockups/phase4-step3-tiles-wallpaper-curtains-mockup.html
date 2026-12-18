@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. tiles, wood, wallpaper and curtains mockup</title>
+<meta name="claude:search" content="Clickable mockup of plop.'s Phase 4 step 3: tiles, wood and wallpaper are library products made from a sample photo and piece size; lay them on one wall, all walls, the floor, the ceiling or part of a wall, in straight, brick, herringbone or diagonal designs, or two products as a checkerboard or border, with tiles, boxes and rolls counted; curtains from a fabric sample hung on a window or door with a rod and rod ends, one or a pair, sill, below-sill or floor length, tied back or flowing.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{
+  --oat:#F0E6DA;--paper:#FAF5EE;--ink:#3A230A;--ink-muted:#6B5442;--hairline:#D9CBB8;
+  --tomato:#C8361C;--olive:#4F6815;--sage-light:#C9D5C3;--butter:#FFEDAB;--cobalt:#2F6FDB;--warning:#964A0A;
+  --radius-sm:4px;--radius-md:10px;--radius-pill:999px;
+  --f-word:"Shrikhand",Georgia,serif;--f-display:"Fraunces",Georgia,serif;--f-sans:"Space Grotesk",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --desk:light-dark(#E2D6C8,#1E1711);--desk-ink:light-dark(#3A230A,#EADFD2);color-scheme:light dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--desk-ink);font:15px/22px var(--f-sans)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.note{max-width:1240px;margin:14px auto 0;padding:0 16px;font-size:13px;opacity:.85}
+.stage{padding:12px max(2vw,8px) 28px}
+.win{color-scheme:light;max-width:1240px;margin:0 auto;background:var(--oat);color:var(--ink);border-radius:8px;overflow:hidden;box-shadow:0 24px 60px rgba(40,20,0,.28);display:flex;flex-direction:column;height:min(840px,calc(100vh - 80px));min-height:620px;position:relative}
+.bar{flex:none;display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--hairline)}
+.word{font-family:var(--f-word);color:var(--tomato);font-size:24px}.word i{color:var(--cobalt);font-style:normal}
+.crumb{font-size:14px;color:var(--ink-muted)}.crumb b{color:var(--ink)}
+.spacer{flex:1}
+.total{font-size:13px;border:1px solid var(--hairline);border-radius:var(--radius-pill);padding:6px 14px;background:var(--paper)}
+.body{flex:1;display:grid;grid-template-columns:200px 1fr 340px;min-height:0}
+.left{background:var(--paper);border-right:1px solid var(--hairline);padding:14px;overflow:auto;font-size:14px}
+.left h4{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:14px 0 6px}
+.left button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:var(--radius-sm);padding:7px 8px;cursor:pointer}
+.left button[aria-pressed=true]{background:#E3E8F0;font-weight:600}
+.left .hint{font-size:13px;color:var(--ink-muted);margin:0 0 4px}.left .group{display:block;padding:7px 8px;font-size:14px}.left .sub{padding-left:22px}
+.new{font:600 10px var(--f-mono);background:var(--tomato);color:#fff;border-radius:var(--radius-pill);padding:2px 6px;margin-left:4px;letter-spacing:.04em;text-transform:uppercase}
+.dot{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.view{position:relative;background:#F3EEE7;display:flex;align-items:center;justify-content:center;padding:18px;min-height:0}
+.view svg{width:100%;height:100%;max-height:100%}
+.surf{cursor:pointer;stroke:#3A230A;stroke-width:1.5;stroke-linejoin:round}
+.surf:hover{filter:brightness(1.04)}
+.surf.sel{stroke:var(--cobalt);stroke-width:4}
+.hit{cursor:pointer}
+.pill{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-pill);padding:4px 6px}
+.tools{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;font-size:13px}
+.tools .faint{color:var(--ink-muted);padding:0 40px 0 8px}.tools .plus{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#DCE5D0}
+.tools .mono{font:600 11px var(--f-mono)}
+.views{position:absolute;right:16px;top:14px;font-size:13px}.views span{padding:5px 10px;border-radius:var(--radius-pill)}.views .on{background:var(--ink);color:var(--paper)}
+.undo{margin-left:14px;font-size:18px;color:var(--ink)}
+.right{background:var(--paper);border-left:1px solid var(--hairline);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--f-display);font-size:28px;line-height:32px;margin:0}
+h3{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:4px 0 -4px}
+.muted{color:var(--ink-muted);font-size:13px;margin:0}
+.tabs{display:flex;gap:4px;background:var(--oat);border-radius:var(--radius-pill);padding:4px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:var(--radius-pill);padding:6px 8px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.field{display:flex;flex-direction:column;gap:6px}
+.legend{font-size:12px;font-weight:600;color:var(--ink-muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--hairline);background:var(--paper);border-radius:var(--radius-pill);padding:5px 12px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt);background:#E9F0FC}
+.chip svg{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:var(--radius-md);border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer;font-size:14px}
+.btn.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 #8E2512}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.qty{background:var(--oat);border-radius:var(--radius-md);padding:10px 12px;font-size:14px}
+.qty b{font-family:var(--f-display);font-size:18px}
+.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat{border:1.5px solid var(--hairline);border-radius:var(--radius-md);background:#fff;padding:6px;cursor:pointer;font-size:12px;line-height:15px;font-weight:600;display:flex;flex-direction:column;gap:4px;text-align:left}
+.mat small{font-weight:400;color:var(--ink-muted)}
+.mat[aria-pressed=true]{border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt)}
+.mat svg{width:100%;height:44px;border-radius:var(--radius-sm)}
+.mat.add{justify-content:center;align-items:center;text-align:center;color:var(--ink-muted);border-style:dashed}
+.area-note{font-size:13px;background:#FFF6E6;border-left:3px solid var(--butter);padding:8px 10px;border-radius:var(--radius-sm);margin:0}
+.row{display:flex;gap:8px;align-items:end}
+.row .field{flex:1}
+input[type=text]{min-height:40px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:#fff;padding:6px 10px;width:100%}
+select{min-height:40px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:#fff;padding:6px 10px}
+.mini{display:flex;align-items:center;gap:10px;border:1px solid var(--hairline);border-radius:var(--radius-md);padding:8px;background:#fff}
+.mini svg{width:46px;height:46px;border-radius:var(--radius-sm);flex:none}
+.mini span{flex:1;font-size:13px;line-height:17px}
+.mini button{border:0;background:transparent;color:var(--cobalt);font-weight:600;cursor:pointer;font-size:13px}
+/* Add a sample (Add product, short form) */
+.scrim{position:absolute;inset:0;background:rgba(40,25,10,.35);display:none;align-items:center;justify-content:center}
+.scrim.open{display:flex}
+.dialog{width:520px;max-width:92%;background:var(--paper);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.drop{border:2px dashed var(--hairline);border-radius:var(--radius-md);height:120px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--ink-muted);font-size:14px}
+.drop svg{width:96px;height:96px;border-radius:var(--radius-sm)}
+</style>
+</head>
+<body>
+<p class="note"><b>Mockup, not the app.</b> Step 3 of paint and lighting, in the room screen you already have. <b>Click a wall, the floor or the ceiling</b> to give it wallpaper, tiles or wood from your library, choose where it goes and how it's laid. <b>Click the window or the door</b> to hang a curtain: fabric, rod, rod ends, one or a pair, length, tied back or flowing. <b>+ Add your own</b> shows the short Add product form for a sample. Nothing here is saved.</p>
+<div class="stage">
+<div class="win">
+  <div class="bar">
+    <span class="word">plop<i>.</i></span>
+    <span class="crumb">Home › Flat › <b>Living room</b></span>
+    <span class="spacer"></span>
+    <span class="total" id="total">Room ₹1,12,500 &nbsp; Project ₹3,40,000</span><span class="undo" aria-hidden="true">↶ &nbsp;↷</span>
+  </div>
+  <div class="body">
+    <nav class="left" aria-label="Room contents">
+      <p class="hint">Click anything to see it.</p>
+      <h4>The room</h4>
+      <span class="group">Walls (4) ▾</span>
+      <button data-pick="A" aria-pressed="false" class="sub"><span class="dot" data-dot="A"></span>Wall A</button>
+      <button data-pick="B" aria-pressed="false" class="sub"><span class="dot" data-dot="B"></span>Wall B</button>
+      <button disabled class="sub" title="Behind you in this view"><span class="dot"></span>Wall C</button>
+      <button data-pick="D" aria-pressed="false" class="sub"><span class="dot" data-dot="D"></span>Wall D</button>
+      <button data-pick="floor" aria-pressed="false"><span class="dot" data-dot="floor"></span>Floor</button>
+      <button data-pick="ceiling" aria-pressed="false"><span class="dot" data-dot="ceiling"></span>Ceiling</button>
+      <button disabled>Photos</button>
+      <h4>Light</h4>
+      <button disabled>Lights and time of day</button>
+      <h4>Doors and windows</h4>
+      <button data-pick="window" aria-pressed="false">Window <span class="new" id="win-tag" style="display:none">curtain</span></button>
+      <button data-pick="door" aria-pressed="false">Door <span class="new" id="door-tag" style="display:none">curtain</span></button>
+      <h4>Products</h4>
+      <button disabled>Linen sofa</button>
+      <button disabled>Brass floor lamp</button>
+    </nav>
+
+    <div class="view">
+      <svg id="room" viewBox="0 0 800 520" role="img" aria-label="The living room in 3D, facing wall A">
+        <defs id="defs">
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0F5"/><stop offset="1" stop-color="#EAF6FF"/></linearGradient>
+        </defs>
+        <!-- Ceiling, walls, floor: one-point perspective facing wall A. -->
+        <polygon id="s-ceiling" class="surf" data-s="ceiling" points="0,0 800,0 600,110 200,110"/>
+        <polygon id="s-D" class="surf" data-s="D" points="0,0 200,110 200,370 0,520"/>
+        <polygon id="s-B" class="surf" data-s="B" points="800,0 600,110 600,370 800,520"/>
+        <rect id="s-A" class="surf" data-s="A" x="200" y="110" width="400" height="260"/>
+        <!-- FIN-05: an area drawn on wall A (a splashback, a half wall). -->
+        <rect id="zone" x="225" y="250" width="350" height="120" style="display:none" stroke="#2F6FDB" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>
+        <polygon id="s-floor" class="surf" data-s="floor" points="200,370 600,370 800,520 0,520"/>
+        <!-- Window on wall D, door on wall B: click them to hang a curtain. -->
+        <g class="hit" data-s="window" id="g-window">
+          <polygon id="window" points="50,150 150,190 150,330 50,330" fill="url(#sky)" stroke="#3A230A" stroke-width="2"/>
+          <line x1="100" y1="170" x2="100" y2="330" stroke="#3A230A" stroke-width="2"/>
+        </g>
+        <g class="hit" data-s="door" id="g-door">
+          <polygon id="door" points="660,175 735,140 735,470 660,405" fill="#E7D5BE" stroke="#3A230A" stroke-width="2"/>
+          <circle cx="672" cy="300" r="4" fill="#3A230A"/>
+        </g>
+        <g id="curtains" pointer-events="none"></g>
+        <!-- Sofa and floor lamp (cartoon look). -->
+        <g pointer-events="none" stroke="#3A230A" stroke-width="2" stroke-linejoin="round">
+          <rect x="300" y="318" width="210" height="58" rx="12" fill="#8FB48A"/>
+          <rect x="288" y="352" width="234" height="44" rx="12" fill="#9EC199"/>
+          <rect x="315" y="355" width="60" height="22" rx="8" fill="#B5D2AF"/><rect x="380" y="355" width="60" height="22" rx="8" fill="#B5D2AF"/><rect x="445" y="355" width="60" height="22" rx="8" fill="#B5D2AF"/>
+          <path d="M300 396v12M510 396v12" stroke-width="3"/>
+          <path d="M560 400V250" stroke-width="3"/><path d="M540 400h40" stroke-width="3"/><path d="M538 250h44l-8-34h-28z" fill="#E7C873"/>
+        </g>
+        <rect id="selbox" fill="none" stroke="#2F6FDB" stroke-width="3" stroke-dasharray="6 4" pointer-events="none" style="display:none"/>
+      </svg>
+      <div class="views pill" aria-hidden="true"><span>2D plan</span><span class="on">3D</span><span>Side by side</span></div>
+      <div class="tools" aria-hidden="true"><div class="pill"><span class="faint">Add a product</span><span class="plus">+</span></div><div class="pill"><span>↺</span><span class="mono">A</span><span>↻</span></div></div>
+    </div>
+
+    <aside class="right" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <!-- FIN-03.1 / FIN-09.1: Add your own: the short Add product form for a sample. -->
+  <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="dialog">
+      <h2 id="add-title">Add a sample</h2>
+      <p class="muted">A photo of the real tile, plank, wallpaper or fabric, straight on. plop. repeats it at its true size. It goes into your library like any product.</p>
+      <div class="drop"><svg><rect width="100%" height="100%" fill="url(#pt-zellige-straight)"/></svg><span>Sample photo: drop it here, paste it (Ctrl+V) or click to choose</span></div>
+      <div class="field"><span class="legend">What is it?</span><div class="chips" id="kindchips">
+        <button class="chip" data-kind="tile" aria-pressed="true">Tile</button><button class="chip" data-kind="wood" aria-pressed="false">Wood</button><button class="chip" data-kind="wallpaper" aria-pressed="false">Wallpaper</button><button class="chip" data-kind="fabric" aria-pressed="false">Curtain fabric</button><button class="chip" data-kind="rod" aria-pressed="false">Curtain rod</button><button class="chip" data-kind="ends" aria-pressed="false">Rod ends</button>
+      </div></div>
+      <div class="row" id="sizerow"></div>
+      <div class="row"><div class="field"><span class="legend">Name</span><input type="text" value="Green zellige"></div><div class="field"><span class="legend" id="pricelabel">Price per box</span><input type="text" value="₹3,200"></div></div>
+      <div class="btns" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn main" data-close>Add to library</button></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ---- Library samples (FIN-03.1): a sample photo is stood in for by a drawn swatch here. ----
+const P = {
+  oak:      { kind: 'wood', name: 'Oak planks', size: '19 × 120 cm', price: '₹2,900 a box (8 planks, 1.8 m²)', base: '#C89A6A', line: '#8E6438', grain: '#A97B4C', perBox: 1.8 },
+  walnut:   { kind: 'wood', name: 'Walnut planks', size: '15 × 90 cm', price: '₹3,600 a box (10 planks, 1.35 m²)', base: '#7A5233', line: '#4E3320', grain: '#69462B', perBox: 1.35 },
+  white60:  { kind: 'tile', name: 'Matte white tile', size: '60 × 60 cm', price: '₹180 a tile', base: '#EDEAE4', line: '#B9B2A6', w: 0.6, h: 0.6 },
+  terrazzo: { kind: 'tile', name: 'Terrazzo tile', size: '40 × 40 cm', price: '₹260 a tile', base: '#EFE7DC', line: '#C9BDAE', speckle: true, w: 0.4, h: 0.4 },
+  zellige:  { kind: 'tile', name: 'Green zellige', size: '10 × 10 cm', price: '₹3,200 a box (1 m²)', base: '#4E8C6B', line: '#E8E2D6', w: 0.1, h: 0.1, perBox: 1 },
+  black20:  { kind: 'tile', name: 'Black tile', size: '60 × 60 cm', price: '₹190 a tile', base: '#2C2A28', line: '#6B655E', w: 0.6, h: 0.6 },
+  stripe:   { kind: 'wallpaper', name: 'Stripe wallpaper', size: '53 cm × 10 m, repeat 0', price: '₹2,400 a roll', base: '#F4E3C5', accent: '#E8743B' },
+  squiggle: { kind: 'wallpaper', name: 'Squiggle wallpaper', size: '53 cm × 10 m, repeat 64 cm', price: '₹3,100 a roll', base: '#E3ECE0', accent: '#4F6815' },
+  linen:    { kind: 'fabric', name: 'Oat linen', size: '140 cm wide', price: '₹650 a metre', base: '#E8DCC6', accent: '#D8C9AE' },
+  ikat:     { kind: 'fabric', name: 'Blue ikat', size: '140 cm wide', price: '₹980 a metre', base: '#2F4A7A', accent: '#E8DCC6' },
+  velvet:   { kind: 'fabric', name: 'Rust velvet', size: '140 cm wide', price: '₹1,250 a metre', base: '#B5532E', accent: '#C9673F' },
+  brassRod: { kind: 'rod', name: 'Brass rod', size: '1.5 m to 2.8 m', price: '₹2,200', colour: '#C99A3A' },
+  blackRod: { kind: 'rod', name: 'Black iron rod', size: '1.2 m to 2.4 m', price: '₹1,600', colour: '#2C2A28' },
+  ball:     { kind: 'ends', name: 'Brass ball ends', size: 'pair', price: '₹700', colour: '#C99A3A', shape: 'ball' },
+  leaf:     { kind: 'ends', name: 'Leaf ends', size: 'pair', price: '₹1,100', colour: '#4F6815', shape: 'leaf' },
+};
+const DESIGNS = { tile: ['straight', 'brick', 'herringbone', 'diagonal'], wood: ['straight', 'brick', 'herringbone'], wallpaper: ['straight', 'halfdrop'] };
+const DESIGN_NAMES = { straight: 'Straight', brick: 'Brick', herringbone: 'Herringbone', diagonal: 'Diagonal', halfdrop: 'Half-drop' };
+
+// Builds one SVG pattern for a sample laid in a design (true size is the app's job; here, roughly).
+function patternFor(id, design, second) {
+  const pid = `pt-${id}-${design}${second ? '-' + second : ''}`;
+  if (document.getElementById(pid)) return pid;
+  const p = P[id];
+  let w = 40, h = 40, body = '', transform = '';
+  if (p.kind === 'wood') {
+    if (design === 'herringbone') { w = 40; h = 40; body = `<rect width="40" height="40" fill="${p.base}"/><path d="M0 20L20 0M20 40L40 20M0 0L40 40M-10 10L10 30M30 -10L50 10" stroke="${p.line}" stroke-width="1.5"/>`; }
+    else { w = 160; h = 28; const off = design === 'brick' ? 80 : 50; body = `<rect width="160" height="28" fill="${p.base}"/><path d="M0 14H160M0 28H160M${off} 0V14M${(off + 80) % 160} 14V28" stroke="${p.line}" stroke-width="1.5"/><path d="M10 6c20 3 40-3 60 0M90 20c20 3 40-3 60 0" stroke="${p.grain}" fill="none"/>`; }
+  } else if (p.kind === 'tile') {
+    const s = Math.max(12, Math.round(p.w * 70));
+    const fill = (x, y, ww, hh, c) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${c}"/>`;
+    const speck = p.speckle ? `<circle cx="${s * .25}" cy="${s * .3}" r="2.5" fill="#C8361C" opacity=".5"/><circle cx="${s * .7}" cy="${s * .65}" r="2" fill="#2F6FDB" opacity=".4"/>` : '';
+    if (second === 'checker') { const o = P.black20; w = h = s * 2; body = fill(0, 0, s, s, p.base) + fill(s, s, s, s, p.base) + fill(s, 0, s, s, o.base) + fill(0, s, s, s, o.base) + `<path d="M0 0H${w}V${h}M0 ${s}H${w}M${s} 0V${h}" fill="none" stroke="${p.line}" stroke-width="1.5"/>`; }
+    else if (design === 'herringbone') { w = h = s; body = `<rect width="${s}" height="${s}" fill="${p.base}"/><path d="M0 ${s / 2}L${s / 2} 0M${s / 2} ${s}L${s} ${s / 2}M0 0L${s} ${s}" stroke="${p.line}" stroke-width="1.5"/>`; }
+    else if (design === 'brick') { w = s; h = s; body = `<rect width="${s}" height="${s}" fill="${p.base}"/>${speck}<path d="M0 0H${s}M0 ${s / 2}H${s}M${s / 2} 0V${s / 2}M0 ${s / 2}V${s}" stroke="${p.line}" stroke-width="1.5"/>`; }
+    else { w = h = s; body = `<rect width="${s}" height="${s}" fill="${p.base}"/>${speck}<path d="M0 0H${s}V${s}" fill="none" stroke="${p.line}" stroke-width="1.5"/>`; if (design === 'diagonal') transform = 'rotate(45)'; }
+    if (p.kind === 'tile' && id === 'zellige') body = body.replace(`fill="${p.base}"`, `fill="${p.base}"`) + `<rect x="2" y="2" width="${s / 2}" height="${s / 3}" fill="#fff" opacity=".12"/>`;
+  } else if (p.kind === 'wallpaper') {
+    w = id === 'stripe' ? 36 : 60; h = id === 'stripe' ? 36 : 40;
+    const motif = id === 'stripe' ? `<rect width="12" height="${h}" fill="${p.accent}" opacity=".55"/>` : `<path d="M0 20c10-12 20 12 30 0s20 12 30 0" stroke="${p.accent}" stroke-width="3" fill="none"/>`;
+    if (design === 'halfdrop' && id !== 'stripe') { h = 80; body = `<rect width="${w}" height="${h}" fill="${p.base}"/>${motif}<g transform="translate(30 40)">${motif}</g>`; }
+    else body = `<rect width="${w}" height="${h}" fill="${p.base}"/>${motif}`;
+  } else if (p.kind === 'fabric') {
+    w = 24; h = 24;
+    body = id === 'ikat' ? `<rect width="24" height="24" fill="${p.base}"/><path d="M12 2l6 10-6 10-6-10z" fill="${p.accent}" opacity=".8"/>` : `<rect width="24" height="24" fill="${p.base}"/><path d="M0 6H24M0 18H24" stroke="${p.accent}" stroke-width="2" opacity=".6"/>`;
+  }
+  const border = second === 'border' ? '' : '';
+  document.getElementById('defs').insertAdjacentHTML('beforeend', `<pattern id="${pid}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${transform ? ` patternTransform="${transform}"` : ''}>${body}${border}</pattern>`);
+  return pid;
+}
+const swatch = (id, design) => `<svg viewBox="0 0 100 44" aria-hidden="true"><rect width="100" height="44" fill="url(#${patternFor(id, design || DESIGNS[P[id].kind]?.[0] || 'straight')})"/></svg>`;
+
+// ---- The room in this mockup: 4.2 m × 3.6 m, 2.7 m high; window 1.2 × 1.4 m on wall D; door 0.9 × 2.1 m on wall B. ----
+const NAMES = { A: 'Wall A', B: 'Wall B', D: 'Wall D', floor: 'Floor', ceiling: 'Ceiling', window: 'Window', door: 'Door' };
+const AREA = { A: 4.2 * 2.7, B: 3.6 * 2.7 - 0.9 * 2.1, D: 3.6 * 2.7 - 1.2 * 1.4, floor: 4.2 * 3.6, ceiling: 4.2 * 3.6 };
+const state = {
+  sel: 'A', tab: 'wallpaper',
+  surf: {
+    A: { kind: 'paint', hex: '#F2E6D3' }, B: { kind: 'paint', hex: '#F2E6D3' }, D: { kind: 'paint', hex: '#F2E6D3' },
+    floor: { kind: 'product', id: 'oak', design: 'straight' }, ceiling: { kind: 'paint', hex: '#FFFDF8' },
+  },
+  zone: null, // FIN-05: { id, design, two }
+  where: 'wall', // 'wall' | 'all' | 'part'
+  curtains: { window: null, door: null },
+  dialog: 'tile',
+};
+
+const $ = (s) => document.querySelector(s);
+function fillOf(f) { return f.kind === 'paint' ? f.hex : `url(#${patternFor(f.id, f.design, f.two)})`; }
+
+function drawCurtain(key, c) {
+  if (!c) return '';
+  // Window: rod above it on wall D; door: rod above it on wall B. Coordinates follow the drawn opening.
+  const o = key === 'window'
+    ? { x0: 34, x1: 166, top: 138, sill: 330, floor: 470, rodY0: 140, rodY1: 182, skew: 0.4 }
+    : { x0: 650, x1: 745, top: 130, sill: 405, floor: 470, rodY0: 175, rodY1: 133, skew: -0.45 };
+  const fill = `url(#${patternFor(c.fabric, 'straight')})`;
+  const rod = P[c.rod].colour, ends = P[c.ends];
+  const bottom = c.length === 'sill' ? (key === 'window' ? 335 : 405) : c.length === 'below' ? (key === 'window' ? 365 : 430) : (key === 'window' ? 480 : 455);
+  const yAt = (x) => o.rodY0 + (x - o.x0) * ((o.rodY1 - o.rodY0) / (o.x1 - o.x0));
+  const panel = (xa, xb, tieSide) => {
+    const ya = yAt(xa) + 4, yb = yAt(xb) + 4;
+    const by = bottom + (xa - o.x0) * o.skew * 0.3;
+    let d;
+    if (c.tie === 'tied') {
+      const mid = by - (by - ya) * 0.42; const pinch = tieSide === 'left' ? xa + (xb - xa) * 0.25 : xb - (xb - xa) * 0.25;
+      d = tieSide === 'left'
+        ? `M${xa} ${ya} L${xb} ${yb} Q${pinch + 6} ${mid - 40} ${pinch} ${mid} Q${pinch + 10} ${mid + 40} ${xa + (xb - xa) * 0.55} ${by} L${xa} ${by} Z`
+        : `M${xa} ${ya} L${xb} ${yb} L${xb} ${by} L${xb - (xb - xa) * 0.55} ${by} Q${pinch - 10} ${mid + 40} ${pinch} ${mid} Q${pinch - 6} ${mid - 40} ${xa} ${ya} Z`;
+    } else d = `M${xa} ${ya} L${xb} ${yb} L${xb} ${by + (xb - xa) * o.skew * 0.3} L${xa} ${by} Z`;
+    const folds = [0.2, 0.4, 0.6, 0.8].map((k) => { const x = xa + (xb - xa) * k; return `<path d="M${x} ${yAt(x) + 6} L${x + (c.tie === 'tied' ? (tieSide === 'left' ? -6 : 6) : 0)} ${by - 6}" stroke="#3A230A" stroke-opacity=".18" stroke-width="2"/>`; }).join('');
+    const tie = c.tie === 'tied' ? `<circle cx="${tieSide === 'left' ? xa + (xb - xa) * 0.25 : xb - (xb - xa) * 0.25}" cy="${by - (by - ya) * 0.42}" r="4" fill="${rod}" stroke="#3A230A"/>` : '';
+    return `<path d="${d}" fill="${fill}" stroke="#3A230A" stroke-width="1.5"/>${folds}${tie}`;
+  };
+  const w = o.x1 - o.x0;
+  const panels = c.panels === 'pair'
+    ? panel(o.x0, o.x0 + w * 0.42, 'left') + panel(o.x1 - w * 0.42, o.x1, 'right')
+    : panel(o.x0, o.x0 + w * 0.55, 'left');
+  const end = (x) => ends.shape === 'ball' ? `<circle cx="${x}" cy="${yAt(x)}" r="6" fill="${ends.colour}" stroke="#3A230A"/>` : `<path d="M${x} ${yAt(x) - 8} q8 8 0 16 q-8 -8 0 -16z" fill="${ends.colour}" stroke="#3A230A"/>`;
+  return `<line x1="${o.x0 - 8}" y1="${yAt(o.x0 - 8)}" x2="${o.x1 + 8}" y2="${yAt(o.x1 + 8)}" stroke="${rod}" stroke-width="5" stroke-linecap="round"/>${panels}${end(o.x0 - 12)}${end(o.x1 + 12)}`;
+}
+
+function draw() {
+  for (const k of ['A', 'B', 'D', 'floor', 'ceiling']) {
+    const el = $('#s-' + k);
+    el.setAttribute('fill', fillOf(state.surf[k]));
+    el.classList.toggle('sel', state.sel === k);
+    const dot = document.querySelector(`[data-dot="${k}"]`);
+    const f = state.surf[k];
+    dot.style.background = f.kind === 'paint' ? f.hex : P[f.id].base;
+  }
+  const z = $('#zone');
+  if (state.zone) { z.style.display = ''; z.setAttribute('fill', `url(#${patternFor(state.zone.id, state.zone.design, state.zone.two)})`); } else z.style.display = 'none';
+  $('#curtains').innerHTML = drawCurtain('window', state.curtains.window) + drawCurtain('door', state.curtains.door);
+  $('#win-tag').style.display = state.curtains.window ? '' : 'none';
+  $('#door-tag').style.display = state.curtains.door ? '' : 'none';
+  const sb = $('#selbox');
+  if (state.sel === 'window' || state.sel === 'door') { const b = $(state.sel === 'window' ? '#window' : '#door').getBBox(); sb.style.display = ''; sb.setAttribute('x', b.x - 6); sb.setAttribute('y', b.y - 6); sb.setAttribute('width', b.width + 12); sb.setAttribute('height', b.height + 12); } else sb.style.display = 'none';
+  document.querySelectorAll('.left [data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === state.sel)));
+  panel();
+}
+
+// FIN-03.4: rolls drop by drop, tiles and boxes by area plus waste.
+function qtyText(f, area, label) {
+  const p = P[f.id];
+  if (p.kind === 'wallpaper') return `<b>${Math.ceil(area / 4.5)} rolls</b> for ${label} (${area.toFixed(1)} m²), counted drop by drop with the pattern repeat and the window left out. ${p.price}.`;
+  const extra = f.design === 'herringbone' || f.design === 'diagonal' ? 15 : 10;
+  if (p.perBox) return `<b>${Math.ceil((area * (1 + extra / 100)) / p.perBox)} boxes</b> for ${label} (${area.toFixed(1)} m²), with ${extra}% extra for cuts. ${p.price}.`;
+  const tiles = Math.ceil((area / (p.w * p.h)) * (1 + extra / 100));
+  if (f.two === 'checker') return `<b>${Math.ceil(tiles / 2)} ${p.name.toLowerCase()}s + ${Math.ceil(tiles / 2)} black tiles</b> for ${label}, checkerboard, with ${extra}% extra.`;
+  if (f.two === 'border') return `<b>${tiles - 22} tiles + 22 black border tiles</b> for ${label}, with ${extra}% extra.`;
+  return `<b>${tiles} tiles</b> for ${label} (${area.toFixed(1)} m²), with ${extra}% extra for cuts. ${p.price}.`;
+}
+
+const designIcon = {
+  straight: '<svg viewBox="0 0 18 18"><path d="M1 1h16v16H1zM9 1v16M1 9h16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  brick: '<svg viewBox="0 0 18 18"><path d="M1 1h16v16H1zM1 6.3h16M1 11.6h16M9 1v5.3M5 6.3v5.3M13 6.3v5.3M9 11.6V17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  herringbone: '<svg viewBox="0 0 18 18"><path d="M1 9l4-4 4 4 4-4 4 4M1 15l4-4 4 4 4-4 4 4M5 5v6M13 5v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  diagonal: '<svg viewBox="0 0 18 18"><path d="M9 1l8 8-8 8-8-8zM5 5l8 8M13 5l-8 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  halfdrop: '<svg viewBox="0 0 18 18"><path d="M1 1h7v8H1zM10 5h7v8h-7zM1 11h7v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+};
+
+function finishPanel(k) {
+  const isWall = ['A', 'B', 'D'].includes(k);
+  const tabs = isWall ? [['paint', 'Paint'], ['wallpaper', 'Wallpaper'], ['tile', 'Tiles and wood']] : k === 'floor' ? [['tile', 'Tiles and wood'], ['paint', 'Paint']] : [['paint', 'Paint'], ['wallpaper', 'Wallpaper']];
+  if (!tabs.some(([t]) => t === state.tab)) state.tab = tabs[0][0];
+  const target = state.where === 'part' && k === 'A' && state.zone ? state.zone : state.surf[k];
+  let html = `<h2>${NAMES[k]}</h2><div class="tabs" role="tablist">${tabs.map(([t, l]) => `<button role="tab" aria-selected="${state.tab === t}" data-tab="${t}">${l}</button>`).join('')}</div>`;
+  if (state.tab === 'paint') return html + `<p class="muted">The paint panel you already have (colour, favourites, finish, litres) stays exactly as it is.</p>`;
+  const kinds = state.tab === 'wallpaper' ? ['wallpaper'] : ['tile', 'wood'];
+  const list = Object.keys(P).filter((id) => kinds.includes(P[id].kind) && !(k !== 'floor' && P[id].kind === 'wood'));
+  html += `<h3>From your library</h3><div class="mats">${list.map((id) => `<button class="mat" data-prod="${id}" aria-pressed="${target.kind === 'product' && target.id === id}">${swatch(id)}${P[id].name}<small>${P[id].size}</small></button>`).join('')}<button class="mat add" data-add="${state.tab === 'wallpaper' ? 'wallpaper' : 'tile'}">+ Add your own<br><small>sample photo + size</small></button></div>`;
+  if (target.kind !== 'product') return html + `<p class="muted">Pick one to put it on ${NAMES[k].toLowerCase()}. It covers the paint; taking it off brings the paint back.</p>`;
+  const p = P[target.id];
+  // FIN-04.1: where it goes.
+  html += `<h3>Where</h3><div class="chips" role="group" aria-label="Where">
+    <button class="chip" data-where="wall" aria-pressed="${state.where === 'wall'}">${isWall ? 'This wall' : 'All of it'}</button>
+    ${isWall ? `<button class="chip" data-where="all" aria-pressed="${state.where === 'all'}">All walls</button><button class="chip" data-where="part" aria-pressed="${state.where === 'part'}">Part of this wall</button>` : ''}
+  </div>`;
+  if (state.where === 'part') html += `<p class="area-note">Splashback area on wall A: <b>3.6 m × 1.2 m</b>, from 0 to 1.2 m up. Drag its edges on the wall, or type the sizes. The rest of the wall keeps its paint.</p><div class="row"><div class="field"><span class="legend">Width</span><input type="text" value="3.6 m"></div><div class="field"><span class="legend">Height</span><input type="text" value="1.2 m"></div><div class="field"><span class="legend">From the floor</span><input type="text" value="0"></div></div>`;
+  // FIN-04.2: laying design.
+  const designs = DESIGNS[p.kind];
+  html += `<h3>Laying design</h3><div class="chips" role="group" aria-label="Laying design">${designs.map((d) => `<button class="chip" data-design="${d}" aria-pressed="${target.design === d && !target.two}">${designIcon[d]}${DESIGN_NAMES[d]}</button>`).join('')}</div>`;
+  if (p.kind !== 'wallpaper') html += `<div class="chips" role="group" aria-label="Direction"><button class="chip" aria-pressed="true">Horizontal</button><button class="chip" aria-pressed="false">Vertical</button></div>`;
+  // FIN-04.3: two products in one design.
+  if (p.kind === 'tile') html += `<h3>Two tiles in one design</h3><div class="chips" role="group" aria-label="Two tiles"><button class="chip" data-two="" aria-pressed="${!target.two}">Just this one</button><button class="chip" data-two="checker" aria-pressed="${target.two === 'checker'}">Checkerboard</button><button class="chip" data-two="border" aria-pressed="${target.two === 'border'}">Border</button></div>${target.two ? `<div class="mini">${swatch('black20')}<span><b>Black tile</b> · 60 × 60 cm<br>${target.two === 'checker' ? 'every other tile' : 'one row round the edge'}</span><button>Change</button></div>` : ''}`;
+  const area = state.where === 'part' ? 3.6 * 1.2 : state.where === 'all' && isWall ? AREA.A * 2 + AREA.B + AREA.D : AREA[k];
+  html += `<div class="qty">${qtyText(target, area, state.where === 'part' ? 'the area' : state.where === 'all' && isWall ? 'all 4 walls' : NAMES[k].toLowerCase())}</div>`;
+  html += `<div class="btns"><button class="btn" data-remove>Take it off</button></div>`;
+  return html;
+}
+
+function curtainPanel(k) {
+  const c = state.curtains[k];
+  let html = `<h2>${NAMES[k]}</h2><p class="muted">${k === 'window' ? '1.2 m × 1.4 m on wall D, sill at 0.9 m' : '0.9 m × 2.1 m on wall B'}. The opening's sizes are below, as today.</p><h3>Curtain <span class="new">new</span></h3>`;
+  if (!c) return html + `<p class="muted">Hang a curtain on this ${k}: pick a fabric from your library.</p><div class="mats">${['linen', 'ikat', 'velvet'].map((id) => `<button class="mat" data-fabric="${id}">${swatch(id)}${P[id].name}<small>${P[id].price}</small></button>`).join('')}<button class="mat add" data-add="fabric">+ Add your own<br><small>fabric sample photo</small></button></div>`;
+  html += `<div class="field"><span class="legend">Fabric</span><div class="mats">${['linen', 'ikat', 'velvet'].map((id) => `<button class="mat" data-fabric="${id}" aria-pressed="${c.fabric === id}">${swatch(id)}${P[id].name}</button>`).join('')}</div></div>`;
+  html += `<div class="field"><span class="legend">Panels</span><div class="chips"><button class="chip" data-panels="pair" aria-pressed="${c.panels === 'pair'}">A pair</button><button class="chip" data-panels="one" aria-pressed="${c.panels === 'one'}">One panel</button></div></div>`;
+  const lens = k === 'window' ? [['sill', 'To the sill'], ['below', 'Below the sill'], ['floor', 'To the floor']] : [['sill', 'Door height'], ['below', 'Just above floor'], ['floor', 'To the floor']];
+  const typed = { window: { sill: '1.45 m', below: '1.75 m', floor: '2.35 m' }, door: { sill: '2.1 m', below: '2.2 m', floor: '2.25 m' } }[k][c.length];
+  html += `<div class="field"><span class="legend">Length</span><div class="chips">${lens.map(([v, l]) => `<button class="chip" data-len="${v}" aria-pressed="${c.length === v}">${l}</button>`).join('')}</div><div class="row"><div class="field"><span class="legend">Or type it (from the rod)</span><input type="text" value="${typed}"></div></div></div>`;
+  html += `<div class="field"><span class="legend">Hang</span><div class="chips"><button class="chip" data-tie="flowing" aria-pressed="${c.tie === 'flowing'}">Flowing</button><button class="chip" data-tie="tied" aria-pressed="${c.tie === 'tied'}">Tied back</button></div></div>`;
+  html += `<div class="field"><span class="legend">Rod</span><div class="chips">${['brassRod', 'blackRod'].map((id) => `<button class="chip" data-rod="${id}" aria-pressed="${c.rod === id}"><span class="dot" style="background:${P[id].colour}"></span>${P[id].name}</button>`).join('')}<button class="chip" data-add="rod">+ Add your own</button></div></div>`;
+  html += `<div class="field"><span class="legend">Rod ends</span><div class="chips">${['ball', 'leaf'].map((id) => `<button class="chip" data-ends="${id}" aria-pressed="${c.ends === id}"><span class="dot" style="background:${P[id].colour};border-radius:50%"></span>${P[id].name}</button>`).join('')}<button class="chip" data-add="ends">+ Add your own</button></div></div>`;
+  const width = k === 'window' ? 1.5 : 1.2;
+  const metres = (Math.ceil(width * 2 / 1.4) * (k === 'window' ? { sill: 1.6, below: 1.9, floor: 2.5 } : { sill: 2.25, below: 2.35, floor: 2.4 })[c.length]).toFixed(1);
+  html += `<div class="qty">Rod <b>${width} m</b> (the ${k} plus 15 cm each side), hung 15 cm above it. Fabric: <b>${metres} m</b> of ${P[c.fabric].name.toLowerCase()} for ${c.panels === 'pair' ? 'a pair' : 'one panel'}, gathered to twice the width, with hems.</div>`;
+  html += `<div class="btns"><button class="btn" data-uncurtain>Take the curtain down</button></div>`;
+  return html;
+}
+
+function panel() {
+  const k = state.sel;
+  $('#panel').innerHTML = !k ? `<h2>Living room</h2><p class="muted">Click a wall, the floor or the ceiling for wallpaper, tiles or wood. Click the window or the door to hang a curtain.</p>`
+    : (k === 'window' || k === 'door') ? curtainPanel(k) : finishPanel(k);
+}
+
+function setTarget(change) {
+  const k = state.sel;
+  if (state.where === 'part' && k === 'A') { state.zone = { ...(state.zone || { design: 'straight' }), ...change }; return; }
+  const next = { ...(state.surf[k].kind === 'product' ? state.surf[k] : { design: 'straight' }), kind: 'product', ...change };
+  if (state.where === 'all' && ['A', 'B', 'D'].includes(k)) for (const w of ['A', 'B', 'D']) state.surf[w] = { ...next }; else state.surf[k] = next;
+}
+
+function openDialog(kind) {
+  state.dialog = kind;
+  document.querySelectorAll('#kindchips [data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  const sizes = {
+    tile: [['Tile width', '10 cm'], ['Tile height', '10 cm'], ['Tiles in a box', '100']],
+    wood: [['Plank width', '19 cm'], ['Plank length', '120 cm'], ['Planks in a box', '8']],
+    wallpaper: [['Roll width', '53 cm'], ['Roll length', '10 m'], ['Pattern repeat', '64 cm']],
+    fabric: [['Fabric width', '140 cm'], ['Pattern repeat', '0']],
+    rod: [['Shortest', '1.5 m'], ['Longest', '2.8 m'], ['Thickness', '2.5 cm']],
+    ends: [['Width', '8 cm'], ['Height', '8 cm']],
+  }[kind];
+  $('#sizerow').innerHTML = sizes.map(([l, v]) => `<div class="field"><span class="legend">${l}</span><input type="text" value="${v}"></div>`).join('');
+  $('#pricelabel').textContent = { tile: 'Price per box', wood: 'Price per box', wallpaper: 'Price per roll', fabric: 'Price per metre', rod: 'Price', ends: 'Price for the pair' }[kind];
+  $('#scrim').classList.add('open');
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-s]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.close !== undefined) { $('#scrim').classList.remove('open'); return; }
+  if (d.kind) { openDialog(d.kind); return; }
+  if (d.add) { openDialog(d.add); return; }
+  if (d.s || d.pick) { const k = d.s || d.pick; state.sel = state.sel === k ? null : k; state.where = k === 'A' && state.zone ? 'part' : 'wall'; const f = state.surf[k]; if (f) state.tab = f.kind === 'paint' ? (['A', 'B', 'D'].includes(k) ? 'wallpaper' : k === 'floor' ? 'tile' : 'paint') : P[f.id].kind === 'wallpaper' ? 'wallpaper' : 'tile'; draw(); return; }
+  if (d.tab) { state.tab = d.tab; panel(); return; }
+  if (d.prod) { setTarget({ id: d.prod, design: DESIGNS[P[d.prod].kind][0], two: '' }); draw(); return; }
+  if (d.where) { state.where = d.where; if (d.where === 'part') { const cur = state.surf[state.sel]; state.zone = cur.kind === 'product' ? { ...cur } : { kind: 'product', id: 'zellige', design: 'straight' }; if (cur.kind === 'product') state.surf[state.sel] = { kind: 'paint', hex: '#F2E6D3' }; } else if (state.zone) { state.surf.A = { ...state.zone }; state.zone = null; if (d.where === 'all') setTarget({}); } else if (d.where === 'all') setTarget({}); draw(); return; }
+  if (d.design) { setTarget({ design: d.design, two: '' }); draw(); return; }
+  if (d.two !== undefined) { setTarget({ two: d.two, design: 'straight' }); draw(); return; }
+  if (d.remove !== undefined) { if (state.where === 'part') { state.zone = null; state.where = 'wall'; } else state.surf[state.sel] = { kind: 'paint', hex: state.sel === 'floor' ? '#DCC3A1' : '#F2E6D3' }; draw(); return; }
+  const k = state.sel;
+  if (d.fabric) { state.curtains[k] = { ...(state.curtains[k] || { panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball' }), fabric: d.fabric }; draw(); return; }
+  for (const key of ['panels', 'len', 'tie', 'rod', 'ends']) if (d[key] && state.curtains[k]) { state.curtains[k][key === 'len' ? 'length' : key] = d[key]; draw(); return; }
+  if (d.uncurtain !== undefined) { state.curtains[k] = null; draw(); return; }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.s) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if (e.key === 'Escape') $('#scrim').classList.remove('open');
+});
+document.querySelectorAll('[data-s]').forEach((s) => { s.setAttribute('tabindex', '0'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', NAMES[s.dataset.s]); });
+// Start: wall A selected on Wallpaper; the window already has a pair of linen curtains, flowing to the floor.
+state.curtains.window = { fabric: 'linen', panels: 'pair', length: 'floor', tie: 'flowing', rod: 'brassRod', ends: 'ball' };
+patternFor('zellige', 'straight');
+draw();
+</script>
+</body>
+</html>

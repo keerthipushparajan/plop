@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
+**Spec version:** 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
+**Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
 
@@ -679,7 +680,11 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-09.2 A curtain is hung **on a window, door, archway or entryway**: pick the opening and the curtain fits its width. Its **length** can be changed (for example sill length, below the sill, or to the floor).
 - FIN-09.3 **Curtain rods** are products too, and so are the **decorative ends** of a rod (finials). A curtain hangs from the rod chosen for it.
 - FIN-09.4 Each curtain can be **tied back** or left **flowing**.
-- How the length is chosen (quick buttons or a typed length), whether one rod can carry two curtains, and how this fits with today's Curtain shape (PROD-02.6) are settled in the step 3 mockup.
+- FIN-09.5 `Proposed` (step 3 mockup, 18 December 2026) Click a window or door (in the room or the list) and its details get a **Curtain** section: fabric, **A pair** or **One panel**, **Length** as quick buttons (To the sill, Below the sill, To the floor; for a door: Door height, Just above floor, To the floor) or typed, **Flowing** or **Tied back**, a **Rod** and **Rod ends** from the library (each with + Add your own), and Take the curtain down. The opening shows a small "curtain" tag in the list.
+- FIN-09.6 `Proposed` The rod starts 15 cm wider than the opening on each side and 15 cm above it (both can be changed).
+- FIN-09.7 `Proposed` Fabric needed is worked out from the rod width gathered to twice its width, the length and hems, in metres of the fabric's width.
+- FIN-09.8 `Proposed` Today's free-standing **Curtain** shape (PROD-02.6) stays for curtains that aren't on an opening (a room divider); curtains on windows and doors are made this new way.
+- FIN-03.5 `Proposed` + Add your own opens a short **Add a sample** form: sample photo (drop, paste or choose), what it is (Tile, Wood, Wallpaper, Curtain fabric, Curtain rod, Rod ends), its sizes, name and price. It saves to the library like any product.
 
 #### FIN-05 Partial areas (zones). `Planned`
 - FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish (paint, or a tile, wood or wallpaper product): tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
