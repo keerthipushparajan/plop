@@ -71,7 +71,6 @@ export const roomStrings = {
   area: 'Area',
   thickness: 'Wall thickness',
   thicknessNote: (t: string) => `${t}, outside only. Inside measurements never change.`,
-  floorNote: 'Flooring is chosen later, with finishes.',
   ceilingNote: 'Light points and sockets can go on the ceiling too. Add them under Sockets and lights.',
   hints: 'Hints',
   setWall: (letter: string, to: string) => `Change wall ${letter} to ${to}`,

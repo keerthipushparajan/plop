@@ -20,6 +20,19 @@ beforeEach(() => {
 });
 
 describe('PROD-03 the shared library', () => {
+  it('FIN-03.5 a sample is saved with its kind and sizes, and Edit product keeps it', async () => {
+    const tile = { name: 'Green zellige', category: 'Finishes', shape: 'box', widthMm: 100, depthMm: 10, heightMm: 100, price: { minor: 320000, currency: 'INR' }, photos: { front: photo },
+      sample: { kind: 'tile', widthMm: 100, lengthMm: 100, priceFor: 'box', perBox: 100 } };
+    const a = await library.add(tile);
+    expect(a.sample).toEqual({ kind: 'tile', widthMm: 100, lengthMm: 100, repeatMm: 0, priceFor: 'box', perBox: 100 });
+    const withoutSample: Record<string, unknown> = { ...tile, name: 'Zellige', photos: { front: a.photos.front } };
+    delete withoutSample.sample;
+    await library.update(a.id, withoutSample);
+    expect((await library.list())[0]!.sample?.kind).toBe('tile');
+    const chairAdded = await library.add({ ...chair, photos: { front: photo } });
+    expect(chairAdded.sample).toBeNull();
+  });
+
   it('FIN-01.2 favourite paint colours: newest first, the same colour once, forgotten on request, kept across projects', async () => {
     expect(await library.paintFavourites()).toEqual([]);
     await library.addPaintFavourite({ hex: '#F2E6D3', name: 'Oat milk' });

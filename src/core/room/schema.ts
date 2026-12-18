@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 7;
+export const ROOM_SCHEMA_VERSION = 9;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -139,6 +139,54 @@ export const roomPaintSchema = z.object({
 });
 export type RoomPaint = z.infer<typeof roomPaintSchema>;
 
+/** FIN-04.2: how tiles, planks or wallpaper are laid. */
+export const LAYING_DESIGNS = ['straight', 'brick', 'herringbone', 'diagonal', 'halfDrop'] as const;
+export type LayingDesign = (typeof LAYING_DESIGNS)[number];
+/** FIN-04.2: which way planks and tiles run. */
+export const LAYING_DIRECTIONS = ['horizontal', 'vertical'] as const;
+export type LayingDirection = (typeof LAYING_DIRECTIONS)[number];
+
+/** FIN-03 / FIN-04 (schema 8): a tile, wood or wallpaper sample from the library covering one surface. */
+export const surfaceFinishSchema = z.object({
+  productId: z.string().min(1),
+  design: z.enum(LAYING_DESIGNS).default('straight'),
+  direction: z.enum(LAYING_DIRECTIONS).default('horizontal'),
+});
+export type SurfaceFinish = z.infer<typeof surfaceFinishSchema>;
+
+/** FIN-04.1 (schema 8): finishes on each wall (by wall number as text), the floor and the ceiling. They cover the paint, which is kept. */
+export const roomFinishesSchema = z.object({
+  walls: z.record(z.string().regex(/^\d+$/), surfaceFinishSchema).default({}),
+  floor: surfaceFinishSchema.optional(),
+  ceiling: surfaceFinishSchema.optional(),
+});
+export type RoomFinishes = z.infer<typeof roomFinishesSchema>;
+
+/** FIN-09.5: the quick lengths (from the rod), or a typed one. */
+export const CURTAIN_LENGTHS = ['sill', 'below', 'floor', 'typed'] as const;
+export type CurtainLength = (typeof CURTAIN_LENGTHS)[number];
+
+/**
+ * FIN-09 (schema 9): a curtain hung on a window, door or archway. Fabric, rod and rod ends are
+ * library samples. A double curtain (FIN-09.9) has a back layer hanging straight behind on its
+ * own rod. Lengths are from the rod down; a quick length follows the opening if it changes.
+ */
+export const curtainSchema = z.object({
+  fabricId: z.string().min(1),
+  backFabricId: z.string().min(1).nullable().default(null),
+  panels: z.enum(['pair', 'one']).default('pair'),
+  length: z.enum(CURTAIN_LENGTHS).default('floor'),
+  /** Only used when `length` is "typed". */
+  lengthMm: z.number().min(100).max(20000).nullable().default(null),
+  tie: z.enum(['flowing', 'tied']).default('flowing'),
+  rodId: z.string().min(1).nullable().default(null),
+  endsId: z.string().min(1).nullable().default(null),
+  /** FIN-09.6: null is the opening plus 15 cm each side. */
+  rodWidthMm: z.number().min(100).max(20000).nullable().default(null),
+  rodAboveMm: z.number().min(0).max(2000).default(150),
+});
+export type Curtain = z.infer<typeof curtainSchema>;
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -159,6 +207,10 @@ export const roomFileSchema = z.object({
   paint: roomPaintSchema.default({ walls: {} }),
   /** LIGHT-02.3 (schema 7): compass bearing wall A faces (0 north, 90 east), or null if not set. */
   wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
+  /** FIN-03 / FIN-04 (schema 8): wallpaper, tiles and wood on the walls, floor and ceiling. */
+  finishes: roomFinishesSchema.default({ walls: {} }),
+  /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
+  curtains: z.record(z.string(), curtainSchema).default({}),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -175,8 +227,10 @@ export interface RoomSummary {
   areaMm2: number;
   /** Library products placed in the room (PLACE-01), for running totals and "used in". */
   productIds: string[];
+  /** FIN-03: library samples (wallpaper, tiles, wood) on its walls, floor and ceiling, for "used in". */
+  finishIds?: string[];
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {} }, curtains: {}, ...input };
 }

@@ -3,7 +3,9 @@ import { shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
 import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
-import type { PlacedProduct } from '../../../core/room/schema';
+import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import type { Curtain3D } from '../../../view3d/curtain3D';
+import type { Finish3D, Finishes3D } from '../../../view3d/finishTexture';
 
 /** PROD-04.2: products used most recently, first. Kept while plop. is open. */
 const recentlyUsed: string[] = [];
@@ -38,7 +40,7 @@ export function useLibrary() {
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
   /** Loads the larger pictures of the products placed in the room, once each. */
-  const wantPictures = useCallback((placed: readonly PlacedProduct[]) => {
+  const wantPictures = useCallback((placed: readonly Pick<PlacedProduct, 'productId'>[]) => {
     const files = new Set<string>();
     for (const pl of placed) { const p = byId.get(pl.productId); if (p) for (const a of PHOTO_ANGLES) { const f = p.photos[a]; if (f) files.add(f); } }
     const missing = [...files].filter((f) => !requested.current.has(f));
@@ -64,6 +66,32 @@ export function useLibrary() {
     };
   }), [byId, pictures]);
 
+  /** FIN-03.1: the room's wallpaper, tiles and wood with their sample photos, once those are read. */
+  const finishes3D = useCallback((finishes: RoomFinishes): Finishes3D => {
+    const one = (f: SurfaceFinish | undefined): Finish3D | undefined => {
+      const p = f ? byId.get(f.productId) : undefined;
+      const file = p?.photos.front;
+      const picture = file ? pictures[file] : null;
+      return f && p?.sample && picture ? { picture, sample: p.sample, design: f.design, direction: f.direction } : undefined;
+    };
+    const walls: Record<string, Finish3D> = {};
+    for (const [k, f] of Object.entries(finishes.walls)) { const x = one(f); if (x) walls[k] = x; }
+    const floor = one(finishes.floor), ceiling = one(finishes.ceiling);
+    return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}) };
+  }, [byId, pictures]);
+
+  /** FIN-09: the room's curtains with their fabric, rod and rod-end photos, once the fabric's is read. */
+  const curtains3D = useCallback((curtains: Record<string, Curtain>): Record<string, Curtain3D> => {
+    const photo = (id: string | null) => { const f = id ? byId.get(id)?.photos.front : undefined; return f ? pictures[f] ?? null : null; };
+    const fabric = (id: string | null) => { const p = id ? byId.get(id) : undefined; const picture = photo(id); return p?.sample && picture ? { picture, widthMm: p.sample.widthMm } : null; };
+    const out: Record<string, Curtain3D> = {};
+    for (const [openingId, c] of Object.entries(curtains)) {
+      const front = fabric(c.fabricId);
+      if (front) out[openingId] = { curtain: c, front, back: c.backFabricId ? fabric(c.backFabricId) : null, rod: photo(c.rodId), ends: photo(c.endsId) };
+    }
+    return out;
+  }, [byId, pictures]);
+
   /** VIEW-05.12: shows picked colours at once; saves to the library when the picking pauses. */
   const saving = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const setColours = useCallback((id: string, colours: CartoonColours) => {
@@ -72,5 +100,5 @@ export function useLibrary() {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, setColours, recent: recentlyUsed };
+  return { products, byId, thumbs, refresh, wantPictures, shown, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

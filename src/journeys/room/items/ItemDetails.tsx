@@ -18,17 +18,20 @@ interface ItemDetailsProps {
   unitSystem: UnitSystem;
   onChange: (item: Item, label: string) => void;
   onRemove: (label: string) => void;
+  /** FIN-09: a window's, door's or archway's Curtain section, shown above its measurements. */
+  extra?: React.ReactNode;
 }
 
 // The room screen's details panel for one item (VIEW-04.2): its measurements, then labelled
 // buttons "Hide for now" and "Lock in place" / "Unlock to move", each with one line of explanation.
-export function ItemDetails({ room, item: ref, unitSystem, onChange, onRemove }: ItemDetailsProps) {
+export function ItemDetails({ room, item: ref, unitSystem, onChange, onRemove, extra }: ItemDetailsProps) {
   const item = findItem(room, ref);
   if (!item) return null;
   const name = itemName(room, ref);
   return (
     <>
       <h2>{name}</h2>
+      {extra}
       <ItemFields room={room} item={ref} unitSystem={unitSystem} onChange={onChange} />
       <div className="item-details__buttons">
         <div>

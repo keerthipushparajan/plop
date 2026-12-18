@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 8,
+  "id": "6f1c2a7e-3b9d-4c1e-9a55-2d4b8f0e1a12",
+  "name": "Painted room (0.24)",
+  "type": "living",
+  "shape": {
+    "kind": "walls",
+    "drawn": false,
+    "walls": [
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      }
+    ],
+    "openSide": true
+  },
+  "ceilingMm": 2400,
+  "wallThicknessMm": 100,
+  "openings": [
+    {
+      "id": "d1",
+      "kind": "door",
+      "wall": 1,
+      "fromCornerMm": 500,
+      "widthMm": 800,
+      "heightMm": 2000,
+      "sillMm": 0,
+      "hinge": "left",
+      "swing": "in",
+      "hidden": false,
+      "locked": false
+    }
+  ],
+  "fixed": [],
+  "sockets": [],
+  "photos": [],
+  "products": [
+    {
+      "id": "p1",
+      "productId": "sofa",
+      "xMm": 2100,
+      "yMm": -450,
+      "fromFloorMm": 0,
+      "turnDeg": 0,
+      "hidden": false,
+      "locked": false,
+      "dismissed": [],
+      "mount": "floor"
+    }
+  ],
+  "createdAt": "2026-12-12T10:00:00.000Z",
+  "paint": {
+    "walls": {
+      "0": {
+        "hex": "#F2E6D3",
+        "name": "Oat milk",
+        "finish": "satin",
+        "coats": 2,
+        "coverageM2": 10
+      }
+    },
+    "floor": {
+      "hex": "#4F6815",
+      "name": "",
+      "finish": "gloss",
+      "coats": 2,
+      "coverageM2": 10
+    }
+  },
+  "wallAFacesDeg": 90,
+  "finishes": {
+    "walls": {
+      "1": {
+        "productId": "tile-1",
+        "design": "herringbone",
+        "direction": "vertical"
+      }
+    },
+    "floor": {
+      "productId": "oak-1",
+      "design": "straight",
+      "direction": "horizontal"
+    }
+  }
+}

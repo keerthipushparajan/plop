@@ -12,6 +12,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   3: (old) => ({ ...old, schemaVersion: 4, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, cutouts: {} })) }),
   // 4 -> 5: the library keeps favourite paint colours (FIN-01.2). Old ones have none.
   4: (old) => ({ ...old, schemaVersion: 5, paintFavourites: [] }),
+  // 5 -> 6: products can be finish or curtain samples (FIN-03). Old ones are all furniture and decor.
+  5: (old) => ({ ...old, schemaVersion: 6, products: (Array.isArray(old.products) ? old.products : []).map((p: Raw) => ({ ...p, sample: null })) }),
 };
 
 /** Returns the library upgraded to the newest shape. Anything unrecognised is returned as is. */

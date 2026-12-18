@@ -15,6 +15,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
+- 18 Dec: 0.27.0 (curtains on windows, doors and archways, FIN-09: single/double, pair/one, quick or typed length, flowing or tied back with a little tie, rods and ends). On PR 15 with 0.26.0. Waiting for Keerthi to try it.
+- 18 Dec: 0.26.0 (wallpaper, tiles and wood on whole walls, floor and ceiling; Add a sample; FIN-03, FIN-04.1/04.2, FIN-03.5). Waiting for Keerthi to try it. Not in it yet: part of a wall (FIN-05), two-tile designs (FIN-04.3), finish costs in the running total. Watch: speed on the Surface when many surfaces have small tiles (one picture per surface, at most 2048 px).
 - 17 Dec: 0.25.0 (lights and time of day, LIGHT-01 to 03; finish sheen now visible). Waiting for Keerthi to try it. Watch: speed on the Surface with many lamps (up to 12 really light the room); no shadows yet.
 - 17 Dec: Keerthi tried 0.24.0: colour picker changed the wall only once, Use on all walls and No paint seemed not to work, finishes look the same. Cause: the picker was remounted after each pick and lost its listener (the other two buttons worked; checked with screenshots). Fixed in 0.24.1 with a test that failed before the fix. Finishes: sheen comes with lights (step 2). Keerthi likes how the cartoons look now.
 - 17 Dec: 0.24.0 (paint walls, floor and ceiling, FIN-01/02; step 1 of Phase 4). Waiting for Keerthi to try it. PR 13 (0.23.0) merged 17 Dec after green checks (Keerthi's card).
@@ -36,6 +38,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 18 Dec: answered yes to all: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Was asked: PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).
+- 18 Dec: answered: step 3 mockup OK to build; yes to FIN-09.5 to 09.9 (lengths as quick buttons plus exact typed, rod +15 cm, fabric ×2, double layer, keep the free-standing Curtain shape); Add a sample = Add product for samples. New ask in Keerthi's words: curtains look flowy and gathered, with a little tie for tied back (FIN-09.10). Curtains build next (0.27.0).
 - 17 Dec: Keerthi asked for curtains (fabric sample, hang on windows/doors/archways/entryways, change length, rods and decorative rod ends, tied back or flowing). In the spec as FIN-09, planned for step 3. Open questions for the step 3 mockup: how the length is chosen, one rod carrying two curtains, and how it fits with today's Curtain shape.
 - 17 Dec: answered yes: two products in one design (FIN-04.3, checkerboard or border). Planned for step 3.
 - 17 Dec: answered yes ("ok lets do it"): a Tidy the cut-out button on each Add many row, built in 0.23.0.

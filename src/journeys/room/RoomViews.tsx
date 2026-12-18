@@ -12,7 +12,7 @@ import { viewStrings as t } from './viewStrings';
 import './views.css';
 
 export type ViewMode = '2d' | '3d' | 'both';
-type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'> & Partial<Pick<Room3D, 'paint' | 'compare' | 'wallAFacesDeg'>>;
+type ViewRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'sockets'> & Partial<Pick<Room3D, 'paint' | 'compare' | 'wallAFacesDeg' | 'finishLooks' | 'curtainLooks'>>;
 
 /** The view switch and which wall the 3D view faces, kept by the screen that shows the views. */
 export function useRoomViews(start: ViewMode = 'both') {

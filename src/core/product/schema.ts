@@ -5,7 +5,7 @@ import { tidyStepsSchema } from './tidy';
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 5;
+export const LIBRARY_SCHEMA_VERSION = 6;
 export const LIBRARY_FILE = 'library.plop.json';
 
 /** PROD-01.7: the categories every library starts with. */
@@ -49,6 +49,31 @@ const length = z.number().min(MIN_PRODUCT_MM).max(MAX_PRODUCT_MM);
 
 export const moneySchema = z.object({ minor: z.number().int().min(0), currency: z.string().length(3) });
 
+/**
+ * FIN-03 / FIN-03.5 (library schema 6): a sample of a finish (a tile, a plank, a wallpaper roll)
+ * or of a curtain (fabric, rod, rod ends). Its photo is the "front" photo, taken straight on.
+ * widthMm/lengthMm are one piece: a tile's width and height, a plank's width and length, a
+ * roll's width and length, a fabric's width (length unused), a rod's longest length.
+ */
+export const SAMPLE_KINDS = ['tile', 'wood', 'wallpaper', 'fabric', 'rod', 'rodEnds'] as const;
+export type SampleKind = (typeof SAMPLE_KINDS)[number];
+/** FIN-03.2: what the price is for. */
+export const PRICE_UNITS = ['piece', 'box', 'roll', 'metre', 'pair'] as const;
+export type PriceUnit = (typeof PRICE_UNITS)[number];
+export const sampleSchema = z.object({
+  kind: z.enum(SAMPLE_KINDS),
+  widthMm: length,
+  lengthMm: length,
+  /** Wallpaper: the pattern repeat (0 for none). */
+  repeatMm: z.number().min(0).max(MAX_PRODUCT_MM).default(0),
+  priceFor: z.enum(PRICE_UNITS).default('piece'),
+  /** Pieces in a box, when the price is per box. */
+  perBox: z.number().int().min(1).max(10000).nullable().default(null),
+});
+export type Sample = z.infer<typeof sampleSchema>;
+/** FIN-03: samples are listed under their own category in the library. */
+export const SAMPLE_CATEGORY = 'Finishes';
+
 export const productSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(120),
@@ -70,6 +95,8 @@ export const productSchema = z.object({
   updatedAt: z.string(),
   /** PROD-03.5: deleted from the library, but kept so rooms that use it still show it. */
   deleted: z.boolean().default(false),
+  /** FIN-03 (library schema 6): a finish or curtain sample; null for furniture and decor. */
+  sample: sampleSchema.nullable().default(null),
 });
 export type Product = z.infer<typeof productSchema>;
 
@@ -92,10 +119,16 @@ export type LibraryFile = z.infer<typeof libraryFileSchema>;
 /** What the Add product steps send. Photos are either already in the library ("photos/…") or absolute paths to copy in. */
 export const productInputSchema = productSchema.pick({
   name: true, category: true, shape: true, widthMm: true, depthMm: true, heightMm: true, price: true, from: true, notes: true, settings: true, cutouts: true,
-}).extend({ photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}) });
+}).extend({
+  photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}),
+  /** FIN-03.5: left out when editing keeps the product's own sample (Edit product never changes it). */
+  sample: sampleSchema.nullable().optional(),
+});
 export type ProductInput = z.input<typeof productInputSchema>;
 
 export const emptyLibrary = (): LibraryFile => ({ schemaVersion: LIBRARY_SCHEMA_VERSION, categories: [], paintFavourites: [], products: [] });
+
+export const isSample = (p: Pick<Product, 'sample'>): boolean => p.sample !== null && p.sample !== undefined;
 
 /** PROD-03.2: search by name, category, notes, where it's from; filter by category. */
 export function filterProducts(products: readonly Product[], search: string, category: ProductCategory | 'All'): Product[] {

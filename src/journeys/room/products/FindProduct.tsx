@@ -38,7 +38,8 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, o
   }, []);
 
   const results = useMemo(() => {
-    const found = filterProducts(products, text, 'All');
+    // FIN-03: samples go on walls, floors and ceilings, not into the room as things.
+    const found = filterProducts(products, text, 'All').filter((p) => !p.sample);
     const rank = (p: Product) => { const i = recent.indexOf(p.id); return i === -1 ? Number.MAX_SAFE_INTEGER : i; };
     return [...found].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_RESULTS);
   }, [products, text, recent]);

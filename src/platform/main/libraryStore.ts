@@ -82,7 +82,7 @@ export class LibraryStore {
       const parsed = productInputSchema.parse(input);
       const file = await this.read();
       const at = this.now().toISOString();
-      const product: Product = { ...parsed, id: randomUUID(), photos: await this.photos(parsed.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false };
+      const product: Product = { ...parsed, sample: parsed.sample ?? null, id: randomUUID(), photos: await this.photos(parsed.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false };
       await this.write({ ...file, products: [product, ...file.products] });
       return product;
     });
@@ -99,7 +99,7 @@ export class LibraryStore {
       const file = await this.read();
       const at = this.now().toISOString();
       const added: Product[] = [];
-      for (const one of parsed) added.push({ ...one, id: randomUUID(), photos: await this.photos(one.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false });
+      for (const one of parsed) added.push({ ...one, sample: one.sample ?? null, id: randomUUID(), photos: await this.photos(one.photos), colours: {}, createdAt: at, updatedAt: at, deleted: false });
       // Newest first, as with one product; the batch keeps the order it was listed in.
       await this.write({ ...file, products: [...added, ...file.products] });
       return added;
@@ -113,7 +113,8 @@ export class LibraryStore {
       const file = await this.read();
       const old = file.products.find((p) => p.id === id);
       if (!old) throw new Error('No such product');
-      const product: Product = { ...old, ...parsed, photos: await this.photos(parsed.photos), updatedAt: this.now().toISOString() };
+      // FIN-03.5: Edit product sends no sample, so a sample keeps its own.
+      const product: Product = { ...old, ...parsed, sample: parsed.sample === undefined ? old.sample : parsed.sample, photos: await this.photos(parsed.photos), updatedAt: this.now().toISOString() };
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
       return product;
     });

@@ -208,7 +208,7 @@ void app.whenReady().then(() => {
     for (const p of await store.list()) {
       if (p.missing || p.tooNew) continue;
       const list = await rooms.list(p.folder).catch(() => []);
-      for (const r of list) for (const id of new Set(r.productIds)) (used[id] ??= []).push(`${p.name} › ${r.name}`);
+      for (const r of list) for (const id of new Set([...r.productIds, ...(r.finishIds ?? [])])) (used[id] ??= []).push(`${p.name} › ${r.name}`);
     }
     return used;
   });
