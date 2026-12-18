@@ -54,6 +54,8 @@ import { isSample, type SampleKind } from '../../core/product/schema';
 import { FinishPanel, tabOf } from './finish/FinishPanel';
 import { SurfacePanel } from './finish/SurfacePanel';
 import { AddSample } from './finish/AddSample';
+import { CurtainPanel } from './finish/CurtainPanel';
+import { newCurtain } from '../../core/room/curtain';
 import { finishStrings } from './finish/strings';
 
 /** What the details panel shows: anything the plan can select, or the room's photos. */
@@ -121,7 +123,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const room = history?.present ?? null;
   const { wantPictures } = library;
   // FIN-03.1: finish samples' photos are wanted too, for the 3D view.
-  useEffect(() => { if (room) wantPictures([...room.products, ...Object.values(room.finishes.walls), ...(room.finishes.floor ? [room.finishes.floor] : []), ...(room.finishes.ceiling ? [room.finishes.ceiling] : [])]); }, [room, wantPictures]);
+  useEffect(() => { if (room) wantPictures([...room.products, ...Object.values(room.finishes.walls), ...(room.finishes.floor ? [room.finishes.floor] : []), ...(room.finishes.ceiling ? [room.finishes.ceiling] : []),
+    ...Object.values(room.curtains).flatMap((c) => [c.fabricId, c.backFabricId, c.rodId, c.endsId].flatMap((productId) => (productId ? [{ productId }] : [])))]); }, [room, wantPictures]);
   const unsaved = useRef<RoomFile | null>(null);
   const saveLatest = useCallback(async () => {
     const latest = unsaved.current;
@@ -173,6 +176,18 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           onAddSample={(kind) => setAddingSample({ kind, surface, what })} />
       )} />
   );
+  // FIN-09: a curtain on a window, door or archway.
+  const [addingCurtainPart, setAddingCurtainPart] = useState<{ kind: SampleKind; openingId: string } | null>(null);
+  const curtainPanel = (openingId: string) => {
+    const opening = room?.openings.find((o) => o.id === openingId);
+    if (!room || !opening) return null;
+    const what = `the ${itemName(room, { kind: 'opening', id: openingId }).toLowerCase()}`;
+    return (
+      <CurtainPanel opening={opening} ceilingMm={room.ceilingMm} curtain={room.curtains[openingId]} what={what} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
+        onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, curtains: value ? { ...r.curtains, [openingId]: value } : withoutKey(r.curtains, openingId) }) })}
+        onAddSample={(kind) => setAddingCurtainPart({ kind, openingId })} />
+    );
+  };
   const doUndo = useCallback(() => {
     if (!history || !canUndo(history)) return;
     setToast({ id: Date.now(), text: t.undone(undoLabel(history)!) });
@@ -191,7 +206,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
-    if (adding || editingProduct || addingSample) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const p = window.plop.platform;
@@ -270,12 +285,14 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return compare && base ? { ...base, compare } : null;
   }, [dragged, room, compare]);
   // FIN-03.1: wallpaper, tiles and wood drawn with their sample photos.
-  const { finishes3D } = library;
+  const { finishes3D, curtains3D } = library;
   const finishLooks = useMemo(() => (room ? finishes3D(room.finishes) : undefined), [room?.finishes, finishes3D]); // eslint-disable-line react-hooks/exhaustive-deps
+  // FIN-09: curtains drawn with their fabric photos.
+  const curtainLooks = useMemo(() => (room ? curtains3D(room.curtains) : undefined), [room?.curtains, curtains3D]); // eslint-disable-line react-hooks/exhaustive-deps
   const dressedRoom = useMemo(() => {
     const base = compareRoom ?? dragged ?? room;
-    return base && finishLooks ? { ...base, finishLooks } : base;
-  }, [compareRoom, dragged, room, finishLooks]);
+    return base && finishLooks ? { ...base, finishLooks, curtainLooks } : base;
+  }, [compareRoom, dragged, room, finishLooks, curtainLooks]);
   if (loadFailed) return <div className="room-screen__failed"><p>{t.loadFailed}</p><Button onClick={onBackToProject}>{project.name}</Button></div>;
   if (!history || !room) return <div className="room-screen" aria-busy="true" />;
 
@@ -314,7 +331,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
   const removeItem = (ref: ItemRef) => (label: string) => {
     setSelection(null);
-    doCommand({ label, apply: (r) => ({ ...r, [listOf(ref.kind)]: (r[listOf(ref.kind)] as { id: string }[]).filter((i) => i.id !== ref.id) }) });
+    // FIN-09: a removed window or door takes its curtain with it.
+    doCommand({ label, apply: (r) => ({ ...r, [listOf(ref.kind)]: (r[listOf(ref.kind)] as { id: string }[]).filter((i) => i.id !== ref.id), curtains: withoutKey(r.curtains, ref.id) }) });
   };
   // PLACE-01 to PLACE-04: products in the room.
   const footprint = (pl: PlacedProduct): Footprint => {
@@ -534,7 +552,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
                 const ref = { kind: g.kind, id: i.id };
                 return (
                   <ListItem key={i.id} selected={isSel({ kind: 'item', ref })} onClick={() => pick({ kind: 'item', ref })}>
-                    {nameOf(ref)}{i.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
+                    {nameOf(ref)}{g.kind === 'opening' && room.curtains[i.id] && <span className="room-screen__hidden"> {finishStrings.curtainTag}</span>}{i.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
                   </ListItem>
                 );
               })}
@@ -586,7 +604,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               onAll={switchAll} onFacing={setFacing} />
           )}
           {selection?.kind === 'item' && (
-            <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />
+            <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)}
+              extra={selection.ref.kind === 'opening' ? curtainPanel(selection.ref.id) : undefined} />
           )}
           {selection?.kind === 'photos' && (
             <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos}
@@ -642,6 +661,24 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             doCommand({ label: finishStrings.put(saved.name, inSentence(what)), apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, { productId: saved.id, design: 'straight', direction: 'horizontal' }) }) });
           }} />
       )}
+      {addingCurtainPart && (
+        <AddSample kind={addingCurtainPart.kind} unitSystem={units} currency={project.currency} onCancel={() => setAddingCurtainPart(null)}
+          onSaved={(saved) => {
+            // FIN-03.5 / FIN-09: a new fabric, rod or rod ends goes straight onto the curtain it was added for.
+            const { openingId } = addingCurtainPart;
+            setAddingCurtainPart(null);
+            void library.refresh();
+            const kind = saved.sample?.kind;
+            doCommand({
+              label: finishStrings.hung(saved.name, 'the curtain'),
+              apply: (r) => {
+                const now = r.curtains[openingId];
+                const next = kind === 'fabric' ? (now ? { ...now, fabricId: saved.id } : newCurtain(saved.id)) : now && kind === 'rod' ? { ...now, rodId: saved.id } : now && kind === 'rodEnds' ? { ...now, endsId: saved.id } : now;
+                return next ? { ...r, curtains: { ...r.curtains, [openingId]: next } } : r;
+              },
+            });
+          }} />
+      )}
       {removing && <RemoveStackDialog name={productName(removing.placed.id)} count={removing.carried.length} onCancel={() => setRemoving(null)} onChoose={finishRemove} />}
       {toast && <Toast message={toast} onDismiss={dismiss} timeoutMs={1800} />}
     </div>
@@ -650,6 +687,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
 /** The colour a surface shows with no paint, from the design tokens. */
 const ownColour = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim().toUpperCase() || '#FFFFFF';
+
+const withoutKey = <T,>(record: Record<string, T>, key: string): Record<string, T> => { const next = { ...record }; delete next[key]; return next; };
 
 const listOf = (kind: ItemKind) => (kind === 'opening' ? 'openings' : kind === 'fixed' ? 'fixed' : 'sockets') as 'openings' | 'fixed' | 'sockets';
 

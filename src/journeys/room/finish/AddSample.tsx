@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { PickedPhoto } from '../../../core/bridge';
 import { formatMoney, parsePrice } from '../../../core/money';
 import { nameFromFile } from '../../../core/product/fileNames';
-import { SAMPLE_CATEGORY, type PriceUnit, type Product, type Sample, type SampleKind } from '../../../core/product/schema';
+import { SAMPLE_CATEGORY, SAMPLE_KINDS, type PriceUnit, type Product, type Sample, type SampleKind } from '../../../core/product/schema';
 import type { UnitSystem } from '../../../core/settings';
 import { Button } from '../../../ui/components/Button';
 import { Dialog } from '../../../ui/components/Dialog';
@@ -15,15 +15,21 @@ import './finish.css';
 // FIN-03.5: Add a sample, the short Add product form for tiles, wood and wallpaper. A sample
 // photo (dropped, pasted or chosen), what it is, the size of one piece, a name and a price.
 
-/** The kinds the form offers in 0.26.0 (curtain fabric, rods and ends come with curtains). */
-export const FINISH_KINDS = ['tile', 'wood', 'wallpaper'] as const satisfies readonly SampleKind[];
-type FinishKind = (typeof FINISH_KINDS)[number];
+/** The kinds the form offers (FIN-03.5, FIN-09.1 to 09.3). */
+export const FINISH_KINDS = SAMPLE_KINDS;
+type FinishKind = SampleKind;
 
-/** Sizes a new sample starts with: a 60 cm tile, a 19 × 120 cm plank, a 53 cm × 10 m roll. */
+/**
+ * Sizes a new sample starts with: a 60 cm tile, a 19 × 120 cm plank, a 53 cm × 10 m roll, a
+ * 140 cm wide fabric, a rod up to 2.8 m. Fabric, rods and rod ends use only some of them.
+ */
 const STARTING: Record<FinishKind, { widthMm: number; lengthMm: number; priceFor: PriceUnit; perBox: number | null }> = {
   tile: { widthMm: 600, lengthMm: 600, priceFor: 'piece', perBox: 4 },
   wood: { widthMm: 190, lengthMm: 1200, priceFor: 'box', perBox: 8 },
   wallpaper: { widthMm: 530, lengthMm: 10050, priceFor: 'roll', perBox: null },
+  fabric: { widthMm: 1400, lengthMm: 1000, priceFor: 'metre', perBox: null },
+  rod: { widthMm: 2800, lengthMm: 30, priceFor: 'piece', perBox: null },
+  rodEnds: { widthMm: 60, lengthMm: 60, priceFor: 'pair', perBox: null },
 };
 
 interface AddSampleProps {
@@ -36,11 +42,10 @@ interface AddSampleProps {
   onSaved: (product: Product) => void;
 }
 
-const asFinishKind = (k: SampleKind): FinishKind => ((FINISH_KINDS as readonly string[]).includes(k) ? (k as FinishKind) : 'tile');
 
 export function AddSample({ kind: startKind, unitSystem, currency, editing, onCancel, onSaved }: AddSampleProps) {
   const was = editing?.sample;
-  const [kind, setKind] = useState<FinishKind>(asFinishKind(was?.kind ?? startKind));
+  const [kind, setKind] = useState<FinishKind>(was?.kind ?? startKind);
   const [photo, setPhoto] = useState<{ value: string; thumb: string | null } | null>(editing?.photos.front ? { value: editing.photos.front, thumb: null } : null);
   const [name, setName] = useState(editing?.name ?? '');
   const [widthMm, setWidthMm] = useState(was?.widthMm ?? STARTING[kind].widthMm);
@@ -108,8 +113,9 @@ export function AddSample({ kind: startKind, unitSystem, currency, editing, onCa
     }
   };
 
-  const sizes: Record<FinishKind, [string, string]> = { tile: [t.tileWidth, t.tileHeight], wood: [t.plankWidth, t.plankLength], wallpaper: [t.rollWidth, t.rollLength] };
-  const priceUnits: PriceUnit[] = kind === 'wallpaper' ? ['roll'] : ['piece', 'box'];
+  // The sizes each kind asks for (fabric only its width, a rod its longest length, rod ends none).
+  const sizes: Record<FinishKind, string[]> = { tile: [t.tileWidth, t.tileHeight], wood: [t.plankWidth, t.plankLength], wallpaper: [t.rollWidth, t.rollLength], fabric: [t.fabricWidth], rod: [t.rodLength], rodEnds: [] };
+  const priceUnits: PriceUnit[] = kind === 'wallpaper' ? ['roll'] : kind === 'tile' || kind === 'wood' ? ['piece', 'box'] : [STARTING[kind].priceFor];
   const unitName = (u: PriceUnit) => (u === 'piece' ? t.priceForChoices.piece[kind as 'tile' | 'wood'] : u === 'box' ? t.priceForChoices.box : t.priceForChoices.roll);
 
   return (
@@ -135,14 +141,14 @@ export function AddSample({ kind: startKind, unitSystem, currency, editing, onCa
         </div>
 
         <div className="add-sample__row" key={kind}>
-          <LengthField label={sizes[kind][0]} mm={widthMm} unitSystem={unitSystem} min={10} max={5000} onChange={setWidthMm} />
-          <LengthField label={sizes[kind][1]} mm={lengthMm} unitSystem={unitSystem} min={10} max={20000} onChange={setLengthMm} />
+          {sizes[kind][0] && <LengthField label={sizes[kind][0]} mm={widthMm} unitSystem={unitSystem} min={10} max={kind === 'rod' ? 20000 : 5000} onChange={setWidthMm} />}
+          {sizes[kind][1] && <LengthField label={sizes[kind][1]} mm={lengthMm} unitSystem={unitSystem} min={10} max={20000} onChange={setLengthMm} />}
           {kind === 'wallpaper' && <LengthField label={t.repeat} mm={repeatMm} unitSystem={unitSystem} min={0} max={5000} onChange={setRepeatMm} />}
         </div>
 
         <div className="add-sample__row">
           <div className="field">
-            <label htmlFor="sample-price">{t.price}</label>
+            <label htmlFor="sample-price">{kind === 'fabric' ? t.pricePerMetre : kind === 'rodEnds' ? t.pricePerPair : t.price}</label>
             <input id="sample-price" className="field__input" inputMode="decimal" value={price} placeholder={formatMoney({ minor: 0, currency: priceCurrency }).replace(/[\d.,\s]+/, ' …')}
               onChange={(e) => setPrice(e.target.value)} aria-invalid={parsedPrice === 'invalid'} />
             {parsedPrice === 'invalid' && <span className="field__problem" role="alert">{t.priceProblem}</span>}
@@ -155,9 +161,9 @@ export function AddSample({ kind: startKind, unitSystem, currency, editing, onCa
               </div>
             </div>
           )}
-          {priceFor === 'box' && kind !== 'wallpaper' && (
+          {priceFor === 'box' && (kind === 'tile' || kind === 'wood') && (
             <div className="field">
-              <label htmlFor="sample-per-box">{t.perBox[kind]}</label>
+              <label htmlFor="sample-per-box">{t.perBox[kind as 'tile' | 'wood']}</label>
               <input id="sample-per-box" className="field__input add-sample__count" inputMode="numeric" value={perBox} onChange={(e) => setPerBox(e.target.value)} aria-invalid={!boxOk} />
               {!boxOk && <span className="field__problem" role="alert">{t.perBoxProblem}</span>}
             </div>

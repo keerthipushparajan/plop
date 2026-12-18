@@ -3,7 +3,8 @@ import { shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
 import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
-import type { PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import type { Curtain3D } from '../../../view3d/curtain3D';
 import type { Finish3D, Finishes3D } from '../../../view3d/finishTexture';
 
 /** PROD-04.2: products used most recently, first. Kept while plop. is open. */
@@ -79,6 +80,18 @@ export function useLibrary() {
     return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}) };
   }, [byId, pictures]);
 
+  /** FIN-09: the room's curtains with their fabric, rod and rod-end photos, once the fabric's is read. */
+  const curtains3D = useCallback((curtains: Record<string, Curtain>): Record<string, Curtain3D> => {
+    const photo = (id: string | null) => { const f = id ? byId.get(id)?.photos.front : undefined; return f ? pictures[f] ?? null : null; };
+    const fabric = (id: string | null) => { const p = id ? byId.get(id) : undefined; const picture = photo(id); return p?.sample && picture ? { picture, widthMm: p.sample.widthMm } : null; };
+    const out: Record<string, Curtain3D> = {};
+    for (const [openingId, c] of Object.entries(curtains)) {
+      const front = fabric(c.fabricId);
+      if (front) out[openingId] = { curtain: c, front, back: c.backFabricId ? fabric(c.backFabricId) : null, rod: photo(c.rodId), ends: photo(c.endsId) };
+    }
+    return out;
+  }, [byId, pictures]);
+
   /** VIEW-05.12: shows picked colours at once; saves to the library when the picking pauses. */
   const saving = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const setColours = useCallback((id: string, colours: CartoonColours) => {
@@ -87,5 +100,5 @@ export function useLibrary() {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, finishes3D, setColours, recent: recentlyUsed };
+  return { products, byId, thumbs, refresh, wantPictures, shown, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

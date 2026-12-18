@@ -4,6 +4,19 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.27.0 (Curtains, step 3 of paint and lighting)
+- **Curtains on windows, doors and archways**, as in the step 3 mockup you approved. Click a window (in the room or the list) and its details now start with a **Curtain** section, with its measurements below as before. Pick a fabric from your library, or **+ Add your own** to add a photo of the fabric with its width and price a metre.
+  - **Layers:** Single or **Double** (your idea). A double curtain has a back layer, such as a white sheer, hanging straight across on its own rod behind the front fabric.
+  - **Panels:** A pair or One panel. **Hang:** Flowing or **Tied back**.
+  - **Length:** quick buttons (To the sill, Below the sill, To the floor; for a door: Door height, Just above floor, To the floor), or type the exact length from the rod. **Rod width** can be typed too.
+  - **Rod** and **Rod ends** from your library (Add a sample now has Curtain fabric, Curtain rod and Rod ends), or a plain rod.
+  - **How much to buy:** the rod (the window plus 15 cm each side, hung 15 cm above it), metres of fabric gathered to twice the width with hems, the back layer's fabric, and a rough cost.
+  - **Take the curtain down** removes it. Every change can be undone and is saved with the room. The list shows "(curtain)" beside a window that has one, and removing a window takes its curtain with it.
+- **In 3D, curtains hang in soft gathered folds** in your fabric's photo, a little fuller at the hem, not flat like a rug (your words). Tied back, each side is gathered in about two thirds down with a little fabric tie and flares out below it. Rods and ends take their colour from their photos.
+- **What changes on screens you've already approved:** a window's, door's or archway's details now start with the Curtain section. The free-standing Curtain shape for things like room dividers is unchanged (you said yes to keeping it).
+- **Not in this build yet:** curtain costs in the running total (that comes with costs), part of a wall, and two-tile designs. Flowers in vases come after these, once you've answered the questions about them.
+- Room files move to version 9. Older ones open as before. Spec 1.57 (FIN-09).
+
 ### 0.26.0 (Wallpaper, tiles and wood, step 3 of paint and lighting)
 - **Wallpaper, tiles and wood**, as in the step 3 mockup you approved. Click a wall, the floor or the ceiling and its details now start with tabs: **Paint**, **Wallpaper** and **Tiles and wood** for a wall; **Tiles and wood** and **Paint** for the floor; **Paint** and **Wallpaper** for the ceiling. It opens on Paint, as before, unless the surface already has wallpaper, tiles or wood.
   - **From your library:** the samples you've added, each with its photo and the size of one piece, and **+ Add your own**.

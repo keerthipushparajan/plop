@@ -9,6 +9,7 @@ import { cartoonProduct, type ProductLook } from './cartoonProduct';
 import { addRoomLights, type RoomLighting } from './lighting';
 import { FINISH_LOOK, finishTexture, type Finish3D, type Finishes3D } from './finishTexture';
 import { surfaceSize } from '../core/room/finish';
+import { buildCurtain, type Curtain3D } from './curtain3D';
 
 // Builds the 3D room from the model (VIEW-01.3): floor, ceiling, walls, and on them the doors,
 // windows, fixed features, sockets and lights. A flat, drawn look with ink outlines, like the
@@ -23,6 +24,8 @@ export type Room3D = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed'
   wallAFacesDeg?: number | null;
   /** FIN-03 / FIN-04: wallpaper, tiles and wood (with their photos), drawn over the paint. */
   finishLooks?: Finishes3D;
+  /** FIN-09: curtains (with their photos), by the id of the opening they hang on. */
+  curtainLooks?: Record<string, Curtain3D>;
 };
 
 /**
@@ -169,6 +172,9 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const l = edges(g, same({ kind: 'item', ref }));
       l.userData = { pick: null };
       parts.add(l);
+      // FIN-09: its curtain, on the same wall (so it hides with the wall); clicking it picks the opening.
+      const curtain = room.curtainLooks?.[o.id];
+      if (curtain && image) parts.add(buildCurtain(w, o, room.ceilingMm, curtain, image, { kind: 'item', ref }));
     }
     for (const s of room.sockets) {
       if (s.hidden || s.place.on !== 'wall' || s.place.wall !== w.index) continue;

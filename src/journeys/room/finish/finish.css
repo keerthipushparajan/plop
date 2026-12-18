@@ -22,3 +22,4 @@
 .add-sample__row > * { flex: 1 1 140px; }
 .add-sample__legend { font-weight: 600; }
 .add-sample__count { width: 90px; }
+.finish__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--oat) center / cover no-repeat; border: 1px solid var(--hairline); }

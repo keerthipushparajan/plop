@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 8;
+export const ROOM_SCHEMA_VERSION = 9;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -162,6 +162,31 @@ export const roomFinishesSchema = z.object({
 });
 export type RoomFinishes = z.infer<typeof roomFinishesSchema>;
 
+/** FIN-09.5: the quick lengths (from the rod), or a typed one. */
+export const CURTAIN_LENGTHS = ['sill', 'below', 'floor', 'typed'] as const;
+export type CurtainLength = (typeof CURTAIN_LENGTHS)[number];
+
+/**
+ * FIN-09 (schema 9): a curtain hung on a window, door or archway. Fabric, rod and rod ends are
+ * library samples. A double curtain (FIN-09.9) has a back layer hanging straight behind on its
+ * own rod. Lengths are from the rod down; a quick length follows the opening if it changes.
+ */
+export const curtainSchema = z.object({
+  fabricId: z.string().min(1),
+  backFabricId: z.string().min(1).nullable().default(null),
+  panels: z.enum(['pair', 'one']).default('pair'),
+  length: z.enum(CURTAIN_LENGTHS).default('floor'),
+  /** Only used when `length` is "typed". */
+  lengthMm: z.number().min(100).max(20000).nullable().default(null),
+  tie: z.enum(['flowing', 'tied']).default('flowing'),
+  rodId: z.string().min(1).nullable().default(null),
+  endsId: z.string().min(1).nullable().default(null),
+  /** FIN-09.6: null is the opening plus 15 cm each side. */
+  rodWidthMm: z.number().min(100).max(20000).nullable().default(null),
+  rodAboveMm: z.number().min(0).max(2000).default(150),
+});
+export type Curtain = z.infer<typeof curtainSchema>;
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -184,6 +209,8 @@ export const roomFileSchema = z.object({
   wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
   /** FIN-03 / FIN-04 (schema 8): wallpaper, tiles and wood on the walls, floor and ceiling. */
   finishes: roomFinishesSchema.default({ walls: {} }),
+  /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
+  curtains: z.record(z.string(), curtainSchema).default({}),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -205,5 +232,5 @@ export interface RoomSummary {
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {} }, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {} }, curtains: {}, ...input };
 }

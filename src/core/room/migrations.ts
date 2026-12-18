@@ -22,6 +22,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   6: (old) => ({ ...old, schemaVersion: 7, wallAFacesDeg: null }),
   // 7 -> 8: walls, floor and ceiling can have wallpaper, tiles or wood (FIN-03, FIN-04). Old rooms have none.
   7: (old) => ({ ...old, schemaVersion: 8, finishes: { walls: {} } }),
+  // 8 -> 9: windows, doors and archways can have curtains (FIN-09). Old rooms have none.
+  8: (old) => ({ ...old, schemaVersion: 9, curtains: {} }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

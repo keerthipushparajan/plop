@@ -36,12 +36,42 @@ export const finishStrings = {
   theCeiling: 'the ceiling',
   // Sizes shown under a sample.
   size: (kind: SampleKind, w: string, l: string, repeat: string | null) =>
-    kind === 'wallpaper' ? `${w} × ${l}${repeat ? `, repeat ${repeat}` : ''}` : `${w} × ${l}`,
+    kind === 'wallpaper' ? `${w} × ${l}${repeat ? `, repeat ${repeat}` : ''}` : kind === 'fabric' ? `${w} wide` : kind === 'rod' ? `up to ${w}` : kind === 'rodEnds' ? 'a pair' : `${w} × ${l}`,
+
+  // FIN-09: curtains on windows, doors and archways.
+  curtainTag: '(curtain)',
+  curtain: 'Curtain',
+  hangOne: (kind: string) => `Hang a curtain on this ${kind}: pick a fabric from your library.`,
+  addFabric: 'fabric sample photo',
+  layers: 'Layers', single: 'Single', double: 'Double',
+  backFabric: 'Back layer fabric (hangs behind, on its own rod)',
+  frontFabric: 'Front layer fabric',
+  fabric: 'Fabric',
+  panels: 'Panels', pair: 'A pair', one: 'One panel',
+  length: 'Length',
+  lengths: {
+    window: { sill: 'To the sill', below: 'Below the sill', floor: 'To the floor' },
+    door: { sill: 'Door height', below: 'Just above floor', floor: 'To the floor' },
+  },
+  exactLength: 'Or type the exact length (from the rod)',
+  rodWidth: 'Rod width',
+  hang: 'Hang', flowing: 'Flowing', tied: 'Tied back',
+  rod: 'Rod', rodEnds: 'Rod ends', plainRod: 'Plain', noEnds: 'None',
+  takeDown: 'Take the curtain down',
+  rodNote: (width: string, extra: string, above: string, kind: string) => `Rod ${width} (the ${kind} plus ${extra} each side), hung ${above} above it.`,
+  fabricLead: ' Fabric: ',
+  fabricRest: (name: string, pair: boolean) => ` of ${name} for ${pair ? 'a pair' : 'one panel'}, gathered to twice the width, with hems.`,
+  backNote: (metres: string, name: string) => ` Back layer: ${metres} m of ${name}, plus a second rod.`,
+  costNote: (total: string) => ` About ${total} for fabric, rod and ends.`,
+  // Undo labels.
+  hung: (fabric: string, what: string) => `Hung ${fabric} on ${what}`,
+  curtainChanged: (what: string) => `Changed the curtain on ${what}`,
+  tookDown: (what: string) => `Took the curtain down from ${what}`,
 
   // FIN-03.5: Add a sample.
   addTitle: 'Add a sample',
   editTitle: 'Edit sample',
-  addLede: 'A photo of the real tile, plank or wallpaper, straight on. plop. repeats it at its true size. It goes into your library like any product.',
+  addLede: 'A photo of the real tile, plank, wallpaper or fabric, straight on (or of the rod or its ends). plop. repeats it at its true size. It goes into your library like any product.',
   photo: 'Sample photo: drop it here, paste it (Ctrl+V) or click to choose',
   photoPaste: (keys: string) => `Sample photo: drop it here, paste it (${keys}) or click to choose`,
   changePhoto: 'Change the photo',
@@ -53,6 +83,8 @@ export const finishStrings = {
   nameMissing: 'Give it a name',
   tileWidth: 'Tile width', tileHeight: 'Tile height',
   plankWidth: 'Plank width', plankLength: 'Plank length',
+  fabricWidth: 'Fabric width', rodLength: 'Longest length',
+  pricePerMetre: 'Price per metre', pricePerPair: 'Price for the pair',
   rollWidth: 'Roll width', rollLength: 'Roll length', repeat: 'Pattern repeat (0 if none)',
   price: 'Price',
   priceFor: 'The price is for',
