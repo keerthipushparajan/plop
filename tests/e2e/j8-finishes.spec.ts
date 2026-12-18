@@ -120,7 +120,13 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal' } });
 
   // FIN-03.1: the floor wears the green tile in 3D (the floor shows low in the view).
-  await expect.poll(async () => { const [r, g, b] = await colourAt(page, 0.5, 0.74); return g > r + 25 && g > b + 10; }, { timeout: 10000 }).toBe(true);
+  // GitHub's test machines have smaller screens, so the floor sits at a different height: look
+  // down the middle of the view for it.
+  const greenFloor = async () => {
+    for (const v of [0.6, 0.66, 0.72, 0.78, 0.84, 0.9]) { const [r, g, b] = await colourAt(page, 0.5, v); if (g > r + 25 && g > b + 10) return true; }
+    return false;
+  };
+  await expect.poll(greenFloor, { timeout: 10000 }).toBe(true);
 
   // Taking it off brings the room's own floor back.
   await details.getByRole('tab', { name: 'Tiles and wood' }).click();
