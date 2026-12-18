@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.55 (18 December 2026: 0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling)
-**Earlier:** 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
+**Spec version:** 1.56 (18 December 2026: flowers in vases PLACE-11, Keerthi's ask, planned after curtains)
+**Earlier:** 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
@@ -599,6 +599,14 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 #### PLACE-10 Layer decor. `Planned`
 - PLACE-10.1 Decor can sit in front of other decor or wall items (a vase in front of a painting, partly covering it) and shows correctly overlapped in 2D, 3D and renders.
 - PLACE-10.2 "Bring forward" and "Send back" (nudge towards or away from the wall) adjust layering precisely.
+
+#### PLACE-11 Flowers in vases. `Planned` (Keerthi, 18 December 2026; after curtains)
+Keerthi's words: "is it possible to have a way to add flowers to the vases? like for example, we ll already have vases as products.. but to dress it up.. we should be able to add some generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room"
+- PLACE-11.1 A vase placed in a room can be dressed with **generic flowers**, in **different sizes and colours**. Nothing too much: a quick way to enhance the look of the room.
+- PLACE-11.2 `Proposed` A vase's details get a small **Flowers** section: a few kinds (Roses, Tulips, Daisies, Leafy stems, Pampas), a size (Small, Medium, Tall) and a colour (a few swatches plus the colour picker), and **No flowers**. Saved with that vase in that room, so the same vase can hold different flowers in different rooms.
+- PLACE-11.3 `Proposed` The flowers are drawn by plop. in the same cartoon style as the products (no photos needed), standing in the vase's opening and sized to it; they move, copy and stack with the vase.
+- PLACE-11.4 `Proposed` Products count as vases when their name or notes say vase, jar, jug or bottle (like today's words for shapes); any Decor product can be given flowers from its details.
+- PLACE-11.5 `Proposed` Generic flowers have no price and aren't in the cost sheet (they're for the look).
 
 #### PLACE-05 Height, wall and ceiling items. `Building` (0.11.0: typed height; 0.19.0: hanging on walls and from the ceiling, agreed by Keerthi 14 December 2026)
 - PLACE-05.1 Items can be raised off the floor by typing a height. Wall things hang **flush on the nearest wall, facing into the room**; dragging them or nudging with the arrow keys slides them along the walls (onto the next wall round a corner), always flush and never past a corner.

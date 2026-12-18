@@ -67,3 +67,7 @@ Keerthi on the step 3 mockup (18 December 2026), as written:
 18 December 2026, after the step 3 mockup (on keeping the free-standing curtain shape: "sure gotit"):
 
 > also curtains should look flowy and gathered.. not like a rug hanging on the wall.. also there should be an option to keep the curtains open or tied up with a little curtain tie.. velcro kind of thing.. i am just trying to explain.. i am sure the way the curtain looks will look better than in the mockup, cause in the app we have 3d models
+
+## 12. Flowers in vases (18 December 2026)
+
+> is it possible to have a way to add flowers to the vases? like for example, we ll already have vases as products.. but to dress it up.. we should be able to add some generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room

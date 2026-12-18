@@ -37,6 +37,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 18 Dec: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Asked yes/no on PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).
 - 18 Dec: answered: step 3 mockup OK to build; yes to FIN-09.5 to 09.9 (lengths as quick buttons plus exact typed, rod +15 cm, fabric ×2, double layer, keep the free-standing Curtain shape); Add a sample = Add product for samples. New ask in Keerthi's words: curtains look flowy and gathered, with a little tie for tied back (FIN-09.10). Curtains build next (0.27.0).
 - 17 Dec: Keerthi asked for curtains (fabric sample, hang on windows/doors/archways/entryways, change length, rods and decorative rod ends, tied back or flowing). In the spec as FIN-09, planned for step 3. Open questions for the step 3 mockup: how the length is chosen, one rod carrying two curtains, and how it fits with today's Curtain shape.
 - 17 Dec: answered yes: two products in one design (FIN-04.3, checkerboard or border). Planned for step 3.
