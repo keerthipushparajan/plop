@@ -76,7 +76,7 @@ test('J8 FIN-09 hang a curtain on a window from a fabric sample: length, layers,
 
   // Saved in the room file (room schema 9).
   await expect.poll(() => (Object.values(roomFile(box).curtains)[0] as { tie: string }).tie).toBe('tied');
-  expect(roomFile(box).schemaVersion).toBe(9);
+  expect(roomFile(box).schemaVersion).toBe(10);
 
   // Take it down, and undo; removing the window takes its curtain with it.
   await panel.getByRole('button', { name: 'Take the curtain down' }).click();
