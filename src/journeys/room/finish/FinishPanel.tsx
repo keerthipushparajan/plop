@@ -1,12 +1,16 @@
 import type { Product, SampleKind } from '../../../core/product/schema';
 import { formatMoney } from '../../../core/money';
-import { amountFor, ANGLED_WASTE, DESIGNS_FOR, finishOf, onEveryWall, WASTE, type Surface } from '../../../core/room/finish';
-import { wallLetter } from '../../../core/room/geometry';
-import { LAYING_DIRECTIONS, type RoomFile, type SurfaceFinish } from '../../../core/room/schema';
+import { ANGLED_WASTE, DESIGNS_FOR, finishOf, onEveryWall, WASTE, type Surface } from '../../../core/room/finish';
+import { areaOn } from '../../../core/room/finishArea';
+import { roomAmount } from '../../../core/room/finishAmount';
+import { walls, wallLetter } from '../../../core/room/geometry';
+import { LAYING_DIRECTIONS, type RoomFile, type SurfaceFinish, type WallArea } from '../../../core/room/schema';
 import type { UnitSystem } from '../../../core/settings';
 import { formatLength } from '../../../core/units';
 import { Button } from '../../../ui/components/Button';
+import { AreaFields } from './AreaFields';
 import { finishStrings as t } from './strings';
+import { TwoTiles } from './TwoTiles';
 
 // FIN-03 / FIN-04: the Wallpaper and Tiles and wood tabs of a wall's, the floor's or the
 // ceiling's details, as in the step 3 mockup Keerthi approved (18 December 2026).
@@ -27,7 +31,13 @@ interface FinishPanelProps {
   onAllWalls?: (value: SurfaceFinish, label: string) => void;
   /** FIN-04.1: back to this wall alone (the other walls lose it). */
   onOnlyThisWall?: (value: SurfaceFinish, label: string) => void;
-  onAddSample: (kind: SampleKind) => void;
+  onAddSample: (kind: SampleKind, forSecond?: boolean) => void;
+  /** FIN-05.4: Part of this wall (moves this finish into a half-wall area). */
+  onPart?: (value: SurfaceFinish, label: string) => void;
+  /** FIN-05: the wall's area changed (undefined removes it). */
+  onArea?: (value: WallArea | undefined, label: string) => void;
+  /** FIN-05.5: This wall, from Part of this wall: the area's finish covers the whole wall. */
+  onSpread?: (label: string) => void;
 }
 
 /** FIN-03.3: which samples each tab lists on each surface (wood goes on floors). */
@@ -39,22 +49,32 @@ export function kindsFor(tab: FinishTab, surface: Surface): SampleKind[] {
 /** The tab a finish of this kind is shown on. */
 export const tabOf = (kind: SampleKind | undefined): FinishTab | null => (kind === 'wallpaper' ? 'wallpaper' : kind === 'tile' || kind === 'wood' ? 'tiles' : null);
 
-export function FinishPanel({ room, surface, what, tab, byId, samples, thumbs, unitSystem, onChange, onAllWalls, onOnlyThisWall, onAddSample }: FinishPanelProps) {
+export function FinishPanel({ room, surface, what, tab, byId, samples, thumbs, unitSystem, onChange, onAllWalls, onOnlyThisWall, onAddSample, onPart, onArea, onSpread }: FinishPanelProps) {
   const kinds = kindsFor(tab, surface);
   const list = samples.filter((p) => p.sample && kinds.includes(p.sample.kind));
-  const finish = finishOf(room.finishes, surface);
+  // FIN-05: with part of the wall set aside, the panel works on that area.
+  const area = surface.kind === 'wall' ? areaOn(room.finishes, surface.index) : undefined;
+  const finish = area ? area.finish : finishOf(room.finishes, surface);
+  const set = (value: SurfaceFinish | undefined, label: string) => {
+    if (area && onArea) onArea(value ? { ...area, finish: value } : undefined, value ? label : t.areaRemoved(what));
+    else onChange(value, label);
+  };
+  const wall = surface.kind === 'wall' ? walls(room.shape).find((w) => w.index === surface.index) : undefined;
   const product = finish ? byId.get(finish.productId) : undefined;
   const sample = product?.sample ?? null;
   const shownHere = !!sample && kinds.includes(sample.kind);
   const isWall = surface.kind === 'wall';
   const len = (mm: number) => formatLength(mm, unitSystem);
-  const everyWall = !!finish && onEveryWall(room.finishes, room, finish);
+  const everyWall = !area && !!finish && onEveryWall(room.finishes, room, finish);
+  const tiles = samples.filter((p) => p.sample?.kind === 'tile' && p.id !== finish?.productId);
 
   const pick = (p: Product) => {
     if (!p.sample) return;
     const designs = DESIGNS_FOR[p.sample.kind as 'tile' | 'wood' | 'wallpaper'];
     const design = finish && designs.includes(finish.design) ? finish.design : 'straight';
-    onChange({ productId: p.id, design, direction: finish?.direction ?? 'horizontal' }, t.put(p.name, what));
+    // A two-tile design keeps its second tile when the first tile changes (unless it is the same tile).
+    const second = finish?.second && finish.second.productId !== p.id && p.sample.kind === 'tile' ? finish.second : null;
+    set({ productId: p.id, design: second ? 'straight' : design, direction: finish?.direction ?? 'horizontal', second }, t.put(p.name, area ? t.partOf(what) : what));
   };
 
   return (
@@ -83,15 +103,17 @@ export function FinishPanel({ room, surface, what, tab, byId, samples, thumbs, u
             <>
               <div className="paint__label">{t.where}</div>
               <div className="paint__chips" role="group" aria-label={t.where}>
-                <button type="button" className="paint__chip" aria-pressed={!everyWall} onClick={() => { if (everyWall) onOnlyThisWall?.(finish, t.put(product.name, what)); }}>{t.thisWall}</button>
+                <button type="button" className="paint__chip" aria-pressed={!everyWall && !area} onClick={() => { if (area) onSpread?.(t.put(product.name, what)); else if (everyWall) onOnlyThisWall?.(finish, t.put(product.name, what)); }}>{t.thisWall}</button>
                 <button type="button" className="paint__chip" aria-pressed={everyWall} onClick={() => { if (!everyWall) onAllWalls(finish, t.putAll(product.name)); }}>{t.allWalls}</button>
+                {onPart && <button type="button" className="paint__chip" aria-pressed={!!area} onClick={() => { if (!area) onPart(finish, t.put(product.name, t.partOf(what))); }}>{t.partOfWall}</button>}
               </div>
             </>
           )}
+          {area && wall && onArea && <AreaFields area={area} wallLengthMm={wall.lengthMm} ceilingMm={room.ceilingMm} unitSystem={unitSystem} onChange={(a) => onArea(a, t.areaResized(what))} />}
           <div className="paint__label">{t.design}</div>
           <div className="paint__chips" role="group" aria-label={t.design}>
             {DESIGNS_FOR[sample.kind as 'tile' | 'wood' | 'wallpaper'].map((d) => (
-              <button key={d} type="button" className="paint__chip finish__design" aria-pressed={finish.design === d} onClick={() => onChange({ ...finish, design: d }, t.laid(what))}>
+              <button key={d} type="button" className="paint__chip finish__design" aria-pressed={finish.design === d && !finish.second} onClick={() => set({ ...finish, design: d, second: null }, t.laid(what))}>
                 <DesignIcon design={d} />{t.designs[d]}
               </button>
             ))}
@@ -99,13 +121,17 @@ export function FinishPanel({ room, surface, what, tab, byId, samples, thumbs, u
           {sample.kind !== 'wallpaper' && (
             <div className="paint__chips" role="group" aria-label={t.direction}>
               {LAYING_DIRECTIONS.map((d) => (
-                <button key={d} type="button" className="paint__chip" aria-pressed={finish.direction === d} onClick={() => onChange({ ...finish, direction: d }, t.laid(what))}>{t.directions[d]}</button>
+                <button key={d} type="button" className="paint__chip" aria-pressed={finish.direction === d} onClick={() => set({ ...finish, direction: d }, t.laid(what))}>{t.directions[d]}</button>
               ))}
             </div>
           )}
-          <Amount room={room} finish={finish} product={product} />
+          {sample.kind === 'tile' && (
+            <TwoTiles finish={finish} others={tiles} byId={byId} thumbs={thumbs} onChange={(v) => set(v, t.twoLaid(what))} onAddTile={() => onAddSample('tile', true)} />
+          )}
+          <Amount room={room} finish={finish} product={product} byId={byId} />
+          {finish.second && byId.get(finish.second.productId)?.sample && <Amount room={room} finish={finish} product={byId.get(finish.second.productId)!} byId={byId} />}
           <div className="paint__buttons">
-            <Button variant="quiet" onClick={() => onChange(undefined, t.takenOff(what))}>{t.takeOff}</Button>
+            <Button variant="quiet" onClick={() => set(undefined, t.takenOff(what))}>{t.takeOff}</Button>
           </div>
         </>
       )}
@@ -113,21 +139,17 @@ export function FinishPanel({ room, surface, what, tab, byId, samples, thumbs, u
   );
 }
 
-/** FIN-03.4: how much to buy, for every surface in the room with this same sample. */
-function Amount({ room, finish, product }: { room: FinishPanelProps['room']; finish: SurfaceFinish; product: Product }) {
+/** FIN-03.4 / FIN-04.5: how much of one sample to buy, for every place in the room it is used. */
+function Amount({ room, product, byId }: { room: FinishPanelProps['room']; finish: SurfaceFinish; product: Product; byId: ReadonlyMap<string, Product> }) {
   const sample = product.sample!;
-  const surfaces: Surface[] = [
-    ...Object.entries(room.finishes.walls).filter(([, f]) => f.productId === finish.productId).map(([k]) => ({ kind: 'wall' as const, index: Number(k) })).sort((a, b) => a.index - b.index),
-    ...(room.finishes.floor?.productId === finish.productId ? [{ kind: 'floor' as const }] : []),
-    ...(room.finishes.ceiling?.productId === finish.productId ? [{ kind: 'ceiling' as const }] : []),
-  ];
-  const designs = [...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling].flatMap((f) => (f && f.productId === finish.productId ? [f.design] : []));
-  const a = amountFor(room, surfaces, sample, designs, product.price?.minor ?? null);
-  const letters = surfaces.flatMap((s) => (s.kind === 'wall' ? [wallLetter(s.index)] : []));
-  const where = [letters.length ? t.wallList(letters) : null, surfaces.some((s) => s.kind === 'floor') ? t.theFloor : null, surfaces.some((s) => s.kind === 'ceiling') ? t.theCeiling : null].filter(Boolean).join(' and ');
+  const a = roomAmount(room, product.id, sample, (id) => byId.get(id)?.sample ?? undefined, product.price?.minor ?? null);
+  const letters = a.use.walls.map(wallLetter);
+  const parts = a.use.areaWalls.map(wallLetter);
+  const where = [letters.length ? t.wallList(letters) : null, parts.length ? t.partList(parts) : null, a.use.floor ? t.theFloor : null, a.use.ceiling ? t.theCeiling : null].filter(Boolean).join(' and ');
   const wood = sample.kind === 'wood';
-  const angled = designs.some((d) => d === 'herringbone' || d === 'diagonal');
-  const head = sample.kind === 'wallpaper' ? t.rolls(a.pieces) : a.boxes !== null ? t.boxes(a.boxes, t.tiles(a.pieces, wood)) : t.tiles(a.pieces, wood);
+  const angled = a.use.designs.some((d) => d === 'herringbone' || d === 'diagonal');
+  const named = (n: string) => (sample.kind === 'tile' ? `${n} ${t.ofName(product.name)}` : n);
+  const head = sample.kind === 'wallpaper' ? t.rolls(a.pieces) : a.boxes !== null ? t.boxes(a.boxes, named(t.tiles(a.pieces, wood))) : named(t.tiles(a.pieces, wood));
   const note = sample.kind === 'wallpaper' ? t.rollsNote(where, a.drops ?? 0) : t.tilesNote(where, (a.areaMm2 / 1e6).toFixed(1), Math.round((angled ? ANGLED_WASTE : WASTE) * 100));
   const cost = product.price && a.costMinor !== null ? t.cost(formatMoney({ minor: a.costMinor, currency: product.price.currency }), formatMoney(product.price), t.priceUnits[sample.priceFor]) : '';
   return <p className="paint__qty" data-testid="finish-amount"><b>{head}</b>{note}{cost}</p>;

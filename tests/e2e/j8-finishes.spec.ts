@@ -81,7 +81,7 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   // It goes straight onto wall A: 4 m × 2.4 m = 9.6 m² of 10 cm tiles, +10% = 1056 tiles.
   await expect(finish.getByRole('button', { name: /Green tile/ })).toHaveAttribute('aria-pressed', 'true');
   const amount = finish.getByTestId('finish-amount');
-  await expect(amount).toContainText('1056 tiles for wall A (9.6 m²), with 10% extra for cuts.');
+  await expect(amount).toContainText('1056 tiles of Green tile for wall A (9.6 m²), with 10% extra for cuts.');
   await expect(amount).toContainText(/(1,90,080|190,080)/);
   const saved = libraryFile(box).products[0];
   expect(saved.sample).toEqual({ kind: 'tile', widthMm: 100, lengthMm: 100, repeatMm: 0, priceFor: 'piece', perBox: null });
@@ -101,7 +101,7 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   await expect(details.getByRole('tab', { name: 'Tiles and wood' })).toHaveAttribute('aria-selected', 'true');
   await expect(finish.getByRole('button', { name: 'All walls' })).toHaveAttribute('aria-pressed', 'true');
   // Back to this wall alone.
-  await finish.getByRole('button', { name: 'This wall' }).click();
+  await finish.getByRole('button', { name: 'This wall', exact: true }).click();
   await expect(amount).toContainText('for wall C');
 
   // The floor lists it too; its Paint tab is still there.
@@ -116,8 +116,8 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   // Saved in the room file (room schema 8).
   await expect.poll(() => roomFile(box).finishes?.floor?.productId).toBe(saved.id);
   const room = roomFile(box);
-  expect(room.schemaVersion).toBe(9);
-  expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal' } });
+  expect(room.schemaVersion).toBe(10);
+  expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal', second: null } });
 
   // FIN-03.1: the floor wears the green tile in 3D (the floor shows low in the view).
   // GitHub's test machines have smaller screens, so the floor sits at a different height: look

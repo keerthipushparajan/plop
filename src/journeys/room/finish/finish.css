@@ -23,3 +23,11 @@
 .add-sample__legend { font-weight: 600; }
 .add-sample__count { width: 90px; }
 .finish__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--oat) center / cover no-repeat; border: 1px solid var(--hairline); }
+/* FIN-04.4: the second tile of a two-tile design. FIN-05.4: the area's sizes. */
+.finish__second { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--size-small); }
+.finish__second > span:nth-child(2) { flex: 1; }
+.finish__swatch--small { width: 44px; height: 44px; flex: none; }
+.finish__link { border: 0; background: transparent; color: var(--cobalt); font: inherit; font-weight: 600; cursor: pointer; padding: var(--space-1); }
+.finish__area { display: flex; flex-direction: column; gap: var(--space-2); }
+.finish__area-note { margin: 0; font-size: var(--size-small); background: var(--butter); border-radius: var(--radius-sm); padding: var(--space-2); }
+.finish__area-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }

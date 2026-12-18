@@ -1,15 +1,22 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import { GROUT_MM, layPieces } from '../core/room/finish';
 import type { Sample } from '../core/product/schema';
-import type { LayingDesign, LayingDirection, PaintFinish } from '../core/room/schema';
+import type { LayingDesign, LayingDirection, PaintFinish, TwoTilePattern } from '../core/room/schema';
+import { cellOf, isSecond } from '../core/room/twoTile';
 
 // FIN-03.1 / FIN-04.2: the real sample photo laid piece by piece over a whole surface at its true
 // size, as one picture the surface wears. Pieces hanging over the edge are cut off by the canvas,
 // as a fitter cuts them.
 
 /** A finish ready to draw: its sample, its photo, and how it is laid. */
-export interface Finish3D { picture: string; sample: Sample; design: LayingDesign; direction: LayingDirection }
-export interface Finishes3D { walls: Record<string, Finish3D>; floor?: Finish3D; ceiling?: Finish3D }
+export interface Finish3D {
+  picture: string; sample: Sample; design: LayingDesign; direction: LayingDirection;
+  /** FIN-04.3: a second tile as a checkerboard or border (laid straight in the first tile's size). */
+  second?: { picture: string; sample: Sample; pattern: TwoTilePattern };
+}
+/** FIN-05: part of a wall with its own finish (along the wall from its starting corner, up from the floor). */
+export interface Area3D { wall: number; fromCornerMm: number; fromFloorMm: number; widthMm: number; heightMm: number; look: Finish3D }
+export interface Finishes3D { walls: Record<string, Finish3D>; floor?: Finish3D; ceiling?: Finish3D; areas?: Area3D[] }
 
 /** The longest side of a surface picture, in pixels. */
 const MAX_PX = 2048;
@@ -34,10 +41,12 @@ export function pieceOf(sample: Sample, image: { width: number; height: number }
 }
 
 /** The surface's picture (shared and kept; never disposed by the room). */
-export function finishTexture(image: HTMLImageElement, f: Finish3D, widthMm: number, heightMm: number): Texture | null {
+export function finishTexture(image: HTMLImageElement, f: Finish3D, widthMm: number, heightMm: number, secondImage?: HTMLImageElement | null): Texture | null {
   if (!(widthMm > 0 && heightMm > 0) || !image.naturalWidth) return null;
   const kind = f.sample.kind === 'wood' || f.sample.kind === 'wallpaper' ? f.sample.kind : 'tile';
-  const key = JSON.stringify([f.picture.length, f.picture.slice(-64), f.sample, f.design, f.direction, Math.round(widthMm), Math.round(heightMm)]);
+  const two = f.second && secondImage?.naturalWidth ? { ...f.second, image: secondImage } : null;
+  const design = two ? 'straight' : f.design;
+  const key = JSON.stringify([f.picture.length, f.picture.slice(-64), f.sample, design, f.direction, Math.round(widthMm), Math.round(heightMm), two ? [two.picture.length, two.picture.slice(-64), two.pattern] : null]);
   const ready = made.get(key);
   if (ready) { made.delete(key); made.set(key, ready); return ready; }
 
@@ -56,18 +65,22 @@ export function finishTexture(image: HTMLImageElement, f: Finish3D, widthMm: num
   const turnImage = imageTall !== pieceTall && kind !== 'wallpaper';
   // Joints stay visible even when the picture is small (at least about a pixel wide).
   const gapPx = gap > 0 ? Math.max(gap * scale, 1.2) : 0;
-  layPieces(widthMm, heightMm, piece, f.design, f.direction).forEach((p, i) => {
+  const cell = cellOf(piece, f.direction);
+  layPieces(widthMm, heightMm, piece, design, f.direction).forEach((p, i) => {
+    // FIN-04.4: in a two-tile design some pieces are the second tile, drawn in the same place.
+    const img = two && isSecond(p, cell, widthMm, heightMm, two.pattern) ? two.image : image;
     ctx.save();
     // Canvas y runs down; surface y runs up (the picture is shown the right way up by three.js).
     ctx.translate(p.x * scale, (heightMm - p.y) * scale);
     ctx.rotate((-p.angleDeg * Math.PI) / 180);
     const w = Math.max(0.5, p.w * scale - gapPx), h = Math.max(0.5, p.h * scale - gapPx);
-    if (turnImage) { ctx.rotate(Math.PI / 2); ctx.drawImage(image, -h / 2, -w / 2, h, w); } else ctx.drawImage(image, -w / 2, -h / 2, w, h);
+    const turnThis = img === image ? turnImage : (img.naturalHeight > img.naturalWidth * 1.15) !== pieceTall;
+    if (turnThis) { ctx.rotate(Math.PI / 2); ctx.drawImage(img, -h / 2, -w / 2, h, w); } else ctx.drawImage(img, -w / 2, -h / 2, w, h);
     if (kind === 'wood') {
       // Real planks differ a little from one another; a light or dark wash on some shows them apart.
       const shade = ((i * 7919) % 11) / 10 - 0.5;
       ctx.fillStyle = shade > 0 ? `rgba(255,255,255,${shade * 0.16})` : `rgba(58,35,10,${-shade * 0.2})`;
-      if (turnImage) ctx.fillRect(-h / 2, -w / 2, h, w); else ctx.fillRect(-w / 2, -h / 2, w, h);
+      if (turnThis) ctx.fillRect(-h / 2, -w / 2, h, w); else ctx.fillRect(-w / 2, -h / 2, w, h);
     }
     ctx.restore();
   });

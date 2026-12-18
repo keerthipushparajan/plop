@@ -35,8 +35,8 @@ function coversOnce(w: number, h: number, piece: { w: number; h: number }, desig
 
 describe('FIN-04 where it goes, and in what design', () => {
   it('FIN-04.1 one wall at a time, all walls in one go, the floor, and taken off again', () => {
-    const oak = { productId: 'oak', design: 'straight', direction: 'horizontal' } as const;
-    let f = withFinish({ walls: {} }, { kind: 'wall', index: 1 }, oak);
+    const oak = { productId: 'oak', design: 'straight', direction: 'horizontal', second: null } as const;
+    let f = withFinish({ walls: {}, areas: [] }, { kind: 'wall', index: 1 }, oak);
     expect(finishOf(f, { kind: 'wall', index: 1 })?.productId).toBe('oak');
     expect(finishOf(f, { kind: 'wall', index: 0 })).toBeUndefined();
     expect(onEveryWall(f, room(), oak)).toBe(false);

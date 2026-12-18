@@ -24,6 +24,14 @@ const steps: Record<number, (old: Raw) => Raw> = {
   7: (old) => ({ ...old, schemaVersion: 8, finishes: { walls: {} } }),
   // 8 -> 9: windows, doors and archways can have curtains (FIN-09). Old rooms have none.
   8: (old) => ({ ...old, schemaVersion: 9, curtains: {} }),
+  // 9 -> 10: part of a wall can have its own finish (FIN-05), and a tile can share its design with a
+  // second tile (FIN-04.3). Old rooms have no areas; their finishes use one product each.
+  9: (old) => {
+    const f = (typeof old.finishes === 'object' && old.finishes !== null ? old.finishes : { walls: {} }) as Raw;
+    const one = (x: unknown) => (typeof x === 'object' && x !== null ? { ...(x as Raw), second: null } : x);
+    const walls = Object.fromEntries(Object.entries((f.walls ?? {}) as Raw).map(([k, v]) => [k, one(v)]));
+    return { ...old, schemaVersion: 10, finishes: { ...f, walls, ...(f.floor ? { floor: one(f.floor) } : {}), ...(f.ceiling ? { ceiling: one(f.ceiling) } : {}), areas: [] } };
+  },
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

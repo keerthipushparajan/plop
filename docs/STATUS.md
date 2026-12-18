@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 18 Dec: PR 16 (0.28.0) Mac check failed in the new part-of-a-wall journey test: it pressed Ctrl+Z to undo, which is Cmd+Z on a Mac. Test-only fix (3fa626f, same either-key shortcut as the other tests). Windows green on 3fa626f; the Mac check was cancelled with no machine and has been re-run.
 - 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
 - 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Full run green on Windows and Mac (fa29596).
@@ -15,7 +16,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
-- 18 Dec: 0.27.0 (curtains on windows, doors and archways, FIN-09: single/double, pair/one, quick or typed length, flowing or tied back with a little tie, rods and ends). On PR 15 with 0.26.0. Waiting for Keerthi to try it.
+- 18 Dec: 0.28.0 (part of a wall FIN-05.4-05.6, one rectangular area per wall; two tiles in one design, checkerboard and border, FIN-04.3-04.5). Waiting for Keerthi to try it. Open yes/no: FIN-05.7 drag the area's edges in 3D. Known: wallpaper amounts on a wall that also has an area don't yet leave the area out.
+- 18 Dec: Reveal mockup from Keerthi's Entry Zone shared (hand-made after picture from photo IMG_8018). Waiting for Keerthi's reaction.
+- 18 Dec: 0.27.0 (curtains on windows, doors and archways, FIN-09: single/double, pair/one, quick or typed length, flowing or tied back with a little tie, rods and ends). PR 15 (0.26.0 + 0.27.0) merged 18 Dec ~11:50Z after green Windows and Mac checks (Keerthi's card; the Mac check needed one re-run because no Mac machine started). Waiting for Keerthi to try it.
 - 18 Dec: 0.26.0 (wallpaper, tiles and wood on whole walls, floor and ceiling; Add a sample; FIN-03, FIN-04.1/04.2, FIN-03.5). Waiting for Keerthi to try it. Not in it yet: part of a wall (FIN-05), two-tile designs (FIN-04.3), finish costs in the running total. Watch: speed on the Surface when many surfaces have small tiles (one picture per surface, at most 2048 px).
 - 17 Dec: 0.25.0 (lights and time of day, LIGHT-01 to 03; finish sheen now visible). Waiting for Keerthi to try it. Watch: speed on the Surface with many lamps (up to 12 really light the room); no shadows yet.
 - 17 Dec: Keerthi tried 0.24.0: colour picker changed the wall only once, Use on all walls and No paint seemed not to work, finishes look the same. Cause: the picker was remounted after each pick and lost its listener (the other two buttons worked; checked with screenshots). Fixed in 0.24.1 with a test that failed before the fix. Finishes: sheen comes with lights (step 2). Keerthi likes how the cartoons look now.
