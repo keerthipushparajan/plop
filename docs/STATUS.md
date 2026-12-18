@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 18 Dec: PR 16 (0.28.0) Mac check failed in the new part-of-a-wall journey test: it pressed Ctrl+Z to undo, which is Cmd+Z on a Mac. Test-only fix (3fa626f, same either-key shortcut as the other tests). Windows green on 3fa626f; the Mac check was cancelled with no machine and has been re-run.
 - 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
 - 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Full run green on Windows and Mac (fa29596).
