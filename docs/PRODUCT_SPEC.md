@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup)
-**Earlier:** 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
+**Spec version:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes)
+**Earlier:** 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
@@ -212,10 +212,10 @@ Uses: `PROD-01` to `PROD-04`.
 2. While dragging, PLOP shows the item's live position (room centre = 0,0) and the distances to the nearest walls, and snaps to walls, corners and other items. Release to place.
 3. Click any distance to type an exact number. Switch on the optional grid to place by eye.
 4. **Rotate and move** each product independently, including tilting.
-5. **Stack** products (a lamp on a table) and **layer** decor (a vase in front of a painting).
+5. **Stack** products (a lamp on a table) and **layer** decor (a vase in front of a painting). Dress a vase with **flowers** (`PLACE-11`).
 6. Copy, paste, duplicate, lock, hide, delete, undo.
 
-Uses: `PROD-04`, `PLACE-01` to `PLACE-10`, `APP-07`.
+Uses: `PROD-04`, `PLACE-01` to `PLACE-11`, `APP-07`.
 **Done when:** finding a product and placing it to the exact millimetre takes a few seconds.
 
 ### J7. Check the design is practical
@@ -600,13 +600,17 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PLACE-10.1 Decor can sit in front of other decor or wall items (a vase in front of a painting, partly covering it) and shows correctly overlapped in 2D, 3D and renders.
 - PLACE-10.2 "Bring forward" and "Send back" (nudge towards or away from the wall) adjust layering precisely.
 
-#### PLACE-11 Flowers in vases. `Planned` (Keerthi, 18 December 2026; after curtains)
+#### PLACE-11 Flowers in vases. `Building` (0.29.0; Keerthi, 18 December 2026)
 Keerthi's words: "is it possible to have a way to add flowers to the vases? like for example, we ll already have vases as products.. but to dress it up.. we should be able to add some generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room"
 - PLACE-11.1 A vase placed in a room can be dressed with **generic flowers**, in **different sizes and colours**. Nothing too much: a quick way to enhance the look of the room.
-- PLACE-11.2 `Planned` (Keerthi said yes, 18 December 2026) A vase's details get a small **Flowers** section: a few kinds (Roses, Tulips, Daisies, Leafy stems, Pampas), a size (Small, Medium, Tall) and a colour (a few swatches plus the colour picker), and **No flowers**. Saved with that vase in that room, so the same vase can hold different flowers in different rooms.
-- PLACE-11.3 `Planned` (Keerthi said yes, 18 December 2026) The flowers are drawn by plop. in the same cartoon style as the products (no photos needed), standing in the vase's opening and sized to it; they move, copy and stack with the vase.
-- PLACE-11.4 `Planned` (Keerthi said yes, 18 December 2026) Products count as vases when their name or notes say vase, jar, jug or bottle (like today's words for shapes); any Decor product can be given flowers from its details.
-- PLACE-11.5 `Planned` (Keerthi said yes, 18 December 2026) Generic flowers have no price and aren't in the cost sheet (they're for the look).
+- PLACE-11.2 (Keerthi said yes, 18 December 2026) A vase's details get a small **Flowers** section: **No flowers**, **Roses**, **Tulips**, **Daisies**, **Leafy stems** or **Pampas**; a size (**Small**, **Medium**, **Tall**) and a colour (a few swatches plus the colour picker). Saved with that vase in that room, so the same vase can hold different flowers in different rooms.
+  - PLACE-11.2a A vase starts with No flowers. The first kind picked goes in at Medium, in that kind's usual colour (red roses, yellow tulips, white daisies, green leafy stems, straw pampas). Size and colour show only once there are flowers. Changing the kind keeps the size, and keeps the colour if it was picked by hand. Every change is one undo step.
+- PLACE-11.3 (Keerthi said yes, 18 December 2026) The flowers are drawn by plop. in the same cartoon style as the products (no photos needed), standing in the vase's opening and sized to it; they move, turn, copy and stack with the vase.
+  - PLACE-11.3a Above the rim, Small is about half the vase's height, Medium about nine tenths and Tall about one and a half times, never less than a small posy or more than a big floor arrangement. A narrow neck holds fewer stems than a wide one.
+  - PLACE-11.3b Clicking the flowers in 3D selects their vase. On the 2D plan the vase shows a small flower in their colour.
+  - PLACE-11.3c Flowers are soft and only for the look, so they never cause a fit warning (`FIT-01` to `FIT-06`), and the vase's own size doesn't change.
+- PLACE-11.4 (Keerthi said yes, 18 December 2026) Products count as vases when their name or notes say vase, jar, jug or bottle (like today's words for shapes: the name comes first, so "Side table" with "looks good with a vase" in its notes stays a table, and a "Jug lamp" stays a lamp). Any other Decor product shows just an **Add flowers** button in its details, which opens the same section.
+- PLACE-11.5 (Keerthi said yes, 18 December 2026) Generic flowers have no price and aren't in the running total or the cost sheet (they're for the look).
 
 #### PLACE-05 Height, wall and ceiling items. `Building` (0.11.0: typed height; 0.19.0: hanging on walls and from the ceiling, agreed by Keerthi 14 December 2026)
 - PLACE-05.1 Items can be raised off the floor by typing a height. Wall things hang **flush on the nearest wall, facing into the room**; dragging them or nudging with the arrow keys slides them along the walls (onto the next wall round a corner), always flush and never past a corner.
@@ -706,14 +710,16 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-09.13 (0.27.0) Add a sample also takes **Curtain fabric** (photo, width, price a metre), **Curtain rod** (photo, longest length, price) and **Rod ends** (photo, price for the pair). With no rod chosen a plain rod is drawn. A removed window or door takes its curtain with it; the list shows "(curtain)" beside openings that have one.
 - FIN-03.5 `Building` (0.26.0 for Tile, Wood and Wallpaper; curtain fabric, rods and rod ends come with curtains) (Keerthi said yes: it is Add product, for wallpaper, curtains and tiles) + Add your own opens a short **Add a sample** form: sample photo (drop, paste or choose), what it is (Tile, Wood, Wallpaper, Curtain fabric, Curtain rod, Rod ends), its sizes, name and price. It saves to the library like any product.
 
-#### FIN-05 Partial areas (zones). `Building` (0.28.0: one rectangular area per wall, with a tile or wallpaper; floors, ceilings, other shapes, several areas and dragging its edges come later)
+#### FIN-05 Partial areas (zones). `Building` (0.28.0: one rectangular area per wall, with a tile or wallpaper; floors, ceilings, other shapes, and several areas come later; 0.30.0: drag its edges)
 - FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish (paint, or a tile, wood or wallpaper product): tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
 - FIN-05.2 Any number of areas per surface; areas can be moved, resized, duplicated and deleted.
 - FIN-05.3 Rugs and other products sit on top of any floor finish.
 - FIN-05.4 (0.28.0, as in the step 3 mockup) On a wall with wallpaper or a tile, **Where** offers **This wall**, **All walls** and **Part of this wall**. Part of this wall moves the wall's wallpaper or tile into an area and the rest of the wall shows its paint again. The area starts the wall's whole width, from the floor up to 1.2 m (a half wall or splashback), and its **Width**, **Height**, **From the floor** and **From the left corner** (as seen from inside) can be typed in any unit. It is never bigger than the wall.
 - FIN-05.5 (0.28.0) The area has its own laying design, direction and two-tile design. In 3D it shows on top of the wall's paint (or the wall's own wallpaper or tile), at true size, starting from the area's lower left corner; doors and windows show over it. **This wall** spreads the area's finish over the whole wall again, **All walls** over every wall, and **Take it off** removes the area.
 - FIN-05.6 (0.28.0) The area is counted on its own (less any door or window inside it), together with the same sample elsewhere in the room, and the wall's own paint or finish leaves it out. The room list shows "(part)" beside a wall with an area. Every change can be undone.
-- FIN-05.7 `Proposed` (0.28.0 only types the sizes) Drag the area's edges on the wall in 3D, as the mockup says.
+- FIN-05.7 (0.30.0; Keerthi, 26 December 2026: "yes i should be able to drag the edges of a part wall") With its wall selected, the area shows a blue outline with small squares on its edges and corners in 3D. **Dragging an edge** moves that edge only, and a corner moves two; the opposite edges stay put.
+  - FIN-05.7a It moves in 10 mm steps, goes right to the wall's ends, the floor or the ceiling when within 30 mm of them, and never gets smaller than 50 mm or bigger than the wall. The size shows in the view and the typed boxes follow while dragging.
+  - FIN-05.7b One drag is one undo step. The pointer becomes a resize arrow on an edge; fingers and pens get a wider grip. A product, door or window in front of an edge is picked up first.
 
 #### FIN-06 Ceiling and trim. `Planned`
 - FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.

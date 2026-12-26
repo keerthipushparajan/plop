@@ -23,6 +23,7 @@ export const finishStrings = {
   areaFromFloor: 'From the floor',
   areaFromLeft: 'From the left corner',
   areaResized: (what: string) => `Changed the area on ${what}`,
+  areaReadout: (w: string, h: string) => `${w} wide × ${h} high`,
   areaRemoved: (what: string) => `Took the area off ${what}`,
   partTag: '(part)',
   // FIN-04.3: two tiles in one design.

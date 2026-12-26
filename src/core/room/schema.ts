@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 10;
+export const ROOM_SCHEMA_VERSION = 11;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -96,6 +96,18 @@ export const placedLightSchema = z.object({
 });
 export type PlacedLight = z.infer<typeof placedLightSchema>;
 
+/** PLACE-11 (schema 11): generic flowers standing in a vase. Colours are #RRGGBB in capitals. */
+export const FLOWER_KINDS = ['roses', 'tulips', 'daisies', 'leafy', 'pampas'] as const;
+export type FlowerKind = (typeof FLOWER_KINDS)[number];
+export const FLOWER_SIZES = ['small', 'medium', 'tall'] as const;
+export type FlowerSize = (typeof FLOWER_SIZES)[number];
+export const flowersSchema = z.object({
+  kind: z.enum(FLOWER_KINDS),
+  size: z.enum(FLOWER_SIZES).default('medium'),
+  hex: z.string().regex(/^#[0-9A-F]{6}$/),
+});
+export type Flowers = z.infer<typeof flowersSchema>;
+
 export const placedProductSchema = z.object({
   id,
   productId: z.string().min(1),
@@ -109,6 +121,8 @@ export const placedProductSchema = z.object({
   dismissed: z.array(z.string()).default([]),
   /** LIGHT-01 (schema 7): a light's own bulb; left out, it has the bulb a new light starts with. */
   light: placedLightSchema.optional(),
+  /** PLACE-11 (schema 11): the flowers in a vase; left out, it has none. */
+  flowers: flowersSchema.optional(),
   ...viewState,
 });
 export type PlacedProduct = z.infer<typeof placedProductSchema>;

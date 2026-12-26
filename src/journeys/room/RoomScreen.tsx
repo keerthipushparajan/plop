@@ -44,13 +44,15 @@ import { PaintPanel } from './paint/PaintPanel';
 import { isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
 import { shapeFor } from '../../core/product/cartoon';
 import type { PlacedLight } from '../../core/room/schema';
+import { takesFlowers } from '../../core/room/flowers';
+import { FlowerFields } from './flowers/FlowerFields';
 import { LightFields } from './lights/LightFields';
 import { LightsPanel, type RoomLight } from './lights/LightsPanel';
 import { TimeOfDay } from './lights/TimeOfDay';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
 import { finishOf, finishOnAllWalls, withFinish, type Surface } from '../../core/room/finish';
-import { areaOn, fitArea, intoArea, spreadArea, withArea } from '../../core/room/finishArea';
+import { areaOn, dragEdges, fitArea, type AreaEdges, intoArea, spreadArea, withArea } from '../../core/room/finishArea';
 import { isSample, type SampleKind } from '../../core/product/schema';
 import { FinishPanel, tabOf } from './finish/FinishPanel';
 import { SurfacePanel } from './finish/SurfacePanel';
@@ -101,6 +103,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const grab = useRef<{ dx: number; dy: number; dz: number | null; carried: string[]; stacked: boolean } | null>(null);
   // PLACE-09.2: removing something with things on it asks first.
   const [removing, setRemoving] = useState<{ placed: PlacedProduct; carried: string[] } | null>(null);
+  // FIN-05.7: the area's size while one of its edges is dragged.
+  const [areaReadout, setAreaReadout] = useState<string | null>(null);
   const [productReadout, setProductReadout] = useState<string | null>(null);
   // COST-05: products placed in the project's other rooms, for the project total.
   const [otherRooms, setOtherRooms] = useState<string[]>([]);
@@ -171,7 +175,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       start={tabOf(library.byId.get((surface.kind === 'wall' ? areaOn(room.finishes, surface.index)?.finish : undefined)?.productId ?? finishOf(room.finishes, surface)?.productId ?? '')?.sample?.kind) ?? 'paint'}
       paint={paintPanel(surface, what, ownToken)}
       finish={(tab) => (
-        <FinishPanel room={room} surface={surface} what={inSentence(what)} tab={tab} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
+        <FinishPanel room={dragged ?? room} surface={surface} what={inSentence(what)} tab={tab} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
           onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, value) }) })}
           onAllWalls={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: finishOnAllWalls(withArea(r.finishes, surface.index, undefined), r, value) }) }) : undefined}
           onOnlyThisWall={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: { ...r.finishes, walls: { [String(surface.index)]: value } } }) }) : undefined}
@@ -294,7 +298,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   }, [dragged, room, compare]);
   // FIN-03.1: wallpaper, tiles and wood drawn with their sample photos.
   const { finishes3D, curtains3D } = library;
-  const finishLooks = useMemo(() => (room ? finishes3D(room.finishes) : undefined), [room?.finishes, finishes3D]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finishLooks = useMemo(() => (room ? finishes3D((dragged ?? room).finishes) : undefined), [(dragged ?? room)?.finishes, finishes3D]); // eslint-disable-line react-hooks/exhaustive-deps
   // FIN-09: curtains drawn with their fabric photos.
   const curtainLooks = useMemo(() => (room ? curtains3D(room.curtains) : undefined), [room?.curtains, curtains3D]); // eslint-disable-line react-hooks/exhaustive-deps
   const dressedRoom = useMemo(() => {
@@ -336,6 +340,22 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   };
   const dragItem = (ref: ItemRef, p: Point, phase: DragPhase) => dragWith(ref, phase, (r) => dragItemTo(r, ref, p));
   const dragItem3D = (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => dragWith(ref, phase, (r) => dragIn3D(r, ref, target));
+  // FIN-05.7: an edge or corner of a wall's area, dragged; one undo step, the typed sizes follow along.
+  const dragArea = (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => {
+    const w = ws[wall];
+    const area = areaOn(room.finishes, wall);
+    if (!w || !area) return;
+    const next = dragEdges(area, edges, alongMm, heightMm, w.lengthMm, room.ceilingMm);
+    if (phase === 'end') {
+      setDragged(null);
+      setAreaReadout(null);
+      doCommand({ label: finishStrings.areaResized(t.wall(wallLetter(wall))), apply: (r) => ({ ...r, finishes: withArea(r.finishes, wall, next) }) });
+      return;
+    }
+    const f = (mm: number) => formatLength(mm, units);
+    setDragged({ ...room, finishes: withArea(room.finishes, wall, next) });
+    setAreaReadout(finishStrings.areaReadout(f(next.widthMm), f(next.heightMm)));
+  };
   const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
   const removeItem = (ref: ItemRef) => (label: string) => {
     setSelection(null);
@@ -431,6 +451,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const hung = wanted.mount === 'wall' && moved ? hangOnWall(room.shape, [wanted.xMm, wanted.yMm], footprint(wanted)) : null;
     const next = hung ? { ...wanted, xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : wanted;
     doCommand({ label, apply: (r) => { const was = r.products.find((x) => x.id === next.id); return was ? withCarried(r, was, next) : r; } });
+  };
+  // PLACE-11: the flowers in a vase (or, once asked for, in any other Decor product).
+  const flowersPanel = (pl: PlacedProduct) => {
+    const product = library.byId.get(pl.productId);
+    const takes = product ? takesFlowers(product) : null;
+    if (!takes && !pl.flowers) return null;
+    return <FlowerFields name={productName(pl.id)} flowers={pl.flowers} isVase={takes === 'vase'} onChange={(flowers, label) => changeProduct({ ...pl, flowers }, label)} />;
   };
   const duplicateProduct = (pl: PlacedProduct) => {
     // PLACE-09.2: what stands on it is copied too.
@@ -581,7 +608,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
         <section className="room-screen__view">
           <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' || selection?.kind === 'lights' ? null : selection} onSelect={pickFromView}
-            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
+            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
             hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
             toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }} />} />
@@ -604,7 +631,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)}
               onEdit={() => { const p = library.byId.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }}
               onMount={(m) => changeMount(selectedPlaced, m)}
-              light={(() => { const bulb = bulbOf(selectedPlaced); return bulb && <LightFields name={productName(selectedPlaced.id)} bulb={bulb} onChange={(b, label) => setBulb(selectedPlaced.id, b, label)} />; })()} />
+              light={(() => { const bulb = bulbOf(selectedPlaced); return bulb && <LightFields name={productName(selectedPlaced.id)} bulb={bulb} onChange={(b, label) => setBulb(selectedPlaced.id, b, label)} />; })()}
+              flowers={flowersPanel(selectedPlaced)} />
           )}
           {selection?.kind === 'lights' && (
             <LightsPanel room={room} lights={roomLights} windowName={(id) => nameOf({ kind: 'opening', id })}

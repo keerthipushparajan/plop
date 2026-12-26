@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Point } from '../../core/room/geometry';
 import { dragItemTo, dragOnWallTo, findItem, itemWall, type ItemRef } from '../../core/room/items';
+import type { AreaEdges } from '../../core/room/finishArea';
 import type { ShownProduct } from '../../core/room/products';
 import type { RoomFile } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
@@ -58,6 +59,8 @@ interface RoomViewsProps {
   itemName: (ref: ItemRef) => string;
   onDrag2D: (ref: ItemRef, p: Point, phase: DragPhase) => void;
   onDrag3D: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
+  /** FIN-05.7: an edge of the selected wall's area dragged in 3D. */
+  onDragArea?: (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
   readout: string | null;
   label: string;
   /** Shown at the left of the switch bar, if any. */
@@ -79,7 +82,7 @@ interface RoomViewsProps {
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar, onMoveWall, hour, timeBox }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar, onMoveWall, hour, timeBox }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
@@ -105,7 +108,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} tools={toolbar}
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} tools={toolbar}
               products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} hour={hour} corner={timeBox} />
           </div>
         )}

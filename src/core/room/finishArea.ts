@@ -28,6 +28,35 @@ export function fitArea(area: WallArea, wallLengthMm: number, ceilingMm: number)
   return { ...area, widthMm, heightMm, fromCornerMm, fromFloorMm };
 }
 
+/** FIN-05.7: which edges are being dragged; a corner drags two. Left and right are as seen from inside. */
+export interface AreaEdges { across: 'left' | 'right' | null; up: 'top' | 'bottom' | null }
+
+/** FIN-05.7: this close to the end of the wall, the floor or the ceiling, a dragged edge goes right to it. */
+const EDGE_SNAP_MM = 30;
+
+/** FIN-05.7: which edges a point on the wall is on, within `reachMm`; null when it is on none. */
+export function edgesAt(area: Pick<WallArea, 'fromCornerMm' | 'fromFloorMm' | 'widthMm' | 'heightMm'>, alongMm: number, heightMm: number, reachMm: number): AreaEdges | null {
+  const left = area.fromCornerMm, right = left + area.widthMm, bottom = area.fromFloorMm, top = bottom + area.heightMm;
+  if (alongMm < left - reachMm || alongMm > right + reachMm || heightMm < bottom - reachMm || heightMm > top + reachMm) return null;
+  // On a small area both sides can be in reach: the nearer one wins.
+  const nearer = <T,>(v: number, lo: number, hi: number, a: T, b: T): T | null => (Math.min(Math.abs(v - lo), Math.abs(v - hi)) > reachMm ? null : Math.abs(v - lo) < Math.abs(v - hi) ? a : b);
+  const across = nearer(alongMm, left, right, 'left' as const, 'right' as const);
+  const up = nearer(heightMm, bottom, top, 'bottom' as const, 'top' as const);
+  return across || up ? { across, up } : null;
+}
+
+/** FIN-05.7: the area with those edges moved to a point on the wall. The opposite edges stay put. */
+export function dragEdges(area: WallArea, edges: AreaEdges, alongMm: number, heightMm: number, wallLengthMm: number, ceilingMm: number): WallArea {
+  const tidy = (v: number, max: number) => (v < EDGE_SNAP_MM ? 0 : v > max - EDGE_SNAP_MM ? max : Math.round(v / 10) * 10);
+  let left = area.fromCornerMm, right = left + area.widthMm, bottom = area.fromFloorMm, top = bottom + area.heightMm;
+  const x = tidy(alongMm, wallLengthMm), y = tidy(heightMm, ceilingMm);
+  if (edges.across === 'left') left = Math.min(x, right - AREA_MIN_MM);
+  if (edges.across === 'right') right = Math.max(x, left + AREA_MIN_MM);
+  if (edges.up === 'bottom') bottom = Math.min(y, top - AREA_MIN_MM);
+  if (edges.up === 'top') top = Math.max(y, bottom + AREA_MIN_MM);
+  return fitArea({ ...area, fromCornerMm: left, widthMm: right - left, fromFloorMm: bottom, heightMm: top - bottom }, wallLengthMm, ceilingMm);
+}
+
 /** FIN-05.4: Part of this wall: the wall's own finish moves into a new half-wall area; the rest shows its paint. */
 export function intoArea(finishes: RoomFinishes, room: Pick<RoomFile, 'shape' | 'ceilingMm'>, wall: number, finish: SurfaceFinish, id: string): RoomFinishes {
   const w = walls(room.shape).find((x) => x.index === wall);

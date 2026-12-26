@@ -32,6 +32,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
     const walls = Object.fromEntries(Object.entries((f.walls ?? {}) as Raw).map(([k, v]) => [k, one(v)]));
     return { ...old, schemaVersion: 10, finishes: { ...f, walls, ...(f.floor ? { floor: one(f.floor) } : {}), ...(f.ceiling ? { ceiling: one(f.ceiling) } : {}), areas: [] } };
   },
+  // 10 -> 11: a placed vase can hold flowers (PLACE-11). Old vases have none.
+  10: (old) => ({ ...old, schemaVersion: 11 }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

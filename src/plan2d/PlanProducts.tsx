@@ -40,12 +40,24 @@ export function PlanProducts({ products, selected, onPointerDown, onKeySelect }:
               : <rect x={-w / 2} y={-d / 2} width={w} height={d} rx={Math.min(40, w / 10)} className="plan__product-shape" />}
             {p.pictures.top && <image href={p.pictures.top} x={-w / 2} y={-d / 2} width={w} height={d} preserveAspectRatio="xMidYMid slice" opacity={0.9} />}
             {!p.round && <line x1={-w / 2 + 20} y1={d / 2 - 25} x2={w / 2 - 20} y2={d / 2 - 25} className="plan__product-front" />}
+            {p.flowers && <PlanFlower hex={p.flowers.hex} acrossMm={Math.min(w, d)} />}
             {!p.pictures.top && w > font * 3 && d > font * 1.4 && (
               <text className="plan__product-name" fontSize={font} textAnchor="middle" dominantBaseline="middle">{shortName(p.name, w / (font * 0.6))}</text>
             )}
           </g>
         );
       })}
+    </g>
+  );
+}
+
+/** PLACE-11.3b: a small flower in the vase's middle, in the flowers' colour. Clicks go to the vase. */
+function PlanFlower({ hex, acrossMm }: { hex: string; acrossMm: number }) {
+  const r = acrossMm * 0.15;
+  return (
+    <g className="plan__flower" data-testid="plan-flower">
+      {[0, 72, 144, 216, 288].map((a) => <circle key={a} r={r} cx={r * 1.25 * Math.sin((a * Math.PI) / 180)} cy={-r * 1.25 * Math.cos((a * Math.PI) / 180)} fill={hex} />)}
+      <circle r={r * 0.6} className="plan__flower-middle" />
     </g>
   );
 }

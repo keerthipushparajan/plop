@@ -4,6 +4,21 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.30.0 (Drag the edges of part of a wall)
+- **Drag the edges of a part-wall area in 3D (you said yes on 26 December):** click a wall that has tiles or wallpaper on part of it, and the area shows a blue outline with small squares. Drag an edge to move just that edge, or a corner to move two. The opposite side stays where it is.
+  - It moves in 1 cm steps and goes right to the wall's ends, the floor or the ceiling when you get close. The size shows while you drag, the boxes on the right follow, and the tiles are laid again at true size as you go. One drag is one Undo.
+- **What changes on screens you've already approved:** the blue outline and squares on the area while its wall is selected. Nothing else.
+- Spec 1.60 (FIN-05.7). Room files don't change.
+
+### 0.29.0 (Flowers in vases)
+- **Flowers for your vases**, as you agreed on 18 December. Click a vase in a room and its details now start with **Flowers**: No flowers, Roses, Tulips, Daisies, Leafy stems or Pampas. Then a **Size** (Small, Medium, Tall) and a **Colour** (seven swatches, or any colour with the picker).
+  - They're drawn by plop. in the same cartoon style, standing in the vase's opening and sized to it. A narrow neck holds fewer stems. They move, turn, copy and stack with the vase, and clicking them picks the vase.
+  - Each vase keeps its own flowers, so the same vase can hold roses in one room and pampas in another. Every change can be undone and is saved with the room.
+  - Anything with vase, jar, jug or bottle in its name (or its notes) shows the Flowers section. Any other Decor product has a small **Add flowers** button.
+  - Flowers have no price, so they stay out of the totals. They never cause a "things to check" warning.
+- **What changes on screens you've already approved:** the Flowers section in a vase's details, the Add flowers button in other Decor products' details, and a small flower on a dressed vase on the 2D plan.
+- Room files move to version 11. Older ones open as before. Spec 1.59 (PLACE-11).
+
 ### 0.28.0 (Part of a wall and two-tile designs, step 3 of paint and lighting)
 - **Part of a wall**, as in the step 3 mockup you approved. On a wall with a tile or wallpaper, **Where** now has a third choice, **Part of this wall**. It moves the tile or wallpaper into an area and the rest of the wall shows its paint again.
   - The area starts as a half wall: the wall's whole width, from the floor up to 1.2 m. Type its **Width**, **Height** and **From the floor** in any unit. **From the left corner** (as seen from inside the room) is one extra box that wasn't in the mockup. It lets a splashback start part way along the wall. The area never grows past its wall.

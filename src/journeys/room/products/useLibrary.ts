@@ -63,6 +63,7 @@ export function useLibrary() {
       shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {},
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
       ...(isLight(look, drawn) ? { light: lightOf(pl, look.heightMm) } : {}),
+      ...(pl.flowers ? { flowers: pl.flowers } : {}),
     };
   }), [byId, pictures]);
 

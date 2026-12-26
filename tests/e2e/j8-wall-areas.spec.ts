@@ -61,7 +61,7 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   await expect(area).toContainText('The rest of the wall keeps its paint.');
   await expect.poll(() => roomFile(box).finishes.areas).toHaveLength(1);
   let saved = roomFile(box);
-  expect(saved.schemaVersion).toBe(10);
+  expect(saved.schemaVersion).toBe(11);
   expect(saved.finishes.walls['0']).toBeUndefined();
   expect(saved.finishes.areas[0]).toMatchObject({ wall: 0, fromCornerMm: 0, fromFloorMm: 0, widthMm: 4000, heightMm: 1200, finish: { productId: 'zel', design: 'straight', second: null } });
   await expect(page.getByRole('button', { name: 'Wall A (part)', exact: true })).toBeVisible();
@@ -111,5 +111,70 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   saved = roomFile(box);
   expect(saved.finishes.walls['0']).toMatchObject({ productId: 'zel', second: { productId: 'blk', pattern: 'checker' } });
   await expect(page.getByRole('button', { name: 'Wall A', exact: true })).toBeVisible();
+  await app.close();
+});
+
+/** Moves the pointer along a line in the 3D view until it shows this resize arrow; returns where. */
+async function findEdge(page: Page, cursor: string, from: [number, number], to: [number, number]): Promise<{ x: number; y: number }> {
+  const canvas = page.getByTestId('view3d-canvas');
+  const b = (await canvas.boundingBox())!;
+  const steps = Math.ceil(Math.max(Math.abs(to[0] - from[0]) * b.width, Math.abs(to[1] - from[1]) * b.height) / 5);
+  for (let i = 0; i <= steps; i++) {
+    const x = b.x + b.width * (from[0] + ((to[0] - from[0]) * i) / steps), y = b.y + b.height * (from[1] + ((to[1] - from[1]) * i) / steps);
+    await page.mouse.move(x, y);
+    if ((await canvas.evaluate((el) => (el as HTMLElement).style.cursor)) === cursor) return { x, y };
+  }
+  throw new Error(`no ${cursor} found`);
+}
+
+test('J8 FIN-05.7 drag the edges of a wall area in 3D: the opposite edge stays, sizes follow, one undo step, saved', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  seedLibrary(box);
+  const { app, page } = await launchPlop(box);
+  await emptyRoom(page);
+  await page.getByRole('button', { name: /Walls \(4\)/ }).click();
+  await page.getByRole('button', { name: 'Wall A', exact: true }).click();
+  await page.getByRole('tab', { name: 'Tiles and wood' }).click();
+  const finish = page.getByTestId('finish-panel');
+  await finish.getByRole('button', { name: /Green zellige/ }).click();
+  await finish.getByRole('button', { name: 'Part of this wall' }).click();
+  const area = finish.getByTestId('wall-area');
+  await area.getByLabel('Width').fill('2 m');
+  await area.getByLabel('Width').press('Enter');
+  await area.getByLabel('From the left corner').fill('1 m');
+  await area.getByLabel('From the left corner').press('Enter');
+  await expect.poll(() => roomFile(box).finishes.areas[0]).toMatchObject({ fromCornerMm: 1000, widthMm: 2000, heightMm: 1200 });
+  // Let the turn to wall A finish, so the edge stays where it is found.
+  await page.waitForTimeout(700);
+
+  // The top edge, pulled up: only the height grows, and the panel follows while dragging.
+  const top = await findEdge(page, 'ns-resize', [0.47, 0.35], [0.47, 0.8]);
+  await page.mouse.down();
+  await page.mouse.move(top.x, top.y - 20, { steps: 4 });
+  await expect(page.getByTestId('view3d').getByRole('status')).toContainText('2000 mm wide × ');
+  await expect(area.getByLabel('Height')).not.toHaveValue('1200 mm');
+  expect(roomFile(box).finishes.areas[0].heightMm).toBe(1200);
+  await page.mouse.up();
+  await expect.poll(() => roomFile(box).finishes.areas[0].heightMm).toBeGreaterThan(1250);
+  const taller = roomFile(box).finishes.areas[0];
+  expect(taller).toMatchObject({ fromCornerMm: 1000, widthMm: 2000, fromFloorMm: 0 });
+  expect(taller.heightMm % 10).toBe(0);
+
+  // The left edge, pulled right: the right edge stays at 3 m.
+  const left = await findEdge(page, 'ew-resize', [0.25, 0.58], [0.5, 0.58]);
+  await page.mouse.down();
+  await page.mouse.move(left.x + 25, left.y, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => roomFile(box).finishes.areas[0].fromCornerMm).toBeGreaterThan(1050);
+  const slimmer = roomFile(box).finishes.areas[0];
+  expect(slimmer.fromCornerMm + slimmer.widthMm).toBe(3000);
+  expect(slimmer.heightMm).toBe(taller.heightMm);
+
+  // One undo step each; the wall is still selected.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => roomFile(box).finishes.areas[0]).toMatchObject({ fromCornerMm: 1000, widthMm: 2000, heightMm: taller.heightMm });
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => roomFile(box).finishes.areas[0].heightMm).toBe(1200);
+  await expect(area).toBeVisible();
   await app.close();
 });

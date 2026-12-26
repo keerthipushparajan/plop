@@ -52,6 +52,8 @@ const ON_WALL_MM = 4;
 /** FIN-05: an area sits between the wall and its doors and windows. */
 const AREA_ON_WALL_MM = 2;
 const SOCKET_HALF_MM = 45;
+/** FIN-05.7: the little squares on the edges of a selected wall's area. */
+const HANDLE_HALF_MM = 32;
 
 function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0, uvHeight?: number): BufferGeometry {
   const pts = [onWall(w, t0, into), onWall(w, t1, into)];
@@ -156,6 +158,26 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const m = new Mesh(g, look);
       m.userData = { pick, wallSurface: true, along: w.along, finished: true, area: true };
       parts.add(m);
+      if (same(pick)) {
+        // FIN-05.7: with its wall selected, the area shows its edges and handles to drag them by.
+        const frame = edges(quad(w, t0, t1, z0, z1, ON_WALL_MM), true);
+        frame.userData = { pick: null };
+        parts.add(frame);
+        const h = Math.min(HANDLE_HALF_MM, (t1 - t0) / 6, (z1 - z0) / 6);
+        // Kept whole at the ends of the wall, the floor and the ceiling.
+        const inside = (v: number, max: number) => Math.min(max - h, Math.max(h, v));
+        for (const t of [t0, (t0 + t1) / 2, t1]) for (const z of [z0, (z0 + z1) / 2, z1]) {
+          if (t === (t0 + t1) / 2 && z === (z0 + z1) / 2) continue;
+          const ct = inside(t, w.lengthMm), cz = inside(z, room.ceilingMm);
+          const square = quad(w, ct - h, ct + h, cz - h, cz + h, ON_WALL_MM * 2);
+          const dot = new Mesh(square, basic(colours.paper));
+          dot.userData = { pick, handle: true };
+          parts.add(dot);
+          const line = edges(square, true);
+          line.userData = { pick: null };
+          parts.add(line);
+        }
+      }
     }
 
     for (const f of room.fixed) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleSchema } from '../product/schema';
-import { areaOn, fitArea, intoArea, spreadArea, withArea, AREA_START_HEIGHT_MM } from './finishArea';
+import { areaOn, dragEdges, edgesAt, fitArea, intoArea, spreadArea, withArea, AREA_START_HEIGHT_MM } from './finishArea';
 import { roomAmount } from './finishAmount';
 import { paintAreaMm2, wallAreaNetMm2 } from './paint';
 import type { Opening, RoomFile, SurfaceFinish, WallArea } from './schema';
@@ -80,5 +80,33 @@ describe('FIN-04.3 two tiles in one design', () => {
     expect(second.pieces).toBe(660);
     expect(second.costMinor).toBe(660 * 50);
     expect(second.use.floor).toBe(true);
+  });
+});
+
+describe('FIN-05.7 dragging an area\'s edges', () => {
+  const area = { id: 'a', wall: 0, fromCornerMm: 1000, fromFloorMm: 500, widthMm: 2000, heightMm: 900, finish: { productId: 't', design: 'straight' as const, direction: 'horizontal' as const, second: null } };
+  const none = { across: null, up: null };
+
+  it('FIN-05.7 finds the edge or corner under the pointer, and none in the middle or outside', () => {
+    expect(edgesAt(area, 1010, 900, 30)).toEqual({ across: 'left', up: null });
+    expect(edgesAt(area, 2000, 1390, 30)).toEqual({ across: null, up: 'top' });
+    expect(edgesAt(area, 3010, 490, 30)).toEqual({ across: 'right', up: 'bottom' });
+    expect(edgesAt(area, 2000, 900, 30)).toBeNull();
+    expect(edgesAt(area, 3200, 500, 30)).toBeNull();
+    // A tiny area: the nearer side wins.
+    expect(edgesAt({ ...area, widthMm: 50 }, 1045, 900, 60)?.across).toBe('right');
+  });
+  it('FIN-05.7 moves only the dragged edges, in 10 mm steps', () => {
+    expect(dragEdges(area, { ...none, across: 'left' }, 1204, 0, 4005, 2400)).toMatchObject({ fromCornerMm: 1200, widthMm: 1800, fromFloorMm: 500, heightMm: 900 });
+    expect(dragEdges(area, { across: 'right', up: 'top' }, 2496, 1806, 4005, 2400)).toMatchObject({ fromCornerMm: 1000, widthMm: 1500, fromFloorMm: 500, heightMm: 1310 });
+    expect(dragEdges(area, { ...none, up: 'bottom' }, 0, 700, 4005, 2400)).toMatchObject({ fromFloorMm: 700, heightMm: 700 });
+  });
+  it('FIN-05.7 goes right to the wall\'s ends, the floor and the ceiling when near or past them', () => {
+    expect(dragEdges(area, { across: 'right', up: 'top' }, 3980, 9000, 4005, 2400)).toMatchObject({ widthMm: 3005, heightMm: 1900 });
+    expect(dragEdges(area, { across: 'left', up: 'bottom' }, -500, 20, 4005, 2400)).toMatchObject({ fromCornerMm: 0, widthMm: 3000, fromFloorMm: 0, heightMm: 1400 });
+  });
+  it('FIN-05.7 an edge dragged past the opposite one stops at the smallest size', () => {
+    expect(dragEdges(area, { ...none, across: 'left' }, 3900, 0, 4005, 2400)).toMatchObject({ fromCornerMm: 2950, widthMm: 50 });
+    expect(dragEdges(area, { ...none, up: 'top' }, 0, 0, 4005, 2400)).toMatchObject({ fromFloorMm: 500, heightMm: 50 });
   });
 });

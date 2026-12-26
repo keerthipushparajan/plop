@@ -4,7 +4,9 @@ import { categoryColour, cartoonParts, shapeFor, type CartoonPart } from '../cor
 import { inkHull } from '../core/product/inkHull';
 import { retroGrade, type Palette } from '../core/product/palette';
 import { BOXY_SECTION, ROUND_SECTION, shapeFromOutline, sideOutlineOfParts, type Outline } from '../core/product/silhouette';
+import type { VaseOpening } from '../core/room/flowers';
 import type { ShownProduct } from '../core/room/products';
+import { buildFlowers } from './flowers3D';
 
 // VIEW-05: a product drawn as a cute cartoon of itself. Rounded parts from core/product/cartoon,
 // soft three-step shading, an ink outline, and colours (and pattern) from its own photo.
@@ -100,10 +102,49 @@ export function photoColoursFor(p: Pick<ShownProduct, 'category'>, look: Product
  * `outline` is the ink colour, or blue when selected, or orange when it has something to check.
  */
 export function cartoonProduct(p: ShownProduct, look: ProductLook | null, outline: string, pick: unknown): Group {
+  const g = plainProduct(p, look, outline, pick);
+  // PLACE-11.3: its flowers are part of it, so they move, turn and stack with it.
+  if (p.flowers) g.add(buildFlowers(p.flowers, p.heightMm, openingOf(p, look), !(look?.shape && usesPhotoShape(p)), gradient, outline, pick));
+  return g;
+}
+
+/**
+ * How near the top of a photo-shaped vase counts as its rim, as a share of its height. When that
+ * finds only a sliver (a jug's spout, a nick in the cut-out), a little more of the top is taken.
+ */
+const RIM_SHARES = [0.06, 0.12, 0.18];
+const SLIVER_SHARE = 0.25;
+/** The opening of a flat-topped shape, as a share of its top (the rest is the rim's thickness). */
+const MOUTH_SHARE = 0.8;
+
+/** PLACE-11.3: where a vase's opening is, from the shape it is drawn in. */
+export function openingOf(p: ShownProduct, look: ProductLook | null): VaseOpening {
+  const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  const reach = (x: number, z: number) => { lo[0] = Math.min(lo[0]!, x); hi[0] = Math.max(hi[0]!, x); lo[1] = Math.min(lo[1]!, z); hi[1] = Math.max(hi[1]!, z); };
+  const photo = !!look?.shape && usesPhotoShape(p);
+  if (photo) {
+    const pos = shapeGeometry(look, p).body.getAttribute('position');
+    for (const share of RIM_SHARES) {
+      for (let i = 0; i < pos.count; i++) if (pos.getY(i) >= p.heightMm * (1 - share)) reach(pos.getX(i), pos.getZ(i));
+      if (hi[0]! - lo[0]! >= p.widthMm * SLIVER_SHARE) break;
+    }
+  } else {
+    const parts = cartoonParts(partsInput(p));
+    const top = Math.max(...parts.map((part) => part.at[1] + part.size[1] / 2));
+    for (const { at, size } of parts) if (at[1] + size[1] / 2 >= top - 1) { reach(at[0] - size[0] / 2, at[2] - size[2] / 2); reach(at[0] + size[0] / 2, at[2] + size[2] / 2); }
+  }
+  if (!Number.isFinite(lo[0]!)) { reach(-p.widthMm / 2, -p.depthMm / 2); reach(p.widthMm / 2, p.depthMm / 2); }
+  const across = Math.min(hi[0]! - lo[0]!, hi[1]! - lo[1]!);
+  return { xMm: (lo[0]! + hi[0]!) / 2, zMm: (lo[1]! + hi[1]!) / 2, rimMm: p.heightMm, acrossMm: photo ? across : across * MOUTH_SHARE };
+}
+
+const partsInput = (p: ShownProduct) => ({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
+
+function plainProduct(p: ShownProduct, look: ProductLook | null, outline: string, pick: unknown): Group {
   if (look?.shape && usesPhotoShape(p)) return photoShapedProduct(p, look, outline, pick);
   const g = new Group();
   const colours = coloursFor(p, look);
-  const parts = cartoonParts({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
+  const parts = cartoonParts(partsInput(p));
   for (const part of parts) {
     const geometry = part.form === 'cylinder'
       ? new CylinderGeometry(0.5, 0.5, 1, 32).scale(part.size[0], part.size[1], part.size[2])
@@ -151,7 +192,7 @@ function shapeGeometry(look: ProductLook, p: ShownProduct) {
   if (!sizes) { sizes = new Map(); built.set(look, sizes); }
   const found = sizes.get(key);
   if (found) return found;
-  const parts = () => cartoonParts({ shape: p.shape, category: p.category, widthMm: w, depthMm: d, heightMm: h, name: p.name, notes: p.notes });
+  const parts = () => cartoonParts(partsInput(p));
   const side = look.shape!.side ?? (isBoxy ? sideOutlineOfParts(parts(), d, h) : null);
   const mesh = shapeFromOutline(look.shape!.front, side, w, d, h, isBoxy ? BOXY_SECTION : ROUND_SECTION);
   const body = new BufferGeometry();
