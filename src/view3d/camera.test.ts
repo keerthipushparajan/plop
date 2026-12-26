@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { walls } from '../core/room/geometry';
 import type { RoomShape } from '../core/room/schema';
-import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
+import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnLevel, rayOnWall, wallFacesCamera } from './camera';
 
 const rect: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 };
 
@@ -36,5 +36,27 @@ describe('ROOM-08.2 dragging on a wall in 3D', () => {
   it('ROOM-08.3 finds where the pointer meets the ceiling', () => {
     expect(rayOnCeiling(2400, [0, 0, 1500], [1, 0, 0.9])).toEqual([1000, 0]);
     expect(rayOnCeiling(2400, [0, 0, 1500], [1, 0, -0.1])).toBeNull();
+  });
+});
+
+describe('PLACE-05.7 dragging things that stand on the floor or hang from the ceiling', () => {
+  const eye: [number, number, number] = [2100, -7800, EYE_MM];
+  const ahead: [number, number] = [0, 1];
+  it('PLACE-05.7 follows the pointer on the ceiling and on the floor', () => {
+    // Up at the ceiling (900 mm above the eye), 5000 mm ahead.
+    const up = rayOnLevel(2400, eye, [0, 5000, 900], ahead, rect)!;
+    expect(up[0]).toBeCloseTo(2100);
+    expect(up[1]).toBeCloseTo(-2800);
+    const down = rayOnLevel(0, eye, [500, 6000, -1500], ahead, rect)!;
+    expect(down[0]).toBeCloseTo(2600);
+    expect(down[1]).toBeCloseTo(-1800);
+  });
+  it('PLACE-05.7 past the horizon it goes to the far side of the room instead of stopping', () => {
+    // Pointing down never meets the ceiling; pointing level or up never meets the floor.
+    for (const [plane, dz] of [[2400, -500], [2400, 0], [0, 0], [0, 800], [2400, 10]] as const) {
+      const at = rayOnLevel(plane, eye, [300, 7800, dz], ahead, rect)!;
+      expect(at[1]).toBeCloseTo(0);
+      expect(at[0]).toBeCloseTo(2400);
+    }
   });
 });

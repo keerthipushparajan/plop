@@ -1,4 +1,4 @@
-import { kindFromWords } from '../../core/product/words';
+import { isCurtainName, kindFromWords } from '../../core/product/words';
 import { useEffect, useMemo, useState } from 'react';
 import { findCurrency } from '../../core/currencies';
 import { formatMoney, parsePrice } from '../../core/money';
@@ -13,6 +13,8 @@ import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { ProductPreview } from './ProductPreview';
 import { TidyCutout } from './TidyCutout';
+import { CurtainNote } from './CurtainNote';
+import { AddSample } from '../room/finish/AddSample';
 import { CartoonPreview, type PreviewProduct } from '../../view3d/CartoonPreview';
 import {
   addProductStrings as t, tidyStrings, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
@@ -26,6 +28,7 @@ interface AddProductProps {
   /** Present when editing a product that is already in the library (PROD-03.5). */
   editing?: Product;
   onCancel: () => void;
+  /** The saved product, or the curtain fabric made instead of it (it has a `sample`, FIN-09.14). */
   onSaved: (product: Product) => void;
 }
 
@@ -134,6 +137,9 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const named = name.trim().length > 0;
   const priceOk = parsedPrice !== 'invalid';
   const isLight = category === 'Lighting';
+  // FIN-09.14: curtains are made from fabric. An older curtain product can still be edited as it is.
+  const [fabric, setFabric] = useState(false);
+  const shapes = PRODUCT_SHAPES.filter((k) => k !== 'curtain' || editing?.shape === 'curtain');
 
   const place = (chosen: { path: string; thumb: string | null }[], angle?: PhotoAngle) => {
     if (chosen.length === 0) return;
@@ -251,7 +257,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
             <fieldset className="field">
               <legend>{t.shape}</legend>
               <div className="add-room__chips">
-                {PRODUCT_SHAPES.map((k) => (
+                {shapes.map((k) => (
                   <button key={k} type="button" className="add-room__chip" aria-pressed={k === shape} onClick={() => setShape(k)}>{SHAPE_NAMES[k]}</button>
                 ))}
               </div>
@@ -272,6 +278,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
               <input id="product-name" className="field__input" value={name} autoFocus maxLength={120} placeholder={t.namePlaceholder} onChange={(e) => nameChanged(e.target.value)} aria-invalid={!named} />
               {!named && <span className="field__problem" role="alert">{t.nameNeeded}</span>}
             </div>
+            {(isCurtainName(name) || editing?.shape === 'curtain') && <CurtainNote old={!!editing} onFabric={() => setFabric(true)} />}
             <div className="add-room__row">
               <div className="field">
                 <label htmlFor="product-category">{t.category}</label>
@@ -352,6 +359,10 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
           </div>
         </div>
       </section>
+      {fabric && (
+        <AddSample kind="fabric" unitSystem={unitSystem} currency={currency} start={{ name: name.trim(), photo: photos.front ?? null }}
+          onCancel={() => setFabric(false)} onSaved={onSaved} />
+      )}
     </div>
   );
 }

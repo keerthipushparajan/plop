@@ -8,7 +8,7 @@ import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
 import { PlanView, type DragPhase, type PlanContents, type PlanSelection } from '../../plan2d/PlanView';
 import type { Room3D } from '../../view3d/buildRoom';
-import { RoomView3D, type Drag3DTarget } from '../../view3d/RoomView3D';
+import { RoomView3D, type Drag3DTarget, type Drop3D } from '../../view3d/RoomView3D';
 import { viewStrings as t } from './viewStrings';
 import './views.css';
 
@@ -74,6 +74,8 @@ interface RoomViewsProps {
   products?: readonly ShownProduct[];
   onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   onDropProduct?: (productId: string, p: Point) => void;
+  /** PLACE-01.2: dropped in 3D, onto the floor, a wall or the ceiling, whichever suits the product. */
+  onDropProduct3D?: (productId: string, at: Drop3D) => void;
   /** PLACE-02.0: shown on the plan while a product is dragged. */
   planReadout?: string | null;
   /** PROD-04.1 / VIEW-01.10: the Add a product box, beside the 3D view's controls (or in the plan's corner when only the plan shows). */
@@ -87,7 +89,7 @@ interface RoomViewsProps {
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar, onMoveWall, hour, timeBox }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, toolbar, onMoveWall, hour, timeBox }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
@@ -114,7 +116,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
             <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} tools={toolbar}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} hour={hour} corner={timeBox} />
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct3D} hour={hour} corner={timeBox} />
           </div>
         )}
       </div>

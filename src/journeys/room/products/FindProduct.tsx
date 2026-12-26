@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney } from '../../../core/money';
 import { filterProducts, type Product } from '../../../core/product/schema';
 import { PRODUCT_DRAG_TYPE } from '../../../plan2d/PlanView';
-import { roomProductStrings as t } from './strings';
+import { isCurtainName } from '../../../core/product/words';
+import { browseStrings, roomProductStrings as t } from './strings';
 import './products.css';
+import './browse.css';
 
 interface FindProductProps {
   products: readonly Product[];
@@ -14,13 +16,18 @@ interface FindProductProps {
   onOpenLibrary: () => void;
   /** PROD-04.3: opens Add product without leaving the room. */
   onNewProduct?: () => void;
+  /** PROD-04.4: opens every product with its picture. */
+  onBrowse: () => void;
+  /** FIN-09.14: the room's windows, doors and archways, offered when looking for curtains. */
+  openings: readonly { id: string; name: string }[];
+  onCurtain: (openingId: string) => void;
 }
 
 const MAX_RESULTS = 8;
 
 // PROD-04.1: always visible, or press "/". Results can be clicked (the product lands in the
 // middle of the room) or dragged onto the plan or the 3D floor.
-export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, onNewProduct }: FindProductProps) {
+export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, onNewProduct, onBrowse, openings, onCurtain }: FindProductProps) {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +51,8 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, o
     return [...found].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_RESULTS);
   }, [products, text, recent]);
   const live = products.filter((p) => !p.deleted);
+  const things = live.filter((p) => !p.sample);
+  const curtains = isCurtainName(text);
 
   return (
     <div className="find-product" ref={box}>
@@ -63,9 +72,21 @@ export function FindProduct({ products, thumbs, recent, onPick, onOpenLibrary, o
       </div>
       {open && (
         <div className="find-product__results" role="listbox" aria-label={t.findLabel}>
+          {things.length > 0 && (
+            <button type="button" className="find-product__browse" onClick={() => { setOpen(false); onBrowse(); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><rect x="13" y="13" width="7" height="7" rx="1" /></svg>
+              {browseStrings.open(things.length)}
+            </button>
+          )}
+          {curtains && (
+            <div className="find-product__curtains" data-testid="find-curtains">
+              <p>{openings.length ? browseStrings.curtains : browseStrings.curtainsNoOpening}</p>
+              {openings.map((o) => <button key={o.id} type="button" className="find-product__spot" onClick={() => { setOpen(false); setText(''); onCurtain(o.id); }}>{o.name}</button>)}
+            </div>
+          )}
           {live.length === 0 ? (
             <div className="find-product__empty"><p>{t.emptyLibrary}</p>{!onNewProduct && <button type="button" className="find-product__link" onClick={onOpenLibrary}>{t.openLibrary}</button>}</div>
-          ) : results.length === 0 ? (
+          ) : results.length === 0 ? (curtains ? null :
             <p className="find-product__empty">{t.noMatch}</p>
           ) : (
             <>

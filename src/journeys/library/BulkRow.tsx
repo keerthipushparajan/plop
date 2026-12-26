@@ -1,5 +1,6 @@
 import { categoryName, ANGLE_NAMES, bulkAddStrings as t } from './strings';
 import type { Cutouts, PhotoAngle } from '../../core/product/schema';
+import { isCurtainName } from '../../core/product/words';
 
 // PROD-05.2 / 05.3: one product in Add many products: its photo, extra photos, name, category,
 // size and price, in one row. The row holds what was typed; BulkAdd checks and saves.
@@ -84,6 +85,8 @@ export function BulkRow({ item, index, categories, problems, showProblems, sizeP
         <label htmlFor={id('name')}>{t.name}</label>
         <input id={id('name')} className="field__input" value={item.name} maxLength={120} placeholder={t.namePlaceholder} aria-invalid={showProblems && problems.name} onChange={(e) => onName(e.target.value)} />
         {showProblems && problems.name && <span className="field__problem">{t.nameNeeded}</span>}
+        {/* FIN-09.14 */}
+        {isCurtainName(item.name) && <span className="field__hint" role="note">{t.curtainRow}</span>}
       </div>
       <div className="field">
         <label htmlFor={id('category')}>{t.category}</label>

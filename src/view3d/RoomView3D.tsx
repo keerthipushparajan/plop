@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
+import { PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
 import { edgesAt, type AreaEdges } from '../core/room/finishArea';
@@ -9,7 +9,7 @@ import { fromThree, toThree } from './adapter';
 import { buildRoom, builtOf, disposeRoom, PRODUCT_LAYER, ROOM_LAYER, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { addSceneLights, setTimeOfDay, type SceneLights } from './lighting';
 import { OPENING_HOUR } from '../core/room/light';
-import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
+import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnLevel, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
 import { finishImage } from './finishTexture';
@@ -18,6 +18,8 @@ import './view3d.css';
 
 export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'ceiling'; point: Point };
 export type DragPhase = 'start' | 'move' | 'end';
+/** PLACE-01.2: where a dropped product would go on the floor, the ceiling and the nearest wall under the pointer. */
+export interface Drop3D { floor: Point | null; ceiling: Point | null; wall: Point | null }
 
 /** How much darker a painted wall looks when seen at an angle (like --room-wall-side against --room-wall). */
 const SIDE_SHADE = 0.94;
@@ -46,8 +48,8 @@ interface RoomView3DProps {
   /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
   /** PLACE-05.6: for a wall thing, `heightMm` is where the pointer meets the wall (up from the floor). */
   onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
-  /** PROD-04.1: a product from the find box dropped onto the floor at `point`. */
-  onDropProduct?: (productId: string, point: Point) => void;
+  /** PROD-04.1: a product from the find box dropped into the room. */
+  onDropProduct?: (productId: string, at: Drop3D) => void;
   /** LIGHT-02.1: the time of day, in hours (13.5 is 1:30 pm); left out, Midday. */
   hour?: number;
   /** LIGHT-02.1: shown in the bottom left corner (the Time of day box). */
@@ -60,6 +62,8 @@ const PRODUCT_DRAG_TYPE = 'application/x-plop-product';
 /** VIEW-02.3: turning to a wall is a short smooth animation. */
 const TURN_MS = 450;
 const DRAG_START_PX = 4;
+/** PLACE-05.7: closer to eye level than this, a level plane is seen edge-on and is no use for dragging. */
+const EDGE_ON_MM = 400;
 /** FIN-05.7: how near an area's edge the pointer grabs it; fingers and pens get more room. */
 const EDGE_REACH_PX = 9;
 const EDGE_REACH_TOUCH_PX = 20;
@@ -248,10 +252,12 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const hit = pointOnWall(e, pulling.wall);
       if (hit) latest.current.onDragArea?.(pulling.wall, pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase);
     };
-    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null } | null = null;
-    const onFloor = (e: { clientX: number; clientY: number }): Point | null => {
-      const r = pointerRay(e as PointerEvent).ray;
-      return rayOnCeiling(0, fromThree(r.origin), fromThree(r.direction));
+    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null; hold: { planeMm: number; off: { x: number; y: number } } | null; last: { point: Point; heightMm?: number } | null } | null = null;
+    /** Where the pointer (moved by `off` pixels) meets a level plane, never deeper than the room. */
+    const onLevel = (e: { clientX: number; clientY: number }, planeMm: number, off = { x: 0, y: 0 }): Point | null => {
+      const r = pointerRay({ clientX: e.clientX + off.x, clientY: e.clientY + off.y } as PointerEvent).ray;
+      const look = fromThree(camera.getWorldDirection(new Vector3()));
+      return rayOnLevel(planeMm, fromThree(r.origin), fromThree(r.direction), [look[0], look[1]], latest.current.room.shape);
     };
     // PLACE-05.6: a wall thing follows the pointer on the nearest wall it points at, up and down too.
     const onAWall = (e: { clientX: number; clientY: number }): { point: Point; heightMm: number } | null => {
@@ -260,6 +266,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const dir = fromThree(r.direction);
       let best: { point: Point; heightMm: number; dist: number } | null = null;
       for (const w of walls(latest.current.room.shape)) {
+        // Only the walls you can see: the ones cut away in front of you don't catch the pointer.
+        if (!wallFacesCamera(w, [origin[0], origin[1]])) continue;
         const hit = rayOnWall(w, origin, dir);
         if (!hit || hit.alongMm < 0 || hit.alongMm > w.lengthMm) continue;
         const point: Point = [w.start[0] + w.along[0] * hit.alongMm, w.start[1] + w.along[1] * hit.alongMm];
@@ -268,10 +276,30 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       }
       return best;
     };
+    /**
+     * PLACE-05.7: how a product on the floor or the ceiling is held while it is dragged. Its foot
+     * (or, hanging, the spot it hangs from) keeps its distance on screen from the pointer, and is
+     * followed on its own level: the floor or table top it stands on, or the ceiling. Followed on
+     * the floor, a pendant could hardly be moved, because pointing up at it never meets the floor.
+     */
+    const productHold = (e: PointerEvent, id: string): { planeMm: number; off: { x: number; y: number } } => {
+      const { room: current, products: all } = latest.current;
+      const p = all?.find((x) => x.id === id);
+      const hangs = p?.mount === 'ceiling';
+      const eyeMm = fromThree(camera.position)[2];
+      const planes = hangs ? [current.ceilingMm, 0] : [p?.fromFloorMm ?? 0, 0, current.ceilingMm];
+      const planeMm = planes.find((h) => Math.abs(h - eyeMm) > EDGE_ON_MM) ?? planes[0]!;
+      if (!p) return { planeMm, off: { x: 0, y: 0 } };
+      const spot = toThree([p.xMm, p.yMm], planeMm).project(camera);
+      const r = renderer.domElement.getBoundingClientRect();
+      // Behind you (zoomed right in), there is no spot on screen to keep a distance from.
+      if (!(spot.z > -1 && spot.z < 1)) return { planeMm, off: { x: 0, y: 0 } };
+      return { planeMm, off: { x: r.left + ((spot.x + 1) / 2) * r.width - e.clientX, y: r.top + ((1 - spot.y) / 2) * r.height - e.clientY } };
+    };
     const productAt = (e: { clientX: number; clientY: number }, id: string): { point: Point; heightMm?: number } | null => {
       const wallThing = latest.current.products?.find((p) => p.id === id)?.mount === 'wall';
       if (wallThing) return onAWall(e);
-      const p = onFloor(e);
+      const p = onLevel(e, press?.hold?.planeMm ?? 0, press?.hold?.off);
       return p ? { point: p } : null;
     };
     /**
@@ -318,7 +346,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const hit = hitAt(e);
       const pick = hit?.pick ?? null;
       const draggable = (pick?.kind === 'item' && !!latest.current.onDragItem) || (pick?.kind === 'product' && !!latest.current.onDragProduct);
-      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null };
+      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null, hold: pick?.kind === 'product' ? productHold(e, pick.id) : null, last: null };
       if (draggable) {
         e.stopPropagation();
         controls.enabled = false;
@@ -348,7 +376,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
           latest.current.onDragProduct?.(id, p0.point, 'start', e.altKey, p0.heightMm);
         }
         const p = productAt(e, id);
-        if (p) latest.current.onDragProduct?.(id, p.point, 'move', e.altKey, p.heightMm);
+        if (p) { press.last = p; latest.current.onDragProduct?.(id, p.point, 'move', e.altKey, p.heightMm); }
         return;
       }
       if (press.pick?.kind !== 'item') return;
@@ -370,11 +398,11 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const p = press;
       // Let go where the pointer no longer meets the ceiling (or wall): it stays where it last was.
       const end = p.dragging && p.started && p.pick?.kind === 'item' ? target(e, p.pick.ref) ?? p.goal : null;
+      const endProduct = p.dragging && p.started && p.pick?.kind === 'product' ? productAt(e, p.pick.id) ?? p.last : null;
       press = null;
       controls.enabled = true;
       if (p.dragging && p.started && p.pick?.kind === 'product') {
-        const at = productAt(e, p.pick.id);
-        if (at) latest.current.onDragProduct?.(p.pick.id, at.point, 'end', e.altKey, at.heightMm);
+        if (endProduct) latest.current.onDragProduct?.(p.pick.id, endProduct.point, 'end', e.altKey, endProduct.heightMm);
         return;
       }
       if (p.dragging && p.started && p.pick?.kind === 'item') {
@@ -391,10 +419,9 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     };
     const drop = (e: DragEvent) => {
       const id = e.dataTransfer?.getData(PRODUCT_DRAG_TYPE);
-      const at = onFloor(e);
-      if (!id || !at || !latest.current.onDropProduct) return;
+      if (!id || !latest.current.onDropProduct) return;
       e.preventDefault();
-      latest.current.onDropProduct(id, at);
+      latest.current.onDropProduct(id, { floor: onLevel(e, 0), ceiling: onLevel(e, latest.current.room.ceilingMm), wall: onAWall(e)?.point ?? null });
     };
     el.addEventListener('dragover', dragOver);
     el.addEventListener('drop', drop);

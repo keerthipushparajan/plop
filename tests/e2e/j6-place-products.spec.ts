@@ -72,6 +72,10 @@ test('J6 PROD-04.1 find and place; PLACE-01.3 says so; COST-05 running total; PL
   await details.getByLabel('Turned').fill('0');
   await details.getByLabel('Turned').press('Enter');
 
+  // PLACE-02.7: flush against wall A, turning 15° pushed it into the room so its corner didn't go through the wall.
+  await expect.poll(() => roomFile(box).products?.[0]).toMatchObject({ productId: 'sofa', xMm: 2100, yMm: -693.5, turnDeg: 0 });
+  await details.getByLabel('y from centre').fill('1350');
+  await details.getByLabel('y from centre').press('Enter');
   await expect.poll(() => roomFile(box).products?.[0]).toMatchObject({ productId: 'sofa', xMm: 2100, yMm: -450, turnDeg: 0 });
 
   // PLACE-02.3: arrow keys nudge it.

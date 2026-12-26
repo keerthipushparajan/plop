@@ -1,0 +1,33 @@
+/* PROD-04.4 Browse your products: photos on the left, a closer look on the right. */
+.dialog:has(.browse) { width: min(1080px, 100%); height: min(760px, 100%); padding: var(--space-6); overflow: hidden; }
+.browse { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.browse__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.browse__search { flex: 0 1 260px; }
+.browse__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: var(--space-4); }
+.browse__grid { min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); align-content: start; gap: var(--space-3); padding: 4px; }
+.browse__card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); border: 1.5px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; cursor: pointer; }
+.browse__card:hover { background: var(--sage-light); }
+.browse__card[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 1.5px var(--cobalt); }
+.browse__card:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+.browse__photo { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: var(--space-1); overflow: hidden; border-radius: var(--radius-sm); background: var(--canvas); }
+.browse__photo img, .browse__big img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.browse__nophoto { font-size: var(--size-small); color: var(--ink-muted); }
+.browse__name { font-weight: 600; overflow-wrap: anywhere; }
+.browse__facts { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }
+.browse__look { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--canvas); }
+.browse__look > * { flex: none; }
+.browse__look h3 { margin: 0; font-size: var(--size-body); overflow-wrap: anywhere; }
+.browse__big { display: grid; place-items: center; height: 150px; overflow: hidden; }
+.browse__big:empty { display: none; }
+.browse__look .cartoon-preview { width: 180px; align-self: center; }
+.browse__notes { margin: 0; font-size: var(--size-small); }
+/* PROD-04.4: Browse all, first in the list under the find box; FIN-09.14: where curtains go. */
+.find-product__browse { display: flex; align-items: center; gap: var(--space-2); flex: none; min-height: 44px; margin-bottom: var(--space-1); padding: 0 var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--butter); font: inherit; font-weight: 600; cursor: pointer; }
+.find-product__browse svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; }
+.find-product__browse:focus-visible, .find-product__spot:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+.find-product__curtains { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-1) 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--sage-light); font-size: var(--size-small); }
+.find-product__curtains p { margin: 0; }
+.find-product__spot { min-height: 36px; padding: 4px var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+/* FIN-09.14: the note that curtains are made from fabric. */
+.curtain-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--butter); font-size: var(--size-small); }
+.curtain-note p { margin: 0; }
