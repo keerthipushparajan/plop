@@ -5,7 +5,6 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
-- 18 Dec: PR 16 (0.28.0) Mac check failed in the new part-of-a-wall journey test: it pressed Ctrl+Z to undo, which is Cmd+Z on a Mac. Test-only fix (3fa626f, same either-key shortcut as the other tests). Windows green on 3fa626f; the Mac check was cancelled with no machine and has been re-run.
 - 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
 - 14 Dec: Windows check on PR 11 failed: every Add product / Edit product test ran 4-5x slower on GitHub's Windows machine (software graphics) once the turning cartoon preview arrived in 0.18.0. Fixed by drawing the preview about 20 times a second without antialiasing and releasing it on close; the edit test is back to 7 s from 33 s. Full run green on Windows and Mac (fa29596).
@@ -14,6 +13,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 
 - 15 Dec ~05:40Z: **resolved.** Keerthi made the repo public; the checks run again. PR 11 (7544a0b) and PR 12 (5c8a5c1) green on Windows and Mac.
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
+
+### Built but not merged (Keerthi, 26 Dec: "lets build more before pushing to main")
+- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0, on top of 17) are all green on Windows and Mac. Don't offer a merge until Keerthi brings it up. Merge in that order when they do.
 
 ### Builds waiting for Keerthi to try
 - 26 Dec: 0.31.0 (Keerthi's friend's first four points: beams anywhere, click a wall to pick it, Take a picture, which way the room faces with glass doors). On top of 0.30.0, not merged (Keerthi: build more first). Take a picture was tested with a pretend camera only; it still needs a try on the Surface's real cameras. More points from the friend to come.
@@ -58,6 +60,9 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 12 Dec: 0.9.1 slows the whole opening to about 2.5 s and the splash now lasts 0.5 s, so it should be much easier to see. Keerthi can also replay it by clicking the wordmark on Home.
 
 ## Closed
+
+### Mac check on PR 16 (closed 26 Dec 2026)
+- 18 Dec: PR 16 (0.28.0) Mac check failed in the new part-of-a-wall journey test: it pressed Ctrl+Z to undo, which is Cmd+Z on a Mac. Test-only fix (3fa626f, same either-key shortcut as the other tests). Windows green on 3fa626f; the Mac check was cancelled with no machine and has been re-run. It has since passed: PR 16 (093dc8c) is green on Windows and Mac.
 
 ### Facing wall control overlapped Show ceiling
 - 13 Dec: fixed in 0.12.1, where Keerthi asked for both to become small buttons in the 3D view's corner.
