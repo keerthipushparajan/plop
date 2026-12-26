@@ -141,7 +141,9 @@ test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, sh
   await page.getByRole('button', { name: 'Add product' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
-  for (const shape of ['Mirror', 'Wall art', 'Plant', 'Curtain', 'Cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
+  for (const shape of ['Mirror', 'Wall art', 'Plant', 'Cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
+  // FIN-09.14: curtains are made from fabric, so Curtain is no longer a shape to pick.
+  await expect(page.getByRole('button', { name: 'Curtain', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Mirror', exact: true }).click();
   // VIEW-05.15: a small turning cartoon of the product sits in the preview.
   await expect(page.getByRole('img', { name: 'How this product will look in your room, turning slowly' }).locator('canvas')).toBeVisible();

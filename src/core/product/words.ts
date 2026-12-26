@@ -33,6 +33,15 @@ function match(text: string): Kind | null {
   return null;
 }
 
+/**
+ * FIN-09.14: is this name a curtain, made from fabric in the room rather than added as a product?
+ * Blinds aren't gathered fabric, and rods, hooks and tie-backs aren't the curtain itself.
+ */
+export function isCurtainName(name: string): boolean {
+  const lower = name.toLowerCase();
+  return /\b(curtains?|drapes?|drapery|sheers?)\b/.test(lower) && !/\b(rods?|poles?|rails?|hooks?|rings?|finials?|ties?|tie ?-?backs?|hold ?-?backs?)\b/.test(lower);
+}
+
 /** The shape and category the words suggest: the name first, then the notes; null if none do. */
 export function kindFromWords(name: string, notes = ''): Kind | null {
   return match(name) ?? match(notes);

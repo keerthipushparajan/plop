@@ -1,4 +1,4 @@
-import { outline, walls, type Point, type Wall } from '../core/room/geometry';
+import { floorOutline, outline, walls, type Point, type Wall } from '../core/room/geometry';
 import type { RoomShape } from '../core/room/schema';
 
 // Where the 3D camera stands (VIEW-01.3, VIEW-02). Plain maths in plan coordinates: x right,
@@ -97,4 +97,25 @@ export function fovFor(aspect: number): number {
   if (aspect >= WIDE_ASPECT) return FOV;
   const halfWide = Math.atan(Math.tan((FOV * Math.PI) / 360) * WIDE_ASPECT);
   return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
+}
+
+/**
+ * PLACE-05.7: where the pointer's ray meets a level plane (the floor or the ceiling), never
+ * deeper than the far side of the room. Near the horizon a level plane runs away to infinity,
+ * and beyond it the ray never meets it at all; both then mean "as far back as the room goes",
+ * so a product being dragged keeps following the pointer instead of freezing or flying off.
+ * `forward` is the way the camera looks. null only when that says nothing (looking straight down
+ * past the plane).
+ */
+export function rayOnLevel(planeMm: number, origin: readonly [number, number, number], dir: readonly [number, number, number], forward: Point, shape: RoomShape): Point | null {
+  const straight = Math.abs(dir[2]) < 1e-9 ? -1 : (planeMm - origin[2]) / dir[2];
+  let k = straight > 0 ? straight : Infinity;
+  const len = Math.hypot(forward[0], forward[1]);
+  if (len > 1e-6) {
+    const ahead: Point = [forward[0] / len, forward[1] / len];
+    const depth = Math.max(...floorOutline(shape).map((c) => (c[0] - origin[0]) * ahead[0] + (c[1] - origin[1]) * ahead[1]));
+    const pace = dir[0] * ahead[0] + dir[1] * ahead[1];
+    if (depth > 0 && pace > 1e-6) k = Math.min(k, depth / pace);
+  }
+  return Number.isFinite(k) ? [origin[0] + dir[0] * k, origin[1] + dir[1] * k] : null;
 }

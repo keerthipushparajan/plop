@@ -38,16 +38,18 @@ interface AddSampleProps {
   currency: string;
   /** Editing a sample from the library. */
   editing?: Product;
+  /** FIN-09.15: a name and photo to start from (a curtain that was a product). The photo is a library file or a chosen one. */
+  start?: { name: string; photo: { value: string; thumb: string | null } | null };
   onCancel: () => void;
   onSaved: (product: Product) => void;
 }
 
 
-export function AddSample({ kind: startKind, unitSystem, currency, editing, onCancel, onSaved }: AddSampleProps) {
+export function AddSample({ kind: startKind, unitSystem, currency, editing, start, onCancel, onSaved }: AddSampleProps) {
   const was = editing?.sample;
   const [kind, setKind] = useState<FinishKind>(was?.kind ?? startKind);
-  const [photo, setPhoto] = useState<{ value: string; thumb: string | null } | null>(editing?.photos.front ? { value: editing.photos.front, thumb: null } : null);
-  const [name, setName] = useState(editing?.name ?? '');
+  const [photo, setPhoto] = useState<{ value: string; thumb: string | null } | null>(editing?.photos.front ? { value: editing.photos.front, thumb: null } : start?.photo ?? null);
+  const [name, setName] = useState(editing?.name ?? start?.name ?? '');
   const [widthMm, setWidthMm] = useState(was?.widthMm ?? STARTING[kind].widthMm);
   const [lengthMm, setLengthMm] = useState(was?.lengthMm ?? STARTING[kind].lengthMm);
   const [repeatMm, setRepeatMm] = useState(was?.repeatMm ?? 0);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { shapeFor } from './cartoon';
-import { kindFromWords } from './words';
+import { isCurtainName, kindFromWords } from './words';
 
 describe('VIEW-05.13 the product\'s words choose its cartoon shape', () => {
   it.each([
@@ -42,5 +42,10 @@ describe('VIEW-05.13 the product\'s words choose its cartoon shape', () => {
     expect(kindFromWords('Ceramic vase')?.shape).toBe('round');
     expect(kindFromWords('Wall lamp')?.shape).toBe('lamp');
     expect(kindFromWords('Bedside table')?.shape).toBe('table');
+  });
+
+  it('FIN-09.14 curtain names are recognised; rods, tie-backs and blinds are not curtains', () => {
+    for (const n of ['Linen curtains', 'Velvet drapes', 'White sheers', 'Curtain']) expect(isCurtainName(n), n).toBe(true);
+    for (const n of ['Curtain rod', 'Brass curtain rings', 'Curtain tie-backs', 'Roman blinds', 'Velvet sofa', '']) expect(isCurtainName(n), n).toBe(false);
   });
 });

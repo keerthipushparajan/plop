@@ -4,6 +4,15 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.32.0 (More from your friend: lamps, walls, curtains, browsing)
+- **Hanging lamps go anywhere on the ceiling.** In 3D a pendant now follows your pointer across the ceiling, up to the walls. Before, plop. was following your pointer on the floor, so pointing up at a lamp hardly moved it.
+- **Walls are solid.** A product stops flush against the wall when you drag it further, and slides along it. The arrow keys, typed positions, turning and copies stop at the walls too. Holding Alt still turns snapping off, but not the walls.
+- **Curtains are made from fabric, like wallpaper and tiles.** Curtain is no longer a shape in Add product. Type a curtain name there and plop. offers **Make a curtain fabric** with the photo filled in. Search "curtain" in a room and it lists the windows, doors and archways to hang one on.
+  - Curtains you already saved as products stay in your library and rooms exactly as they were. Their details offer to make a fabric from their photo.
+- **Browse your products.** The Add a product list starts with **Browse all with pictures**. It opens a page of photos with search and categories. Click one for a closer look with its turning cartoon, then **Add to room**.
+- **What changes on screens you've already approved:** the yellow Browse all button at the top of the Add a product list; the Curtain shape gone from Add product; the curtain notes in Add product, Add many and an old curtain's details; a copy steps to whichever side has room; a product turned beside a wall moves in to fit; things dragged from the list into 3D land on the ceiling or wall under the pointer; mirrors and art dragged in 3D follow the pointer more closely.
+- Products already through a wall in an older room stay put until you move them. Room and library files don't change. Spec 1.62 (PLACE-05.7, PLACE-02.7, FIN-09.14, FIN-09.15, PROD-04.4).
+
 ### 0.31.0 (Your friend's first four points)
 - **Beams go anywhere on the ceiling.** Drag a beam to the middle in 3D or on the plan, or type how far **Out from that wall** it is. While you drag in 3D, plop. shows the space on each side. **Runs along** chooses which way the beam runs. Once a room is made its fixed features are locked as before, so choose Unlock to move first.
 - **Click a wall to pick it.** While adding a room, click a wall in the 3D view or on the plan, and the door, window, feature or socket you're working on moves to that wall in the form too. With nothing selected, the next thing you add starts on the wall you clicked.

@@ -4,6 +4,7 @@ import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/p
 import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
 import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import type { PreviewProduct } from '../../../view3d/CartoonPreview';
 import type { Curtain3D } from '../../../view3d/curtain3D';
 import type { Finish3D, Finishes3D } from '../../../view3d/finishTexture';
 
@@ -67,6 +68,13 @@ export function useLibrary() {
     };
   }), [byId, pictures]);
 
+  /** PROD-04.4: a library product as the room would draw it, for the turning cartoon. */
+  const preview = useCallback((p: Product): PreviewProduct => {
+    const pics: PreviewProduct['pictures'] = {};
+    for (const a of PHOTO_ANGLES) { const f = p.photos[a]; const url = f ? pictures[f] : null; if (url) pics[a] = url; }
+    return { name: p.name, notes: p.notes, shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, pictures: pics, colours: p.colours, cutouts: p.cutouts };
+  }, [pictures]);
+
   /** FIN-03.1: the room's wallpaper, tiles and wood with their sample photos, once those are read. */
   const finishes3D = useCallback((finishes: RoomFinishes): Finishes3D => {
     const photoOf = (id: string) => { const p = byId.get(id); const file = p?.photos.front; const picture = file ? pictures[file] : null; return p?.sample && picture ? { picture, sample: p.sample } : null; };
@@ -104,5 +112,5 @@ export function useLibrary() {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, finishes3D, curtains3D, setColours, recent: recentlyUsed };
+  return { products, byId, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

@@ -7,6 +7,8 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## Handled
 
+- **More from the friend** (Keerthi, 26 Dec 2026, afternoon): pendant lights anywhere on the ceiling, curtains from a sample instead of a product, products stop at the walls, preview all products before adding. → Spec PLACE-05.7, FIN-09.14 and 09.15, PLACE-02.7, PROD-04.4, built in 0.32.0. The clearer paint section, buttons and navigation (points 1 and 2) get a mockup first.
+
 - **A friend's first four points** (Keerthi, 26 Dec 2026): beams to the middle of the ceiling, click a wall to pick it, take a picture, which way the room faces. → Spec FIX-01.3, ROOM-08.7, ROOM-06.3, ROOM-09 (with OPEN-01.3, LIGHT-02.7), built in 0.31.0. More points from her are coming.
 
 - **Flowers in vases** (Keerthi, 18 Dec 2026): "is it possible to have a way to add flowers to the vases? ... generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room". → Spec PLACE-11, built in 0.29.0 (26 Dec 2026).
