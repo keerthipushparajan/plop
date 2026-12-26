@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import type { Point } from '../../core/room/geometry';
-import { dragItemTo, dragOnWallTo, findItem, itemWall, type ItemRef } from '../../core/room/items';
+import { wallLetter, walls, type Point } from '../../core/room/geometry';
+import { dragItemTo, dragOnWallTo, findItem, itemWall, reachFrom, type ItemRef } from '../../core/room/items';
 import type { AreaEdges } from '../../core/room/finishArea';
 import type { ShownProduct } from '../../core/room/products';
 import type { RoomFile } from '../../core/room/schema';
@@ -44,6 +44,11 @@ export function dragReadout(room: ViewRoom, ref: ItemRef, units: UnitSystem): st
   const f = (mm: number) => formatLength(mm, units);
   if ('place' in item) {
     return item.place.on === 'wall' ? t.readout(f(item.place.fromCornerMm), f(item.place.fromFloorMm)) : t.readoutCeiling(f(item.place.alongMm), f(item.place.outMm));
+  }
+  if ('outMm' in item && item.kind === 'beam') {
+    // FIX-01.3: the space on each side, so the middle of the ceiling is easy to find.
+    const w = walls(room.shape)[item.wall];
+    return w ? t.readoutBeam(wallLetter(w.index), f(item.outMm), f(Math.max(0, Math.round(reachFrom(room.shape, w) - item.outMm - item.depthMm)))) : null;
   }
   if ('sillMm' in item) return item.kind === 'window' ? t.readout(f(item.fromCornerMm), f(item.sillMm)) : t.readoutAlong(f(item.fromCornerMm));
   return t.readout(f(item.fromCornerMm), f(item.fromFloorMm));
@@ -100,7 +105,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.plan}</span>
             <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} onMoveWall={onMoveWall} />
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} onMoveWall={onMoveWall} wallAFacesDeg={room.wallAFacesDeg} />
             {planReadout && <div className="room-views__readout" role="status">{planReadout}</div>}
             {view === '2d' && toolbar && <div className="room-views__tools">{toolbar}</div>}
           </div>

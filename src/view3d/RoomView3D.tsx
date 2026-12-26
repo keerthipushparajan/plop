@@ -3,13 +3,13 @@ import { PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
 import { edgesAt, type AreaEdges } from '../core/room/finishArea';
-import { itemWall, type ItemRef } from '../core/room/items';
+import { fixedCentre, itemWall, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
 import { fromThree, toThree } from './adapter';
 import { buildRoom, builtOf, disposeRoom, PRODUCT_LAYER, ROOM_LAYER, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { addSceneLights, setTimeOfDay, type SceneLights } from './lighting';
 import { OPENING_HOUR } from '../core/room/light';
-import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
+import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
 import { finishImage } from './finishTexture';
@@ -90,15 +90,6 @@ interface Stage {
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
 // the model itself (CLAUDE.md 5). Opens at eye height facing a wall, with the walls between
 // you and the room cut away (VIEW-01.4). Zoom, pan and turn freely; the room stays upright.
-const FOV = 50;
-const WIDE_ASPECT = 1.4;
-/** A narrow pane (side by side) keeps the same sideways view by opening the lens up, so the whole room still fits. */
-function fovFor(aspect: number): number {
-  if (aspect >= WIDE_ASPECT) return FOV;
-  const halfWide = Math.atan(Math.tan((FOV * Math.PI) / 360) * WIDE_ASPECT);
-  return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
-}
-
 export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, readout, label, ceiling, products, onDragProduct, onDropProduct, tools, hour = OPENING_HOUR, corner }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -210,7 +201,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       return ray;
     };
-    const pickAt = (e: PointerEvent): Pick3D | null => {
+    /** What's under the pointer, and how high up (mm) the pointer meets it. */
+    const hitAt = (e: PointerEvent): { pick: Pick3D; heightMm: number } | null => {
       const group = stage.current?.group;
       if (!group) return null;
       const hits = pointerRay(e).intersectObjects(group.children, true).filter((h) => {
@@ -218,8 +210,10 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         while (o) { if (!o.visible) return false; o = o.parent; }
         return h.object.userData.pick;
       });
-      return (hits[0]?.object.userData.pick as Pick3D | undefined) ?? null;
+      const hit = hits[0];
+      return hit ? { pick: hit.object.userData.pick as Pick3D, heightMm: fromThree(hit.point)[2] } : null;
     };
+    const pickAt = (e: PointerEvent): Pick3D | null => hitAt(e)?.pick ?? null;
     // FIN-05.7: where the pointer meets a wall, however far past its ends.
     const pointOnWall = (e: PointerEvent, index: number) => {
       const w = walls(latest.current.room.shape)[index];
@@ -254,7 +248,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const hit = pointOnWall(e, pulling.wall);
       if (hit) latest.current.onDragArea?.(pulling.wall, pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase);
     };
-    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number } | null = null;
+    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null } | null = null;
     const onFloor = (e: { clientX: number; clientY: number }): Point | null => {
       const r = pointerRay(e as PointerEvent).ray;
       return rayOnCeiling(0, fromThree(r.origin), fromThree(r.direction));
@@ -280,10 +274,27 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const p = onFloor(e);
       return p ? { point: p } : null;
     };
+    /**
+     * FIX-01.3: a beam is long, so it moves by the spot it was picked up at: the pointer is
+     * followed on the level plane through that spot, and `grip` is from there to its middle.
+     */
+    const beamHold = (e: PointerEvent, ref: ItemRef, heightMm: number) => {
+      const { room: current } = latest.current;
+      const f = ref.kind === 'fixed' ? current.fixed.find((x) => x.id === ref.id && x.kind === 'beam') : undefined;
+      const middle = f && fixedCentre(current.shape, f);
+      if (!middle) return null;
+      const r = pointerRay(e).ray;
+      const at = rayOnCeiling(heightMm, fromThree(r.origin), fromThree(r.direction));
+      return at ? { planeMm: heightMm, grip: [middle[0] - at[0], middle[1] - at[1]] as Point } : null;
+    };
     const target = (e: PointerEvent, ref: ItemRef): Drag3DTarget | null => {
       const r = pointerRay(e).ray;
       const origin = fromThree(r.origin);
       const dir = fromThree(r.direction);
+      if (press?.beam) {
+        const at = rayOnCeiling(press.beam.planeMm, origin, dir);
+        return at ? { on: 'ceiling', point: [at[0] + press.beam.grip[0], at[1] + press.beam.grip[1]] } : null;
+      }
       const { room: current } = latest.current;
       const wall = itemWall(current, ref);
       if (wall === null) {
@@ -304,9 +315,10 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         pulling = { ...edge, x: e.clientX, y: e.clientY, id: e.pointerId, started: false };
         return;
       }
-      const pick = pickAt(e);
+      const hit = hitAt(e);
+      const pick = hit?.pick ?? null;
       const draggable = (pick?.kind === 'item' && !!latest.current.onDragItem) || (pick?.kind === 'product' && !!latest.current.onDragProduct);
-      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId };
+      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null };
       if (draggable) {
         e.stopPropagation();
         controls.enabled = false;
@@ -342,6 +354,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       if (press.pick?.kind !== 'item') return;
       const goal = target(e, press.pick.ref);
       if (!goal) return;
+      press.goal = goal;
       latest.current.onDragItem?.(press.pick.ref, goal, press.started ? 'move' : 'start');
       if (!press.started) { press.started = true; latest.current.onDragItem?.(press.pick.ref, goal, 'move'); }
     };
@@ -355,6 +368,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       }
       if (!press || press.id !== e.pointerId) return;
       const p = press;
+      // Let go where the pointer no longer meets the ceiling (or wall): it stays where it last was.
+      const end = p.dragging && p.started && p.pick?.kind === 'item' ? target(e, p.pick.ref) ?? p.goal : null;
       press = null;
       controls.enabled = true;
       if (p.dragging && p.started && p.pick?.kind === 'product') {
@@ -363,8 +378,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         return;
       }
       if (p.dragging && p.started && p.pick?.kind === 'item') {
-        const goal = target(e, p.pick.ref);
-        if (goal) latest.current.onDragItem?.(p.pick.ref, goal, 'end');
+        if (end) latest.current.onDragItem?.(p.pick.ref, end, 'end');
         return;
       }
       // A click without moving selects what's under the pointer, or nothing (VIEW-03.1).

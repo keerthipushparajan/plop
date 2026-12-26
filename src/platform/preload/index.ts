@@ -69,6 +69,7 @@ const bridge: PlopBridge = {
   },
   photos: {
     pick: (purpose) => call('photos:pick', purpose),
+    fromCamera: (jpeg) => call('photos:taken', jpeg),
     large: (photo) => call('photos:large', photo),
     // Dropped files only reveal their path here, in the preload script.
     fromDrop: (files) => call('photos:preview', files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)),

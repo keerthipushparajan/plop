@@ -41,7 +41,7 @@ import './room.css';
 import { onAllWalls, paintAreaMm2, paintOf, withPaint, type PaintSurface } from '../../core/room/paint';
 import type { Paint } from '../../core/room/schema';
 import { PaintPanel } from './paint/PaintPanel';
-import { isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
+import { compassPoint, isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
 import { shapeFor } from '../../core/product/cartoon';
 import type { PlacedLight } from '../../core/room/schema';
 import { takesFlowers } from '../../core/room/flowers';
@@ -50,6 +50,8 @@ import { LightFields } from './lights/LightFields';
 import { LightsPanel, type RoomLight } from './lights/LightsPanel';
 import { TimeOfDay } from './lights/TimeOfDay';
 import { lightStrings as lt } from './lights/strings';
+import { DirectionField } from './direction/DirectionField';
+import { directionStrings } from './direction/strings';
 import { paintStrings } from './paint/strings';
 import { finishOf, finishOnAllWalls, withFinish, type Surface } from '../../core/room/finish';
 import { areaOn, dragEdges, fitArea, type AreaEdges, intoArea, spreadArea, withArea } from '../../core/room/finishArea';
@@ -62,7 +64,7 @@ import { newCurtain } from '../../core/room/curtain';
 import { finishStrings } from './finish/strings';
 
 /** What the details panel shows: anything the plan can select, or the room's photos. */
-type Selection = PlanSelection | { kind: 'photos' } | { kind: 'lights' };
+type Selection = PlanSelection | { kind: 'photos' } | { kind: 'lights' } | { kind: 'direction' };
 
 interface RoomScreenProps {
   project: ProjectSummary;
@@ -317,7 +319,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const pick = (s: Selection) => {
     const again = !!selection && !!s && JSON.stringify(selection) === JSON.stringify(s);
     setSelection(again ? null : s);
-    if (!again && s && s.kind !== 'photos' && s.kind !== 'lights') views.faceFor(room, s);
+    if (!again && s && s.kind !== 'photos' && s.kind !== 'lights' && s.kind !== 'direction') views.faceFor(room, s);
   };
   const pickFromView = (s: PlanSelection) => {
     if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else if (s?.kind === 'product') setSelection(s); else pick(s);
@@ -517,7 +519,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     label: on ? lt.allOnLabel : lt.allOffLabel,
     apply: (r) => ({ ...r, products: r.products.map((p) => { const bulb = bulbOf(p); return bulb ? { ...p, light: { ...bulb, on } } : p; }) }),
   });
-  const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const)[deg / 45]!]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
+  const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[compassPoint(deg)]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
 
   const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
     { title: itemStrings.doorsTitle, kind: 'opening', ids: room.openings },
@@ -577,6 +579,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           ))}
           <ListItem selected={isSel({ kind: 'floor' })} onClick={() => pick({ kind: 'floor' })}>{t.floor}</ListItem>
           <ListItem selected={isSel({ kind: 'ceiling' })} onClick={() => pick({ kind: 'ceiling' })}>{t.ceiling}</ListItem>
+          <ListItem selected={isSel({ kind: 'direction' })} onClick={() => pick({ kind: 'direction' })}>{directionStrings.open}</ListItem>
           <ListItem selected={isSel({ kind: 'photos' })} onClick={() => pick({ kind: 'photos' })}>{t.photos(room.photos.length)}</ListItem>
           <h2 className="label-caps">{lt.section}</h2>
           <ListItem selected={isSel({ kind: 'lights' })} onClick={() => pick({ kind: 'lights' })}>{lt.open}</ListItem>
@@ -607,7 +610,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
         </nav>
 
         <section className="room-screen__view">
-          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' || selection?.kind === 'lights' ? null : selection} onSelect={pickFromView}
+          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' || selection?.kind === 'lights' || selection?.kind === 'direction' ? null : selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
             hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
@@ -638,6 +641,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             <LightsPanel room={room} lights={roomLights} windowName={(id) => nameOf({ kind: 'opening', id })}
               onSwitch={(id, on) => { const l = roomLights.find((x) => x.id === id); if (l) setBulb(id, { ...l.bulb, on }, on ? lt.switchedOn(l.name) : lt.switchedOff(l.name)); }}
               onAll={switchAll} onFacing={setFacing} />
+          )}
+          {selection?.kind === 'direction' && (
+            <>
+              <h2>{directionStrings.open}</h2>
+              <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} onFacing={setFacing} hideTitle />
+            </>
           )}
           {selection?.kind === 'item' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)}

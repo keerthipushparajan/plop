@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { wallLetter, walls } from '../../../core/room/geometry';
-import { findItem, fixedHeights, openingProblem, type ItemRef } from '../../../core/room/items';
+import { findItem, fixedHeights, moveToWall, openingProblem, type ItemRef } from '../../../core/room/items';
 import { WALL_LIMITS } from '../../../core/room/rules';
 import { SOCKET_KINDS, type FixedFeature, type Opening, type RoomFile, type Socket } from '../../../core/room/schema';
 import type { UnitSystem } from '../../../core/settings';
@@ -31,6 +31,8 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
   if (!item) return null;
   const name = itemName(room, ref);
   const set = <T extends Item>(patch: Partial<T>) => onChange({ ...item, ...patch } as Item, t.changed(name));
+  // ROOM-08.7: picking a wall here does the same as clicking it in the preview.
+  const toWall = (wall: number) => onChange(findItem(moveToWall(room, ref, wall), ref) ?? item, t.changed(name));
   const length = (label: string, mm: number, key: string, change: (mm: number) => void, limits = SIZE) => (
     <LengthField key={`${ref.id}-${key}`} label={label} mm={mm} unitSystem={unitSystem} min={limits.min} max={limits.max} onChange={change} />
   );
@@ -41,7 +43,7 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
     return (
       <div className="item-fields">
         <div className="item-fields__row">
-          <WallPick room={room} wall={o.wall} onChange={(wall) => set<Opening>({ wall })} />
+          <WallPick room={room} wall={o.wall} onChange={toWall} />
           {length(t.fromCorner, o.fromCornerMm, 'from', (fromCornerMm) => set<Opening>({ fromCornerMm }), HEIGHT)}
         </div>
         <div className="item-fields__row">
@@ -49,6 +51,8 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
           {length(t.height, o.heightMm, 'height', (heightMm) => set<Opening>({ heightMm }))}
         </div>
         {o.kind === 'window' && length(t.sill, o.sillMm, 'sill', (sillMm) => set<Opening>({ sillMm }), HEIGHT)}
+        {o.kind === 'door' && <Choice label={t.doorKind} value={o.glass ? 'glass' : 'solid'} options={[{ value: 'solid', label: t.solidDoor }, { value: 'glass', label: t.glassDoor }]} onChange={(kind) => set<Opening>({ glass: kind === 'glass' })} />}
+        {o.kind === 'door' && o.glass && <p className="item-fields__note">{t.glassNote}</p>}
         {o.kind === 'door' && <Choice label={t.hinge} value={o.hinge} options={[{ value: 'left', label: t.hingeLeft }, { value: 'right', label: t.hingeRight }]} onChange={(hinge) => set<Opening>({ hinge })} />}
         {o.kind === 'door' && <Choice label={t.swing} value={o.swing} options={[{ value: 'in', label: t.swingIn }, { value: 'out', label: t.swingOut }]} onChange={(swing) => set<Opening>({ swing })} />}
         {problem && <p className="field__problem" role="alert">{problem}</p>}
@@ -64,7 +68,7 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
       <div className="item-fields">
         {f.kind === 'other' && <FeatureName value={f.name} onChange={(text) => set<FixedFeature>({ name: text })} />}
         <div className="item-fields__row">
-          <WallPick room={room} wall={f.wall} onChange={(wall) => set<FixedFeature>({ wall })} />
+          <WallPick room={room} wall={f.wall} label={f.kind === 'beam' ? t.beamWall : t.wall} onChange={toWall} />
           {length(t.fromCorner, f.fromCornerMm, 'from', (fromCornerMm) => set<FixedFeature>({ fromCornerMm }), HEIGHT)}
         </div>
         <div className="item-fields__row">
@@ -72,7 +76,12 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
           {length(f.kind === 'beam' ? t.width : t.depth, f.depthMm, 'depth', (depthMm) => set<FixedFeature>({ depthMm }))}
         </div>
         {fullHeight && <p className="item-fields__note">{t.floorToCeiling}</p>}
-        {f.kind === 'beam' && length(t.beamDepth, f.heightMm, 'height', (heightMm) => set<FixedFeature>({ heightMm }))}
+        {f.kind === 'beam' && (
+          <div className="item-fields__row">
+            {length(t.beamOut, f.outMm, 'out', (outMm) => set<FixedFeature>({ outMm }), HEIGHT)}
+            {length(t.beamDepth, f.heightMm, 'height', (heightMm) => set<FixedFeature>({ heightMm }))}
+          </div>
+        )}
         {!fullHeight && f.kind !== 'beam' && (
           <div className="item-fields__row">
             {length(t.height, f.heightMm, 'height', (heightMm) => set<FixedFeature>({ heightMm }))}
@@ -100,7 +109,7 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
       {place.on === 'wall' ? (
         <>
           <div className="item-fields__row">
-            <WallPick room={room} wall={place.wall} onChange={(wall) => set<Socket>({ place: { ...place, wall } })} />
+            <WallPick room={room} wall={place.wall} onChange={toWall} />
             {length(t.fromCorner, place.fromCornerMm, 'from', (fromCornerMm) => set<Socket>({ place: { ...place, fromCornerMm } }), HEIGHT)}
           </div>
           {length(t.fromFloor, place.fromFloorMm, 'floor', (fromFloorMm) => set<Socket>({ place: { ...place, fromFloorMm } }), HEIGHT)}
@@ -115,9 +124,9 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
   );
 }
 
-function WallPick({ room, wall, onChange }: { room: ItemRoom; wall: number; onChange: (wall: number) => void }) {
+function WallPick({ room, wall, label = t.wall, onChange }: { room: ItemRoom; wall: number; label?: string; onChange: (wall: number) => void }) {
   const options = walls(room.shape).map((w) => ({ value: String(w.index), label: t.wallOption(wallLetter(w.index)) }));
-  return <SelectField label={t.wall} value={String(wall)} options={options} onChange={(v) => onChange(Number(v))} />;
+  return <SelectField label={label} value={String(wall)} options={options} onChange={(v) => onChange(Number(v))} />;
 }
 
 function SelectField({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {

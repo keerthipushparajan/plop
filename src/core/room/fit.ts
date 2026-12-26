@@ -75,10 +75,10 @@ function shapeOf(p: PlacedProduct, f: FitProduct): Poly {
   });
 }
 
-/** A strip in front of a wall: from `t0` to `t1` along it, `depth` into the room. */
-const strip = (room: Pick<RoomFile, 'shape'>, wall: number, t0: number, t1: number, depth: number): Poly | null => {
+/** A strip in front of a wall: from `t0` to `t1` along it, `depth` into the room, starting `from` out from the wall. */
+const strip = (room: Pick<RoomFile, 'shape'>, wall: number, t0: number, t1: number, depth: number, from = 0): Poly | null => {
   const w = walls(room.shape)[wall];
-  return w ? [onWall(w, t0, 0), onWall(w, t1, 0), onWall(w, t1, depth), onWall(w, t0, depth)] : null;
+  return w ? [onWall(w, t0, from), onWall(w, t1, from), onWall(w, t1, from + depth), onWall(w, t0, from + depth)] : null;
 };
 
 /**
@@ -187,7 +187,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       const [z0, z1] = fixedHeights(x, room.ceilingMm);
       if (!heightsOverlap(p.fromFloorMm, top, z0, z1)) continue;
       const radiator = x.kind === 'radiator';
-      const zone = strip(room, x.wall, x.fromCornerMm, x.fromCornerMm + x.widthMm, x.depthMm + (radiator ? RADIATOR_CLEAR_MM : 0));
+      const zone = strip(room, x.wall, x.fromCornerMm, x.fromCornerMm + x.widthMm, x.depthMm + (radiator ? RADIATOR_CLEAR_MM : 0), x.outMm);
       if (zone && overlaps(shape, zone)) add('fixed', x.id, words.fixed(f.name, lower(featureName(x.id))), words.fixedFix(lower(featureName(x.id)), radiator));
     }
 

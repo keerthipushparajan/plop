@@ -88,3 +88,13 @@ export function rayOnCeiling(ceilingMm: number, origin: readonly [number, number
   const k = (ceilingMm - origin[2]) / dir[2];
   return k > 0 ? [origin[0] + dir[0] * k, origin[1] + dir[1] * k] : null;
 }
+
+/** The lens, in degrees up and down, for a wide enough view. */
+export const FOV = 50;
+const WIDE_ASPECT = 1.4;
+/** A narrow pane (side by side) keeps the same sideways view by opening the lens up, so the whole room still fits. */
+export function fovFor(aspect: number): number {
+  if (aspect >= WIDE_ASPECT) return FOV;
+  const halfWide = Math.atan(Math.tan((FOV * Math.PI) / 360) * WIDE_ASPECT);
+  return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
+}

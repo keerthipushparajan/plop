@@ -1,7 +1,8 @@
-import { COMPASS, compassPoint, wallBearings } from '../../../core/room/light';
+import { compassPoint, letsDaylightIn, wallBearings } from '../../../core/room/light';
 import { wallLetter } from '../../../core/room/geometry';
 import type { PlacedLight, RoomFile } from '../../../core/room/schema';
 import { Button } from '../../../ui/components/Button';
+import { DirectionField } from '../direction/DirectionField';
 import { lightStrings as t } from './strings';
 import './lights.css';
 
@@ -20,7 +21,7 @@ interface LightsPanelProps {
 // way the room faces (as in the approved mockup).
 export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacing }: LightsPanelProps) {
   const bearings = wallBearings(room.shape, room.wallAFacesDeg ?? 0);
-  const windows = room.openings.filter((o) => o.kind === 'window' && !o.hidden);
+  const windows = room.openings.filter(letsDaylightIn);
   return (
     <div className="lights-panel" data-testid="lights-panel">
       <h2>{t.title}</h2>
@@ -44,16 +45,9 @@ export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacin
           </div>
         </>
       )}
-      <fieldset className="field">
-        <legend>{t.facing}</legend>
-        <div className="add-room__chips" role="group" aria-label={t.facing}>
-          {COMPASS.map((c, i) => (
-            <button key={c} type="button" className="add-room__chip" aria-pressed={room.wallAFacesDeg === i * 45} aria-label={t.facingLabel(t.compass[c])} onClick={() => onFacing(i * 45)}>{c}</button>
-          ))}
-        </div>
-      </fieldset>
+      <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} onFacing={onFacing} />
       <p className="room-screen__note" data-testid="facing-note">
-        {t.facingNote} {room.wallAFacesDeg === null && t.notSet}
+        {t.facingNote}
         {windows.map((o) => ` ${t.windowFaces(windowName(o.id), wallLetter(o.wall), t.compass[compassPoint(bearings[o.wall] ?? 0)])}`)}
       </p>
     </div>

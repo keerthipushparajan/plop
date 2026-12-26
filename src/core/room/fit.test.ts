@@ -53,7 +53,7 @@ describe('FIT warnings', () => {
   });
 
   it('FIT-03.1 in the way of a door swing (with how far to slide it), or taller than the sill in front of a window', () => {
-    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, glass: false, hidden: false, locked: false };
     const win = { ...door, id: 'w', kind: 'window' as const, wall: 0, fromCornerMm: 1350, widthMm: 1500, heightMm: 1200, sillMm: 900 };
     // Wall C runs right to left along y = -3600, so 300..1200 along it is x 3900..3000.
     const r = room([put('t', 'table', 3300, -3200), put('h', 'shelf', 2100, -200), put('s', 'sofa', 1000, -1500)], { openings: [door, win] });
@@ -63,7 +63,7 @@ describe('FIT warnings', () => {
   });
 
   it('FIT-03.2 only the quarter circle the door sweeps counts, not the square around it', () => {
-    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
+    const door = { id: 'd', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, glass: false, hidden: false, locked: false };
     // Hinge at x 3900 on wall C; the arc reaches 900 mm from it. This table's nearest corner
     // (3050, -2850) is inside the old square strip but about 1130 mm from the hinge.
     expect(kinds(room([put('t', 'table', 2550, -2550)], { openings: [door] }))).toEqual([]);
@@ -78,8 +78,14 @@ describe('FIT warnings', () => {
     expect(kinds(room([curtains, shelf]))).toEqual(['h:overlap']);
   });
 
+  it('FIT-05.2 a beam out in the room only clashes with what stands under it, not with things by its wall', () => {
+    const beam = { id: 'x', kind: 'beam' as const, name: '', wall: 1, fromCornerMm: 0, widthMm: 3000, depthMm: 300, heightMm: 2300, fromFloorMm: 0, outMm: 1950, hidden: false, locked: false };
+    expect(kinds({ ...room([put('t', 'table', 2100, -1400)]), fixed: [beam] })).toContain('t:fixed');
+    expect(kinds({ ...room([put('t', 'table', 3500, -1400)]), fixed: [beam] })).not.toContain('t:fixed');
+  });
+
   it('FIT-05.1 clashing with a fixed feature, and radiators need 150 mm in front', () => {
-    const radiator = { id: 'x', kind: 'radiator' as const, name: '', wall: 1, fromCornerMm: 1000, widthMm: 1000, depthMm: 100, heightMm: 600, fromFloorMm: 150, hidden: false, locked: false };
+    const radiator = { id: 'x', kind: 'radiator' as const, name: '', wall: 1, fromCornerMm: 1000, widthMm: 1000, depthMm: 100, heightMm: 600, fromFloorMm: 150, outMm: 0, hidden: false, locked: false };
     // Wall B is the right wall (x = 4200), running down; 1000..2000 along it is y -1000..-2000.
     expect(kinds(room([put('s', 'sofa', 3750, -1500, { turnDeg: 90 })], { fixed: [radiator] }))).toEqual(['s:fixed']);
     expect(kinds(room([put('s', 'sofa', 3450, -1500, { turnDeg: 90 })], { fixed: [radiator] }))).toEqual([]);

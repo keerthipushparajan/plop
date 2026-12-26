@@ -1,6 +1,6 @@
 import type { ProductCategory, ProductShape } from '../product/schema';
 import { walls, type Wall } from './geometry';
-import type { PlacedProduct, PlacedLight, RoomShape } from './schema';
+import type { Opening, PlacedProduct, PlacedLight, RoomShape } from './schema';
 
 // LIGHT-01 / LIGHT-02: lights in the room and daylight by time of day. Pure maths, no Three.js.
 // Compass bearings are degrees clockwise from north (0 north, 90 east, 180 south, 270 west).
@@ -96,6 +96,9 @@ export const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 export type CompassPoint = (typeof COMPASS)[number];
 export const compassPoint = (deg: number): CompassPoint => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]!;
 
+/** LIGHT-02.7: windows and glass doors let daylight in. */
+export const letsDaylightIn = (o: Pick<Opening, 'kind' | 'glass' | 'hidden'>) => !o.hidden && (o.kind === 'window' || (o.kind === 'door' && o.glass));
+
 /** Plan direction a wall faces out of the room (away from its inside). */
 const outward = (w: Wall): [number, number] => [-w.inward[0], -w.inward[1]];
 
@@ -114,6 +117,20 @@ export function wallBearings(shape: RoomShape, wallAFacesDeg: number): number[] 
     const clockwise = (angleA - Math.atan2(y, x)) / DEG;
     return Math.round(((((wallAFacesDeg + clockwise) % 360) + 360) % 360) * 10) / 10;
   });
+}
+
+/** ROOM-09.1: the bearing wall A must face for wall `index` to face `deg`. */
+export function wallAFacing(shape: RoomShape, index: number, deg: number): number {
+  const turn = wallBearings(shape, 0)[index] ?? 0;
+  return Math.round(((((deg - turn) % 360) + 360) % 360) * 10) / 10 % 360;
+}
+
+/** ROOM-09.3: where north points on the plan, as degrees clockwise from straight up. */
+export function northOnPlan(shape: RoomShape, wallAFacesDeg: number): number {
+  const a = walls(shape)[0];
+  if (!a) return 0;
+  const [x, y] = outward(a);
+  return ((((90 - Math.atan2(y, x) / DEG - wallAFacesDeg) % 360) + 360) % 360);
 }
 
 /** LIGHT-02.3: how much sun comes straight in through a window facing `bearingDeg` (0 to 1). */

@@ -1,3 +1,4 @@
+import { wallLetter } from '../../../core/room/geometry';
 import { newFixed, newOpening, newSocket, type ItemKind, type ItemRef } from '../../../core/room/items';
 import { FIXED_KINDS, OPENING_KINDS, SOCKET_KINDS } from '../../../core/room/schema';
 import type { UnitSystem } from '../../../core/settings';
@@ -11,6 +12,8 @@ interface ItemStepProps<R extends ItemRoom> {
   room: R;
   unitSystem: UnitSystem;
   selected: ItemRef | null;
+  /** ROOM-08.7: a wall clicked in the preview before adding anything; the next thing starts there. */
+  pickedWall?: number | null;
   onSelect: (ref: ItemRef | null) => void;
   onRoomChange: (room: R) => void;
 }
@@ -20,14 +23,15 @@ export const newItemId = () => `${Date.now().toString(36)}${Math.random().toStri
 
 // One add-a-room step (J3 steps 3, 4 and 5): a card per door, window, feature or socket,
 // with its measurements, and buttons to add more. Everything here can be skipped (ROOM-00.1).
-export function ItemStep<R extends ItemRoom>({ kind, room, unitSystem, selected, onSelect, onRoomChange }: ItemStepProps<R>) {
+export function ItemStep<R extends ItemRoom>({ kind, room, unitSystem, selected, pickedWall = null, onSelect, onRoomChange }: ItemStepProps<R>) {
+  const on = pickedWall ?? undefined;
   const list: { id: string }[] = kind === 'opening' ? room.openings : kind === 'fixed' ? room.fixed : room.sockets;
   const title = kind === 'opening' ? t.doorsTitle : kind === 'fixed' ? t.fixedTitle : t.socketsTitle;
   const lede = kind === 'opening' ? t.doorsLede : kind === 'fixed' ? t.fixedLede : t.socketsLede;
   const adds: { key: string; label: string; add: () => void }[] =
-    kind === 'opening' ? OPENING_KINDS.map((k) => ({ key: k, label: OPENING_NAMES[k], add: () => push({ ...room, openings: [...room.openings, newOpening(newItemId(), k, room.shape, room)] }) }))
-      : kind === 'fixed' ? FIXED_KINDS.map((k) => ({ key: k, label: FIXED_NAMES[k], add: () => push({ ...room, fixed: [...room.fixed, newFixed(newItemId(), k, room.shape, room)] }) }))
-        : SOCKET_KINDS.map((k) => ({ key: k, label: SOCKET_ADD[k], add: () => push({ ...room, sockets: [...room.sockets, newSocket(newItemId(), k, room)] }) }));
+    kind === 'opening' ? OPENING_KINDS.map((k) => ({ key: k, label: OPENING_NAMES[k], add: () => push({ ...room, openings: [...room.openings, newOpening(newItemId(), k, room.shape, room, on)] }) }))
+      : kind === 'fixed' ? FIXED_KINDS.map((k) => ({ key: k, label: FIXED_NAMES[k], add: () => push({ ...room, fixed: [...room.fixed, newFixed(newItemId(), k, room.shape, room, on)] }) }))
+        : SOCKET_KINDS.map((k) => ({ key: k, label: SOCKET_ADD[k], add: () => push({ ...room, sockets: [...room.sockets, newSocket(newItemId(), k, room, on)] }) }));
 
   // A new item is selected, so it lights up in the preview.
   function push(next: R) {
@@ -73,6 +77,7 @@ export function ItemStep<R extends ItemRoom>({ kind, room, unitSystem, selected,
           </section>
         );
       })}
+      {pickedWall !== null && <p className="item-fields__note" role="status">{t.nextWall(wallLetter(pickedWall))}</p>}
       <div className="item-step__adds" role="group" aria-label={title}>
         {adds.map((a) => <Button key={a.key} icon={<PlusIcon />} onClick={a.add}>{a.label}</Button>)}
       </div>

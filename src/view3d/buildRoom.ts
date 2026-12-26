@@ -186,25 +186,29 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const [z0, z1] = fixedHeights(f, room.ceilingMm);
       const box = new BoxGeometry(f.widthMm, Math.max(10, z1 - z0), f.depthMm);
       // Box centre: halfway along its span, half its depth into the room, halfway up.
-      const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.depthMm / 2);
+      const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.outMm + f.depthMm / 2);
+      // FIX-01.3: a beam belongs to the ceiling, so it stays in view when its wall is cut away.
+      const home = f.kind === 'beam' ? group : parts;
       box.rotateY(Math.atan2(w.along[1], w.along[0]));
       box.translate(c[0], (z0 + z1) / 2, -c[1]);
       const m = new Mesh(box, lit(colours.fixed, 'matte', 0.75));
       m.userData = { pick: { kind: 'item', ref }, item: ref };
-      parts.add(m);
+      home.add(m);
       const l = edges(box, same({ kind: 'item', ref }), colours.ink);
       l.userData = { pick: null };
-      parts.add(l);
+      home.add(l);
     }
     for (const o of room.openings) {
       if (o.hidden || o.wall !== w.index) continue;
       const ref: ItemRef = { kind: 'opening', id: o.id };
       const z0 = o.kind === 'window' ? o.sillMm : 0;
       const g = quad(w, o.fromCornerMm, o.fromCornerMm + o.widthMm, z0, z0 + o.heightMm, ON_WALL_MM);
-      const colour = o.kind === 'window' ? colours.window : o.kind === 'door' ? colours.door : colours.archway;
+      // OPEN-01.3: a glass door is drawn and lit like a window.
+      const glazed = o.kind === 'window' || (o.kind === 'door' && o.glass);
+      const colour = glazed ? colours.window : o.kind === 'door' ? colours.door : colours.archway;
       // LIGHT-02.2: window glass is bright by day and deep blue at night (set by the view).
-      const m = new Mesh(g, o.kind === 'window' ? basic(colour) : lit(colour));
-      if (o.kind === 'window') glass.push(m);
+      const m = new Mesh(g, glazed ? basic(colour) : lit(colour));
+      if (glazed) glass.push(m);
       m.userData = { pick: { kind: 'item', ref }, item: ref };
       parts.add(m);
       const l = edges(g, same({ kind: 'item', ref }));

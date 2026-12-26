@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compassPoint, defaultLight, FINISH_SHINE, isLight, kelvinHex, lampShows, lightOf, MAX_REAL_LIGHTS, realLights, sunAt, sunThrough, timeName, tidyLumens, wallBearings } from './light';
+import { compassPoint, defaultLight, FINISH_SHINE, isLight, kelvinHex, lampShows, letsDaylightIn, lightOf, northOnPlan, wallAFacing, MAX_REAL_LIGHTS, realLights, sunAt, sunThrough, timeName, tidyLumens, wallBearings } from './light';
 import type { RoomShape } from './schema';
 
 const box: RoomShape = { kind: 'rectangle', lengthMm: 4000, widthMm: 3000 };
@@ -94,5 +94,24 @@ describe('day and night (LIGHT-02)', () => {
       expect(FINISH_SHINE[order[i]!].shininess).toBeGreaterThan(FINISH_SHINE[order[i - 1]!].shininess);
       expect(FINISH_SHINE[order[i]!].specular).toBeGreaterThan(FINISH_SHINE[order[i - 1]!].specular);
     }
+  });
+});
+
+describe('which way the room faces (ROOM-09)', () => {
+  it('ROOM-09.1 any wall can be answered for; plop. works out wall A and the rest', () => {
+    // Wall B is clockwise from wall A, so if B faces west (270), A faces south (180).
+    expect(wallAFacing(box, 1, 270)).toBe(180);
+    expect(wallBearings(box, 180)[1]).toBe(270);
+    expect(wallAFacing(box, 0, 45)).toBe(45);
+    expect(wallAFacing(box, 3, 270)).toBe(0);
+  });
+  it('ROOM-09.3 the north arrow points up when wall A (the top wall) faces north, and right when it faces west', () => {
+    expect(northOnPlan(box, 0)).toBeCloseTo(0);
+    expect(northOnPlan(box, 270)).toBeCloseTo(90);
+    expect(northOnPlan(box, 90)).toBeCloseTo(270);
+  });
+  it('LIGHT-02.7 windows and glass doors let daylight in; solid doors, archways and hidden ones do not', () => {
+    const o = (kind: 'window' | 'door' | 'archway', glass = false, hidden = false) => letsDaylightIn({ kind, glass, hidden });
+    expect([o('window'), o('door', true), o('door'), o('archway'), o('window', false, true), o('door', true, true)]).toEqual([true, true, false, false, false, false]);
   });
 });

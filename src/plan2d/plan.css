@@ -16,6 +16,10 @@
 .plan__dimension line { stroke: var(--ink-muted); stroke-width: 12; }
 .plan__dimension text { font-family: var(--font-mono); font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
 .plan__wall.is-selected .plan__dimension text { fill: var(--cobalt); }
+/* ROOM-09.3: the north arrow. */
+.plan__north { pointer-events: none; }
+.plan__north path { fill: var(--tomato); }
+.plan__north text { font-family: var(--font-mono); font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .plan__tag { pointer-events: none; }
 .plan__tag circle { fill: var(--ink); }
 .plan__wall.is-selected .plan__tag circle { fill: var(--cobalt); }

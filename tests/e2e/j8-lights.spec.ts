@@ -95,11 +95,11 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   expect(roomFile(box).products.find((p: { productId: string }) => p.productId === 'sofa')?.light).toBeUndefined();
 
   // LIGHT-02.3: which way wall A faces; until set, north is assumed and the panel says so.
-  await expect(panel.getByTestId('facing-note')).toContainText('Not set yet, so plop. takes wall A as facing north.');
+  await expect(panel.getByTestId('direction')).toContainText('Not set yet, so plop. takes wall A as facing north.');
   await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces north.');
   await panel.getByRole('button', { name: 'Wall A faces east' }).click();
   await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces east.');
-  await expect(panel.getByTestId('facing-note')).not.toContainText('Not set yet');
+  await expect(panel.getByTestId('direction')).not.toContainText('Not set yet');
   await expect.poll(() => roomFile(box).wallAFacesDeg).toBe(90);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces north.');

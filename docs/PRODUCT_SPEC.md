@@ -1,7 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes)
-**Earlier:** 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
+**Spec version:** 1.61 (26 December 2026: 0.31.0 builds the first four points from Keerthi's friend, who tried the app: beams anywhere on the ceiling FIX-01.3, clicking a wall to pick it ROOM-08.7, Take a picture ROOM-06.3, which way the room faces ROOM-09, with glass doors OPEN-01.3 and LIGHT-02.7)
+**Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
 **Status:** Phase 1 (foundation) is built. Phase 2 (room builder) is built and in testing. Phase 3 (products, placement and fit) starts with a clickable mockup. Features show `Building` once work has started.
@@ -406,6 +406,7 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 #### ROOM-06 Room photos. `Building`
 - ROOM-06.1 Photos are chosen from the computer or dropped in. They are copied into the room's `photos/` folder and shown in a strip; the originals are untouched.
 - ROOM-06.2 While adding photos, PLOP shows short tips for photos that work well for before-and-after (corner position, chest height, landscape, 1x lens).
+- ROOM-06.3 (0.31.0, Keerthi's friend) **Take a picture** under Add photos, while adding a room and in the room's Photos: a live picture from the computer's camera, a Take picture button (as many as you like) and Done. A tablet's back camera is used first; **Switch camera** shows when there is more than one. The camera is on only while this is open, the microphone is never used, and pictures stay on the computer, copied into the room's photos folder like any other. If there is no camera, or it is blocked or busy, PLOP says so in plain words.
 
 #### ROOM-07 Edit measurements any time. `Building`
 - ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
@@ -420,7 +421,14 @@ Doors, windows, archways, fixed features, sockets and lights can be dragged into
 - ROOM-08.3 Ceiling items drag anywhere inside the room outline.
 - ROOM-08.4 Positions snap to 10 mm, and items can't be dragged past the ends of their wall.
 - ROOM-08.5 Typing a number moves the item in both views, and dragging changes the typed numbers. Each drag is one undo step.
+- ROOM-08.7 (0.31.0, Keerthi's friend, 26 December 2026: "just visually select and that wall would be selected in the form as well") While adding a room, clicking a wall in the 3D view or on the plan picks it in the form for the selected door, window, feature or socket. It keeps its height and its distance from the corner, but never runs past the wall's end. With nothing selected, the clicked wall lights up and the next thing added starts there (a light point goes on that wall, 1.8 m up, instead of the ceiling). Things already on the ceiling stay there. On the room screen, clicking a wall still opens that wall's own panel.
 - ROOM-08.6 A newly added door, window, feature, socket or light starts at the next free spot on its wall (or 600 mm along on the ceiling), so it never lands on top of one already there.
+
+#### ROOM-09 Which way the room faces. `Building` (0.31.0, Keerthi's friend, 26 December 2026)
+"There should be an option to enter directions as well, so that we know which room is facing in which direction, and also natural light can be accordingly as per time of the day and window/balcony direction."
+- ROOM-09.1 Asked in the Shape and size step (it can be skipped): pick any wall, from the list or by clicking it in the preview, and say which way it faces (N, NE, E, SE, S, SW, W, NW). PLOP works out the other walls and lists them. It is the same setting as LIGHT-02.3, so the daylight uses it.
+- ROOM-09.2 On the room screen, **Which way it faces** is in the list on the left and changes it any time; the Lights panel has the same question. The room's Details (from its card) show it too.
+- ROOM-09.3 Once set, a small north arrow shows in the plan's top right corner.
 
 #### SOCK-01 Sockets and lights. `Building`
 Kind (power, light point, switch, TV, network, phone, other), how many points, and where: on a wall (distance from corner, height from floor) or on the ceiling (distance along wall A, and out from wall A).
@@ -432,6 +440,7 @@ Kind (power, light point, switch, TV, network, phone, other), how many points, a
 Width, height, hinge side, swing direction (in/out), distance from a corner.
 - OPEN-01.1 A door placed 300 mm from a corner sits exactly 300 mm from that corner's inside face.
 - OPEN-01.2 The swing arc shows on the plan.
+- OPEN-01.3 (0.31.0) **Kind of door:** Solid or **Glass or balcony**. A glass door is drawn like window glass in 3D and lets daylight in (LIGHT-02.7).
 
 #### OPEN-02 Windows. `Building`
 Width, height, height of the sill from the floor, distance from a corner.
@@ -448,6 +457,10 @@ Width, height, height of the sill from the floor, distance from a corner.
 Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, and **Something else**: anything not on the list, named by the user (for example an AC unit), with width, depth, height and height from the floor.
 - FIX-01.1 Each has a size and position, typed or dragged (`ROOM-08`). They count for clash checks.
 - FIX-01.2 Once the room is made, fixed features are locked so they can't be knocked by accident. Dragging a locked one says so; "Unlock to move" in the details panel frees it.
+- FIX-01.3 (0.31.0, Keerthi's friend) A beam can hang anywhere on the ceiling. Drag it in 3D or on the plan, by the spot you pick it up at, or type how far **Out from that wall** it is. It keeps the direction it runs in: **Runs along** (or clicking a wall while adding a room) turns it. While dragging in 3D, the space on each side shows, so the middle is easy to find. In 3D a beam always shows, also when the wall beside it is cut away.
+- FIX-01.4 `Proposed` Columns can stand anywhere in the room too, not only against a wall.
+- FIX-01.5 `Proposed` A **Centre it** button in a beam's measurements.
+- ROOM-08.8 `Proposed` In a finished room, a small "pick a wall in the room" button beside a feature's Wall box, since clicking a wall there opens its paint.
 
 #### VIEW-01 2D plan and 3D view. `Building`
 - VIEW-01.1 One click toggles between the 2D plan and the 3D model (side by side also available). Selecting something in one selects it in the other. The add-a-room preview opens side by side, as in the room builder mockup; the room screen opens in 3D only (VIEW-01.11).
@@ -745,6 +758,7 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 - LIGHT-02.3 **Which way wall A faces** (N, NE, E, SE, S, SW, W, NW) is set once per room in the Lights panel; plop. works out every other wall from it, and the panel says which way each window faces. The sun rises in the east, is in the south at midday and sets in the west: a window facing the sun gets a patch of sunlight coming in, warmer in the morning and evening. Until it's set, plop. takes wall A as facing north and says so in the panel. Undoable and saved with the room.
 - LIGHT-02.4 Lit 3D shows the paint finish (FIN-02.1): chalk is the flattest, then matte, eggshell, satin, and gloss shows a clear shine where light reflects towards you.
 - LIGHT-02.5 At Midday, with no lamps on and no sun coming in, the room looks as bright as it did before lights came, so nothing you approved changes by surprise; walls seen at an angle are still a touch darker. Lamps add a little light even at midday (LIGHT-01.3).
+- LIGHT-02.7 (0.31.0) Glass and balcony doors let the sun in like windows, and are listed with the windows in the Lights panel.
 - LIGHT-02.6 When the 3D view is narrow (side by side), the Time of day box moves to the top left so it never covers the controls along the bottom (VIEW-01.10).
 
 #### LIGHT-03 Performance. `Building` (0.25.0)
@@ -783,7 +797,7 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 
 #### HARM-01 Feng shui and Vastu hints. `Planned`
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
-- HARM-01.1 Each room can have a "Which way is north?" dial on the plan.
+- HARM-01.1 Each room can have a "Which way is north?" dial on the plan. (0.31.0: the direction and a north arrow, ROOM-09; turning the arrow by hand comes with the hints.)
 - HARM-01.2 A "Feng shui / Vastu hints" switch in Settings, off by default, with a choice of Vastu, feng shui or both.
 - HARM-01.3 When the switch is on, gentle suggestions show in the side panel only (never over the room view). Examples: head of the bed to the south or east, stove in the south-east, heavy furniture along the south-west (Vastu); bed and desk in "command position", no mirror facing the bed (feng shui).
 - HARM-01.4 Worded as suggestions, never warnings; dismissible like fit warnings. Built offline from written rules (no AI).

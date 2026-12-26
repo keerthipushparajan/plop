@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 11;
+export const ROOM_SCHEMA_VERSION = 12;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -54,6 +54,8 @@ export const openingSchema = z.object({
   sillMm: mm.default(0),
   hinge: z.enum(['left', 'right']).default('left'),
   swing: z.enum(['in', 'out']).default('in'),
+  /** OPEN-01.3 (schema 12): a glass or balcony door, which lets daylight in like a window. */
+  glass: z.boolean().default(false),
   ...viewState,
 });
 
@@ -68,6 +70,8 @@ export const fixedFeatureSchema = z.object({
   depthMm: mm,
   heightMm: mm,
   fromFloorMm: mm.default(0),
+  /** FIX-01.3 (schema 12): how far out from its wall a beam hangs; 0 is against the wall. */
+  outMm: mm.default(0),
   ...viewState,
 });
 
@@ -268,6 +272,6 @@ export interface RoomSummary {
   finishIds?: string[];
 }
 
-export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
+export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {
   return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, ...input };
 }

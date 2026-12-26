@@ -1,10 +1,10 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
 import { promises as fs } from 'node:fs';
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
 import type { ForgottenProject, PickedPhoto } from '../../core/bridge';
 import { LibraryStore } from './libraryStore';
-import { checkPhotoPaths, PHOTO_EXTENSIONS, savePastedPhoto } from './photoStore';
+import { checkPhotoPaths, PHOTO_EXTENSIONS, savePastedPhoto, saveTakenPhoto } from './photoStore';
 import { ProjectStore } from './projectStore';
 import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
@@ -48,7 +48,15 @@ function blockTheInternet(): void {
   // Electron fetches spell-check dictionaries from the internet on some systems. No thanks.
   session.defaultSession.setSpellCheckerEnabled(false);
   session.defaultSession.setSpellCheckerDictionaryDownloadURL('file:///plop-no-downloads/');
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  // ROOM-06.3: the camera (never the microphone) for Take a picture, only in plop.'s own window.
+  // Everything else a page could ask for is refused.
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    const kinds = permission === 'media' && 'mediaTypes' in details ? details.mediaTypes ?? [] : [];
+    if (!details.isMainFrame || kinds.length !== 1 || kinds[0] !== 'video') { callback(false); return; }
+    // On a Mac the system asks once too. A pretend camera (journey tests) needs no asking.
+    if (process.platform !== 'darwin' || app.commandLine.hasSwitch('use-fake-device-for-media-stream')) { callback(true); return; }
+    systemPreferences.askForMediaAccess('camera').then(callback, () => callback(false));
+  });
 }
 
 function createWindow(): void {
@@ -247,6 +255,11 @@ void app.whenReady().then(() => {
       if (path) saved.push(path);
     }
     return previews(await checkPhotoPaths(saved));
+  });
+  // ROOM-06.3: a picture taken with the camera, kept in PLOP's own cache until the room has its copy.
+  ipcMain.handle('photos:taken', async (_e, jpeg: unknown) => {
+    const path = await saveTakenPhoto(join(ownCache, 'camera'), jpeg, new Date());
+    return path ? previews([path]) : [];
   });
   ipcMain.handle('projects:backups', (_e, folder: unknown) => store.backups(text(folder)));
   ipcMain.handle('projects:restore', (_e, folder: unknown, file: unknown) => store.restore(text(folder), text(file)));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { walls } from './geometry';
-import { ceilingPoint, dragOnWallTo, itemWall, freeSpot, dragItemTo, findItem, isLocked, nearestWall, newFixed, newOpening, newSocket, openingProblem, placeOnCeiling, placeOnWall, snap } from './items';
+import { fixedCentre, moveToWall, ceilingPoint, dragOnWallTo, itemWall, freeSpot, dragItemTo, findItem, isLocked, nearestWall, newFixed, newOpening, newSocket, openingProblem, placeOnCeiling, placeOnWall, snap } from './items';
 import type { FixedFeature, Opening, RoomShape, Socket } from './schema';
 
 const rect: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 };
@@ -136,5 +136,70 @@ describe('ROOM-08.2 dragging on a wall in 3D', () => {
     const room = { ...base, sockets: [newSocket('l', 'light', { shape, type: 'living' })], openings: [newOpening('d', 'door', shape)] };
     expect(itemWall(room, { kind: 'opening', id: 'd' })).toBe(2);
     expect(itemWall(room, { kind: 'socket', id: 'l' })).toBeNull();
+  });
+});
+
+describe('FIX-01.3 beams anywhere on the ceiling', () => {
+  const shape: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 };
+  const beam = { ...newFixed('b', 'beam', shape), widthMm: 3000 };
+  const ref = { kind: 'fixed' as const, id: 'b' };
+  const room = { shape, ceilingMm: 2400, openings: [] as Opening[], fixed: [beam], sockets: [] as Socket[] };
+  it('a new beam starts against its wall; dragged to the middle of the room it stays there, still running the same way', () => {
+    expect(beam).toMatchObject({ wall: 1, outMm: 0 });
+    const moved = dragItemTo(room, ref, [2100, -1800]);
+    expect(moved.fixed[0]).toMatchObject({ wall: 1, fromCornerMm: 300, outMm: 1950 });
+    expect(fixedCentre(shape, moved.fixed[0]!)).toEqual([2100, -1800]);
+    // The same in 3D, where a beam is dragged on the ceiling, not on its wall.
+    expect(itemWall(room, ref)).toBeNull();
+  });
+  it('never goes through a wall, snaps to 10 mm, and a beam as long as the room only moves sideways', () => {
+    expect(dragItemTo(room, ref, [-9999, -1804]).fixed[0]).toMatchObject({ wall: 1, fromCornerMm: 300, outMm: 3900 });
+    expect(dragItemTo(room, ref, [9999, 9999]).fixed[0]).toMatchObject({ wall: 1, fromCornerMm: 0, outMm: 0 });
+    const long = { ...room, fixed: [{ ...beam, widthMm: 3600 }] };
+    expect(dragItemTo(long, ref, [1003, -900]).fixed[0]).toMatchObject({ fromCornerMm: 0, outMm: 3050 });
+  });
+  it('in an L-shaped room it reaches both legs', () => {
+    const l: RoomShape = { kind: 'l-shape', wallsMm: [3000, 2000, 2000, 2000, 5000, 4000] };
+    // Wall D (index 3) runs down the short leg only; the far leg is reached along wall F or B.
+    const b = { ...beam, wall: 3, widthMm: 1500 };
+    const placed = dragItemTo({ ...room, shape: l, fixed: [b] }, ref, [1000, -1000]).fixed[0]!;
+    expect(placed.wall).not.toBe(3);
+    expect(fixedCentre(l, placed)).toEqual([1000, -1000]);
+    // Where wall D does reach, it keeps running along wall D.
+    expect(dragItemTo({ ...room, shape: l, fixed: [b] }, ref, [4000, -3000]).fixed[0]).toMatchObject({ wall: 3 });
+  });
+  it('other fixed features still slide along the walls', () => {
+    const col = newFixed('b', 'column', shape);
+    expect(dragItemTo({ ...room, fixed: [col] }, ref, [2100, -1700]).fixed[0]).toMatchObject({ outMm: 0 });
+  });
+});
+
+describe('ROOM-08.7 clicking a wall picks it', () => {
+  const shape: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 2000 };
+  const at = { shape, ceilingMm: 2400, openings: [] as Opening[], fixed: [] as FixedFeature[], sockets: [] as Socket[] };
+  it('moves a feature to the wall, never past its end, keeping its height', () => {
+    const cupboard = { ...newFixed('f', 'cupboard', shape), wall: 0, fromCornerMm: 2000 };
+    expect(moveToWall({ ...at, fixed: [cupboard] }, { kind: 'fixed', id: 'f' }, 1).fixed[0]).toEqual({ ...cupboard, wall: 1, fromCornerMm: 200 });
+    const switch1 = newSocket('s', 'switch', { shape, type: 'living' });
+    expect(moveToWall({ ...at, sockets: [switch1] }, { kind: 'socket', id: 's' }, 0).sockets[0]!.place).toMatchObject({ on: 'wall', wall: 0, fromFloorMm: 1200 });
+    const window = newOpening('w', 'window', shape);
+    expect(moveToWall({ ...at, openings: [window] }, { kind: 'opening', id: 'w' }, 2).openings[0]).toMatchObject({ wall: 2, sillMm: 900 });
+  });
+  it('leaves ceiling lights alone; a beam out in the room turns on the spot, one against a wall moves over', () => {
+    const light = newSocket('l', 'light', { shape, type: 'living' });
+    expect(moveToWall({ ...at, sockets: [light] }, { kind: 'socket', id: 'l' }, 1).sockets[0]).toBe(light);
+    const beam = { ...newFixed('b', 'beam', shape), widthMm: 1000 };
+    const free = { ...beam, wall: 1, fromCornerMm: 500, outMm: 1950 };
+    const turned = moveToWall({ ...at, fixed: [free] }, { kind: 'fixed', id: 'b' }, 0).fixed[0]!;
+    expect(turned.wall).toBe(0);
+    expect(fixedCentre(shape, turned)).toEqual(fixedCentre(shape, free));
+    expect(moveToWall({ ...at, fixed: [beam] }, { kind: 'fixed', id: 'b' }, 0).fixed[0]).toMatchObject({ wall: 0, outMm: 0 });
+  });
+  it('a wall picked first is where the next thing starts', () => {
+    expect(newFixed('f', 'radiator', shape, {}, 3).wall).toBe(3);
+    expect(newOpening('d', 'door', shape, {}, 1).wall).toBe(1);
+    expect(newOpening('w', 'window', shape, {}, 2)).toMatchObject({ wall: 2, fromCornerMm: 1350 });
+    expect(newSocket('s', 'power', { shape, type: 'living' }, 0).place).toMatchObject({ wall: 0 });
+    expect(newSocket('l', 'light', { shape, type: 'living' }, 3).place).toMatchObject({ on: 'wall', wall: 3, fromFloorMm: 1800 });
   });
 });

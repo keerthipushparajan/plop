@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { roomVersion, upgradeRoom } from './migrations';
 import { ROOM_SCHEMA_VERSION, roomFileSchema } from './schema';
 
+/** Doors from before schema 12 open as solid ones (OPEN-01.3). */
+const solidDoors = (old: { openings: object[] }) => old.openings.map((o) => ({ ...o, glass: false }));
+
 describe('room file migrations (CLAUDE.md 7)', () => {
   it('PROJ-05.2 a room saved by 0.4.0 to 0.10.0 (schema 1) opens, with no products and nothing else changed', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v1.json'), 'utf8'));
@@ -11,7 +14,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const room = roomFileSchema.parse(upgradeRoom(old));
     expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
     expect(room.products).toEqual([]);
-    expect(room.openings).toEqual(old.openings);
+    expect(room.openings).toEqual(solidDoors(old));
     expect(room.sockets).toEqual(old.sockets);
     expect(room.photos).toEqual(old.photos);
   });
@@ -48,7 +51,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const room = roomFileSchema.parse(upgradeRoom(old));
     expect(room.schemaVersion).toBe(ROOM_SCHEMA_VERSION);
     expect(room.paint).toEqual({ walls: {} });
-    expect(room.openings).toEqual(old.openings);
+    expect(room.openings).toEqual(solidDoors(old));
     expect(room.products).toEqual(old.products);
   });
 
@@ -83,7 +86,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     expect(room.finishes.walls['1']).toEqual({ ...old.finishes.walls['1'], second: null });
     expect(room.finishes.floor).toEqual({ ...old.finishes.floor, second: null });
     expect(room.paint).toEqual(old.paint);
-    expect(room.openings).toEqual(old.openings);
+    expect(room.openings).toEqual(solidDoors(old));
   });
 
   it('FIN-05 a room saved by 0.27.0 (schema 9) opens with no wall areas and one tile per finish, its curtains kept', () => {
@@ -102,8 +105,16 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v10.json'), 'utf8'));
     expect(roomVersion(old)).toBe(10);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room).toEqual({ ...old, schemaVersion: 11 });
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, openings: old.openings.map((o: object) => ({ ...o, glass: false })) });
     expect(room.products.every((p) => p.flowers === undefined)).toBe(true);
+  });
+
+  it('FIX-01.3 a room saved by 0.29.0 or 0.30.0 (schema 11) opens with its beam against the wall and solid doors, everything else kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v11.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(11);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room).toEqual({ ...old, schemaVersion: 12, fixed: [{ ...old.fixed[0], outMm: 0 }], openings: [{ ...old.openings[0], glass: false }] });
+    expect(room.products[0]!.flowers?.kind).toBe('tulips');
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

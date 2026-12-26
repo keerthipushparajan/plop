@@ -34,6 +34,13 @@ const steps: Record<number, (old: Raw) => Raw> = {
   },
   // 10 -> 11: a placed vase can hold flowers (PLACE-11). Old vases have none.
   10: (old) => ({ ...old, schemaVersion: 11 }),
+  // 11 -> 12: a beam can hang away from its wall (FIX-01.3) and a door can be glass (OPEN-01.3).
+  // Old beams are against their wall and old doors are solid.
+  11: (old) => ({
+    ...old, schemaVersion: 12,
+    fixed: (Array.isArray(old.fixed) ? old.fixed : []).map((f: Raw) => ({ ...f, outMm: 0 })),
+    openings: (Array.isArray(old.openings) ? old.openings : []).map((o: Raw) => ({ ...o, glass: false })),
+  }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

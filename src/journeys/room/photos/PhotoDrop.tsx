@@ -1,5 +1,7 @@
-import { useState, type DragEvent } from 'react';
+import { useCallback, useState, type DragEvent } from 'react';
 import type { PickedPhoto } from '../../../core/bridge';
+import { Button } from '../../../ui/components/Button';
+import { TakePicture } from './TakePicture';
 import { photoStrings as t } from './strings';
 import './photos.css';
 
@@ -7,10 +9,12 @@ interface PhotoDropProps {
   onPicked: (photos: PickedPhoto[]) => void;
 }
 
-// ROOM-06.1: choose photos from the computer, or drop them here.
+// ROOM-06.1: choose photos from the computer, or drop them here. ROOM-06.3: or take one now.
 export function PhotoDrop({ onPicked }: PhotoDropProps) {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const closeCamera = useCallback(() => setCamera(false), []);
   const take = async (get: () => Promise<PickedPhoto[]>) => {
     setBusy(true);
     try { onPicked(await get()); } finally { setBusy(false); }
@@ -27,6 +31,10 @@ export function PhotoDrop({ onPicked }: PhotoDropProps) {
         <b>{t.add}</b>
         <span>{t.addHint}</span>
       </button>
+      <div className="photo-drop__camera">
+        <Button onClick={() => setCamera(true)}>{t.takePicture}</Button>
+      </div>
+      {camera && <TakePicture onTaken={onPicked} onClose={closeCamera} />}
     </div>
   );
 }

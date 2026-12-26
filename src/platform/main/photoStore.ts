@@ -95,3 +95,20 @@ export async function savePastedPhoto(dir: string, bytes: unknown, type: unknown
   if (!exists) await fs.writeFile(path, bytes);
   return path;
 }
+
+/**
+ * ROOM-06.3: a picture just taken with the camera, kept in `dir` (PLOP's own cache) until it is
+ * copied into the room like any chosen photo. Named by when it was taken, in local time.
+ */
+export async function saveTakenPhoto(dir: string, jpeg: unknown, now: Date): Promise<string | null> {
+  if (!(jpeg instanceof Uint8Array) || jpeg.length < 4 || jpeg.length > MAX_PASTED_BYTES) return null;
+  // Every JPEG starts with these three bytes.
+  if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || jpeg[2] !== 0xff) return null;
+  const two = (n: number) => String(n).padStart(2, '0');
+  const stem = `Camera ${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}.${two(now.getMinutes())}.${two(now.getSeconds())}`;
+  await fs.mkdir(dir, { recursive: true });
+  const names = (await fs.readdir(dir)).map((n) => parse(n).name);
+  const path = join(dir, `${uniqueFolderName(stem, names)}.jpg`);
+  await fs.writeFile(path, jpeg);
+  return path;
+}

@@ -4,6 +4,15 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.31.0 (Your friend's first four points)
+- **Beams go anywhere on the ceiling.** Drag a beam to the middle in 3D or on the plan, or type how far **Out from that wall** it is. While you drag in 3D, plop. shows the space on each side. **Runs along** chooses which way the beam runs. Once a room is made its fixed features are locked as before, so choose Unlock to move first.
+- **Click a wall to pick it.** While adding a room, click a wall in the 3D view or on the plan, and the door, window, feature or socket you're working on moves to that wall in the form too. With nothing selected, the next thing you add starts on the wall you clicked.
+- **Take a picture** under Add photos, while adding a room and in the room's Photos. It uses this computer's camera (the back one first on a tablet). The camera is on only while that box is open, and pictures stay on your computer.
+- **Which way the room faces.** The Shape and size step now asks which way any one wall faces, and plop. works out the rest. The daylight uses it, a small north arrow shows on the plan, and you can change it later from **Which way it faces** in the room's list.
+- **Glass or balcony doors.** A door can be Solid or Glass or balcony. A glass one lets the sun in by time of day, like a window.
+- **What changes on screens you've already approved:** the direction question in Shape and size; Kind of door in a door's details; Out from that wall and Runs along in a beam's details; the Take a picture button; a sentence in the steps about clicking a wall; Which way it faces in the room's list and in the room card's Details; the north arrow once a direction is set; the direction question in the Lights panel can now be answered for any wall. Beams always show in 3D, also when the wall beside them is cut away, and choosing a beam no longer turns the 3D view. Picking another wall in the form never lets a thing run past that wall's end.
+- Room files move to version 12. Older ones open as before. Spec 1.61 (FIX-01.3, ROOM-06.3, ROOM-08.7, ROOM-09, OPEN-01.3, LIGHT-02.7).
+
 ### 0.30.0 (Drag the edges of part of a wall)
 - **Drag the edges of a part-wall area in 3D (you said yes on 26 December):** click a wall that has tiles or wallpaper on part of it, and the area shows a blue outline with small squares. Drag an edge to move just that edge, or a corner to move two. The opposite side stays where it is.
   - It moves in 1 cm steps and goes right to the wall's ends, the floor or the ceiling when you get close. The size shows while you drag, the boxes on the right follow, and the tiles are laid again at true size as you go. One drag is one Undo.

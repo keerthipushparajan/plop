@@ -71,3 +71,9 @@ Keerthi on the step 3 mockup (18 December 2026), as written:
 ## 12. Flowers in vases (18 December 2026)
 
 > is it possible to have a way to add flowers to the vases? like for example, we ll already have vases as products.. but to dress it up.. we should be able to add some generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room
+
+## 13. A friend tries plop. (26 December 2026)
+
+Keerthi, passing on a friend's points, as written:
+
+> i had made a friend of mine try the app once to get any feedback. below are her points: 1. after adding a beam as a fixed fixture in the room, she was not able to move that to the center of the ceiling. it was always sticking to the corners and not possible to move. ideally she should be able to drag the beam to the center of the ceiling. 2. while adding fxed feature, if user selects a particular wall in the 3D image then that wall should get selected automatically in the form also.. so that user doesnt have to keep figuring out the name of the wall they can just visually select and that wall would be selected in the form as well. 3. add "take a picture" option in the form in the step where we add room pictures. 4. there should be an option to enter directions as well.. so that we know which room is facing in which direction and also natural light setting can be accordingly as per time of the day and window/balcony direction .. there aare more.. lets fix these first

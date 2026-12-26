@@ -9,6 +9,8 @@ export interface Sandbox {
   bin: string;
   /** Photos the system "Add photos" dialog will hand back (ROOM-06.1). */
   photos?: string[];
+  /** A pretend camera showing a moving test picture (ROOM-06.3). */
+  camera?: boolean;
 }
 
 /** A throwaway computer: settings, projects folder and Recycle Bin stand-in. */
@@ -34,7 +36,7 @@ export async function launchPlop(appDataOrSandbox: string | Sandbox, region = 'I
   const sandbox = typeof appDataOrSandbox === 'string' ? { appData: appDataOrSandbox, projects: join(appDataOrSandbox, 'PLOP Projects'), bin: join(appDataOrSandbox, 'bin') } : appDataOrSandbox;
   const app = await electron.launch({
     // Macs (including GitHub's) draw with their own graphics, so they keep the normal setting.
-    args: [...(process.platform === 'darwin' ? [] : SOFTWARE_GRAPHICS), resolve(__dirname, '../../out/main/index.js')],
+    args: [...('camera' in sandbox && sandbox.camera ? ['--use-fake-device-for-media-stream'] : []), ...(process.platform === 'darwin' ? [] : SOFTWARE_GRAPHICS), resolve(__dirname, '../../out/main/index.js')],
     env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin, PLOP_LIBRARY_DIR: join(sandbox.projects, '..', 'PLOP Library'), PLOP_TEST_PHOTOS: ('photos' in sandbox && sandbox.photos?.join(delimiter)) || '' },
   });
   const page = await app.firstWindow();

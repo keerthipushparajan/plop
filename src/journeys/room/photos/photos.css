@@ -3,6 +3,11 @@
 .photo-drop__button { width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; font: inherit; cursor: pointer; border-radius: var(--radius-md); }
 .photo-drop__button span { font-size: var(--size-small); color: var(--ink-muted); }
 .photo-drop__button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+/* ROOM-06.3: taking a picture. */
+.photo-drop__camera { display: flex; justify-content: center; padding: 0 var(--space-3) var(--space-3); }
+.take-picture { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--ink); color: var(--paper); }
+.take-picture video { width: 100%; height: 100%; object-fit: contain; }
+.take-picture p { position: absolute; }
 .photo-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); }
 .photo-thumbs__item { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--canvas); border: 1px solid var(--hairline); }
 .photo-thumbs__item img { width: 100%; height: 100%; object-fit: cover; display: block; }

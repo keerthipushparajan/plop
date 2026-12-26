@@ -16,6 +16,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Builds waiting for Keerthi to try
+- 26 Dec: 0.31.0 (Keerthi's friend's first four points: beams anywhere, click a wall to pick it, Take a picture, which way the room faces with glass doors). On top of 0.30.0, not merged (Keerthi: build more first). Take a picture was tested with a pretend camera only; it still needs a try on the Surface's real cameras. More points from the friend to come.
 - 26 Dec: 0.29.0 (flowers in vases, PLACE-11) and 0.30.0 (drag the edges of part of a wall in 3D, FIN-05.7), shared as one build. Checked with Keerthi's own vase photos: when a photo's cut-out is messy, the flowers stand on whatever the cartoon's top is, so tidy the cut-out first (✂). Keerthi asked to build more before merging, so PR 16 and this work stay unmerged for now.
 - 18 Dec: 0.28.0 (part of a wall FIN-05.4-05.6, one rectangular area per wall; two tiles in one design, checkerboard and border, FIN-04.3-04.5). Waiting for Keerthi to try it. FIN-05.7 (drag the area's edges in 3D) answered yes 26 Dec, built in 0.30.0. Known: wallpaper amounts on a wall that also has an area don't yet leave the area out.
 - 18 Dec: Reveal mockup from Keerthi's Entry Zone shared (hand-made after picture from photo IMG_8018). Waiting for Keerthi's reaction.
@@ -42,6 +43,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 26 Dec: FIX-01.4 (columns anywhere in the room), FIX-01.5 (Centre it button for beams), ROOM-08.8 (pick a wall by clicking in a finished room). Asked in chat with 0.31.0.
 - 18 Dec: answered yes to all: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Was asked: PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).
 - 18 Dec: answered: step 3 mockup OK to build; yes to FIN-09.5 to 09.9 (lengths as quick buttons plus exact typed, rod +15 cm, fabric ×2, double layer, keep the free-standing Curtain shape); Add a sample = Add product for samples. New ask in Keerthi's words: curtains look flowy and gathered, with a little tie for tied back (FIN-09.10). Curtains build next (0.27.0).
 - 17 Dec: Keerthi asked for curtains (fabric sample, hang on windows/doors/archways/entryways, change length, rods and decorative rod ends, tied back or flowing). In the spec as FIN-09, planned for step 3. Open questions for the step 3 mockup: how the length is chosen, one rod carrying two curtains, and how it fits with today's Curtain shape.
