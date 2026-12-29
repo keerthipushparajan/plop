@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.33.1 (Click a wall to pick it in finished rooms too)
+- **Click a wall to pick it, in finished rooms too (you asked on 29 December).** While a door, window, fixed feature or socket is open in the panel, clicking another wall in 3D or on the plan picks it in the Wall list and moves the thing there. Which way it faces works the same way.
+  - A short message says where it went, and one Undo puts it back. Something locked stays put, and the message says how to unlock it.
+- **What changes on screens you've already approved:** with one of those open, clicking another wall no longer opens that wall's own panel. Clicking the wall the thing is already on still does, and so does any wall when nothing like that is open. Which way it faces says "Click a wall to pick it."
+- Room files don't change. Spec 1.64 (ROOM-08.8).
+
 ### 0.33.0 (Columns anywhere, and Centre it for beams)
 - **Columns can stand anywhere in the room (you said yes on 29 December).** Drag a column in 3D or on the plan, or type how far **Out from that wall** it is. It stops at the walls, and goes flush when you drag it close to one.
 - **Centre it** in a beam's measurements puts the beam in the middle of the ceiling: the same gap at both ends and on both sides. One Undo puts it back.

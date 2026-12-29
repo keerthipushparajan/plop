@@ -22,7 +22,7 @@ import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
 import { areaMm2, wallLetter, walls, type Point } from '../../core/room/geometry';
-import { dragItemTo, isLocked, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
+import { dragItemTo, findItem, isLocked, moveToWall, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS, withWallLength } from '../../core/room/rules';
 import type { RoomFile } from '../../core/room/schema';
 import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
@@ -100,6 +100,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // VIEW-01.11 (Keerthi, 14 December 2026): the room opens showing only the 3D model.
   const views = useRoomViews('3d');
   const dragBlocked = useRef(false);
+  // ROOM-09: the wall whose direction is being asked about.
+  const [askedWall, setAskedWall] = useState(0);
   const [showWalls, setShowWalls] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -329,7 +331,25 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setSelection(again ? null : s);
     if (!again && s && s.kind !== 'photos' && s.kind !== 'lights' && s.kind !== 'direction') views.faceFor(room, s);
   };
+  /**
+   * ROOM-08.8: a wall clicked while a panel with a Wall list is open is picked in that list. A
+   * thing's own wall, and things without a list (ceiling lights), open the wall as usual.
+   */
+  const pickInWallList = (wall: number): boolean => {
+    if (selection?.kind === 'direction') { setAskedWall(wall); views.faceWall(wall); return true; }
+    if (selection?.kind !== 'item') return false;
+    const { ref } = selection;
+    const moved = moveToWall(room, ref, wall);
+    if (findItem(moved, ref) === findItem(room, ref)) return false;
+    const name = itemName(room, ref);
+    if (isLocked(room, ref)) { setToast({ id: Date.now(), text: itemStrings.lockedDrag(name), stayMs: 4000 }); return true; }
+    doCommand({ label: itemStrings.moved(name), apply: (r) => moveToWall(r, ref, wall) });
+    views.faceWall(wall);
+    setToast({ id: Date.now(), text: itemStrings.nowOnWall(name, wallLetter(wall)), stayMs: 4000 });
+    return true;
+  };
   const pickFromView = (s: PlanSelection) => {
+    if (s?.kind === 'wall' && pickInWallList(s.index)) return;
     if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else if (s?.kind === 'product') setSelection(s); else pick(s);
   };
   const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
@@ -678,7 +698,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {selection?.kind === 'direction' && (
             <>
               <h2>{directionStrings.open}</h2>
-              <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} onFacing={setFacing} hideTitle />
+              <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} wall={askedWall} onWall={setAskedWall} onFacing={setFacing} hideTitle />
             </>
           )}
           {selection?.kind === 'item' && (

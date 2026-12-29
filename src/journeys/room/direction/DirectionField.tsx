@@ -9,12 +9,12 @@ import './direction.css';
 interface DirectionFieldProps {
   shape: RoomShape;
   wallAFacesDeg: number | null;
-  /** The wall being asked about, when the screen keeps it (clicked in the preview); otherwise kept here. */
+  /** The wall being asked about, when the screen keeps it because it can be clicked in the views; otherwise kept here. */
   wall?: number;
   onWall?: (index: number) => void;
   /** The bearing wall A faces, worked out from whichever wall was answered for. */
   onFacing: (wallADeg: number) => void;
-  /** Where the panel's own heading already asks it. */
+  /** In a finished room: the panel's own heading already asks it. */
   hideTitle?: boolean;
 }
 
@@ -35,7 +35,7 @@ export function DirectionField({ shape, wallAFacesDeg, wall, onWall, onFacing, h
   return (
     <fieldset className="field direction" data-testid="direction">
       <legend className={hideTitle ? 'visually-hidden' : undefined}>{t.title}</legend>
-      <span className="field__hint">{t.how}{onWall && ` ${t.whileAdding}`}</span>
+      <span className="field__hint">{t.how} {onWall && (hideTitle ? t.inRoom : t.whileAdding)}</span>
       <div className="direction__row">
         <label className="visually-hidden" htmlFor={id}>{t.wall}</label>
         <select id={id} className="field__input" value={index} onChange={(e) => (onWall ?? setOwn)(Number(e.target.value))}>

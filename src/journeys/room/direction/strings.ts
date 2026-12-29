@@ -3,6 +3,7 @@ export const directionStrings = {
   open: 'Which way it faces',
   title: 'Which way does it face?',
   how: 'Stand inside, look at a wall, and read the compass on your phone. One wall is enough.',
+  inRoom: 'Click a wall to pick it.',
   whileAdding: 'Click a wall in the preview to pick it, or skip this and set it later.',
   wall: 'Wall',
   wallOption: (letter: string) => `Wall ${letter}`,

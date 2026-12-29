@@ -48,7 +48,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 29 Dec: answered yes: FIX-01.4 (columns anywhere) and FIX-01.5 (Centre it for beams), built in 0.33.0. ROOM-08.8 (pick a wall by clicking in a finished room) wasn't clear to Keerthi; explained again in the project chat, still open. Asked first on 26 Dec with 0.31.0.
+- 29 Dec: answered yes: FIX-01.4 (columns anywhere) and FIX-01.5 (Centre it for beams), built in 0.33.0. ROOM-08.8 (pick a wall by clicking in a finished room): Keerthi answered the same day, no button, clicking a wall should pick it in the Wall list directly. Built as 0.33.1. Asked first on 26 Dec with 0.31.0.
 - 18 Dec: answered yes to all: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Was asked: PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).
 - 18 Dec: answered: step 3 mockup OK to build; yes to FIN-09.5 to 09.9 (lengths as quick buttons plus exact typed, rod +15 cm, fabric ×2, double layer, keep the free-standing Curtain shape); Add a sample = Add product for samples. New ask in Keerthi's words: curtains look flowy and gathered, with a little tie for tied back (FIN-09.10). Curtains build next (0.27.0).
 - 17 Dec: Keerthi asked for curtains (fabric sample, hang on windows/doors/archways/entryways, change length, rods and decorative rod ends, tied back or flowing). In the spec as FIN-09, planned for step 3. Open questions for the step 3 mockup: how the length is chosen, one rod carrying two curtains, and how it fits with today's Curtain shape.
@@ -56,7 +56,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 17 Dec: answered yes ("ok lets do it"): a Tidy the cut-out button on each Add many row, built in 0.23.0.
 - 14 Dec: a Tidy the cut-out button on each Add many row (PROD-02.9.1). Asked in chat; not built until Keerthi answers.
 - 14 Dec: answered: Add many products OK to build (feedback after real use), side photos usually there (at a slant), cartoon preview yes. All in 0.18.0.
-- 11 Dec: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0), no answer yet.
+- 29 Dec: answered yes to all three: ROOM-00.5, ROOM-02.2, ROOM-03.5 (from 0.6.0) stay as they work today.
 
 ### Opening splash reported missing in 0.5.0
 - 11 Dec: the code has not changed since 0.1.1, and the splash plays in the built app and in the APP-08.4 test. The likely cause is Windows "Animation effects" being off (plop. then fades only, as agreed) or the splash being brief. Asked Keerthi whether the letters bounced or just faded. Waiting.
