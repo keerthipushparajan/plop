@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { onWall, walls, type Point } from '../../src/core/room/geometry';
 import type { RoomShape } from '../../src/core/room/schema';
 import { EYE_MM, facingEye, fovFor } from '../../src/view3d/camera';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, tool } from './launch';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, tool } from './launch';
 
 // The first feedback from someone other than Keerthi (26 December 2026): beams in the middle of
 // the ceiling, clicking a wall to pick it, taking a picture, and which way the room faces.
@@ -242,7 +242,7 @@ test('ROOM-08.8 in a finished room, clicking a wall picks it in the open Wall li
 
   // With the window's measurements folded, a wall click opens the wall, and doesn't move the window.
   const was = roomFile(box).openings[0].wall;
-  await page.getByRole('button', { name: 'Window', exact: true }).click();
+  await inList(page, 'Window').click();
   await page.getByText('Window measurements').click();
   await page.getByTestId('wall-D').click();
   await expect(tool(page, 'Paint')).toHaveAttribute('aria-pressed', 'true');
