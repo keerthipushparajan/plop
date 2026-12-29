@@ -29,7 +29,7 @@ export function RoomBar({ projectName, roomName, currency, totals, undoLabel, re
       <Wordmark size="small" />
       <nav className="room-bar__where" aria-label={toolStrings.bar}>
         <Button compact icon={<Icon name="home" />} onClick={onHome}>{toolStrings.home}</Button>
-        <Button compact className="room-bar__project" icon={<Icon name="back" />} title={projectName} onClick={onProject}><span className="room-bar__name">{projectName}</span></Button>
+        <Button compact className="room-bar__project" icon={<Icon name="back" />} title={projectName} onClick={onProject}>{toolStrings.allRooms}</Button>
         <h1 className="room-bar__room" title={roomName}>{roomName}</h1>
       </nav>
       <div className="running-total" aria-label={pt.total} data-testid="running-total" title={totals.other ? pt.otherCurrency(totals.other) : undefined}>

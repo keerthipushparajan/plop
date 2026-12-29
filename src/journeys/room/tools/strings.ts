@@ -21,6 +21,7 @@ export const toolStrings = {
   measurements: (what: string) => `${what} measurements`,
   // APP-11: the bar at the top of the room.
   bar: 'Where you are',
+  allRooms: 'All rooms',
   home: 'Home',
   library: 'Library',
   settings: 'Settings',

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Experiment with colour (FIN-01, FIN-02): paint a wall, all walls, the floor; finish,
 // favourites, compare, litres; every change undoable and saved.
@@ -19,7 +19,7 @@ async function emptyRoom(page: Page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4000');
   await page.getByLabel('Width (walls B and D)').fill('3000');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await expect(tool(page, 'Add a product')).toBeVisible();
 }

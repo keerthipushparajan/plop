@@ -55,6 +55,12 @@ export function dragReadout(room: ViewRoom, ref: ItemRef, units: UnitSystem): st
   return t.readout(f(item.fromCornerMm), f(item.fromFloorMm));
 }
 
+/** OPEN-06: the size shown beside the 3D view while a side is dragged. */
+export function sizeReadout(room: ViewRoom, id: string, units: UnitSystem): string | null {
+  const o = room.openings.find((x) => x.id === id);
+  return o ? t.readoutSize(formatLength(o.widthMm, units), formatLength(o.heightMm, units)) : null;
+}
+
 interface RoomViewsProps {
   room: ViewRoom;
   views: ReturnType<typeof useRoomViews>;
@@ -67,6 +73,8 @@ interface RoomViewsProps {
   onDrag3D: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
   /** FIN-05.7: an edge of the selected wall's area dragged in 3D. */
   onDragArea?: (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
+  /** OPEN-06: a side of the selected door, window or archway dragged in 3D. */
+  onResizeOpening?: (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
   readout: string | null;
   label: string;
   /** Shown at the left of the switch bar, if any. */
@@ -88,7 +96,7 @@ interface RoomViewsProps {
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, onMoveWall, hour, timeBox }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, onResizeOpening, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, onMoveWall, hour, timeBox }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
@@ -113,7 +121,7 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} onResizeOpening={onResizeOpening} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
               products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct3D} hour={hour} corner={timeBox} />
           </div>
         )}

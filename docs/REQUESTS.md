@@ -4,8 +4,17 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## New
 
+- **Everything in lowercase** (Keerthi, 29 Dec 2026): "i want the app to have an aesthetic where we use only lower case.. ... its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase." Samples agreed the same evening. → Spec APP-12, being built as 0.37.0.
+
 
 ## Handled
+
+- **One version on GitHub** (Keerthi, 29 Dec 2026): "lets not have multiple versions of the same thing on github.. it may be confusing". → `CLAUDE.md` section 13, `docs/CHANGE_PROCESS.md` and decision 52. Replaces "lets build more before pushing to main" (26 Dec).
+- **Documents kept up to date every day** (Keerthi, 29 Dec 2026). README and How PLOP is built had been missed since 10 December; both brought up to date and added to the wrap up.
+- **All rooms** (Keerthi, 29 Dec 2026): "yes lets call it All rooms". → Spec APP-11.7, built in 0.36.0.
+
+- **Resize doors and windows by dragging their sides** (Keerthi, 29 Dec 2026): "i am not able to resize the windows and doors by dragging it sides on the 3d model". → Spec OPEN-06, built in 0.36.0.
+- **Made the room too soon** (Keerthi, 29 Dec 2026): "i accidentally clicked "create a room" too soon". → Spec ROOM-00.6, built in 0.36.0.
 
 - **Copy and paste doors and windows** (Keerthi, 29 Dec 2026): "even clicking on it and selecting it and doing cntrl+c and cntrl+v copy paste is not working". → Spec OPEN-05, built in 0.35.0.
 

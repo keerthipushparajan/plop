@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, tool } from './launch';
+import { createNow, findEdge, freshSandbox, inList, launchPlop, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Experiment with finishes: part of a wall (FIN-05.4 to 05.6) and two tiles in one design
 // (FIN-04.3 to 04.5): a tiled half wall, its size typed, a checkerboard and a border, undo, saved.
@@ -33,7 +33,7 @@ async function emptyRoom(page: Page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4000');
   await page.getByLabel('Width (walls B and D)').fill('3000');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await expect(tool(page, 'Add a product')).toBeVisible();
 }
@@ -113,19 +113,6 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   await expect(inList(page, 'Wall A')).toBeVisible();
   await app.close();
 });
-
-/** Moves the pointer along a line in the 3D view until it shows this resize arrow; returns where. */
-async function findEdge(page: Page, cursor: string, from: [number, number], to: [number, number]): Promise<{ x: number; y: number }> {
-  const canvas = page.getByTestId('view3d-canvas');
-  const b = (await canvas.boundingBox())!;
-  const steps = Math.ceil(Math.max(Math.abs(to[0] - from[0]) * b.width, Math.abs(to[1] - from[1]) * b.height) / 5);
-  for (let i = 0; i <= steps; i++) {
-    const x = b.x + b.width * (from[0] + ((to[0] - from[0]) * i) / steps), y = b.y + b.height * (from[1] + ((to[1] - from[1]) * i) / steps);
-    await page.mouse.move(x, y);
-    if ((await canvas.evaluate((el) => (el as HTMLElement).style.cursor)) === cursor) return { x, y };
-  }
-  throw new Error(`no ${cursor} found`);
-}
 
 test('J8 FIN-05.7 drag the edges of a wall area in 3D: the opposite edge stays, sizes follow, one undo step, saved', async () => {
   const box = freshSandbox({ welcomeDone: true });

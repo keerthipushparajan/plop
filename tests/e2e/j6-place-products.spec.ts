@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, openFind, tool } from './launch';
+import { createNow, freshSandbox, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
 
 // J6 Place products precisely: find a product, put it in the room, drag it, turn it, type
 // exact numbers, duplicate and remove it, and see the running total.
@@ -34,7 +34,7 @@ async function emptyRoom(page: Page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4200');
   await page.getByLabel('Width (walls B and D)').fill('3600');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();

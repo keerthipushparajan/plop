@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, openFind, tool } from './launch';
+import { createNow, freshSandbox, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
 
 // The second round from Keerthi's friend (26 December 2026): hanging lamps go anywhere on the
 // ceiling, products stop at the walls, curtains are made from fabric, and Browse your products.
@@ -38,7 +38,7 @@ async function newRoom(page: Page, window = false) {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
   }
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await expect(tool(page, 'Add a product')).toBeVisible();
 }

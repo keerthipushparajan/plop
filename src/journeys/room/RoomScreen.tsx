@@ -23,13 +23,14 @@ import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, 
 import type { ProjectSummary } from '../../core/project';
 import { dragItemTo, findItem, isLocked, moveToWall, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import type { RoomFile } from '../../core/room/schema';
+import { resizeOpening } from '../../core/room/resizeOpening';
 import { copyOpening, pasteOpening, withPasted, type CopiedOpening } from '../../core/room/pasteOpening';
 import { matchesShortcut, shortcutLabel, SHORTCUTS } from '../../core/shortcuts';
 import { isTyping } from '../typing';
 import { formatLength, formatPlanLength } from '../../core/units';
 import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
 import type { Drag3DTarget, Drop3D } from '../../view3d/RoomView3D';
-import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
+import { dragIn3D, dragReadout, RoomViews, sizeReadout, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { registerPendingSave } from '../pendingSaves';
@@ -436,6 +437,19 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setDragged({ ...room, finishes: withArea(room.finishes, wall, next) });
     setAreaReadout(finishStrings.areaReadout(f(next.widthMm), f(next.heightMm)));
   };
+  // OPEN-06: a side of a door, window or archway, dragged; one undo step, like the area above.
+  const resizeSide = (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => {
+    const resized = (r: RoomFile) => resizeOpening(r, id, edges, alongMm, heightMm);
+    if (phase === 'end') {
+      setDragged(null);
+      setAreaReadout(null);
+      doCommand({ label: itemStrings.resized(nameOf({ kind: 'opening', id })), apply: resized });
+      return;
+    }
+    const next = resized(room);
+    setDragged(next);
+    setAreaReadout(sizeReadout(next, id, units));
+  };
   const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
   const removeItem = (ref: ItemRef) => (label: string) => {
     setSelection(null);
@@ -659,7 +673,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
         <section className="room-screen__view">
           <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
-            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
+            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} onResizeOpening={resizeSide} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
             hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} />
         </section>

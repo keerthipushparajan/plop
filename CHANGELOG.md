@@ -4,6 +4,15 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.36.0 (Drag the sides of doors and windows, and no more rooms made too soon)
+- **Resize doors, windows and archways by dragging their sides in 3D (you asked on 29 December).** Click one and small squares appear on its sides and corners. Drag a side to change the width or height, or a corner to change both. The numbers on the right follow, and one Undo puts it back.
+  - It stops at the ends of the wall, the ceiling and the next door or window. Doors stay on the floor. Dragging the middle still moves it. A locked one can't be resized this way.
+  - It works in a finished room and while adding a room.
+- **Create room now asks first (you said yes on 29 December):** "Create it now, or keep adding?", with the steps you haven't been to yet. Once you've been to every step, it doesn't ask.
+- **The back button in a room says All rooms** instead of the project's name, so a project called Home no longer shows two Home buttons (you said yes on 29 December).
+- **What changes on screens you've already approved:** the All rooms button, the small squares on a chosen door, window or archway in 3D, and the new question.
+- Room and library files don't change. Spec 1.69 (OPEN-06, ROOM-00.6, APP-11.7).
+
 ### 0.35.0 (Copy and paste doors and windows)
 - **Ctrl+C and Ctrl+V work for doors, windows and archways in a finished room (you asked on 29 December).** Click one, press Ctrl+C, then Ctrl+V, and another just like it appears beside it: same size, hinge side and way it opens, and its curtain if it has one. Press Ctrl+V again for more.
   - The copy is chosen straight away, so you can drag it, or click another wall to move a door there. To paste straight onto another wall, choose that wall in the list on the left first.

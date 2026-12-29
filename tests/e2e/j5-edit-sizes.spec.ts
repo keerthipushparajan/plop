@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, openFind, skipToHome, type Sandbox } from './launch';
+import { createNow, freshSandbox, launchPlop, openFind, skipToHome, type Sandbox } from './launch';
 
 // PROD-02.11: a crash Keerthi's friend found (29 December 2026). The preview follows the typing, so
 // typing 1200 passes through 1 mm. These type key by key, as a person does.
@@ -61,7 +61,7 @@ test('PROD-02.11 a lamp slimmer than 15 cm draws in its room, and its sizes can 
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4200');
   await page.getByLabel('Width (walls B and D)').fill('3600');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await (await openFind(page)).fill('slim');
   await page.getByRole('option', { name: /Slim glow/ }).click();

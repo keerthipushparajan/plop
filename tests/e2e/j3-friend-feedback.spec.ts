@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { onWall, walls, type Point } from '../../src/core/room/geometry';
 import type { RoomShape } from '../../src/core/room/schema';
 import { EYE_MM, facingEye, fovFor } from '../../src/view3d/camera';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, skipToHome, tool, type Sandbox } from './launch';
 
 // The first feedback from someone other than Keerthi (26 December 2026): beams in the middle of
 // the ceiling, clicking a wall to pick it, taking a picture, and which way the room faces.
@@ -85,7 +85,7 @@ test('FIX-01.3 a beam drags to the middle of the ceiling in 3D and on the plan, 
   expect(await mmOf(page, 'Out from that wall')).toBe(0);
   await card(page).getByLabel('Out from that wall').fill('1950');
   await card(page).getByLabel('Out from that wall').press('Enter');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'beam', wall: 1, outMm: 1950 });
   await app.close();
@@ -128,7 +128,7 @@ test('FIX-01.4 a column drags anywhere in the room in 3D and on the plan, and ca
   await expect(card(page).getByLabel('Out from that wall')).toHaveValue('3800 mm');
   await card(page).getByLabel('Out from that wall').fill('1900');
   await card(page).getByLabel('Out from that wall').press('Enter');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'column', wall: 1, outMm: 1900 });
   await app.close();
@@ -151,7 +151,7 @@ test('FIX-01.5 Centre it puts a beam in the middle of the ceiling, as one undo s
   await page.keyboard.press('ControlOrMeta+z');
   await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
   await card(page).getByRole('button', { name: 'Centre it' }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'beam', wall: 1, fromCornerMm: 300, outMm: 1950 });
   await app.close();
@@ -182,7 +182,7 @@ test('ROOM-08.7 clicking a wall in 3D or on the plan picks it in the form', asyn
   await expect(page.getByText('Wall B is picked.')).toBeVisible();
   await page.getByRole('group', { name: 'Sockets and lights' }).getByRole('button', { name: 'Power socket' }).click();
   await expect(card(page).getByLabel('Wall', { exact: true })).toHaveValue('1');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'radiator', wall: 0 });
   await app.close();
@@ -196,7 +196,7 @@ test('ROOM-08.8 in a finished room, clicking a wall picks it in the open Wall li
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
   await next(page);
   await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Radiator' }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   const wallList = page.getByLabel('Wall', { exact: true });
   const toast = page.getByTestId('toast');
@@ -266,7 +266,7 @@ test('ROOM-09 which way the room faces, asked while adding the room and used by 
   // OPEN-01.3: a balcony door.
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Door' }).click();
   await card(page).getByText('Glass or balcony').click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box)).toMatchObject({ wallAFacesDeg: 90, openings: [{ kind: 'door', glass: true, wall: 2 }] });
 

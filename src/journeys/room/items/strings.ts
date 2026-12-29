@@ -97,6 +97,7 @@ export const itemStrings = {
   nowOnWall: (name: string, letter: string) => `${name} is now on wall ${letter}. Undo puts it back.`,
   moved: (name: string) => `Move ${name}`,
   changed: (name: string) => `Change ${name}`,
+  resized: (name: string) => `Resize ${name}`,
   added: (name: string) => `Add ${name}`,
   copied: (name: string, paste: string) => `${name} copied. Press ${paste} to add another.`,
   pasted: (name: string, letter: string) => `${name} added on wall ${letter}. Undo takes it away.`,

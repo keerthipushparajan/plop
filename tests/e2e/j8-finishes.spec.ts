@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, openFind, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Experiment with finishes (FIN-03, FIN-04, FIN-03.5): add a tile sample from a photo, put it
 // on a wall, lay it in a design, use it on all walls and the floor; amounts; undo; saved; drawn.
@@ -20,7 +20,7 @@ async function emptyRoom(page: Page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4000');
   await page.getByLabel('Width (walls B and D)').fill('3000');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await expect(tool(page, 'Add a product')).toBeVisible();
 }

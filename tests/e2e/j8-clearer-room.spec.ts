@@ -1,7 +1,7 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, inList, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
 
 // J8, the clearer room screen (VIEW-06, APP-11, FIN-10, FIN-01.6, FIN-01.7), from the mockup
 // Keerthi approved on 29 December 2026.
@@ -32,7 +32,7 @@ async function room(page: Page, things: ('Window' | 'Door')[] = []) {
   await page.getByLabel('Width (walls B and D)').fill('3000');
   if (things.length) await page.getByRole('button', { name: 'Next', exact: true }).click();
   for (const thing of things) await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: thing }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
@@ -152,7 +152,7 @@ test('APP-11.2 Home and back; APP-11.3 Library and Settings return to the room w
   await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThanOrEqual(1024);
   await expect(page.locator('.running-total__project')).toBeHidden();
   await expect(page.getByTestId('running-total')).toContainText('Room');
-  const buttons = [...TOOLS.map((n) => tool(page, n)), ...['Home', 'Flat', 'Undo', 'Redo', 'Library', 'Settings'].map((n) => page.locator('.room-bar').getByRole('button', { name: n, exact: true }))];
+  const buttons = [...TOOLS.map((n) => tool(page, n)), ...['Home', 'All rooms', 'Undo', 'Redo', 'Library', 'Settings'].map((n) => page.locator('.room-bar').getByRole('button', { name: n, exact: true }))];
   for (const b of buttons) {
     const at = (await b.boundingBox())!;
     expect(at.x + at.width).toBeLessThanOrEqual(1024);
@@ -160,7 +160,7 @@ test('APP-11.2 Home and back; APP-11.3 Library and Settings return to the room w
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  await page.locator('.room-bar').getByRole('button', { name: 'Flat', exact: true }).click();
+  await page.locator('.room-bar').getByRole('button', { name: 'All rooms', exact: true }).click();
   await expect(page.getByTestId('project-screen')).toBeVisible();
   await page.getByRole('button', { name: 'Open room Living room' }).click();
   await page.getByRole('button', { name: 'Home', exact: true }).click();

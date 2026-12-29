@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { createNow, freshSandbox, launchPlop, skipToHome } from './launch';
 
 // VIEW-01..03 and ROOM-08.2: the 3D view on the room screen.
 
@@ -23,7 +23,7 @@ async function roomWithWindow(page: Page) {
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
   // VIEW-01.5: the Add a room preview has the 3D view too.
   await expect(page.getByTestId('view3d')).toBeVisible();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
 }
 

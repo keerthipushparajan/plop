@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, tool, type Sandbox } from './launch';
+import { createNow, freshSandbox, launchPlop, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Curtains (FIN-09): add a fabric sample, hang a curtain on a window, change its length,
 // layers and hang, take it down; amounts; undo; saved; drawn in 3D; goes with its window.
@@ -21,7 +21,7 @@ async function roomWithWindow(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3600');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await expect(tool(page, 'Add a product')).toBeVisible();
 }

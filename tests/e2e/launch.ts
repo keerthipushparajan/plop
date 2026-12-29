@@ -63,3 +63,22 @@ export async function openFind(page: Page) {
   await box.waitFor();
   return box;
 }
+
+/** ROOM-00.6: Create room now, pressed before every step was opened, asks first. */
+export async function createNow(page: Page) {
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await page.getByRole('dialog', { name: 'Create it now, or keep adding?' }).getByRole('button', { name: 'Create it now' }).click();
+}
+
+/** Moves the pointer along a line in the 3D view until it shows this resize arrow; returns where. */
+export async function findEdge(page: Page, cursor: string, from: [number, number], to: [number, number]): Promise<{ x: number; y: number }> {
+  const canvas = page.getByTestId('view3d-canvas');
+  const b = (await canvas.boundingBox())!;
+  const steps = Math.ceil(Math.max(Math.abs(to[0] - from[0]) * b.width, Math.abs(to[1] - from[1]) * b.height) / 5);
+  for (let i = 0; i <= steps; i++) {
+    const x = b.x + b.width * (from[0] + ((to[0] - from[0]) * i) / steps), y = b.y + b.height * (from[1] + ((to[1] - from[1]) * i) / steps);
+    await page.mouse.move(x, y);
+    if ((await canvas.evaluate((el) => (el as HTMLElement).style.cursor)) === cursor) return { x, y };
+  }
+  throw new Error(`no ${cursor} found`);
+}

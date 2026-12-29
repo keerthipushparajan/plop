@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
+import { openingBox } from '../core/room/resizeOpening';
 import { edgesAt, type AreaEdges } from '../core/room/finishArea';
 import { fixedCentre, itemWall, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
@@ -39,6 +40,8 @@ interface RoomView3DProps {
   onDragItem?: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
   /** FIN-05.7: an edge (or corner) of the selected wall's area dragged to a point on that wall. */
   onDragArea?: (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
+  /** OPEN-06: a side (or corner) of the selected door, window or archway dragged to a point on its wall. */
+  onResizeOpening?: (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
   /** Shown beside the view while dragging (ROOM-08.2). */
   readout?: string | null;
   label: string;
@@ -95,14 +98,14 @@ interface Stage {
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
 // the model itself (CLAUDE.md 5). Opens at eye height facing a wall, with the walls between
 // you and the room cut away (VIEW-01.4). Zoom, pan and turn freely; the room stays upright.
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, onResizeOpening, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
   const showCeiling = ceiling?.shown ?? true;
-  const latest = useRef({ room, selection, onSelect, onDragItem, onDragArea, showCeiling, onDragProduct, onDropProduct, products, hour });
-  latest.current = { room, selection, onSelect, onDragItem, onDragArea, showCeiling, onDragProduct, onDropProduct, products, hour };
+  const latest = useRef({ room, selection, onSelect, onDragItem, onDragArea, onResizeOpening, showCeiling, onDragProduct, onDropProduct, products, hour });
+  latest.current = { room, selection, onSelect, onDragItem, onDragArea, onResizeOpening, showCeiling, onDragProduct, onDropProduct, products, hour };
   // VIEW-05.5: what each product's photo says about its colours, worked out once per photo and
   // kept while the view is open. 'reading' while the photo is still being read.
   const looks = useRef(new Map<string, ProductLook | null | 'reading'>());
@@ -225,33 +228,50 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const r = pointerRay(e).ray;
       return w ? rayOnWall(w, fromThree(r.origin), fromThree(r.direction)) : null;
     };
-    /** The edge of the selected wall's area under the pointer, and how far off it the pointer is. */
-    const edgeAt = (e: PointerEvent): { wall: number; edges: AreaEdges; dx: number; dz: number } | null => {
-      const { selection: sel, room: current, onDragArea: can } = latest.current;
-      if (!can || sel?.kind !== 'wall') return null;
-      const area = current.finishLooks?.areas?.find((a) => a.wall === sel.index);
-      const w = walls(current.shape)[sel.index];
+    /** What can be resized: the selected wall's area (FIN-05.7), or the selected door or window (OPEN-06). */
+    const resizable = () => {
+      const { selection: sel, room: current, onDragArea, onResizeOpening: onOpening } = latest.current;
+      if (sel?.kind === 'wall' && onDragArea) {
+        const area = current.finishLooks?.areas?.find((a) => a.wall === sel.index);
+        return area ? { wall: sel.index, box: area, opening: null } : null;
+      }
+      if (sel?.kind !== 'item' || sel.ref.kind !== 'opening' || !onOpening) return null;
+      const o = current.openings.find((x) => x.id === sel.ref.id);
+      return o && !o.locked && !o.hidden ? { wall: o.wall, box: openingBox(o), opening: o } : null;
+    };
+    /** The edge of it under the pointer, and how far off that edge the pointer is. */
+    const edgeAt = (e: PointerEvent): { wall: number; opening: string | null; edges: AreaEdges; dx: number; dz: number } | null => {
+      const thing = resizable();
+      const w = thing && walls(latest.current.room.shape)[thing.wall];
       const cam = fromThree(camera.position);
-      if (!area || !w || !wallFacesCamera(w, [cam[0], cam[1]])) return null;
-      const hit = pointOnWall(e, sel.index);
+      if (!thing || !w || !wallFacesCamera(w, [cam[0], cam[1]])) return null;
+      const { box, opening } = thing;
+      const hit = pointOnWall(e, thing.wall);
       if (!hit) return null;
       const spot: Point = [w.start[0] + w.along[0] * hit.alongMm, w.start[1] + w.along[1] * hit.alongMm];
       const far = Math.hypot(spot[0] - cam[0], spot[1] - cam[1], hit.heightMm - cam[2]);
       const mmPerPx = (2 * far * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.clientHeight);
-      const edges = edgesAt(area, hit.alongMm, hit.heightMm, mmPerPx * (e.pointerType === 'mouse' ? EDGE_REACH_PX : EDGE_REACH_TOUCH_PX));
+      const reach = mmPerPx * (e.pointerType === 'mouse' ? EDGE_REACH_PX : EDGE_REACH_TOUCH_PX);
+      // OPEN-06.3: the middle of a slim door or window always stays free to move it by.
+      const edges = edgesAt(box, hit.alongMm, hit.heightMm, opening ? Math.min(reach, box.widthMm / 4, box.heightMm / 4) : reach);
       if (!edges) return null;
-      // Something standing or hanging in front of the edge is what you're pointing at.
+      // A door or archway stands on the floor: it has no bottom edge to drag.
+      if (opening && opening.kind !== 'window' && edges.up === 'bottom') edges.up = null;
+      if (!edges.across && !edges.up) return null;
+      // Something standing or hanging in front of the edge is what you're pointing at (its own curtain is not).
       const front = pickAt(e);
-      if (front?.kind === 'product' || front?.kind === 'item') return null;
-      const x = area.fromCornerMm + (edges.across === 'right' ? area.widthMm : 0), z = area.fromFloorMm + (edges.up === 'top' ? area.heightMm : 0);
-      return { wall: sel.index, edges, dx: edges.across ? x - hit.alongMm : 0, dz: edges.up ? z - hit.heightMm : 0 };
+      if (front?.kind === 'product' || (front?.kind === 'item' && front.ref.id !== opening?.id)) return null;
+      const x = box.fromCornerMm + (edges.across === 'right' ? box.widthMm : 0), z = box.fromFloorMm + (edges.up === 'top' ? box.heightMm : 0);
+      return { wall: thing.wall, opening: opening?.id ?? null, edges, dx: edges.across ? x - hit.alongMm : 0, dz: edges.up ? z - hit.heightMm : 0 };
     };
     let pulling: (NonNullable<ReturnType<typeof edgeAt>> & { x: number; y: number; id: number; started: boolean }) | null = null;
     let pullFrame = 0;
     const pull = (e: PointerEvent, phase: DragPhase) => {
       if (!pulling) return;
       const hit = pointOnWall(e, pulling.wall);
-      if (hit) latest.current.onDragArea?.(pulling.wall, pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase);
+      if (!hit) return;
+      const at = [pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase] as const;
+      if (pulling.opening) latest.current.onResizeOpening?.(pulling.opening, ...at); else latest.current.onDragArea?.(pulling.wall, ...at);
     };
     let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null; hold: Hold | null; last: { point: Point; heightMm?: number } | null } | null = null;
     /** Where the pointer (moved by `off` pixels) meets a level plane, never deeper than the room. */

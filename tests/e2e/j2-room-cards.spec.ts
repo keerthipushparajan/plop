@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { createNow, freshSandbox, launchPlop, skipToHome } from './launch';
 
 // PROJ-06.4 to 06.8: the ⋯ menu on room cards.
 
@@ -17,9 +17,9 @@ async function projectWithRoom(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3600');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await page.getByRole('button', { name: 'Flat' }).click();
+  await page.getByRole('button', { name: 'All rooms' }).click();
   await expect(page.getByTestId('project-screen')).toBeVisible();
 }
 
@@ -52,7 +52,7 @@ test('PROJ-06.4 the room card menu, PROJ-06.8 Details shows the room, and Edit o
   await page.getByRole('button', { name: 'Edit room' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Flat' }).click();
+  await page.getByRole('button', { name: 'All rooms' }).click();
   await menu(page, 'Living room', 'Edit');
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await app.close();

@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 29 Dec: PR 19 (0.35.0, d4d1057) green on Windows; on Mac 82 of 83 journey tests passed. The page-jump test asked for a window taller than GitHub's Mac screen. Test-only fix, sent with 0.36.0.
 - 29 Dec 17:34Z: PR 19 (0.34.1, 21e3603) green on Windows and Mac. Earlier Mac runs were cancelled because GitHub had no machine free. PR 18 (0.33.2, 3f14ba3) is green on Windows only; both its Mac runs were cancelled the same way, and PR 19 covers the same code.
 - 29 Dec: PR 19 (0.34.0) Mac check failed: in a short, 1024-wide window side by side, the 3D buttons wrapped onto two rows. A real layout fault, fixed in 0.34.1 (VIEW-01.8), with that window size added to the test.
 - 29 Dec: PR 18 (0.33.0) Windows check failed in the new Centre it journey test only: GitHub's machine added the beam and centred it within 0.6 seconds, which adding a room rightly counts as one undo step (APP-02.5). Test-only fix, with the same short pause the other undo tests use; the app didn't change.
@@ -17,11 +18,13 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 15 Dec ~05:40Z: **resolved.** Keerthi made the repo public; the checks run again. PR 11 (7544a0b) and PR 12 (5c8a5c1) green on Windows and Mac.
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
-### Built but not merged (Keerthi, 26 Dec: "lets build more before pushing to main")
-- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. Don't offer a merge until Keerthi brings it up. Merge in that order (16, 17, 18, 19) when they do.
+### Built but not merged
+- 29 Dec 18:25Z: Keerthi: "lets not have multiple versions of the same thing on github". This replaces the 26 December wish below. PR 19 holds everything from PRs 16, 17 and 18 (checked: no commit is missing). Plan, waiting for Keerthi's go-ahead on a card: merge PR 19 into main, close 16 to 18, delete the old branches.
+- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. 
 
 ### Builds waiting for Keerthi to try
-- 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), on PR 19. This is the one to try.
+- 29 Dec: 0.36.0 (drag the sides of doors and windows in 3D, OPEN-06; Create room now asks first, ROOM-00.6), on PR 19. This is the one to try.
+- 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), on PR 19.
 - 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. On PR 19.
 - 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. Replaced by 0.34.2 for trying. Not yet opened on a real Windows computer.
 - 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Replaced by 0.34.1 for trying. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
@@ -55,7 +58,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
-- 29 Dec: APP-11.7 (a room's back button says All rooms, since a project called Home shows two Home buttons). Also asked in the project chat, not agreed and not built: an "+ Add" button beside Doors and windows in the left list; calling the Doors and sockets tool Doors and windows; asking "Create it now, or keep adding?" when Create room is pressed early.
+- 29 Dec: answered yes: APP-11.7 (a room's back button says All rooms), built in 0.36.0. Answered the same day: no to an "+ Add" button beside Doors and windows in the left list, no to renaming the Doors and sockets tool, yes to "Create it now, or keep adding?" (built in 0.36.0).
 - 29 Dec: answered yes: the clearer room screen mockup (friend's points 1 and 2), `design/mockups/phase4-clearer-room-screen-mockup.html`, with its 12 ready-made paint colours and the bigger turn and ceiling buttons (which reverses VIEW-01.10 of 13 Dec). Built in 0.34.0.
 - 29 Dec: answered yes: FIX-01.4 (columns anywhere) and FIX-01.5 (Centre it for beams), built in 0.33.0. ROOM-08.8 (pick a wall by clicking in a finished room): Keerthi answered the same day, no button, clicking a wall should pick it in the Wall list directly. Built as 0.33.1. Asked first on 26 Dec with 0.31.0.
 - 18 Dec: answered yes to all: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Was asked: PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).

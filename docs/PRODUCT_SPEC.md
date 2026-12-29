@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
+**Spec version:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
+**Earlier:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
 **Earlier:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
 **Earlier:** 1.66 (29 December 2026: typing sizes never crashes, whatever the size PROD-02.11, from Keerthi's friend; side by side also stacks in a small window VIEW-01.8)
 **Earlier:** 1.65 (29 December 2026: Keerthi approved the clearer room screen mockup, `design/mockups/phase4-clearer-room-screen-mockup.html`, after a friend found paint and buttons hard to spot. 0.34.0 builds it: the tool row VIEW-06, clear buttons APP-11, Where and what's on it now FIN-10, ready-made colours FIN-01.6, and Compare as its own step FIN-01.3)
@@ -342,12 +343,17 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 
 #### APP-11 Clear buttons and getting around. `Building` (0.34.0; Keerthi, 26 December 2026: "its not easy to spot buttons.. everything doesnt look super organized.. its easy to overlook features" and "all navigation button should be clear and visible to the user"; mockup approved 29 December 2026)
 - APP-11.1 Every button has a visible outline. In a group of options the picked one is solid blue with white words. No button looks like plain text. (Rows in lists and menus stay plain rows.)
-- APP-11.2 The bar at the top of a room has **Home** and a back button with the project's name as real buttons, then the room's name. The project screen has **Home** in the same place (it replaces "← All projects").
+- APP-11.2 The bar at the top of a room has **Home** and **All rooms** (back to the project, APP-11.7) as real buttons, then the room's name. The project screen has **Home** in the same place (it replaces "← All projects").
 - APP-11.3 **Library** and **Settings** are on Home, on the project screen and in a room. Opened from a room, their back button returns to that room, and Undo still works.
 - APP-11.4 In a room, **Undo** and **Redo** are buttons with their names on them.
 - APP-11.5 On a small window (about 1200 px or narrower) the room's bar shows the room's total and leaves out the project's, so the buttons keep their names.
 - APP-11.6 (Keerthi, 29 December 2026: "theres a weird scrolling down thats happening taking us to a blank space") Choosing an option never moves the page. In the room and in Add a room the page itself never scrolls; only the panels do.
-- APP-11.7 `Proposed` (29 December 2026; Keerthi's project is itself called Home, so a room shows two Home buttons side by side) In a room, the back button says **All rooms** instead of the project's name.
+- APP-11.7 (0.36.0; Keerthi, 29 December 2026: "yes lets call it All rooms") In a room, the back button says **All rooms** instead of the project's name, because a project called Home showed two Home buttons side by side. Hovering over it still shows the project's name.
+
+#### APP-12 Lowercase, with a vibey period. `Planned` (0.37.0; Keerthi, 29 December 2026: "i want the app to have an aesthetic where we use only lower case.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase"; samples agreed the same day)
+- APP-12.1 Every word plop. writes itself is lowercase: buttons, headings, messages, hints, wall names and the opening screens.
+- APP-12.2 Names and notes the user types stay exactly as typed, everywhere they show.
+- APP-12.3 Headings and short messages may use playful punctuation ("this layout works. nice.", "plop. another door!"). Buttons stay plain and quick to read.
 
 #### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
@@ -389,7 +395,8 @@ Steps: name and type, shape and size, doors and windows, fixed features, sockets
 - ROOM-00.2 Back and Next never lose what was typed.
 - ROOM-00.3 Room type suggests what to ask about (for example, a kitchen suggests counter-height sockets; a bathroom suggests no carpet), but never forces anything.
 - ROOM-00.5 (agreed 29 December 2026) Switching between shapes keeps what was typed for each shape. Wall by wall starts from the shape you were on (its walls and corner angles), so you only adjust what's different.
-- ROOM-00.4 From the Shape and size step onwards, "Create room now" makes the room straight away and skips the remaining steps. Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
+- ROOM-00.4 From the Shape and size step onwards, "Create room now" makes the room and skips the remaining steps (after asking, ROOM-00.6). Pressing Enter in a measurement box confirms that box; it never jumps to the next step.
+- ROOM-00.6 (0.36.0; Keerthi, 29 December 2026: "i accidentally clicked "create a room" too soon", and yes to being asked) Pressing Create room now before every step has been opened asks **Create it now, or keep adding?**, names the steps not looked at yet, and says they can be added later too. **Keep adding** (also Enter and Escape) changes nothing. Once every step has been opened, it doesn't ask.
 
 #### ROOM-01 Rectangle room. `Building`
 Type length, width, ceiling height. Measurements are the **inside** face of the walls (what you measure with a tape).
@@ -477,6 +484,11 @@ Width, height, height of the sill from the floor, distance from a corner.
 - OPEN-05.3 Ctrl+V again adds another. Each one is one Undo. A small message says what was copied, and where each copy went.
 - OPEN-05.4 A copy of a locked or hidden one starts unlocked and showing.
 - OPEN-05.5 These shortcuts, and Undo and Redo, work right after clicking an option such as Hinge side. In a box you type in, they copy and paste words as usual.
+
+#### OPEN-06 Resize by dragging the sides. `Building` (0.36.0; Keerthi, 29 December 2026: "i am not able to resize the windows and doors by dragging it sides on the 3d model")
+- OPEN-06.1 In 3D, a chosen door, window or archway shows small squares on its sides and corners, like part of a wall (FIN-05.7). Dragging a side moves that side only, in 10 mm steps, and a corner moves two; the opposite sides stay put. The size shows in the view, and the typed boxes follow. It works while adding a room and in a finished one.
+- OPEN-06.2 A side stops at the wall's ends, the floor, the ceiling and the next door or window on that wall, goes right to them when within 30 mm, and never makes it smaller than 100 mm (smaller can be typed). Doors and archways stay on the floor, so they have no bottom side to drag.
+- OPEN-06.3 One drag is one Undo. The pointer becomes a resize arrow on a side, and the middle still moves it. A locked one shows no squares and can't be resized by dragging.
 
 #### FIX-01 Fixed features. `Building`
 Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, and **Something else**: anything not on the list, named by the user (for example an AC unit), with width, depth, height and height from the floor.

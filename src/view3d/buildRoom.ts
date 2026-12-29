@@ -53,7 +53,7 @@ const ON_WALL_MM = 4;
 /** FIN-05: an area sits between the wall and its doors and windows. */
 const AREA_ON_WALL_MM = 2;
 const SOCKET_HALF_MM = 45;
-/** FIN-05.7: the little squares on the edges of a selected wall's area. */
+/** FIN-05.7 / OPEN-06: the little squares on the edges of a selected wall's area, door or window. */
 const HANDLE_HALF_MM = 32;
 
 function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0, uvHeight?: number): BufferGeometry {
@@ -114,6 +114,24 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   };
   const glass: Mesh[] = [];
   const edges = (geometry: BufferGeometry, on: boolean, colour = colours.ink) => new LineSegments(new EdgesGeometry(geometry, 1), new LineBasicMaterial({ color: on ? colours.cobalt : colour, linewidth: 1 }));
+  /** FIN-05.7 / OPEN-06: small squares on the edges and corners of something that can be resized; without `bottom`, none along the floor. */
+  const addHandles = (parts: Group, w: Wall, { t0, t1, z0, z1 }: { t0: number; t1: number; z0: number; z1: number }, pick: Pick3D, bottom = true) => {
+    const h = Math.min(HANDLE_HALF_MM, (t1 - t0) / 6, (z1 - z0) / 6);
+    // Kept whole at the ends of the wall, the floor and the ceiling.
+    const inside = (v: number, max: number) => Math.min(max - h, Math.max(h, v));
+    const middle = { t: (t0 + t1) / 2, z: (z0 + z1) / 2 };
+    for (const t of [t0, middle.t, t1]) for (const z of [z0, middle.z, z1]) {
+      if ((t === middle.t && z === middle.z) || (!bottom && z === z0)) continue;
+      const ct = inside(t, w.lengthMm), cz = inside(z, room.ceilingMm);
+      const square = quad(w, ct - h, ct + h, cz - h, cz + h, ON_WALL_MM * 2);
+      const dot = new Mesh(square, basic(colours.paper));
+      dot.userData = { pick, handle: true };
+      parts.add(dot);
+      const line = edges(square, true);
+      line.userData = { pick: null };
+      parts.add(line);
+    }
+  };
   const add = (mesh: Object3D, pick: Pick3D | null, extra: Record<string, unknown> = {}) => { mesh.userData = { pick, ...extra }; group.add(mesh); return mesh; };
 
   const corners = floorOutline(room.shape);
@@ -164,20 +182,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
         const frame = edges(quad(w, t0, t1, z0, z1, ON_WALL_MM), true);
         frame.userData = { pick: null };
         parts.add(frame);
-        const h = Math.min(HANDLE_HALF_MM, (t1 - t0) / 6, (z1 - z0) / 6);
-        // Kept whole at the ends of the wall, the floor and the ceiling.
-        const inside = (v: number, max: number) => Math.min(max - h, Math.max(h, v));
-        for (const t of [t0, (t0 + t1) / 2, t1]) for (const z of [z0, (z0 + z1) / 2, z1]) {
-          if (t === (t0 + t1) / 2 && z === (z0 + z1) / 2) continue;
-          const ct = inside(t, w.lengthMm), cz = inside(z, room.ceilingMm);
-          const square = quad(w, ct - h, ct + h, cz - h, cz + h, ON_WALL_MM * 2);
-          const dot = new Mesh(square, basic(colours.paper));
-          dot.userData = { pick, handle: true };
-          parts.add(dot);
-          const line = edges(square, true);
-          line.userData = { pick: null };
-          parts.add(line);
-        }
+        addHandles(parts, w, { t0, t1, z0, z1 }, pick);
       }
     }
 
@@ -216,6 +221,8 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const l = edges(g, same({ kind: 'item', ref }));
       l.userData = { pick: null };
       parts.add(l);
+      // OPEN-06: chosen and not locked, it shows handles to drag its sides by.
+      if (same({ kind: 'item', ref }) && !o.locked) addHandles(parts, w, { t0: o.fromCornerMm, t1: o.fromCornerMm + o.widthMm, z0, z1: z0 + o.heightMm }, { kind: 'item', ref }, o.kind === 'window');
       // FIN-09: its curtain, on the same wall (so it hides with the wall); clicking it picks the opening.
       const curtain = room.curtainLooks?.[o.id];
       if (curtain && image) parts.add(buildCurtain(w, o, room.ceilingMm, curtain, image, { kind: 'item', ref }));

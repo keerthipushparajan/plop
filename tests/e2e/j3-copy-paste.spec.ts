@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, inList, launchPlop, skipToHome, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, skipToHome, tool } from './launch';
 
 // OPEN-05: Ctrl+C and Ctrl+V for doors and windows (Keerthi, 29 December 2026).
 
@@ -19,7 +19,7 @@ test('OPEN-05.1 to 05.5 a door copies and pastes in a finished room, right after
   await page.getByLabel('Width (walls B and D)').fill('3000');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Door' }).click();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(tool(page, 'Add a product')).toBeVisible();
   const openings = () => JSON.parse(readFileSync(join(box.projects, 'Flat', 'rooms', 'Living room', 'room.plop.json'), 'utf8')).openings as { wall: number; fromCornerMm: number; swing: string; hinge: string }[];
   const details = page.getByTestId('details');

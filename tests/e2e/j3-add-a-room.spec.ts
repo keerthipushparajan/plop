@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { createNow, freshSandbox, launchPlop, skipToHome } from './launch';
 
 async function newProject(page: Page, name: string) {
   await page.getByRole('button', { name: 'New project' }).click();
@@ -36,7 +36,7 @@ test('J3 add a room: ROOM-01.1 a 4200 × 3600 room shows exactly those lengths, 
   await expect(page.getByTestId('length-B')).toHaveText('3.60 m');
   await expect(page.getByTestId('length-C')).toHaveText('4.20 m');
   await expect(page.getByTestId('length-D')).toHaveText('3.60 m');
-  await page.getByRole('button', { name: 'Create room' }).click();
+  await createNow(page);
 
   await expect(page.getByTestId('room-screen')).toBeVisible();
 
@@ -55,7 +55,7 @@ test('J3 add a room: ROOM-01.1 a 4200 × 3600 room shows exactly those lengths, 
   await expect(page.getByTestId('details').getByRole('heading', { name: 'Paint' })).toBeVisible();
   await expect(page.getByTestId('details').getByRole('button', { name: 'Wall B', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('button', { name: 'Our flat' }).click();
+  await page.getByRole('button', { name: 'All rooms' }).click();
   await expect(page.getByTestId('room-card')).toHaveCount(1);
   await expect(page.getByTestId('room-card')).toContainText('Living room');
   await expect(page.getByTestId('room-card')).toContainText('15.1 m²');
@@ -87,7 +87,7 @@ test('ROOM-01.2 an unusual size asks "Are you sure?" but is not blocked', async 
   await newProject(page, 'Flat');
   await addRectangleRoom(page, 'Cupboard', '400', '2000');
   await expect(page.getByText('Are you sure? That is an unusual length for a wall.')).toBeVisible();
-  await page.getByRole('button', { name: 'Create room' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
@@ -101,7 +101,7 @@ test('ROOM-05.1 and APP-02.1: change a wall length, then undo and redo it; the c
   await skipToHome(page);
   await newProject(page, 'Flat');
   await addRectangleRoom(page, 'Bedroom', '4200', '3600');
-  await page.getByRole('button', { name: 'Create room' }).click();
+  await createNow(page);
   // VIEW-01.11: the room opens in 3D only; the plan's lengths are checked here.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
 

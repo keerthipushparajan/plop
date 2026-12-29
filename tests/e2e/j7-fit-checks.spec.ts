@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox, openFind } from './launch';
+import { createNow, freshSandbox, launchPlop, openFind, skipToHome, type Sandbox } from './launch';
 
 // FIT checks: overlapping products get a plain-words warning in the side panel, a dot in the
 // contents list and a warning outline; "I know, that's fine" dismisses it (saved, undoable).
@@ -36,7 +36,7 @@ test('FIT-06.2 summary; FIT-01.1 overlap warning; FIT-06.3 contents dot; FIT-06.
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4200');
   await page.getByLabel('Width (walls B and D)').fill('3600');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();

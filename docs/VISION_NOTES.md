@@ -85,3 +85,7 @@ Later the same day:
 On 29 December 2026:
 
 > ok, one last feedback from her.. in the edit product page.. if user enters new dimensions, the app is crashing
+
+## 14. Lowercase, with a vibey period (29 December 2026)
+
+> yes lets call it All rooms.. also.. i want the app to have an aesthetic where we use only lower case.. if u notice name of app is also plop.. not Plop.. or PLOP.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase.

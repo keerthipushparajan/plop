@@ -6,14 +6,17 @@ import { dragItemTo, findItem, moveToWall, type ItemRef } from '../../core/room/
 import type { ProjectSummary } from '../../core/project';
 import { CEILING_LIMITS, unusualCeiling } from '../../core/room/rules';
 import { asWallByWall, shapeProblem, startShape } from '../../core/room/shapes';
+import type { AreaEdges } from '../../core/room/finishArea';
+import { resizeOpening } from '../../core/room/resizeOpening';
 import { moveWall } from '../../core/room/moveWall';
 import { keepOnWalls } from '../../core/room/items';
 import { walls } from '../../core/room/geometry';
 import { ROOM_TYPES, type FixedFeature, type Opening, type RoomShape, type RoomSummary, type RoomType, type Socket } from '../../core/room/schema';
 import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
 import type { Drag3DTarget } from '../../view3d/RoomView3D';
-import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
+import { dragIn3D, dragReadout, RoomViews, sizeReadout, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
+import { Dialog } from '../../ui/components/Dialog';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
 import { DirectionField } from './direction/DirectionField';
@@ -47,7 +50,11 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   const [step, goToStep] = useState(0);
   // ROOM-08.7: a wall clicked in the preview with nothing selected. Each step starts with none.
   const [pickedWall, setPickedWall] = useState<number | null>(null);
-  const setStep = (n: number) => { setPickedWall(null); goToStep(n); };
+  // ROOM-00.6: the furthest step opened, so Create room now can say what hasn't been looked at.
+  const [furthest, setFurthest] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const keepAdding = useCallback(() => setAsking(false), []);
+  const setStep = (n: number) => { setPickedWall(null); setFurthest((f) => Math.max(f, n)); goToStep(n); };
   const [name, setName] = useState(suggestedName);
   const [type, setType] = useState<RoomType>('living');
   // One shape per kind, so switching shapes and back never loses what was typed (ROOM-00.2).
@@ -60,6 +67,8 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   const [wallAFacesDeg, setFacing] = useState<number | null>(null);
   const [selected, setSelected] = useState<ItemRef | null>(null);
   const [dragging, setDragging] = useState<ItemRef | null>(null);
+  // OPEN-06: the door or window whose side is being dragged.
+  const [resizing, setResizing] = useState<string | null>(null);
   const views = useRoomViews();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,14 +79,14 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Typing in a box keeps its own undo.
-      if (isTyping(e.target)) return;
+      if (asking || isTyping(e.target)) return;
       const p = window.plop.platform;
       if (matchesShortcut(e, SHORTCUTS.undo, p)) { e.preventDefault(); history.undo(); }
       else if (matchesShortcut(e, SHORTCUTS.redo, p) || matchesShortcut(e, SHORTCUTS.redoAlt, p)) { e.preventDefault(); history.redo(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [history]);
+  }, [history, asking]);
   const shape = shapes[kind]!;
   const problem = shapeProblem(shape);
   const setShape = (next: RoomShape) => setShapes((cur) => ({ ...cur, [next.kind]: next }));
@@ -106,6 +115,13 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
       return { openings: moved.openings, fixed: moved.fixed, sockets: moved.sockets };
     });
     setDragging(phase === 'end' ? null : ref);
+  };
+  const resizeSide = (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => {
+    setItems((cur) => {
+      const { openings, fixed, sockets } = resizeOpening({ shape, ceilingMm, ...cur }, id, edges, alongMm, heightMm);
+      return { openings, fixed, sockets };
+    });
+    setResizing(phase === 'end' ? null : id);
   };
   // ROOM-03.6: sliding a wall on the plan; the typed lengths follow. Each step starts from the
   // shape at the start of the drag, so a refused move (a wall too short) just stops there.
@@ -138,6 +154,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   const addPhotos = (picked: PickedPhoto[]) => setPhotos((cur) => [...cur, ...picked.filter((p) => !cur.some((c) => c.path === p.path))]);
 
   const create = async () => {
+    setAsking(false);
     setBusy(true);
     setFailed(false);
     try {
@@ -229,7 +246,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
         <div className="add-room__foot">
           {step > 0 && <Button onClick={() => setStep(step - 1)}>{t.back}</Button>}
           <span className="add-room__spacer" />
-          {step >= 1 && step < LAST_STEP && <Button variant="quiet" disabled={!named || busy || problem !== null} onClick={() => void create()}>{t.createNow}</Button>}
+          {step >= 1 && step < LAST_STEP && <Button variant="quiet" disabled={!named || busy || problem !== null} onClick={() => { if (furthest < LAST_STEP) setAsking(true); else void create(); }}>{t.createNow}</Button>}
           <Button type="submit" variant="main" big={step === LAST_STEP} disabled={!named || busy || (step >= 1 && problem !== null)}>{step < LAST_STEP ? t.next : t.create}</Button>
         </div>
       </form>
@@ -238,9 +255,18 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
         <RoomViews room={room} views={views} unitSystem={project.unitSystem} lengths="all" label={t.previewLabel(name || t.title)}
           caption={step >= 2 && step <= 4 ? t.previewDrag : canSlideWalls ? t.previewWalls : t.preview}
           selection={selected ? { kind: 'item', ref: selected } : pickedWall !== null ? { kind: 'wall', index: pickedWall } : null} onSelect={selectInPlan} itemName={(ref) => itemName(room, ref)}
-          onDrag2D={drag} onDrag3D={drag3D} readout={dragging ? dragReadout(room, dragging, project.unitSystem) : null}
+          onDrag2D={drag} onDrag3D={drag3D} onResizeOpening={resizeSide} readout={resizing ? sizeReadout(room, resizing, project.unitSystem) : dragging ? dragReadout(room, dragging, project.unitSystem) : null}
           onMoveWall={canSlideWalls ? slideWall : undefined} />
       </section>
+      {asking && (
+        <Dialog title={t.askTitle} onClose={keepAdding}>
+          <p>{t.askBody(t.steps.slice(furthest + 1))}</p>
+          <div className="dialog__actions">
+            <Button onClick={() => void create()}>{t.askCreate}</Button>
+            <Button variant="main" data-autofocus onClick={keepAdding}>{t.askKeep}</Button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

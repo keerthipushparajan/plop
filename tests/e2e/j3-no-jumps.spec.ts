@@ -1,10 +1,18 @@
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
-import { freshSandbox, inList, launchPlop, skipToHome, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, skipToHome, tool } from './launch';
 
 // APP-11.6: Keerthi, 29 December 2026: choosing "Out of the room" for a door scrolled the page down
 // to a blank space. Each option hides a real radio button; those must stay inside their panel.
 
-const setSize = (app: ElectronApplication, w: number, h: number) => app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0]!.setContentSize(s[0]!, s[1]!), [w, h]);
+/** Resizes the window and waits for the page to follow. A small screen (GitHub's Mac) caps the size, so wait for the size the window really got. */
+async function resizeTo(app: ElectronApplication, page: Page, w: number, h: number) {
+  await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0]!.setContentSize(s[0]!, s[1]!), [w, h]);
+  await expect.poll(async () => {
+    const real = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getContentSize());
+    const seen = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
+    return real[0]! <= w && real[1]! <= h && real.join() === seen.join();
+  }).toBe(true);
+}
 const page0 = (page: Page) => page.evaluate(() => ({ scrolled: document.scrollingElement!.scrollTop, spare: document.scrollingElement!.scrollHeight - window.innerHeight }));
 
 /** Picks every option in every row of choices, by mouse and by keyboard; the page must stay put. */
@@ -37,17 +45,15 @@ test('APP-11.6 choosing how a door opens, or any other option, never scrolls the
   const adds = page.getByRole('group', { name: 'Doors and windows' });
   for (const thing of ['Door', 'Door', 'Window']) await adds.getByRole('button', { name: thing }).click();
   for (const [w, h] of [[1280, 800], [1024, 640]] as const) {
-    await setSize(app, w, h);
-    await expect.poll(() => page.evaluate(() => window.innerHeight)).toBe(h);
+    await resizeTo(app, page, w, h);
     await pickEverything(page, page.locator('.add-room__form'));
   }
 
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(tool(page, 'Add a product')).toBeVisible();
   await inList(page, /door/i).first().click();
   for (const [w, h] of [[1280, 800], [1024, 640]] as const) {
-    await setSize(app, w, h);
-    await expect.poll(() => page.evaluate(() => window.innerHeight)).toBe(h);
+    await resizeTo(app, page, w, h);
     await pickEverything(page, page.getByTestId('details'));
   }
   // The other tools, with their long panels and hidden labels.
