@@ -4,6 +4,11 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.34.1 (The crash fix, in the clearer room screen)
+- **Fixed: typing new sizes in Edit product could blank the app** (your friend's report). Add product had the same fault, and a room holding a very small seat, table, bed or lamp (under about 15 cm wide or high, or 10 cm deep) could fail to open. Details are under 0.33.2 below.
+- **Side by side in a small window now always puts the plan above the 3D.** It already did when the window was a bit taller. In a short one, Turn left, Turn right and Hide ceiling no longer fitted beside each other. Normal window sizes look the same as before.
+- Room and library files don't change. Spec 1.66 (PROD-02.11, VIEW-01.8).
+
 ### 0.34.0 (The clearer room screen)
 Built from the mockup you approved on 29 December, after your friend found paint and buttons hard to spot.
 - **A row of named tools** runs across the top of every room: Add a product (red), Paint, Wallpaper, Tiles and wood, Curtains, Lights, Doors and sockets, Photos. The one you're using is filled in dark, and its options are on the right.
@@ -28,6 +33,11 @@ Built from the mockup you approved on 29 December, after your friend found paint
   - Project and room cards have an Open button and a More button instead of three dots. "← All projects" became Home.
   - On a small window the bar shows the room's total only.
 - Room and library files don't change. Spec 1.65 (VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7).
+
+### 0.33.2 (Typing new sizes no longer crashes)
+- **Fixed: typing new sizes in Edit product could crash plop.** The picture follows your typing, so typing 1200 passes through 1. At a size that small, some furniture (seating, tables, beds and lamps left on the Box shape, and lamps in Lighting) sent the cartoon drawing round in circles until the app went blank. Add product had the same fault.
+  - The same fault could stop a room from opening if one of those products was saved smaller than about 15 cm, such as a slim lamp. That's fixed too, and nothing in your files was harmed.
+- Nothing else changes. Spec 1.66 (PROD-02.11).
 
 ### 0.33.1 (Click a wall to pick it in finished rooms too)
 - **Click a wall to pick it, in finished rooms too (you asked on 29 December).** While a door, window, fixed feature or socket is open in the panel, clicking another wall in 3D or on the plan picks it in the Wall list and moves the thing there. Which way does it face (now in Lights) works the same way.
