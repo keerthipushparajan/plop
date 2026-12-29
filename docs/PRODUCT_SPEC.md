@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.66 (29 December 2026: typing sizes never crashes, whatever the size PROD-02.11, from Keerthi's friend; side by side also stacks in a small window VIEW-01.8)
+**Spec version:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
+**Earlier:** 1.66 (29 December 2026: typing sizes never crashes, whatever the size PROD-02.11, from Keerthi's friend; side by side also stacks in a small window VIEW-01.8)
 **Earlier:** 1.65 (29 December 2026: Keerthi approved the clearer room screen mockup, `design/mockups/phase4-clearer-room-screen-mockup.html`, after a friend found paint and buttons hard to spot. 0.34.0 builds it: the tool row VIEW-06, clear buttons APP-11, Where and what's on it now FIN-10, ready-made colours FIN-01.6, and Compare as its own step FIN-01.3)
 **Earlier:** 1.64 (29 December 2026: clicking a wall in a finished room picks it in the open panel's Wall list ROOM-08.8, Keerthi's words; ROOM-00.5, ROOM-02.2 and ROOM-03.5 agreed as they work today)
 **Earlier:** 1.63 (29 December 2026: 0.33.0 builds two ideas Keerthi agreed: columns anywhere in the room FIX-01.4, and Centre it for beams FIX-01.5)
@@ -344,6 +345,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-11.3 **Library** and **Settings** are on Home, on the project screen and in a room. Opened from a room, their back button returns to that room, and Undo still works.
 - APP-11.4 In a room, **Undo** and **Redo** are buttons with their names on them.
 - APP-11.5 On a small window (about 1200 px or narrower) the room's bar shows the room's total and leaves out the project's, so the buttons keep their names.
+- APP-11.6 (Keerthi, 29 December 2026: "theres a weird scrolling down thats happening taking us to a blank space") Choosing an option never moves the page. In the room and in Add a room the page itself never scrolls; only the panels do.
 
 #### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.

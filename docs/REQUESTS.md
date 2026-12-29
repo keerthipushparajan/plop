@@ -7,6 +7,8 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## Handled
 
+- **Page jumps when choosing how a door opens** (Keerthi, 29 Dec 2026): "theres a weird scrolling down thats happening taking us to a blank space". → Spec APP-11.6, fixed in 0.34.2.
+
 - **The friend's last point** (Keerthi, 29 Dec 2026): "in the edit product page.. if user enters new dimensions, the app is crashing". → Spec PROD-02.11, fixed in 0.33.2 and shared in 0.34.1.
 - **Pick a wall by clicking it** (Keerthi, 29 Dec 2026): clicking a wall in 3D or on the plan picks it in the Wall list. → Spec ROOM-08.8, built in 0.33.1 and shared in 0.34.0.
 

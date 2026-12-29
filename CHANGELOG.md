@@ -4,6 +4,10 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.34.2 (Choosing an option no longer makes the page jump)
+- **Fixed: choosing how a door opens could scroll the page down to a blank space (you spotted this on 29 December).** Each option has a small hidden part, and those were adding empty space below the page. It happened in the Doors and windows step while adding a room and in a finished room, with any row of options there, like Hinge side as well as Opens. All of them stay put now.
+- Nothing looks different, and room and library files don't change. Spec 1.67 (APP-11.6).
+
 ### 0.34.1 (The crash fix, in the clearer room screen)
 - **Fixed: typing new sizes in Edit product could blank the app** (your friend's report). Add product had the same fault, and a room holding a very small seat, table, bed or lamp (under about 15 cm wide or high, or 10 cm deep) could fail to open. Details are under 0.33.2 below.
 - **Side by side in a small window now always puts the plan above the 3D.** It already did when the window was a bit taller. In a short one, Turn left, Turn right and Hide ceiling no longer fitted beside each other. Normal window sizes look the same as before.
