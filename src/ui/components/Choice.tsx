@@ -46,7 +46,7 @@ export function Switch({ label, hint, on, onChange }: SwitchProps) {
       </div>
       <button id={id} type="button" role="switch" aria-checked={on} className="switch__track" onClick={() => onChange(!on)}>
         <span className="switch__thumb" />
-        <span className="switch__text">{on ? 'On' : 'Off'}</span>
+        <span className="switch__text">{on ? 'on' : 'off'}</span>
       </button>
     </div>
   );

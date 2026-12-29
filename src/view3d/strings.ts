@@ -1,9 +1,9 @@
 export const view3dStrings = {
-  facingPrefix: 'Facing ',
-  wall: (letter: string) => `Wall ${letter}`,
-  turnLeft: 'Turn left',
-  turnRight: 'Turn right',
-  showCeiling: 'Show ceiling',
-  hideCeiling: 'Hide ceiling',
-  noGraphics: "The 3D view couldn't start on this computer's graphics. The 2D plan still works.",
+  facingPrefix: 'facing ',
+  wall: (letter: string) => `wall ${letter}`,
+  turnLeft: 'turn left',
+  turnRight: 'turn right',
+  showCeiling: 'show ceiling',
+  hideCeiling: 'hide ceiling',
+  noGraphics: "the 3d view couldn't start on this computer's graphics. the 2d plan still works.",
 };

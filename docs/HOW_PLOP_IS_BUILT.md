@@ -2,7 +2,7 @@
 
 This guide explains, without jargon, how PLOP is put together, why that makes it easy to change, and how we make sure a change never breaks what already works. It goes with the product spec. The spec says *what* PLOP does. This guide says *how* it is built.
 
-*Up to date with version 0.36.0 (29 December 2026). Claude checks it at every wrap up.*
+*Up to date with version 0.37.0 (29 December 2026). Claude checks it at every wrap up.*
 
 ---
 

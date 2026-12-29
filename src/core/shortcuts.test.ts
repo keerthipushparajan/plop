@@ -17,7 +17,7 @@ describe('APP-03.1 Ctrl+S on Windows, Cmd+S on Mac', () => {
     expect(matchesShortcut(key('s', { ctrlKey: true, shiftKey: true }), SHORTCUTS.save, 'windows')).toBe(false);
   });
   it('APP-03.1 labels read naturally on each computer', () => {
-    expect(shortcutLabel(SHORTCUTS.save, 'windows')).toBe('Ctrl+S');
-    expect(shortcutLabel(SHORTCUTS.save, 'mac')).toBe('⌘S');
+    expect(shortcutLabel(SHORTCUTS.save, 'windows')).toBe('ctrl+s');
+    expect(shortcutLabel(SHORTCUTS.save, 'mac')).toBe('⌘s');
   });
 });

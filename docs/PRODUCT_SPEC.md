@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
+**Spec version:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
+**Earlier:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
 **Earlier:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
 **Earlier:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
 **Earlier:** 1.66 (29 December 2026: typing sizes never crashes, whatever the size PROD-02.11, from Keerthi's friend; side by side also stacks in a small window VIEW-01.8)
@@ -349,11 +350,13 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-11.5 On a small window (about 1200 px or narrower) the room's bar shows the room's total and leaves out the project's, so the buttons keep their names.
 - APP-11.6 (Keerthi, 29 December 2026: "theres a weird scrolling down thats happening taking us to a blank space") Choosing an option never moves the page. In the room and in Add a room the page itself never scrolls; only the panels do.
 - APP-11.7 (0.36.0; Keerthi, 29 December 2026: "yes lets call it All rooms") In a room, the back button says **All rooms** instead of the project's name, because a project called Home showed two Home buttons side by side. Hovering over it still shows the project's name.
+- APP-11.8 (0.37.0) A product's card in the library has a **more** button in words, like project and room cards, with edit, duplicate and delete.
 
-#### APP-12 Lowercase, with a vibey period. `Planned` (0.37.0; Keerthi, 29 December 2026: "i want the app to have an aesthetic where we use only lower case.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase"; samples agreed the same day)
-- APP-12.1 Every word plop. writes itself is lowercase: buttons, headings, messages, hints, wall names and the opening screens.
-- APP-12.2 Names and notes the user types stay exactly as typed, everywhere they show.
+#### APP-12 Lowercase, with a vibey period. `Building` (0.37.0; Keerthi, 29 December 2026: "i want the app to have an aesthetic where we use only lower case.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase"; samples agreed the same day)
+- APP-12.1 Every word plop. writes itself is lowercase: buttons, headings, messages, hints, wall names and the opening screens. So are dates ("29 dec"), shortcuts (ctrl+c) and the letters on the plan (wall a). Units and codes people know with a capital keep it: L, K, MB, INR, #F2E6D3, and the real folder name PLOP Projects.
+- APP-12.2 Names and notes the user types stay exactly as typed, everywhere they show, also inside a sentence. A name taken from a photo's file name keeps the file's own capitals. The ready-made paint colours are plop.'s own names, so a room painted before 0.37.0 with "Oat milk" now shows "oat milk".
 - APP-12.3 Headings and short messages may use playful punctuation ("this layout works. nice.", "plop. another door!"). Buttons stay plain and quick to read.
+- APP-12.4 Where other parts of this spec quote a button or message with a capital, the app shows it in lowercase. This section wins.
 
 #### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
@@ -602,7 +605,7 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-05.2 All the products are on **one page, one below the other**: each row has its photo, name (from the file name), category, width, depth and height, and price.
 - PROD-05.3 Each row can take **more photos of that product** (side, back, top) right there.
 - PROD-05.4 **One button adds them all to the Library.** Rows still missing something they need (a name or a size) are pointed out in orange once the button is pressed, and nothing is lost while you fix them. All are added together in one save, or none.
-- PROD-05.5 (0.18.0) Names come from file names ("arched-brass-mirror.jpg" is "Arched brass mirror"); camera names (IMG_2041, WhatsApp Image…) are left blank to type. The name's words pick the category until one is picked by hand (VIEW-05.13). Each row can be left out with ×. Leaving the page with rows asks first.
+- PROD-05.5 (0.18.0) Names come from file names ("arched-brass-mirror.jpg" is "arched brass mirror", capitals as in the file, APP-12.2); camera names (IMG_2041, WhatsApp Image…) are left blank to type. The name's words pick the category until one is picked by hand (VIEW-05.13). Each row can be left out with ×. Leaving the page with rows asks first.
 - PROD-05.6 (0.20.1, Keerthi asked 14 December 2026) Sizes can be typed in any unit (54", 54 inches, 4 ft 6, 137 cm, 1.37 m, 1372). Pressing Enter or leaving the box shows it straight away in the project's unit (1372 mm). Something that can't be read stays as typed and is pointed out when Add all is pressed.
 - PROD-05.7 (0.20.1, Keerthi asked 14 December 2026: "the same product maybe available in multiple sizes") Each row has a **Duplicate** button beside ×. The copy appears right below with the same photos, name, category, sizes and price, ready to change the sizes (and the name, if wanted). Library cards already have Duplicate in their menu (PROD-03.5).
 

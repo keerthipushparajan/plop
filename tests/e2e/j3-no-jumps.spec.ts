@@ -33,31 +33,31 @@ async function pickEverything(page: Page, where: Locator) {
 test('APP-11.6 choosing how a door opens, or any other option, never scrolls the page', async () => {
   const { app, page } = await launchPlop(freshSandbox({ welcomeDone: true }));
   await skipToHome(page);
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill('Living room');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByLabel('Length (walls A and C)').fill('4000');
-  await page.getByLabel('Width (walls B and D)').fill('3000');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  const adds = page.getByRole('group', { name: 'Doors and windows' });
-  for (const thing of ['Door', 'Door', 'Window']) await adds.getByRole('button', { name: thing }).click();
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByLabel('length (walls a and c)').fill('4000');
+  await page.getByLabel('width (walls b and d)').fill('3000');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  const adds = page.getByRole('group', { name: 'doors and windows' });
+  for (const thing of ['door', 'door', 'window']) await adds.getByRole('button', { name: thing }).click();
   for (const [w, h] of [[1280, 800], [1024, 640]] as const) {
     await resizeTo(app, page, w, h);
     await pickEverything(page, page.locator('.add-room__form'));
   }
 
   await createNow(page);
-  await expect(tool(page, 'Add a product')).toBeVisible();
+  await expect(tool(page, 'add a product')).toBeVisible();
   await inList(page, /door/i).first().click();
   for (const [w, h] of [[1280, 800], [1024, 640]] as const) {
     await resizeTo(app, page, w, h);
     await pickEverything(page, page.getByTestId('details'));
   }
   // The other tools, with their long panels and hidden labels.
-  for (const name of ['Paint', 'Wallpaper', 'Tiles and wood', 'Curtains', 'Lights', 'Doors and sockets', 'Photos']) {
+  for (const name of ['paint', 'wallpaper', 'tiles and wood', 'curtains', 'lights', 'doors and sockets', 'photos']) {
     await tool(page, name).click();
     expect(await page0(page), name).toEqual({ scrolled: 0, spare: 0 });
   }

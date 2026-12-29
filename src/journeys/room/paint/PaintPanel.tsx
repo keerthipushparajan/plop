@@ -1,3 +1,4 @@
+import { paintNameShown } from '../../../core/room/readyColours';
 import { useEffect, useState } from 'react';
 import { litresFor, newPaint, tidyHex } from '../../../core/room/paint';
 import { PAINT_FINISHES, type Paint } from '../../../core/room/schema';
@@ -70,10 +71,11 @@ export function PaintPanel({ paint, ownHex, areaMm2, isWall, onColour, onChange,
 /** FIN-01.1: the colour's code and name, typed. */
 function CodeAndName({ paint, hex, onHex, onName }: { paint: Paint | undefined; hex: string; onHex: (hex: string) => void; onName: (name: string) => void }) {
   const [typed, setTyped] = useState(hex);
-  const [name, setName] = useState(paint?.name ?? '');
+  const shown = paint ? paintNameShown(paint) : '';
+  const [name, setName] = useState(shown);
   const [badHex, setBadHex] = useState(false);
   useEffect(() => { setTyped(hex); setBadHex(false); }, [hex]);
-  useEffect(() => { setName(paint?.name ?? ''); }, [paint?.name]);
+  useEffect(() => { setName(shown); }, [shown]);
   const commitHex = () => {
     const tidy = tidyHex(typed);
     setBadHex(!tidy);
@@ -91,7 +93,7 @@ function CodeAndName({ paint, hex, onHex, onName }: { paint: Paint | undefined; 
         </label>
         <label className="paint__small">{t.name}
           <input className="field__input" placeholder={t.namePlaceholder} value={name} maxLength={60} disabled={!paint}
-            onChange={(e) => setName(e.target.value)} onBlur={() => { if (paint && name.trim() !== paint.name) onName(name.trim()); }}
+            onChange={(e) => setName(e.target.value)} onBlur={() => { if (paint && name.trim() !== shown) onName(name.trim()); }}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
         </label>
       </div>

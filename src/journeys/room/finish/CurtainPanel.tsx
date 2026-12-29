@@ -130,8 +130,8 @@ export function CurtainPanel({ opening, ceilingMm, curtain, what, byId, samples,
       <Fold id="how-much" title={t.howMuch} summary={frontM !== null ? `${frontM.toFixed(1)} m` : undefined}>
         <p className="paint__qty" data-testid="curtain-amount">
           {t.rodNote(len(rodW), len(ROD_EXTRA_MM), len(curtain.rodAboveMm), kindName)}
-          {front && frontM !== null && <>{t.fabricLead}<b>{frontM.toFixed(1)} m</b>{t.fabricRest(front.name.toLowerCase(), curtain.panels === 'pair')}</>}
-          {back && backM !== null && t.backNote(backM.toFixed(1), back.name.toLowerCase())}
+          {front && frontM !== null && <>{t.fabricLead}<b>{frontM.toFixed(1)} m</b>{t.fabricRest(front.name, curtain.panels === 'pair')}</>}
+          {back && backM !== null && t.backNote(backM.toFixed(1), back.name)}
           {currency && total > 0 && t.costNote(formatMoney({ minor: total, currency }))}
         </p>
       </Fold>

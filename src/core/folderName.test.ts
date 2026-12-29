@@ -21,7 +21,7 @@ describe('PROJ-01.1 safe folder names on Windows and Mac', () => {
     expect(cleanFolderName('Console')).toBe('Console');
   });
   it('PROJ-01.1 empty or unusable names get a friendly default', () => {
-    for (const bad of ['', '   ', '...', '???', '<>']) expect(cleanFolderName(bad)).toBe('Untitled project');
+    for (const bad of ['', '   ', '...', '???', '<>']) expect(cleanFolderName(bad)).toBe('untitled project');
   });
   it('PROJ-01.1 very long names are shortened', () => {
     expect(cleanFolderName('a'.repeat(300)).length).toBe(80);

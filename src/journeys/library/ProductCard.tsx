@@ -1,3 +1,4 @@
+import { Button } from '../../ui/components/Button';
 import { useEffect, useRef, useState } from 'react';
 import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
@@ -55,9 +56,9 @@ export function ProductCard({ product, thumb, unitSystem, fresh, usedIn, onActio
           <span className="product-card__used">{usedIn ?? t.notUsed}</span>
         </span>
       </button>
-      <button type="button" className="project-card__more" aria-label={t.menu(product.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-      </button>
+      <div className="project-card__buttons">
+        <Button aria-label={t.menu(product.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>{t.more}</Button>
+      </div>
       {menuOpen && (
         <div className="project-card__menu" role="menu" ref={menu}>
           <button type="button" role="menuitem" onClick={() => act('edit')}>{t.edit}</button>

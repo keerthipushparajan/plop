@@ -20,5 +20,5 @@ button, input, select { font: inherit; color: inherit; }
 :where(:has(> .visually-hidden)) { position: relative; }
 .label-caps {
   font-family: var(--font-mono); font-size: var(--size-label); line-height: 14px;
-  font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted);
+  font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted);
 }

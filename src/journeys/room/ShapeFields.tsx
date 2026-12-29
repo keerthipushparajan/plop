@@ -45,8 +45,8 @@ export function ShapeFields({ shape, unitSystem, onChange }: ShapeFieldsProps) {
         <div className="add-room__row">
           {shape.wallsMm.map((mm, i) => <div key={i}>{length(t.wall(wallLetter(i)), mm, (v) => set(i, v), bad.includes(i) ? t.lDoesntAddUp : null)}</div>)}
         </div>
-        {bad.includes(4) && <p className="field__problem" role="alert">{t.lShouldBe('E', 'A', 'C', formatLength(a + c, unitSystem))}</p>}
-        {bad.includes(5) && <p className="field__problem" role="alert">{t.lShouldBe('F', 'B', 'D', formatLength(b + d, unitSystem))}</p>}
+        {bad.includes(4) && <p className="field__problem" role="alert">{t.lShouldBe('e', 'a', 'c', formatLength(a + c, unitSystem))}</p>}
+        {bad.includes(5) && <p className="field__problem" role="alert">{t.lShouldBe('f', 'b', 'd', formatLength(b + d, unitSystem))}</p>}
       </>
     );
   }

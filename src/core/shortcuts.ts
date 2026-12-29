@@ -30,9 +30,9 @@ export function matchesShortcut(event: KeyLike, shortcut: Shortcut, platform: 'w
   return primary === shortcut.primary && !other && !event.altKey && event.shiftKey === Boolean(shortcut.shift) && event.key.toLowerCase() === shortcut.key;
 }
 
-/** How to show a shortcut to people, e.g. "Ctrl+S" or "⌘S". */
+/** How to show a shortcut to people, e.g. "ctrl+s" or "⌘s". */
 export function shortcutLabel(shortcut: Shortcut, platform: 'windows' | 'mac' | 'linux'): string {
-  const key = shortcut.key.toUpperCase();
+  const key = shortcut.key;
   if (platform === 'mac') return `${shortcut.shift ? '⇧' : ''}${shortcut.primary ? '⌘' : ''}${key}`;
-  return [shortcut.primary ? 'Ctrl' : '', shortcut.shift ? 'Shift' : '', key].filter(Boolean).join('+');
+  return [shortcut.primary ? 'ctrl' : '', shortcut.shift ? 'shift' : '', key].filter(Boolean).join('+');
 }

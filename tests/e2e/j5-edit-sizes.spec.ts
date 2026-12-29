@@ -27,9 +27,9 @@ async function start() {
     await field.press('Tab');
   };
   const saveSizes = async () => {
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.getByRole('button', { name: 'next', exact: true }).click();
+    await page.getByRole('button', { name: 'next', exact: true }).click();
+    await page.getByRole('button', { name: 'save changes' }).click();
   };
 
   await skipToHome(page);
@@ -38,13 +38,13 @@ async function start() {
 
 test('PROD-02.11 new sizes typed in Edit product never crash, and are saved', async () => {
   const { app, page, crashes, type, saveSizes } = await start();
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'More for Velvet thing' }).click();
-  await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: /Shape and size/ }).click();
-  await type('Width', '1200');
-  await type('Depth', '95 cm');
-  await type('Height', '1.1 m');
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'more for Velvet thing' }).click();
+  await page.getByRole('menuitem', { name: 'edit' }).click();
+  await page.getByRole('button', { name: /shape and size/ }).click();
+  await type('width', '1200');
+  await type('depth', '95 cm');
+  await type('height', '1.1 m');
   expect(crashes).toEqual([]);
   await saveSizes();
   await expect(page.getByTestId('product-card').filter({ hasText: 'Velvet thing' })).toContainText('1200 mm × 950 mm × 1100 mm');
@@ -53,22 +53,22 @@ test('PROD-02.11 new sizes typed in Edit product never crash, and are saved', as
 
 test('PROD-02.11 a lamp slimmer than 15 cm draws in its room, and its sizes can be typed from there', async () => {
   const { box, app, page, crashes, type, saveSizes } = await start();
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill('Living room');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByLabel('Length (walls A and C)').fill('4200');
-  await page.getByLabel('Width (walls B and D)').fill('3600');
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByLabel('length (walls a and c)').fill('4200');
+  await page.getByLabel('width (walls b and d)').fill('3600');
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   await (await openFind(page)).fill('slim');
   await page.getByRole('option', { name: /Slim glow/ }).click();
   await expect(page.getByTestId('product-details')).toBeVisible();
-  await page.getByRole('button', { name: 'Edit product' }).click();
-  await page.getByRole('button', { name: /Shape and size/ }).click();
-  await type('Width', '140');
+  await page.getByRole('button', { name: 'edit product' }).click();
+  await page.getByRole('button', { name: /shape and size/ }).click();
+  await type('width', '140');
   await saveSizes();
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(crashes).toEqual([]);

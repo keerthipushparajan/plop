@@ -118,7 +118,7 @@ function SocketMark({ s, room, selected, onPointerDown }: MarkProps<{ s: Socket 
     p = onWall(w, s.place.fromCornerMm, 110);
   }
   const { x, y } = at(p);
-  const label = s.kind === 'power' ? String(s.count) : s.kind === 'switch' ? 'S' : s.kind === 'tv' ? 'T' : s.kind === 'network' ? 'N' : s.kind === 'phone' ? 'P' : 'O';
+  const label = s.kind === 'power' ? String(s.count) : s.kind === 'switch' ? 's' : s.kind === 'tv' ? 't' : s.kind === 'network' ? 'n' : s.kind === 'phone' ? 'p' : 'o';
   return (
     <g className={`plan__item plan__socket${s.kind === 'light' ? ' is-light' : ''}${selected ? ' is-selected' : ''}`} {...onPointerDown} data-testid={`socket-${s.id}`}>
       <circle cx={x} cy={y} r={220} className="plan__hit" />

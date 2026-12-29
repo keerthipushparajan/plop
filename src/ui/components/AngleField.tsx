@@ -33,7 +33,7 @@ export function AngleField({ label, degrees, onChange, min = 1, max = 359 }: Ang
   const commit = () => {
     setTyping(false);
     const value = read(text);
-    if (value === null) { setProblem(`Type an angle between ${min}° and ${max}°, like 90 or 135.`); return; }
+    if (value === null) { setProblem(`type an angle between ${min}° and ${max}°, like 90 or 135.`); return; }
     setProblem(null);
     setText(show(value));
     if (value !== degrees) onChange(value);

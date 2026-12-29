@@ -9,7 +9,7 @@ describe('ROOM-01 rectangle room', () => {
   it('ROOM-01.1 a 4200 × 3600 room has exactly those wall lengths, A to D clockwise', () => {
     const ws = walls(rect);
     expect(ws.map((w) => w.lengthMm)).toEqual([4200, 3600, 4200, 3600]);
-    expect(ws.map((w) => wallLetter(w.index))).toEqual(['A', 'B', 'C', 'D']);
+    expect(ws.map((w) => wallLetter(w.index))).toEqual(['a', 'b', 'c', 'd']);
     expect(areaMm2(rect)).toBe(4200 * 3600);
   });
 
@@ -71,7 +71,7 @@ describe('other shapes', () => {
   });
 
   it('letters walls past Z', () => {
-    expect(wallLetter(25)).toBe('Z');
-    expect(wallLetter(26)).toBe('AA');
+    expect(wallLetter(25)).toBe('z');
+    expect(wallLetter(26)).toBe('aa');
   });
 });

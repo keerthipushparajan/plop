@@ -1,3 +1,4 @@
+import { toolStrings } from '../tools/strings';
 import { wallLetter } from '../../../core/room/geometry';
 import { newFixed, newOpening, newSocket, type ItemKind, type ItemRef } from '../../../core/room/items';
 import { FIXED_KINDS, OPENING_KINDS, SOCKET_KINDS } from '../../../core/room/schema';
@@ -54,7 +55,7 @@ export function ItemStep<R extends ItemRoom>({ kind, room, unitSystem, selected,
 
   return (
     <>
-      <h2>{title}</h2>
+      <h2>{toolStrings.heading(title)}</h2>
       <p className="add-room__lede">{lede}</p>
       {kind === 'socket' && room.type === 'kitchen' && <p className="add-room__hint">{t.kitchenSockets}</p>}
       {list.length === 0 && <p className="item-step__none">{t.none}</p>}

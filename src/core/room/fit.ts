@@ -119,7 +119,6 @@ function insideRoom(room: Pick<RoomFile, 'shape'>, pt: Point): boolean {
 
 const heightsOverlap = (a0: number, a1: number, b0: number, b1: number) => a0 < b1 - TOUCH_MM && b0 < a1 - TOUCH_MM;
 const roundUp = (mm: number) => Math.ceil(mm / 10) * 10;
-const lower = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 
 export type FitRoom = Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings' | 'fixed' | 'products'>;
 export type FitWords = {
@@ -164,7 +163,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       const g = look(o.productId);
       if (g.flat || !heightsOverlap(p.fromFloorMm, top, o.fromFloorMm, o.fromFloorMm + g.heightMm)) continue;
       if ((f.curtain && o.mount === 'floor') || (g.curtain && p.mount === 'floor')) continue;
-      if (overlaps(shape, shapeOf(o, g))) add('overlap', o.id, words.overlap(f.name, lower(g.name)), words.overlapFix);
+      if (overlaps(shape, shapeOf(o, g))) add('overlap', o.id, words.overlap(f.name, g.name), words.overlapFix);
     }
 
     // FIT-03: in the way of a door swing; taller than the sill in front of a window.
@@ -188,7 +187,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       if (!heightsOverlap(p.fromFloorMm, top, z0, z1)) continue;
       const radiator = x.kind === 'radiator';
       const zone = strip(room, x.wall, x.fromCornerMm, x.fromCornerMm + x.widthMm, x.depthMm + (radiator ? RADIATOR_CLEAR_MM : 0), x.outMm);
-      if (zone && overlaps(shape, zone)) add('fixed', x.id, words.fixed(f.name, lower(featureName(x.id))), words.fixedFix(lower(featureName(x.id)), radiator));
+      if (zone && overlaps(shape, zone)) add('fixed', x.id, words.fixed(f.name, featureName(x.id)), words.fixedFix(featureName(x.id), radiator));
     }
 
     // FIT-03: products with doors or drawers need free space in front.

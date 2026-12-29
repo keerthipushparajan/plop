@@ -55,7 +55,7 @@ export async function copyPhotosInto(roomDir: string, paths: string[]): Promise<
     let name = known.get(print);
     if (!name) {
       // "a (2).jpg", not "a.jpg (2)": names are made unique without their extension.
-      const stem = cleanFolderName(parse(basename(path)).name, 'Photo');
+      const stem = cleanFolderName(parse(basename(path)).name, 'photo');
       name = uniqueFolderName(stem, names.map((n) => parse(n).name)) + extname(path).toLowerCase();
       await fs.copyFile(path, join(dir, name));
       names.push(name);

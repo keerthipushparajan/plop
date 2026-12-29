@@ -37,7 +37,7 @@ export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacin
               <li key={l.id} className="lights-panel__light">
                 <span><b>{l.name}</b> · {t.facts(l.bulb.lumens, l.bulb.kelvin)}</span>
                 <button type="button" role="switch" aria-checked={l.bulb.on} aria-label={l.name} className="switch__track" onClick={() => onSwitch(l.id, !l.bulb.on)}>
-                  <span className="switch__thumb" /><span className="switch__text">{l.bulb.on ? 'On' : 'Off'}</span>
+                  <span className="switch__thumb" /><span className="switch__text">{l.bulb.on ? 'on' : 'off'}</span>
                 </button>
               </li>
             ))}

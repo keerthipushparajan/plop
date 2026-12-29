@@ -9,12 +9,12 @@ const roomFile = (projects: string, room: string) => JSON.parse(readFileSync(joi
 
 async function toShapeStep(page: Page, name: string) {
   await skipToHome(page);
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill(name);
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill(name);
+  await page.getByRole('button', { name: 'next', exact: true }).click();
 }
 
 async function type(page: Page, label: string, value: string) {
@@ -26,24 +26,24 @@ test('ROOM-02.1 an L-shaped room: the sides must add up before it can be made', 
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await toShapeStep(page, 'Lounge');
-  await page.getByRole('button', { name: /L-shaped/ }).click();
-  await expect(page.getByTestId('length-F')).toBeVisible();
-  await type(page, 'Wall A', '3000');
+  await page.getByRole('button', { name: /l-shaped/ }).click();
+  await expect(page.getByTestId('length-f')).toBeVisible();
+  await type(page, 'wall a', '3000');
   // A + C no longer equals E, so E is flagged and nothing can be made yet.
-  await expect(page.getByText('Wall E should be A + C')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await type(page, 'Wall E', '4680');
-  await expect(page.getByText('Wall E should be A + C')).toHaveCount(0);
+  await expect(page.getByText('wall e should be a + c')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'next', exact: true })).toBeDisabled();
+  await type(page, 'wall e', '4680');
+  await expect(page.getByText('wall e should be a + c')).toHaveCount(0);
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
-  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
+  await page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: 'side by side' }).click();
   expect(roomFile(box.projects, 'Lounge').shape).toEqual({ kind: 'l-shape', wallsMm: [3000, 1440, 1680, 2160, 4680, 3600] });
   // On the room screen, E follows A + C (ROOM-05.1).
-  await page.getByTestId('wall-A').click();
-  await page.getByText('Wall A measurements').click();
-  await page.getByLabel('Length').fill('3500');
-  await page.getByLabel('Length').press('Enter');
+  await page.getByTestId('wall-a').click();
+  await page.getByText('wall a measurements').click();
+  await page.getByLabel('length').fill('3500');
+  await page.getByLabel('length').press('Enter');
   await expect.poll(() => roomFile(box.projects, 'Lounge').shape.wallsMm, { timeout: 5000 }).toEqual([3500, 1440, 1680, 2160, 5180, 3600]);
   await app.close();
 });
@@ -52,45 +52,45 @@ test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await toShapeStep(page, 'Bay room');
-  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await page.getByRole('button', { name: /wall by wall/ }).click();
   // It starts from the rectangle that was there: four walls, square corners (ROOM-00.2).
   await expect(page.getByTestId('wall-row')).toHaveCount(4);
-  await expect(page.getByRole('textbox', { name: 'Wall B length' })).toHaveValue('3600 mm');
-  await expect(page.getByRole('textbox', { name: 'Corner A–B' })).toHaveValue('90°');
+  await expect(page.getByRole('textbox', { name: 'wall b length' })).toHaveValue('3600 mm');
+  await expect(page.getByRole('textbox', { name: 'corner a–b' })).toHaveValue('90°');
 
   // ROOM-03.3 a small gap can be closed in one click.
-  await type(page, 'Wall D length', '3590');
+  await type(page, 'wall d length', '3590');
   await expect(page.getByText('short of the first corner')).toBeVisible();
-  await page.getByRole('button', { name: 'Close the gap' }).click();
-  await expect(page.getByRole('textbox', { name: 'Wall D length' })).toHaveValue('3600 mm');
+  await page.getByRole('button', { name: 'close the gap' }).click();
+  await expect(page.getByRole('textbox', { name: 'wall d length' })).toHaveValue('3600 mm');
 
   // ROOM-03.3 a bigger gap must be fixed by hand; ROOM-03.1 walls can be added and removed.
-  await page.getByRole('button', { name: 'Add a wall' }).click();
+  await page.getByRole('button', { name: 'add a wall' }).click();
   await expect(page.getByTestId('wall-row')).toHaveCount(5);
   await expect(page.getByText('away from the first corner')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Remove wall E' }).click();
+  await expect(page.getByRole('button', { name: 'next', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'remove wall e' }).click();
   await expect(page.getByText('away from the first corner')).toHaveCount(0);
 
   // ROOM-03.2 walls under 100 mm are refused with a reason.
-  await type(page, 'Wall A length', '50');
-  await expect(page.getByText('Choose between')).toBeVisible();
-  await type(page, 'Wall A length', '4200');
+  await type(page, 'wall a length', '50');
+  await expect(page.getByText('choose between')).toBeVisible();
+  await type(page, 'wall a length', '4200');
 
   // A five-sided room with a 135° corner cut across one corner.
-  await page.getByRole('button', { name: 'Add a wall' }).click();
-  await type(page, 'Wall A length', '3000');
-  await type(page, 'Corner A–B', '135');
-  await type(page, 'Wall B length', '1697.06');
-  await type(page, 'Corner B–C', '135');
-  await type(page, 'Wall C length', '2400');
-  await type(page, 'Wall D length', '4200');
-  await type(page, 'Wall E length', '3600');
+  await page.getByRole('button', { name: 'add a wall' }).click();
+  await type(page, 'wall a length', '3000');
+  await type(page, 'corner a–b', '135');
+  await type(page, 'wall b length', '1697.06');
+  await type(page, 'corner b–c', '135');
+  await type(page, 'wall c length', '2400');
+  await type(page, 'wall d length', '4200');
+  await type(page, 'wall e length', '3600');
   await expect(page.getByText('first corner')).toHaveCount(0);
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
-  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
+  await page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: 'side by side' }).click();
   const shape = roomFile(box.projects, 'Bay room').shape;
   expect(shape.kind).toBe('walls');
   expect(shape.walls).toHaveLength(5);
@@ -113,30 +113,30 @@ test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side fol
   };
 
   // A rectangle: sliding wall B (the right wall) in makes the room shorter.
-  const before = await lengthOf('Length (walls A and C)');
-  await dragWall('B', -60, 0);
-  expect(await lengthOf('Length (walls A and C)')).toBeLessThan(before);
+  const before = await lengthOf('length (walls a and c)');
+  await dragWall('b', -60, 0);
+  expect(await lengthOf('length (walls a and c)')).toBeLessThan(before);
 
   // Keerthi's entry space: three walls, one side open.
-  await page.getByRole('button', { name: /Wall by wall/ }).click();
-  await page.getByRole('button', { name: 'Remove wall D' }).click();
-  await type(page, 'Wall A length', '2040');
-  await type(page, 'Wall B length', '1270');
-  await type(page, 'Wall C length', '2680');
-  await dragWall('B', -60, 0);
-  const a = await lengthOf('Wall A length'), c = await lengthOf('Wall C length');
+  await page.getByRole('button', { name: /wall by wall/ }).click();
+  await page.getByRole('button', { name: 'remove wall d' }).click();
+  await type(page, 'wall a length', '2040');
+  await type(page, 'wall b length', '1270');
+  await type(page, 'wall c length', '2680');
+  await dragWall('b', -60, 0);
+  const a = await lengthOf('wall a length'), c = await lengthOf('wall c length');
   expect(a).toBeLessThan(2040);
   expect(c - a).toBeCloseTo(640, 0);
-  expect(await lengthOf('Wall B length')).toBe(1270);
+  expect(await lengthOf('wall b length')).toBe(1270);
 
   // ROOM-03.7: the dotted side can be left open, and the room can then be made.
-  await expect(page.getByRole('button', { name: 'Create room now' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Leave this side open' }).click();
-  await expect(page.getByText('The dotted side is left open')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'create room now' })).toBeDisabled();
+  await page.getByRole('button', { name: 'leave this side open' }).click();
+  await expect(page.getByText('the dotted side is left open')).toBeVisible();
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
-  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
+  await page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: 'side by side' }).click();
   expect(roomFile(box.projects, 'Entry').shape).toMatchObject({ kind: 'walls', openSide: true });
   await app.close();
 });
@@ -145,16 +145,16 @@ test('APP-02.5 undo and redo work while adding a room (buttons and Ctrl+Z / Ctrl
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await toShapeStep(page, 'Study');
-  const length = page.getByRole('textbox', { name: 'Length (walls A and C)', exact: true });
-  const undoButton = page.getByRole('button', { name: 'Undo', exact: true });
-  const redoButton = page.getByRole('button', { name: 'Redo', exact: true });
+  const length = page.getByRole('textbox', { name: 'length (walls a and c)', exact: true });
+  const undoButton = page.getByRole('button', { name: 'undo', exact: true });
+  const redoButton = page.getByRole('button', { name: 'redo', exact: true });
   await expect(undoButton).toBeDisabled();
   const before = await length.inputValue();
-  await type(page, 'Length (walls A and C)', '5000');
+  await type(page, 'length (walls a and c)', '5000');
   await expect(length).toHaveValue('5000 mm');
   await page.waitForTimeout(800);
   // Switching shape is a step of its own, and comes back with Undo too.
-  await page.getByRole('button', { name: /Wall by wall/ }).click();
+  await page.getByRole('button', { name: /wall by wall/ }).click();
   await expect(page.getByTestId('wall-row')).toHaveCount(4);
   await page.waitForTimeout(800);
   await undoButton.click();

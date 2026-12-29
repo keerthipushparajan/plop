@@ -1,3 +1,4 @@
+import { paintNameShown } from '../../../core/room/readyColours';
 import type { Paint } from '../../../core/room/schema';
 import { Button } from '../../../ui/components/Button';
 import { ColourInput } from './ColourInput';
@@ -30,7 +31,7 @@ export function ComparePanel({ wall, paint, ownHex, right, onRight, onKeepLeft, 
         <div className="compare__half" role="group" aria-label={t.leftHalf}>
           <small>{t.leftHalf}</small>
           <span className="compare__colour" style={{ background: paint?.hex ?? ownHex }} aria-hidden="true" />
-          <b>{paint ? paint.name || t.yourColour : t.plainWall}</b>
+          <b>{paint ? paintNameShown(paint) || t.yourColour : t.plainWall}</b>
           <small className="compare__code">{paint?.hex ?? t.unpaintedNote}</small>
           <Button compact onClick={onKeepLeft}>{t.keep}</Button>
         </div>

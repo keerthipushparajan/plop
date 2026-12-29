@@ -247,7 +247,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setSelection({ kind: 'item', ref });
     setTool((was) => toolForThing(was, 'opening', placed.kind));
     views.faceFor(next, { kind: 'item', ref });
-    setToast({ id: Date.now(), text: itemStrings.pasted(itemName(next, ref), wallLetter(placed.wall)), stayMs: 4000 });
+    setToast({ id: Date.now(), text: itemStrings.pasted(OPENING_NAMES[placed.kind], wallLetter(placed.wall)), stayMs: 4000 });
     return true;
   };
   useEffect(() => {
@@ -678,7 +678,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} />
         </section>
 
-        <aside className="room-screen__details" aria-label="Details" data-testid="details">
+        <aside className="room-screen__details" aria-label="details" data-testid="details">
           <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
           {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>}
           {compare ? (

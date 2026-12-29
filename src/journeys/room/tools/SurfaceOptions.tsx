@@ -1,3 +1,4 @@
+import { paintNameShown } from '../../../core/room/readyColours';
 import type { ReactNode } from 'react';
 import type { Command } from '../../../core/history';
 import type { Product, SampleKind } from '../../../core/product/schema';
@@ -39,7 +40,7 @@ export function SurfaceOptions(props: SurfaceOptionsProps) {
   const { tool, room, target, onTarget: choose, measurements } = props;
   return (
     <div className="tool-panel">
-      <h2>{t.tools[tool]}</h2>
+      <h2>{t.heading(t.tools[tool])}</h2>
       <Where shape={room.shape} tool={tool} target={target} onTarget={choose} />
       {target && <Chosen {...props} target={target} />}
       {target && measurements}
@@ -65,7 +66,7 @@ function Chosen({ tool, room, target, what, byId, thumbs, samples, unitSystem, d
     if (cover) lines.push({ id: 'cover', name: nameOf(cover.productId), note: paint ? t.coversPaint : undefined, swatch: sampleSwatch(cover.productId, { byId, thumbs }), onTakeOff: off('cover') });
     else if (paint) {
       const finish = paintStrings.finishes[paint.finish];
-      lines.push({ id: 'paint', name: paint.name || paint.hex, note: part ? t.restOfWall(finish) : t.paintNote(finish), swatch: { background: paint.hex }, onTakeOff: off('paint') });
+      lines.push({ id: 'paint', name: paintNameShown(paint) || paint.hex, note: part ? t.restOfWall(finish) : t.paintNote(finish), swatch: { background: paint.hex }, onTakeOff: off('paint') });
     }
     if (!lines.length) lines.push({ id: 'bare', name: t.nothing, swatch: { background: bareColour(target.kind) } });
   }

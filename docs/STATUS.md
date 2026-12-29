@@ -19,11 +19,13 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 29 Dec 18:25Z: Keerthi: "lets not have multiple versions of the same thing on github". This replaces the 26 December wish below. PR 19 holds everything from PRs 16, 17 and 18 (checked: no commit is missing). Plan, waiting for Keerthi's go-ahead on a card: merge PR 19 into main, close 16 to 18, delete the old branches.
+- 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; GitHub had no Mac machine free yet). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 - 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. 
 
 ### Builds waiting for Keerthi to try
-- 29 Dec: 0.36.0 (drag the sides of doors and windows in 3D, OPEN-06; Create room now asks first, ROOM-00.6), on PR 19. This is the one to try.
+- 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.
+- 29 Dec: 0.37.0 (everything in lowercase, APP-12), with a list of the main wording in chat for Keerthi to pick out any line that isn't right. This is the one to try; it includes 0.36.0.
+- 29 Dec: 0.36.0 (drag the sides of doors and windows in 3D, OPEN-06; Create room now asks first, ROOM-00.6), in main.
 - 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), on PR 19.
 - 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. On PR 19.
 - 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. Replaced by 0.34.2 for trying. Not yet opened on a real Windows computer.

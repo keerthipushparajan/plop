@@ -51,23 +51,23 @@ export async function skipToHome(page: Page): Promise<void> {
 }
 
 /** VIEW-06.1: a button in the row of tools across the top of a room. */
-export const tool = (page: Page, name: string) => page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name, exact: true });
+export const tool = (page: Page, name: string) => page.getByRole('toolbar', { name: 'tools' }).getByRole('button', { name, exact: true });
 
 /** VIEW-04.1: a row of the In this room list (the panel's Where? buttons share the walls' names). */
-export const inList = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'In this room' }).getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
+export const inList = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'in this room' }).getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 
 /** PROD-04.1: opens Add a product if it isn't open, and gives its search box. */
 export async function openFind(page: Page) {
-  const box = page.getByLabel('Search your library', { exact: true });
-  if (!(await box.isVisible())) await tool(page, 'Add a product').click();
+  const box = page.getByLabel('search your library', { exact: true });
+  if (!(await box.isVisible())) await tool(page, 'add a product').click();
   await box.waitFor();
   return box;
 }
 
 /** ROOM-00.6: Create room now, pressed before every step was opened, asks first. */
 export async function createNow(page: Page) {
-  await page.getByRole('button', { name: 'Create room now' }).click();
-  await page.getByRole('dialog', { name: 'Create it now, or keep adding?' }).getByRole('button', { name: 'Create it now' }).click();
+  await page.getByRole('button', { name: 'create room now' }).click();
+  await page.getByRole('dialog', { name: 'create it now... or keep adding?' }).getByRole('button', { name: 'create it now' }).click();
 }
 
 /** Moves the pointer along a line in the 3D view until it shows this resize arrow; returns where. */

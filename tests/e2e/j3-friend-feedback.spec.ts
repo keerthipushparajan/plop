@@ -12,19 +12,19 @@ import { createNow, freshSandbox, inList, launchPlop, skipToHome, tool, type San
 const shape: RoomShape = { kind: 'rectangle', lengthMm: 4200, widthMm: 3600 };
 const roomDir = (box: Sandbox) => join(box.projects, 'Flat', 'rooms', 'Living room');
 const roomFile = (box: Sandbox) => JSON.parse(readFileSync(join(roomDir(box), 'room.plop.json'), 'utf8'));
-const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
+const next = (page: Page) => page.getByRole('button', { name: 'next', exact: true }).click();
 const card = (page: Page) => page.getByTestId('item-card');
 
 async function toShapeStep(page: Page) {
   await skipToHome(page);
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill('Living room');
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
   await next(page);
-  await page.getByLabel('Length (walls A and C)').fill('4200');
-  await page.getByLabel('Width (walls B and D)').fill('3600');
+  await page.getByLabel('length (walls a and c)').fill('4200');
+  await page.getByLabel('width (walls b and d)').fill('3600');
 }
 
 /** Where a point of the room (plan x and y, height) shows on screen in 3D, facing wall `face`. */
@@ -51,7 +51,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
   await page.mouse.move(to.x, to.y, { steps: 4 });
 }
-const only = (page: Page, view: string) => page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: view }).click();
+const only = (page: Page, view: string) => page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: view }).click();
 const mmOf = async (page: Page, label: string) => Number((await card(page).getByLabel(label).inputValue()).replace(/[^\d]/g, ''));
 
 test('FIX-01.3 a beam drags to the middle of the ceiling in 3D and on the plan, and can be typed there', async () => {
@@ -60,31 +60,31 @@ test('FIX-01.3 a beam drags to the middle of the ceiling in 3D and on the plan, 
   await toShapeStep(page);
   await next(page);
   await next(page);
-  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Beam' }).click();
-  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
+  await page.getByRole('group', { name: 'fixed features' }).getByRole('button', { name: 'beam' }).click();
+  await expect(card(page).getByLabel('out from that wall')).toHaveValue('0 mm');
 
   // In 3D, facing wall A: the beam runs along wall B, on the right. Picked up at its near end, low on its side.
-  await only(page, '3D');
+  await only(page, '3d');
   await page.waitForTimeout(300);
   const from = await on3D(page, 0, [3900, -1500], 2250);
   const to = await on3D(page, 0, [2250 - 300, -1500], 2250);
   await drag(page, from, to);
-  await expect(page.locator('.view3d__readout')).toContainText('from wall B');
+  await expect(page.locator('.view3d__readout')).toContainText('from wall b');
   await page.mouse.up();
-  const out = await mmOf(page, 'Out from that wall');
+  const out = await mmOf(page, 'out from that wall');
   expect(out).toBeGreaterThan(1850);
   expect(out).toBeLessThan(2050);
-  expect(await page.getByTestId('view3d').getAttribute('data-facing')).toBe('A');
+  expect(await page.getByTestId('view3d').getAttribute('data-facing')).toBe('a');
 
   // On the plan it drags back to the wall and out again.
-  await only(page, '2D plan');
+  await only(page, '2d plan');
   const beam = page.locator('[data-testid^="fixed-"]');
   const b = (await beam.boundingBox())!;
   await drag(page, { x: b.x + b.width / 2, y: b.y + b.height * 0.8 }, { x: b.x + b.width / 2 + 600, y: b.y + b.height * 0.8 });
   await page.mouse.up();
-  expect(await mmOf(page, 'Out from that wall')).toBe(0);
-  await card(page).getByLabel('Out from that wall').fill('1950');
-  await card(page).getByLabel('Out from that wall').press('Enter');
+  expect(await mmOf(page, 'out from that wall')).toBe(0);
+  await card(page).getByLabel('out from that wall').fill('1950');
+  await card(page).getByLabel('out from that wall').press('Enter');
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'beam', wall: 1, outMm: 1950 });
@@ -97,9 +97,9 @@ test('FIX-01.4 a column drags anywhere in the room in 3D and on the plan, and ca
   await toShapeStep(page);
   await next(page);
   await next(page);
-  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Column' }).click();
-  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
-  await only(page, '3D');
+  await page.getByRole('group', { name: 'fixed features' }).getByRole('button', { name: 'column' }).click();
+  await expect(card(page).getByLabel('out from that wall')).toHaveValue('0 mm');
+  await only(page, '3d');
   await page.waitForTimeout(300);
   // Facing wall A: it stands against wall B, on the right, in the far corner. Picked up at eye height
   // (where following it on that level would never work), it follows by its foot.
@@ -107,27 +107,27 @@ test('FIX-01.4 a column drags anywhere in the room in 3D and on the plan, and ca
   const grab = await on3D(page, 0, [4000, -200], EYE_MM);
   const goal = await on3D(page, 0, [2100, -1200], 0);
   await drag(page, grab, { x: grab.x + goal.x - foot.x, y: grab.y + goal.y - foot.y });
-  await expect(page.locator('.view3d__readout')).toContainText('Along wall B');
+  await expect(page.locator('.view3d__readout')).toContainText('along wall b');
   await page.mouse.up();
-  const out = await mmOf(page, 'Out from that wall');
+  const out = await mmOf(page, 'out from that wall');
   expect(out).toBeGreaterThan(1850);
   expect(out).toBeLessThan(1950);
-  const along = await mmOf(page, 'From the corner');
+  const along = await mmOf(page, 'from the corner');
   expect(along).toBeGreaterThan(950);
   expect(along).toBeLessThan(1050);
 
   // On the plan it drags back against the wall; typed past the opposite wall, it stops there.
-  await only(page, '2D plan');
+  await only(page, '2d plan');
   const column = page.locator('[data-testid^="fixed-"]');
   const b = (await column.boundingBox())!;
   await drag(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, { x: b.x + b.width / 2 + 600, y: b.y + b.height / 2 });
   await page.mouse.up();
-  expect(await mmOf(page, 'Out from that wall')).toBe(0);
-  await card(page).getByLabel('Out from that wall').fill('9000');
-  await card(page).getByLabel('Out from that wall').press('Enter');
-  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('3800 mm');
-  await card(page).getByLabel('Out from that wall').fill('1900');
-  await card(page).getByLabel('Out from that wall').press('Enter');
+  expect(await mmOf(page, 'out from that wall')).toBe(0);
+  await card(page).getByLabel('out from that wall').fill('9000');
+  await card(page).getByLabel('out from that wall').press('Enter');
+  await expect(card(page).getByLabel('out from that wall')).toHaveValue('3800 mm');
+  await card(page).getByLabel('out from that wall').fill('1900');
+  await card(page).getByLabel('out from that wall').press('Enter');
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'column', wall: 1, outMm: 1900 });
@@ -140,17 +140,17 @@ test('FIX-01.5 Centre it puts a beam in the middle of the ceiling, as one undo s
   await toShapeStep(page);
   await next(page);
   await next(page);
-  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Beam' }).click();
+  await page.getByRole('group', { name: 'fixed features' }).getByRole('button', { name: 'beam' }).click();
   // Quick changes in a row are one undo step while adding a room (APP-02.5), so pause as a person would.
   await page.waitForTimeout(800);
-  await card(page).getByRole('button', { name: 'Centre it' }).click();
-  await expect(card(page).getByLabel('From the corner')).toHaveValue('300 mm');
-  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('1950 mm');
-  await expect(card(page)).toContainText('In the middle.');
-  await expect(card(page).getByRole('button', { name: 'Centre it' })).toHaveCount(0);
+  await card(page).getByRole('button', { name: 'centre it' }).click();
+  await expect(card(page).getByLabel('from the corner')).toHaveValue('300 mm');
+  await expect(card(page).getByLabel('out from that wall')).toHaveValue('1950 mm');
+  await expect(card(page)).toContainText('in the middle.');
+  await expect(card(page).getByRole('button', { name: 'centre it' })).toHaveCount(0);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
-  await card(page).getByRole('button', { name: 'Centre it' }).click();
+  await expect(card(page).getByLabel('out from that wall')).toHaveValue('0 mm');
+  await card(page).getByRole('button', { name: 'centre it' }).click();
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'beam', wall: 1, fromCornerMm: 300, outMm: 1950 });
@@ -163,25 +163,25 @@ test('ROOM-08.7 clicking a wall in 3D or on the plan picks it in the form', asyn
   await toShapeStep(page);
   await next(page);
   await next(page);
-  await only(page, '3D');
-  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Radiator' }).click();
-  await expect(card(page).getByLabel('Wall', { exact: true })).toHaveValue('1');
+  await only(page, '3d');
+  await page.getByRole('group', { name: 'fixed features' }).getByRole('button', { name: 'radiator' }).click();
+  await expect(card(page).getByLabel('wall', { exact: true })).toHaveValue('1');
   // Facing wall A, wall D is on the left. The view then turns to the wall just picked (VIEW-02.2).
   await clickWall3D(page, 0, 3);
-  await expect(card(page).getByLabel('Wall', { exact: true })).toHaveValue('3');
+  await expect(card(page).getByLabel('wall', { exact: true })).toHaveValue('3');
   await expect(card(page)).toHaveClass(/is-selected/);
-  await expect(page.getByTestId('view3d')).toHaveAttribute('data-facing', 'D');
+  await expect(page.getByTestId('view3d')).toHaveAttribute('data-facing', 'd');
   // The same on the plan.
-  await only(page, '2D plan');
-  await page.getByTestId('wall-A').click();
-  await expect(card(page).getByLabel('Wall', { exact: true })).toHaveValue('0');
+  await only(page, '2d plan');
+  await page.getByTestId('wall-a').click();
+  await expect(card(page).getByLabel('wall', { exact: true })).toHaveValue('0');
 
   // With nothing selected, a clicked wall is where the next thing goes.
   await next(page);
-  await page.getByTestId('wall-B').click();
-  await expect(page.getByText('Wall B is picked.')).toBeVisible();
-  await page.getByRole('group', { name: 'Sockets and lights' }).getByRole('button', { name: 'Power socket' }).click();
-  await expect(card(page).getByLabel('Wall', { exact: true })).toHaveValue('1');
+  await page.getByTestId('wall-b').click();
+  await expect(page.getByText('wall b is picked.')).toBeVisible();
+  await page.getByRole('group', { name: 'sockets and lights' }).getByRole('button', { name: 'power socket' }).click();
+  await expect(card(page).getByLabel('wall', { exact: true })).toHaveValue('1');
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'radiator', wall: 0 });
@@ -193,59 +193,59 @@ test('ROOM-08.8 in a finished room, clicking a wall picks it in the open Wall li
   const { app, page } = await launchPlop(box);
   await toShapeStep(page);
   await next(page);
-  await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
+  await page.getByRole('group', { name: 'doors and windows' }).getByRole('button', { name: 'window' }).click();
   await next(page);
-  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Radiator' }).click();
+  await page.getByRole('group', { name: 'fixed features' }).getByRole('button', { name: 'radiator' }).click();
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  const wallList = page.getByLabel('Wall', { exact: true });
+  const wallList = page.getByLabel('wall', { exact: true });
   const toast = page.getByTestId('toast');
 
   // In 3D, facing wall A with its window open: wall D, on the left, is picked for it.
-  await only(page, '3D');
+  await only(page, '3d');
   // VIEW-06.3: a window opens Curtains; its Wall list is in its measurements.
-  await page.getByRole('button', { name: 'Window', exact: true }).click();
-  await page.getByText('Window measurements').click();
+  await page.getByRole('button', { name: 'window', exact: true }).click();
+  await page.getByText('window measurements').click();
   await expect(wallList).toHaveValue('0');
   await page.waitForTimeout(600);
   await clickWall3D(page, 0, 3);
   await expect(wallList).toHaveValue('3');
-  await expect(toast).toHaveText('Window is now on wall D. Undo puts it back.');
-  await expect(page.getByTestId('view3d')).toHaveAttribute('data-facing', 'D');
+  await expect(toast).toHaveText('window is now on wall d. undo puts it back.');
+  await expect(page.getByTestId('view3d')).toHaveAttribute('data-facing', 'd');
   await page.keyboard.press('ControlOrMeta+z');
   await expect(wallList).toHaveValue('0');
 
   // On the plan too. The wall it's already on opens as usual.
-  await only(page, '2D plan');
-  await page.getByTestId('wall-B').click();
+  await only(page, '2d plan');
+  await page.getByTestId('wall-b').click();
   await expect(wallList).toHaveValue('1');
   await expect.poll(() => roomFile(box).openings[0].wall).toBe(1);
   // Clicked near its end: the window and the radiator cover the rest.
-  const b = (await page.getByTestId('wall-B').boundingBox())!;
+  const b = (await page.getByTestId('wall-b').boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.92);
-  await expect(page.getByTestId('details').getByRole('heading', { name: 'Paint' })).toBeVisible();
-  await expect(page.getByTestId('details').getByRole('button', { name: 'Wall B', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('details').getByRole('heading', { name: 'paint' })).toBeVisible();
+  await expect(page.getByTestId('details').getByRole('button', { name: 'wall b', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   // A locked radiator stays put and says why; unlocked, it moves.
-  await page.getByRole('button', { name: 'Radiator', exact: true }).first().click();
-  await page.getByTestId('wall-C').click();
-  await expect(toast).toContainText('Radiator is locked.');
+  await page.getByRole('button', { name: 'radiator', exact: true }).first().click();
+  await page.getByTestId('wall-c').click();
+  await expect(toast).toContainText("radiator's locked. it's not going anywhere.");
   await expect(wallList).toHaveValue('1');
-  await page.getByRole('button', { name: 'Unlock to move' }).click();
-  await page.getByTestId('wall-C').click();
+  await page.getByRole('button', { name: 'unlock to move' }).click();
+  await page.getByTestId('wall-c').click();
   await expect(wallList).toHaveValue('2');
 
   // Lights: Which way does it face? asks about the clicked wall.
-  await tool(page, 'Lights').click();
-  await page.getByTestId('wall-D').click();
-  await expect(page.getByTestId('direction').getByLabel('Wall', { exact: true })).toHaveValue('3');
+  await tool(page, 'lights').click();
+  await page.getByTestId('wall-d').click();
+  await expect(page.getByTestId('direction').getByLabel('wall', { exact: true })).toHaveValue('3');
 
   // With the window's measurements folded, a wall click opens the wall, and doesn't move the window.
   const was = roomFile(box).openings[0].wall;
-  await inList(page, 'Window').click();
-  await page.getByText('Window measurements').click();
-  await page.getByTestId('wall-D').click();
-  await expect(tool(page, 'Paint')).toHaveAttribute('aria-pressed', 'true');
+  await inList(page, 'window').click();
+  await page.getByText('window measurements').click();
+  await page.getByTestId('wall-d').click();
+  await expect(tool(page, 'paint')).toHaveAttribute('aria-pressed', 'true');
   expect(roomFile(box).openings[0].wall).toBe(was);
   await app.close();
 });
@@ -255,25 +255,25 @@ test('ROOM-09 which way the room faces, asked while adding the room and used by 
   const { app, page } = await launchPlop(box);
   await toShapeStep(page);
   const field = page.getByTestId('direction');
-  await expect(field).toContainText('Not set yet');
+  await expect(field).toContainText('not set yet');
   // Any wall can be answered for: click it in the preview, or pick it in the list.
-  await page.getByTestId('wall-C').click();
-  await expect(field.getByLabel('Wall', { exact: true })).toHaveValue('2');
-  await field.getByRole('button', { name: 'Wall C faces west' }).click();
-  await expect(field).toContainText('Wall A faces east, Wall B faces south, Wall C faces west, Wall D faces north.');
+  await page.getByTestId('wall-c').click();
+  await expect(field.getByLabel('wall', { exact: true })).toHaveValue('2');
+  await field.getByRole('button', { name: 'wall c faces west' }).click();
+  await expect(field).toContainText('wall a faces east, wall b faces south, wall c faces west, wall d faces north.');
   await expect(page.getByTestId('north-arrow')).toHaveAttribute('data-turn', '270');
   await next(page);
   // OPEN-01.3: a balcony door.
-  await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Door' }).click();
-  await card(page).getByText('Glass or balcony').click();
+  await page.getByRole('group', { name: 'doors and windows' }).getByRole('button', { name: 'door' }).click();
+  await card(page).getByText('glass or balcony').click();
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box)).toMatchObject({ wallAFacesDeg: 90, openings: [{ kind: 'door', glass: true, wall: 2 }] });
 
   // On the room screen it's in Lights, which counts the glass door.
-  await tool(page, 'Lights').click();
-  await expect(page.getByTestId('direction')).toContainText('Wall C faces west');
-  await expect(page.getByTestId('facing-note')).toContainText('Door on wall C faces west.');
+  await tool(page, 'lights').click();
+  await expect(page.getByTestId('direction')).toContainText('wall c faces west');
+  await expect(page.getByTestId('facing-note')).toContainText('door on wall c faces west.');
   await app.close();
 });
 
@@ -282,14 +282,14 @@ test('ROOM-06.3 take a picture while adding a room; it is saved with the room', 
   const { app, page } = await launchPlop(box);
   await toShapeStep(page);
   for (let i = 0; i < 4; i++) await next(page);
-  await page.getByRole('button', { name: 'Take a picture' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Take a picture' });
+  await page.getByRole('button', { name: 'take a picture' }).click();
+  const dialog = page.getByRole('dialog', { name: 'say cheese...' });
   await expect(dialog.getByTestId('camera')).toHaveAttribute('data-on', 'true', { timeout: 15_000 });
-  await dialog.getByRole('button', { name: 'Take picture' }).click();
-  await expect(dialog.getByText('1 picture added.')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'take picture' }).click();
+  await expect(dialog.getByText('got it. 1 picture added.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'done' }).click();
   await expect(page.getByTestId('photo-thumb').locator('img')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Create room', exact: true }).click();
+  await page.getByRole('button', { name: 'create room', exact: true }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
   const { photos } = roomFile(box);
   expect(photos).toHaveLength(1);
@@ -307,9 +307,9 @@ test('ROOM-06.3 says so plainly when there is no camera', async () => {
   for (let i = 0; i < 4; i++) await next(page);
   // Test machines may or may not have a camera, so this one pretends there is none.
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('none', 'NotFoundError')); });
-  await page.getByRole('button', { name: 'Take a picture' }).click();
+  await page.getByRole('button', { name: 'take a picture' }).click();
   await expect(page.getByRole('alert')).toContainText("can't find a camera");
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'done' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await app.close();
 });
