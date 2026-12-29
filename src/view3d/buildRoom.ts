@@ -189,7 +189,8 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       // Box centre: halfway along its span, half its depth into the room, halfway up.
       const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.outMm + f.depthMm / 2);
       // FIX-01.3: a beam belongs to the ceiling, so it stays in view when its wall is cut away.
-      const home = f.kind === 'beam' ? group : parts;
+      // FIX-01.4: so does a column standing out in the room.
+      const home = f.kind === 'beam' || f.outMm > 0 ? group : parts;
       box.rotateY(Math.atan2(w.along[1], w.along[0]));
       box.translate(c[0], (z0 + z1) / 2, -c[1]);
       const m = new Mesh(box, lit(colours.fixed, 'matte', 0.75));

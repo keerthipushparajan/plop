@@ -169,8 +169,8 @@ describe('FIX-01.3 beams anywhere on the ceiling', () => {
     expect(dragItemTo({ ...room, shape: l, fixed: [b] }, ref, [4000, -3000]).fixed[0]).toMatchObject({ wall: 3 });
   });
   it('other fixed features still slide along the walls', () => {
-    const col = newFixed('b', 'column', shape);
-    expect(dragItemTo({ ...room, fixed: [col] }, ref, [2100, -1700]).fixed[0]).toMatchObject({ outMm: 0 });
+    const cupboard = newFixed('b', 'cupboard', shape);
+    expect(dragItemTo({ ...room, fixed: [cupboard] }, ref, [2100, -1700]).fixed[0]).toMatchObject({ outMm: 0 });
   });
 });
 

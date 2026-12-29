@@ -91,6 +91,70 @@ test('FIX-01.3 a beam drags to the middle of the ceiling in 3D and on the plan, 
   await app.close();
 });
 
+test('FIX-01.4 a column drags anywhere in the room in 3D and on the plan, and can be typed there', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page);
+  await next(page);
+  await next(page);
+  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Column' }).click();
+  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
+  await only(page, '3D');
+  await page.waitForTimeout(300);
+  // Facing wall A: it stands against wall B, on the right, in the far corner. Picked up at eye height
+  // (where following it on that level would never work), it follows by its foot.
+  const foot = await on3D(page, 0, [4000, -200], 0);
+  const grab = await on3D(page, 0, [4000, -200], EYE_MM);
+  const goal = await on3D(page, 0, [2100, -1200], 0);
+  await drag(page, grab, { x: grab.x + goal.x - foot.x, y: grab.y + goal.y - foot.y });
+  await expect(page.locator('.view3d__readout')).toContainText('Along wall B');
+  await page.mouse.up();
+  const out = await mmOf(page, 'Out from that wall');
+  expect(out).toBeGreaterThan(1850);
+  expect(out).toBeLessThan(1950);
+  const along = await mmOf(page, 'From the corner');
+  expect(along).toBeGreaterThan(950);
+  expect(along).toBeLessThan(1050);
+
+  // On the plan it drags back against the wall; typed past the opposite wall, it stops there.
+  await only(page, '2D plan');
+  const column = page.locator('[data-testid^="fixed-"]');
+  const b = (await column.boundingBox())!;
+  await drag(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, { x: b.x + b.width / 2 + 600, y: b.y + b.height / 2 });
+  await page.mouse.up();
+  expect(await mmOf(page, 'Out from that wall')).toBe(0);
+  await card(page).getByLabel('Out from that wall').fill('9000');
+  await card(page).getByLabel('Out from that wall').press('Enter');
+  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('3800 mm');
+  await card(page).getByLabel('Out from that wall').fill('1900');
+  await card(page).getByLabel('Out from that wall').press('Enter');
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'column', wall: 1, outMm: 1900 });
+  await app.close();
+});
+
+test('FIX-01.5 Centre it puts a beam in the middle of the ceiling, as one undo step', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page);
+  await next(page);
+  await next(page);
+  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Beam' }).click();
+  await card(page).getByRole('button', { name: 'Centre it' }).click();
+  await expect(card(page).getByLabel('From the corner')).toHaveValue('300 mm');
+  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('1950 mm');
+  await expect(card(page)).toContainText('In the middle.');
+  await expect(card(page).getByRole('button', { name: 'Centre it' })).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(card(page).getByLabel('Out from that wall')).toHaveValue('0 mm');
+  await card(page).getByRole('button', { name: 'Centre it' }).click();
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  expect(roomFile(box).fixed[0]).toMatchObject({ kind: 'beam', wall: 1, fromCornerMm: 300, outMm: 1950 });
+  await app.close();
+});
+
 test('ROOM-08.7 clicking a wall in 3D or on the plan picks it in the form', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);

@@ -1,10 +1,12 @@
 import { useEffect, useId, useState } from 'react';
 import { wallLetter, walls } from '../../../core/room/geometry';
-import { findItem, fixedHeights, moveToWall, openingProblem, type ItemRef } from '../../../core/room/items';
+import { centreBeam, placeColumn } from '../../../core/room/freeFixed';
+import { fixedCentre, findItem, fixedHeights, moveToWall, openingProblem, type ItemRef } from '../../../core/room/items';
 import { WALL_LIMITS } from '../../../core/room/rules';
 import { SOCKET_KINDS, type FixedFeature, type Opening, type RoomFile, type Socket } from '../../../core/room/schema';
 import type { UnitSystem } from '../../../core/settings';
 import { Choice } from '../../../ui/components/Choice';
+import { Button } from '../../../ui/components/Button';
 import { LengthField } from '../../../ui/components/LengthField';
 import { itemName, SOCKET_NAMES, itemStrings as t } from './strings';
 
@@ -64,24 +66,36 @@ export function ItemFields({ room, item: ref, unitSystem, onChange }: ItemFields
     const f = item as FixedFeature;
     const fullHeight = f.kind === 'column' || f.kind === 'chimney';
     const [, top] = fixedHeights(f, room.ceilingMm);
+    // FIX-01.4: a column typed into a wall stops against it, as when it's dragged.
+    const change = (patch: Partial<FixedFeature>) => {
+      const next = { ...f, ...patch };
+      const at = f.kind === 'column' ? fixedCentre(room.shape, next) : null;
+      onChange(at ? placeColumn(room.shape, next, at) : next, t.changed(name));
+    };
+    const middle = f.kind === 'beam' ? centreBeam(room.shape, f) : f;
+    const centred = Math.abs(middle.fromCornerMm - f.fromCornerMm) < 1 && Math.abs(middle.outMm - f.outMm) < 1;
     return (
       <div className="item-fields">
         {f.kind === 'other' && <FeatureName value={f.name} onChange={(text) => set<FixedFeature>({ name: text })} />}
         <div className="item-fields__row">
           <WallPick room={room} wall={f.wall} label={f.kind === 'beam' ? t.beamWall : t.wall} onChange={toWall} />
-          {length(t.fromCorner, f.fromCornerMm, 'from', (fromCornerMm) => set<FixedFeature>({ fromCornerMm }), HEIGHT)}
+          {length(t.fromCorner, f.fromCornerMm, 'from', (fromCornerMm) => change({ fromCornerMm }), HEIGHT)}
         </div>
         <div className="item-fields__row">
-          {length(f.kind === 'beam' ? t.beamLength : t.width, f.widthMm, 'width', (widthMm) => set<FixedFeature>({ widthMm }))}
-          {length(f.kind === 'beam' ? t.width : t.depth, f.depthMm, 'depth', (depthMm) => set<FixedFeature>({ depthMm }))}
+          {length(f.kind === 'beam' ? t.beamLength : t.width, f.widthMm, 'width', (widthMm) => change({ widthMm }))}
+          {length(f.kind === 'beam' ? t.width : f.kind === 'column' ? t.columnDepth : t.depth, f.depthMm, 'depth', (depthMm) => change({ depthMm }))}
         </div>
+        {f.kind === 'column' && length(t.outFromWall, f.outMm, 'out', (outMm) => change({ outMm }), HEIGHT)}
         {fullHeight && <p className="item-fields__note">{t.floorToCeiling}</p>}
         {f.kind === 'beam' && (
           <div className="item-fields__row">
-            {length(t.beamOut, f.outMm, 'out', (outMm) => set<FixedFeature>({ outMm }), HEIGHT)}
+            {length(t.outFromWall, f.outMm, 'out', (outMm) => change({ outMm }), HEIGHT)}
             {length(t.beamDepth, f.heightMm, 'height', (heightMm) => set<FixedFeature>({ heightMm }))}
           </div>
         )}
+        {f.kind === 'beam' && (centred
+          ? <p className="item-fields__note">{t.centred}</p>
+          : <div><Button onClick={() => onChange(middle, t.changed(name))}>{t.centreIt}</Button></div>)}
         {!fullHeight && f.kind !== 'beam' && (
           <div className="item-fields__row">
             {length(t.height, f.heightMm, 'height', (heightMm) => set<FixedFeature>({ heightMm }))}

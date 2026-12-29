@@ -4,6 +4,12 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.33.0 (Columns anywhere, and Centre it for beams)
+- **Columns can stand anywhere in the room (you said yes on 29 December).** Drag a column in 3D or on the plan, or type how far **Out from that wall** it is. It stops at the walls, and goes flush when you drag it close to one.
+- **Centre it** in a beam's measurements puts the beam in the middle of the ceiling: the same gap at both ends and on both sides. One Undo puts it back.
+- **What changes on screens you've already approved:** Out from that wall in a column's details, and its Depth no longer says "(out from the wall)"; the Centre it button in a beam's details ("In the middle." once it's there); a few words about columns in the Fixed features step. Choosing a column no longer turns the 3D view, and dragging a column to a wall beside its own no longer turns it: choose another Wall for that. A column out in the room always shows in 3D.
+- Room files don't change. Spec 1.63 (FIX-01.4, FIX-01.5).
+
 ### 0.32.0 (More from your friend: lamps, walls, curtains, browsing)
 - **Hanging lamps go anywhere on the ceiling.** In 3D a pendant now follows your pointer across the ceiling, up to the walls. Before, plop. was following your pointer on the floor, so pointing up at a lamp hardly moved it.
 - **Walls are solid.** A product stops flush against the wall when you drag it further, and slides along it. The arrow keys, typed positions, turning and copies stop at the walls too. Holding Alt still turns snapping off, but not the walls.

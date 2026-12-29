@@ -70,7 +70,7 @@ export const fixedFeatureSchema = z.object({
   depthMm: mm,
   heightMm: mm,
   fromFloorMm: mm.default(0),
-  /** FIX-01.3 (schema 12): how far out from its wall a beam hangs; 0 is against the wall. */
+  /** FIX-01.3 (schema 12): how far out from its wall a beam hangs or a column stands (FIX-01.4); 0 is against the wall. */
   outMm: mm.default(0),
   ...viewState,
 });

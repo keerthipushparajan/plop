@@ -17,7 +17,9 @@ import { Icon } from '../ui/components/Icon';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
-export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'ceiling'; point: Point };
+export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'level'; point: Point };
+/** How a dragged thing is held: the level it is followed on, and how far on screen its spot there is from the pointer. */
+interface Hold { planeMm: number; off: { x: number; y: number } }
 export type DragPhase = 'start' | 'move' | 'end';
 /** PLACE-01.2: where a dropped product would go on the floor, the ceiling and the nearest wall under the pointer. */
 export interface Drop3D { floor: Point | null; ceiling: Point | null; wall: Point | null }
@@ -251,7 +253,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const hit = pointOnWall(e, pulling.wall);
       if (hit) latest.current.onDragArea?.(pulling.wall, pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase);
     };
-    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null; hold: { planeMm: number; off: { x: number; y: number } } | null; last: { point: Point; heightMm?: number } | null } | null = null;
+    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null; hold: Hold | null; last: { point: Point; heightMm?: number } | null } | null = null;
     /** Where the pointer (moved by `off` pixels) meets a level plane, never deeper than the room. */
     const onLevel = (e: { clientX: number; clientY: number }, planeMm: number, off = { x: 0, y: 0 }): Point | null => {
       const r = pointerRay({ clientX: e.clientX + off.x, clientY: e.clientY + off.y } as PointerEvent).ray;
@@ -281,15 +283,24 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
      * followed on its own level: the floor or table top it stands on, or the ceiling. Followed on
      * the floor, a pendant could hardly be moved, because pointing up at it never meets the floor.
      */
-    const productHold = (e: PointerEvent, id: string): { planeMm: number; off: { x: number; y: number } } => {
+    const productHold = (e: PointerEvent, id: string): Hold => {
       const { room: current, products: all } = latest.current;
       const p = all?.find((x) => x.id === id);
       const hangs = p?.mount === 'ceiling';
       const eyeMm = fromThree(camera.position)[2];
       const planes = hangs ? [current.ceilingMm, 0] : [p?.fromFloorMm ?? 0, 0, current.ceilingMm];
       const planeMm = planes.find((h) => Math.abs(h - eyeMm) > EDGE_ON_MM) ?? planes[0]!;
-      if (!p) return { planeMm, off: { x: 0, y: 0 } };
-      const spot = toThree([p.xMm, p.yMm], planeMm).project(camera);
+      return p ? holdAt(e, [p.xMm, p.yMm], planeMm) : { planeMm, off: { x: 0, y: 0 } };
+    };
+    /** FIX-01.4: a column is held by its foot, on the floor, like a product. */
+    const columnHold = (e: PointerEvent, ref: ItemRef): Hold | null => {
+      const { room: current } = latest.current;
+      const f = ref.kind === 'fixed' ? current.fixed.find((x) => x.id === ref.id && x.kind === 'column') : undefined;
+      const middle = f && fixedCentre(current.shape, f);
+      return middle ? holdAt(e, middle, 0) : null;
+    };
+    const holdAt = (e: PointerEvent, at: Point, planeMm: number): Hold => {
+      const spot = toThree([at[0], at[1]], planeMm).project(camera);
       const r = renderer.domElement.getBoundingClientRect();
       // Behind you (zoomed right in), there is no spot on screen to keep a distance from.
       if (!(spot.z > -1 && spot.z < 1)) return { planeMm, off: { x: 0, y: 0 } };
@@ -320,13 +331,17 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const dir = fromThree(r.direction);
       if (press?.beam) {
         const at = rayOnCeiling(press.beam.planeMm, origin, dir);
-        return at ? { on: 'ceiling', point: [at[0] + press.beam.grip[0], at[1] + press.beam.grip[1]] } : null;
+        return at ? { on: 'level', point: [at[0] + press.beam.grip[0], at[1] + press.beam.grip[1]] } : null;
+      }
+      if (press?.hold) {
+        const p = onLevel(e, press.hold.planeMm, press.hold.off);
+        return p ? { on: 'level', point: p } : null;
       }
       const { room: current } = latest.current;
       const wall = itemWall(current, ref);
       if (wall === null) {
         const p = rayOnCeiling(current.ceilingMm, origin, dir);
-        return p ? { on: 'ceiling', point: p } : null;
+        return p ? { on: 'level', point: p } : null;
       }
       const w = walls(current.shape)[wall];
       const hit = w ? rayOnWall(w, origin, dir) : null;
@@ -345,7 +360,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const hit = hitAt(e);
       const pick = hit?.pick ?? null;
       const draggable = (pick?.kind === 'item' && !!latest.current.onDragItem) || (pick?.kind === 'product' && !!latest.current.onDragProduct);
-      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null, hold: pick?.kind === 'product' ? productHold(e, pick.id) : null, last: null };
+      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null, hold: pick?.kind === 'product' ? productHold(e, pick.id) : pick?.kind === 'item' ? columnHold(e, pick.ref) : null, last: null };
       if (draggable) {
         e.stopPropagation();
         controls.enabled = false;

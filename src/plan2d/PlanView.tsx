@@ -141,9 +141,9 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
       d.started = true;
       // The drag starts from where the pointer went down, so the item keeps its grip point.
       const p0 = toPlan({ clientX: d.x, clientY: d.y });
-      // FIX-01.3: a beam can be long, so it moves by the spot it was picked up at.
-      const beam = 'kind' in d.ref && d.ref.kind === 'fixed' ? contents?.fixed.find((f) => f.id === (d.ref as ItemRef).id && f.kind === 'beam') : undefined;
-      const middle = beam && fixedCentre(shape, beam);
+      // FIX-01.3: a beam can be long, so it moves by the spot it was picked up at. So does a column (FIX-01.4).
+      const held = 'kind' in d.ref && d.ref.kind === 'fixed' ? contents?.fixed.find((f) => f.id === (d.ref as ItemRef).id && (f.kind === 'beam' || f.kind === 'column')) : undefined;
+      const middle = held && fixedCentre(shape, held);
       if (p0 && middle) d.grip = [middle[0] - p0[0], middle[1] - p0[1]];
       if (p0) report(d, p0, 'start', e.altKey);
     }
