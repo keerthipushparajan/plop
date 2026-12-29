@@ -133,7 +133,11 @@ test('VIEW-01.10 Turn left, the wall, Turn right and Hide ceiling sit together i
   const { app, page } = await launchPlop(box);
   await emptyRoom(page);
   const view = page.getByTestId('view3d');
-  for (const mode of ['Side by side', '3D']) {
+  // Small windows too: a short 1024-wide one once pushed the buttons onto two rows (GitHub's Mac, 29 December 2026).
+  const start = await page.evaluate(() => [window.innerWidth, window.innerHeight] as const);
+  for (const [mode, width, height] of [['Side by side', ...start], ['3D', ...start], ['Side by side', 1024, 700], ['Side by side', 1024, 640], ['Side by side', 1220, 860], ['3D', 1024, 700]] as const) {
+    await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0]!.setContentSize(s[0]!, s[1]!), [width, height]);
+    await page.waitForTimeout(300);
     await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: mode, exact: true }).click();
     const v = (await view.boundingBox())!;
     const parts = [view.getByRole('button', { name: 'Turn left' }), page.getByTestId('facing'), view.getByRole('button', { name: 'Turn right' }), view.getByRole('button', { name: 'Hide ceiling' })];
