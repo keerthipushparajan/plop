@@ -27,7 +27,13 @@ Built from the mockup you approved on 29 December, after your friend found paint
   - Buttons that looked like plain words have outlines everywhere in the app, and outlines of boxes and choices are darker. A picked choice is solid blue with white words.
   - Project and room cards have an Open button and a More button instead of three dots. "← All projects" became Home.
   - On a small window the bar shows the room's total only.
-- Room and library files don't change. Spec 1.64 (VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7).
+- Room and library files don't change. Spec 1.65 (VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7).
+
+### 0.33.1 (Click a wall to pick it in finished rooms too)
+- **Click a wall to pick it, in finished rooms too (you asked on 29 December).** While a door, window, fixed feature or socket is open in the panel, clicking another wall in 3D or on the plan picks it in the Wall list and moves the thing there. Which way does it face (now in Lights) works the same way.
+  - A short message says where it went, and one Undo puts it back. Something locked stays put, and the message says how to unlock it.
+- **What changes on screens you've already approved:** with one of those open, clicking another wall no longer opens that wall's own panel. Clicking the wall the thing is already on still does, and so does any wall when nothing like that is open. With Lights open, clicking a wall picks it in Which way does it face; to paint it, press Paint first. A window opens Curtains now, so open its Window measurements to move it this way.
+- Room files don't change. Spec 1.64 (ROOM-08.8).
 
 ### 0.33.0 (Columns anywhere, and Centre it for beams)
 - **Columns can stand anywhere in the room (you said yes on 29 December).** Drag a column in 3D or on the plan, or type how far **Out from that wall** it is. It stops at the walls, and goes flush when you drag it close to one.

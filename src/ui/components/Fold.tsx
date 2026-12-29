@@ -3,6 +3,7 @@ import './fold.css';
 
 /** Which folds are open, kept while the app runs so moving from wall to wall doesn't close them. */
 const kept = new Map<string, boolean>();
+export const isFoldOpen = (id: string) => kept.get(id) ?? false;
 
 /** Something that folds away under a + until it is opened, with a short summary beside its title. */
 export function Fold({ id, title, summary, children }: { id: string; title: string; summary?: string; children: ReactNode }) {

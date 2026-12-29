@@ -9,13 +9,13 @@ import './direction.css';
 interface DirectionFieldProps {
   shape: RoomShape;
   wallAFacesDeg: number | null;
-  /** The wall being asked about, when the screen keeps it (clicked in the preview); otherwise kept here. */
+  /** The wall being asked about, when the screen keeps it because it can be clicked in the views; otherwise kept here. */
   wall?: number;
   onWall?: (index: number) => void;
   /** The bearing wall A faces, worked out from whichever wall was answered for. */
   onFacing: (wallADeg: number) => void;
-  /** Where the panel's own heading already asks it. */
-  hideTitle?: boolean;
+  /** In a finished room, rather than while adding one. */
+  inRoom?: boolean;
 }
 
 /** Rooms with more walls than this only list the wall being asked about, to stay calm. */
@@ -23,7 +23,7 @@ const LIST_UP_TO = 8;
 
 // ROOM-09: say which way any one wall faces, and plop. works out the rest. The same answer is
 // used by the daylight (LIGHT-02.3), so it is set while adding a room or any time later.
-export function DirectionField({ shape, wallAFacesDeg, wall, onWall, onFacing, hideTitle = false }: DirectionFieldProps) {
+export function DirectionField({ shape, wallAFacesDeg, wall, onWall, onFacing, inRoom = false }: DirectionFieldProps) {
   const id = useId();
   const [own, setOwn] = useState(0);
   const ws = walls(shape);
@@ -34,8 +34,8 @@ export function DirectionField({ shape, wallAFacesDeg, wall, onWall, onFacing, h
   const says = (i: number) => t.one(wallLetter(i), lightStrings.compass[compassPoint(bearings![i] ?? 0)]);
   return (
     <fieldset className="field direction" data-testid="direction">
-      <legend className={hideTitle ? 'visually-hidden' : undefined}>{t.title}</legend>
-      <span className="field__hint">{t.how}{onWall && ` ${t.whileAdding}`}</span>
+      <legend>{t.title}</legend>
+      <span className="field__hint">{t.how} {onWall && (inRoom ? t.inRoom : t.whileAdding)}</span>
       <div className="direction__row">
         <label className="visually-hidden" htmlFor={id}>{t.wall}</label>
         <select id={id} className="field__input" value={index} onChange={(e) => (onWall ?? setOwn)(Number(e.target.value))}>

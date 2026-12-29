@@ -21,7 +21,7 @@ import { markUsed, useLibrary } from './products/useLibrary';
 import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
-import { dragItemTo, isLocked, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
+import { dragItemTo, findItem, isLocked, moveToWall, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import type { RoomFile } from '../../core/room/schema';
 import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
 import { formatLength, formatPlanLength } from '../../core/units';
@@ -46,6 +46,7 @@ import { SurfaceOptions } from './tools/SurfaceOptions';
 import { ToolRow } from './tools/ToolRow';
 import { isSurface, isSurfaceTool, takes, toolForSurface, toolForThing, type Tool } from './tools/tools';
 import { Icon } from '../../ui/components/Icon';
+import { isFoldOpen } from '../../ui/components/Fold';
 import './room.css';
 import { wallLetter, walls, type Point } from '../../core/room/geometry';
 import { withWallLength } from '../../core/room/rules';
@@ -106,6 +107,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // VIEW-01.11 (Keerthi, 14 December 2026): the room opens showing only the 3D model.
   const views = useRoomViews('3d');
   const dragBlocked = useRef(false);
+  // ROOM-09: the wall whose direction is being asked about.
+  const [askedWall, setAskedWall] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const saved = useRef<RoomFile | null>(null);
@@ -320,7 +323,26 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     select(again ? null : s);
     if (!again && s) views.faceFor(room, s);
   };
+  /**
+   * ROOM-08.8: a wall clicked while a panel with a Wall list is open is picked in that list. A
+   * thing's own wall, and things without a list (ceiling lights), open the wall as usual.
+   */
+  const pickInWallList = (wall: number): boolean => {
+    if (tool === 'lights') { setAskedWall(wall); views.faceWall(wall); return true; }
+    // In Curtains the Wall list is in the window's folded measurements: only while those are open.
+    if (selection?.kind !== 'item' || (tool === 'curtains' && !isFoldOpen('measurements'))) return false;
+    const { ref } = selection;
+    const moved = moveToWall(room, ref, wall);
+    if (findItem(moved, ref) === findItem(room, ref)) return false;
+    const name = itemName(room, ref);
+    if (isLocked(room, ref)) { setToast({ id: Date.now(), text: itemStrings.lockedDrag(name), stayMs: 4000 }); return true; }
+    doCommand({ label: itemStrings.moved(name), apply: (r) => moveToWall(r, ref, wall) });
+    views.faceWall(wall);
+    setToast({ id: Date.now(), text: itemStrings.nowOnWall(name, wallLetter(wall)), stayMs: 4000 });
+    return true;
+  };
   const pickFromView = (s: PlanSelection) => {
+    if (s?.kind === 'wall' && pickInWallList(s.index)) return;
     if (s?.kind === 'item') { select(s); views.faceFor(room, s); } else if (s?.kind === 'product') select(s); else pick(s);
   };
   // VIEW-06.1: a tool keeps what is chosen where it can work on it, and otherwise asks Where?
@@ -643,7 +665,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           {tool === 'lights' && (
             <LightsPanel room={room} lights={roomLights} windowName={(id) => nameOf({ kind: 'opening', id })}
               onSwitch={(id, on) => { const l = roomLights.find((x) => x.id === id); if (l) setBulb(id, { ...l.bulb, on }, on ? lt.switchedOn(l.name) : lt.switchedOff(l.name)); }}
-              onAll={switchAll} onFacing={setFacing} />
+              onAll={switchAll} onFacing={setFacing} askedWall={askedWall} onAskedWall={setAskedWall} />
           )}
           {selection?.kind === 'item' && tool !== 'curtains' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)}

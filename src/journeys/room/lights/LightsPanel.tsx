@@ -15,11 +15,14 @@ interface LightsPanelProps {
   onSwitch: (id: string, on: boolean) => void;
   onAll: (on: boolean) => void;
   onFacing: (deg: number) => void;
+  /** ROOM-08.8: the wall asked about, picked in the list or by clicking it in the room. */
+  askedWall: number;
+  onAskedWall: (index: number) => void;
 }
 
 // LIGHT-01.2 / LIGHT-02.3: every light in the room with its switch, all on or off, and which
 // way the room faces (as in the approved mockup).
-export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacing }: LightsPanelProps) {
+export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacing, askedWall, onAskedWall }: LightsPanelProps) {
   const bearings = wallBearings(room.shape, room.wallAFacesDeg ?? 0);
   const windows = room.openings.filter(letsDaylightIn);
   return (
@@ -45,7 +48,7 @@ export function LightsPanel({ room, lights, windowName, onSwitch, onAll, onFacin
           </div>
         </>
       )}
-      <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} onFacing={onFacing} />
+      <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} wall={askedWall} onWall={onAskedWall} onFacing={onFacing} inRoom />
       <p className="room-screen__note" data-testid="facing-note">
         {t.facingNote}
         {windows.map((o) => ` ${t.windowFaces(windowName(o.id), wallLetter(o.wall), t.compass[compassPoint(bearings[o.wall] ?? 0)])}`)}

@@ -188,6 +188,68 @@ test('ROOM-08.7 clicking a wall in 3D or on the plan picks it in the form', asyn
   await app.close();
 });
 
+test('ROOM-08.8 in a finished room, clicking a wall picks it in the open Wall list', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await toShapeStep(page);
+  await next(page);
+  await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
+  await next(page);
+  await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Radiator' }).click();
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await expect(page.getByTestId('room-screen')).toBeVisible();
+  const wallList = page.getByLabel('Wall', { exact: true });
+  const toast = page.getByTestId('toast');
+
+  // In 3D, facing wall A with its window open: wall D, on the left, is picked for it.
+  await only(page, '3D');
+  // VIEW-06.3: a window opens Curtains; its Wall list is in its measurements.
+  await page.getByRole('button', { name: 'Window', exact: true }).click();
+  await page.getByText('Window measurements').click();
+  await expect(wallList).toHaveValue('0');
+  await page.waitForTimeout(600);
+  await clickWall3D(page, 0, 3);
+  await expect(wallList).toHaveValue('3');
+  await expect(toast).toHaveText('Window is now on wall D. Undo puts it back.');
+  await expect(page.getByTestId('view3d')).toHaveAttribute('data-facing', 'D');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(wallList).toHaveValue('0');
+
+  // On the plan too. The wall it's already on opens as usual.
+  await only(page, '2D plan');
+  await page.getByTestId('wall-B').click();
+  await expect(wallList).toHaveValue('1');
+  await expect.poll(() => roomFile(box).openings[0].wall).toBe(1);
+  // Clicked near its end: the window and the radiator cover the rest.
+  const b = (await page.getByTestId('wall-B').boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.92);
+  await expect(page.getByTestId('details').getByRole('heading', { name: 'Paint' })).toBeVisible();
+  await expect(page.getByTestId('details').getByRole('button', { name: 'Wall B', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  // A locked radiator stays put and says why; unlocked, it moves.
+  await page.getByRole('button', { name: 'Radiator', exact: true }).first().click();
+  await page.getByTestId('wall-C').click();
+  await expect(toast).toContainText('Radiator is locked.');
+  await expect(wallList).toHaveValue('1');
+  await page.getByRole('button', { name: 'Unlock to move' }).click();
+  await page.getByTestId('wall-C').click();
+  await expect(wallList).toHaveValue('2');
+
+  // Lights: Which way does it face? asks about the clicked wall.
+  await tool(page, 'Lights').click();
+  await page.getByTestId('wall-D').click();
+  await expect(page.getByTestId('direction').getByLabel('Wall', { exact: true })).toHaveValue('3');
+
+  // With the window's measurements folded, a wall click opens the wall, and doesn't move the window.
+  const was = roomFile(box).openings[0].wall;
+  await page.getByRole('button', { name: 'Window', exact: true }).click();
+  await page.getByText('Window measurements').click();
+  await page.getByTestId('wall-D').click();
+  await expect(tool(page, 'Paint')).toHaveAttribute('aria-pressed', 'true');
+  expect(roomFile(box).openings[0].wall).toBe(was);
+  await app.close();
+});
+
 test('ROOM-09 which way the room faces, asked while adding the room and used by the daylight, glass doors too', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);

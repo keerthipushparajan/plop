@@ -94,6 +94,7 @@ export const itemStrings = {
   lockedNote: "Locked, so it can't be knocked by accident.",
   unlockedNote: 'Lock it once it is in the right place.',
   lockedDrag: (name: string) => `${name} is locked. Choose "Unlock to move" in its details to move it.`,
+  nowOnWall: (name: string, letter: string) => `${name} is now on wall ${letter}. Undo puts it back.`,
   moved: (name: string) => `Move ${name}`,
   changed: (name: string) => `Change ${name}`,
   added: (name: string) => `Add ${name}`,
