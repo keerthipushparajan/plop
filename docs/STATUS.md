@@ -5,7 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
-- 29 Dec 16:35Z: PR 19 (0.34.1, 291138e): Windows green. The Mac check never started because GitHub had no Mac machine free; it runs again with the wrap up's push. The same happened on PR 18 (0.33.2, 3f14ba3): Windows green, Mac started again about 16:07Z.
+- 29 Dec 16:35Z: PR 19 (0.34.1, 291138e): Windows green. The Mac check never started because GitHub had no Mac machine free; it runs again with the wrap up's push. The same happened on PR 18 (0.33.2, 3f14ba3): Windows green, and both Mac runs were cancelled with no machine, so 0.33.2 itself was never checked on a Mac. PR 19 covers the same code.
 - 29 Dec: PR 19 (0.34.0) Mac check failed: in a short, 1024-wide window side by side, the 3D buttons wrapped onto two rows. A real layout fault, fixed in 0.34.1 (VIEW-01.8), with that window size added to the test.
 - 29 Dec: PR 18 (0.33.0) Windows check failed in the new Centre it journey test only: GitHub's machine added the beam and centred it within 0.6 seconds, which adding a room rightly counts as one undo step (APP-02.5). Test-only fix, with the same short pause the other undo tests use; the app didn't change.
 - 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
