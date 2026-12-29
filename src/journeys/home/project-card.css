@@ -7,17 +7,13 @@
 @media (prefers-reduced-motion: reduce) { .project-card--fresh { animation: none; } }
 .project-card__open { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: var(--radius-md); }
 .project-card__art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-md) var(--radius-md) 0 0; }
-.project-card__info { display: block; padding: var(--space-3) 52px 14px 14px; }
+.project-card__info { display: block; padding: var(--space-3) var(--space-3) 14px 14px; }
 .project-card__name { display: block; font: 650 var(--size-title) / 1.15 var(--font-display); overflow-wrap: anywhere; }
 .project-card__info .label-caps { display: block; margin-top: 6px; }
-.project-card__more {
-  position: absolute; right: var(--space-2); bottom: var(--space-3); width: 40px; height: 40px;
-  display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
-}
-.project-card__more:hover { background: var(--sage-light); }
-.project-card__more svg { width: 20px; height: 20px; fill: var(--ink); }
+.project-card__buttons { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+.project-card__go { flex: 1; justify-content: center; }
 .project-card__menu {
-  position: absolute; right: var(--space-2); bottom: 54px; z-index: 5; min-width: 210px; padding: 6px;
+  position: absolute; right: var(--space-2); bottom: 62px; z-index: 5; min-width: 210px; padding: 6px;
   display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--hairline);
   border-radius: var(--radius-md); box-shadow: var(--shadow-dialog);
 }

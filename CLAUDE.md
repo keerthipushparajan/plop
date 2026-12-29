@@ -17,6 +17,7 @@ This file is read at the start of every Claude session that works on PLOP. Every
 | `docs/DECISIONS.md` | Short log of important technical and product decisions and why. | Claude (Keerthi can veto) |
 | `CHANGELOG.md` | What changed in each version, written for Keerthi. | Claude, in every PR that changes behaviour |
 | `docs/STATUS.md` | Running log of open problems (failing checks, bugs Keerthi reported, unanswered questions) and where each stands. | Claude, whenever something changes |
+| `README.md` and `docs/HOW_PLOP_IS_BUILT.md` | What is built so far, and the plain-language guide to how. | Claude, at every wrap up |
 | `docs/VISION_NOTES.md` | Keerthi's own brainstorm words, kept exactly. | Claude adds new brainstorms; never rewrites old ones |
 | `CLAUDE.md` | This file. Engineering rules. | Claude, with Keerthi's OK |
 
@@ -59,6 +60,8 @@ src/
 tests/e2e/     Playwright journey tests, one file per journey in the spec.
 ```
 
+As built (0.36.0): each part's rules live in `core/room` or `core/product` and its panel in `journeys/room/<part>` (tools, items, paint, finish, lights, products, flowers, photos). `features/` holds only the self-contained extras, the opening and the sounds. Follow that pattern for new parts.
+
 Rules that keep this healthy:
 
 1. **Dependencies point inward.** `journeys` may use `features` and `ui`. `features` may use `core` and `ui`. `core` uses nothing but itself and small pure libraries. Nothing outside `platform/` imports `fs`, `path`, `electron` or Node APIs. A lint rule enforces this.
@@ -93,7 +96,8 @@ Rules that keep this healthy:
 1. Colours, fonts, sizes, spacing, corner radii, shadows and animation timings live only in `src/ui/tokens`. Components use tokens, never raw values like `#3A7` or `13px`.
 2. Changing the look of the whole app should normally mean editing the token file and nothing else.
 3. Every user-facing word lives in one strings file per feature, so wording can be changed (or translated later) without touching logic.
-4. Accessibility basics are part of "done": everything works with the keyboard, focus is visible, text contrast meets WCAG AA, and nothing relies on colour alone.
+4. **Every word plop. writes is lowercase**, with a little playful punctuation in headings and short messages, like the name "plop." (Keerthi, 29 December 2026; spec APP-12). Buttons stay plain. Names and notes Keerthi types stay exactly as typed, so never lowercase with CSS. This covers mockups too.
+5. Accessibility basics are part of "done": everything works with the keyboard, focus is visible, text contrast meets WCAG AA, and nothing relies on colour alone.
 
 ## 9. Units and numbers
 
@@ -128,6 +132,7 @@ Rules that keep this healthy:
 
 Follow `docs/CHANGE_PROCESS.md`. In short:
 
+0. **One version on GitHub** (Keerthi, 29 December 2026). `main` is always the current app. Put a merge card in front of Keerthi for each build once its checks pass, before starting to stack another on it; keep at most one PR open; after merging, delete its branch. Never merge or delete without Keerthi's go-ahead.
 1. One change per branch and per PR. Small is better: a PR should be reviewable in a few minutes.
 2. Order inside the PR: spec update, then tests, then code, then changelog.
 3. The PR description is written for Keerthi: what changed, what you will notice, how to try it, screenshots or a short clip for anything visible, and which spec IDs it covers.
@@ -149,6 +154,7 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 
 - Lead with what Keerthi will see or needs to decide. Keep the technical detail in the code and the PR's "for the record" section.
 - Offer at most two or three clear options when a choice is needed, with a recommendation.
+- **Ask with a plain example, not a feature name or ID**: say what Keerthi would do on screen and what would happen. Keerthi couldn't follow two questions worded around feature names, and answered at once when each came with an example (29 December 2026).
 - When a build covers only part of an approved mockup, say up front, in the chat message with the build, which parts of the mockup are not in it yet and when they come (Keerthi expected the whole add-a-room mockup in 0.4.0).
 - Before building a new phase or a big screen, show a clickable mockup (an artifact, copy in `design/mockups/`) and get Keerthi's OK. Keerthi's feedback on mockups goes into the spec before code.
 - Calm by default: no unsolicited information, unexplained icons or general reminders on screen. Details show when something is clicked; hints only when something is actually wrong.
@@ -160,5 +166,7 @@ Follow `docs/CHANGE_PROCESS.md`. In short:
 - **The cartoon starts from the cut-out and then cleans it up**: most of the detail (Keerthi: about 90%) comes from the photo, while edges are made smooth and well defined rather than copying a jagged cut-out (Keerthi, 14 December 2026; VIEW-05.17).
 - **Checks must agree with what the screen draws.** A warning that says something the plan clearly contradicts (the square door check vs the drawn quarter circle, 14 December 2026) breaks trust; test checks against the same geometry the views use.
 - **When Keerthi describes a screen in detail, write those words into the spec as they are** and mock it up from them, rather than redesigning it (bulk add, 14 December 2026).
-- **Check anything new laid over the 3D view or plan on a small window too** (about 1024 × 700, like GitHub's test machines), side by side and 3D only. The Time of day box covered the room on a small screen and broke a drag test on CI (17 December 2026). Journey tests that click into the 3D view click only where the room itself shows.
+- **Check anything new laid over the 3D view or plan on a small window too** (about 1024 × 700, like GitHub's test machines), side by side and 3D only. The Time of day box covered the room on a small screen and broke a drag test on CI (17 December 2026). Try a short window too (1024 × 640): the 3D buttons wrapped onto two rows there (29 December 2026). Journey tests that click into the 3D view click only where the room itself shows.
+- **Journey tests press shortcuts as `ControlOrMeta+…`**, never `Control+…`, so they work on the Mac check too (the part-of-a-wall test failed on Mac for this, 18 December 2026).
+- **Journey tests type key by key** (`pressSequentially`) into boxes that update as you type, never `fill()` alone. Typing 1200 passes through 1, which crashed Edit product, and tests that filled in the whole number at once never saw it (29 December 2026).
 - **No surprise changes** (`docs/CHANGE_PROCESS.md`, "No surprise changes"). Every noticeable difference from the last approved build must be agreed and listed in the changelog and the chat message that shares the build. Before sharing a build, walk the agreed screens and compare with the last approved one. Anything Keerthi has approved that could silently break (animations, layouts, wording) gets a test that fails if it goes missing. When Keerthi reports a difference, find the exact cause first and report it plainly.

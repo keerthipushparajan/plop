@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { createNow, freshSandbox, launchPlop, skipToHome } from './launch';
 
 // J3 step 2 with the other shapes: L-shaped (ROOM-02) and wall by wall (ROOM-03).
 
@@ -34,13 +34,14 @@ test('ROOM-02.1 an L-shaped room: the sides must add up before it can be made', 
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await type(page, 'Wall E', '4680');
   await expect(page.getByText('Wall E should be A + C')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
   expect(roomFile(box.projects, 'Lounge').shape).toEqual({ kind: 'l-shape', wallsMm: [3000, 1440, 1680, 2160, 4680, 3600] });
   // On the room screen, E follows A + C (ROOM-05.1).
   await page.getByTestId('wall-A').click();
+  await page.getByText('Wall A measurements').click();
   await page.getByLabel('Length').fill('3500');
   await page.getByLabel('Length').press('Enter');
   await expect.poll(() => roomFile(box.projects, 'Lounge').shape.wallsMm, { timeout: 5000 }).toEqual([3500, 1440, 1680, 2160, 5180, 3600]);
@@ -86,7 +87,7 @@ test('ROOM-03 a room typed wall by wall: gaps, closing them, adding and removing
   await type(page, 'Wall D length', '4200');
   await type(page, 'Wall E length', '3600');
   await expect(page.getByText('first corner')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
@@ -132,7 +133,7 @@ test('ROOM-03.6 dragging a wall on the plan slides it; the walls either side fol
   await expect(page.getByRole('button', { name: 'Create room now' })).toBeDisabled();
   await page.getByRole('button', { name: 'Leave this side open' }).click();
   await expect(page.getByText('The dotted side is left open')).toBeVisible();
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
   // VIEW-01.11: the room opens in 3D only; these checks use the plan too.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();

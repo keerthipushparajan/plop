@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react';
-import type { Point } from '../../core/room/geometry';
-import { dragItemTo, dragOnWallTo, findItem, itemWall, type ItemRef } from '../../core/room/items';
+import { wallLetter, walls, type Point } from '../../core/room/geometry';
+import { dragItemTo, dragOnWallTo, findItem, itemWall, reachFrom, type ItemRef } from '../../core/room/items';
+import type { AreaEdges } from '../../core/room/finishArea';
 import type { ShownProduct } from '../../core/room/products';
 import type { RoomFile } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength } from '../../core/units';
 import { PlanView, type DragPhase, type PlanContents, type PlanSelection } from '../../plan2d/PlanView';
 import type { Room3D } from '../../view3d/buildRoom';
-import { RoomView3D, type Drag3DTarget } from '../../view3d/RoomView3D';
+import { RoomView3D, type Drag3DTarget, type Drop3D } from '../../view3d/RoomView3D';
 import { viewStrings as t } from './viewStrings';
 import './views.css';
 
@@ -44,8 +45,20 @@ export function dragReadout(room: ViewRoom, ref: ItemRef, units: UnitSystem): st
   if ('place' in item) {
     return item.place.on === 'wall' ? t.readout(f(item.place.fromCornerMm), f(item.place.fromFloorMm)) : t.readoutCeiling(f(item.place.alongMm), f(item.place.outMm));
   }
+  if ('outMm' in item && item.kind === 'beam') {
+    // FIX-01.3: the space on each side, so the middle of the ceiling is easy to find.
+    const w = walls(room.shape)[item.wall];
+    return w ? t.readoutBeam(wallLetter(w.index), f(item.outMm), f(Math.max(0, Math.round(reachFrom(room.shape, w) - item.outMm - item.depthMm)))) : null;
+  }
+  if ('outMm' in item && item.kind === 'column') return t.readoutColumn(wallLetter(item.wall), f(item.fromCornerMm), f(item.outMm));
   if ('sillMm' in item) return item.kind === 'window' ? t.readout(f(item.fromCornerMm), f(item.sillMm)) : t.readoutAlong(f(item.fromCornerMm));
   return t.readout(f(item.fromCornerMm), f(item.fromFloorMm));
+}
+
+/** OPEN-06: the size shown beside the 3D view while a side is dragged. */
+export function sizeReadout(room: ViewRoom, id: string, units: UnitSystem): string | null {
+  const o = room.openings.find((x) => x.id === id);
+  return o ? t.readoutSize(formatLength(o.widthMm, units), formatLength(o.heightMm, units)) : null;
 }
 
 interface RoomViewsProps {
@@ -58,6 +71,10 @@ interface RoomViewsProps {
   itemName: (ref: ItemRef) => string;
   onDrag2D: (ref: ItemRef, p: Point, phase: DragPhase) => void;
   onDrag3D: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
+  /** FIN-05.7: an edge of the selected wall's area dragged in 3D. */
+  onDragArea?: (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
+  /** OPEN-06: a side of the selected door, window or archway dragged in 3D. */
+  onResizeOpening?: (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
   readout: string | null;
   label: string;
   /** Shown at the left of the switch bar, if any. */
@@ -66,10 +83,10 @@ interface RoomViewsProps {
   products?: readonly ShownProduct[];
   onDragProduct?: (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
   onDropProduct?: (productId: string, p: Point) => void;
+  /** PLACE-01.2: dropped in 3D, onto the floor, a wall or the ceiling, whichever suits the product. */
+  onDropProduct3D?: (productId: string, at: Drop3D) => void;
   /** PLACE-02.0: shown on the plan while a product is dragged. */
   planReadout?: string | null;
-  /** PROD-04.1 / VIEW-01.10: the Add a product box, beside the 3D view's controls (or in the plan's corner when only the plan shows). */
-  toolbar?: ReactNode;
   /** ROOM-03.6: slide a wall on the plan (add a room, shape step). */
   onMoveWall?: (index: number, distanceMm: number, phase: DragPhase) => void;
   /** LIGHT-02.1: the time of day for the 3D view, and the Time of day box for its corner. */
@@ -79,7 +96,7 @@ interface RoomViewsProps {
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, readout, label, caption, products, onDragProduct, onDropProduct, planReadout, toolbar, onMoveWall, hour, timeBox }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, onResizeOpening, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, onMoveWall, hour, timeBox }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
@@ -97,16 +114,15 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.plan}</span>
             <PlanView shape={room.shape} unitSystem={unitSystem} lengths={lengths} selection={selection} onSelect={onSelect} label={label} contents={contents} itemName={itemName} onDragItem={onDrag2D}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} onMoveWall={onMoveWall} />
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} onMoveWall={onMoveWall} wallAFacesDeg={room.wallAFacesDeg} />
             {planReadout && <div className="room-views__readout" role="status">{planReadout}</div>}
-            {view === '2d' && toolbar && <div className="room-views__tools">{toolbar}</div>}
           </div>
         )}
         {view !== '2d' && (
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
-            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} readout={readout} label={t.label3d(label)} ceiling={views.ceiling} tools={toolbar}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct} hour={hour} corner={timeBox} />
+            <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} onResizeOpening={onResizeOpening} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct3D} hour={hour} corner={timeBox} />
           </div>
         )}
       </div>

@@ -9,7 +9,7 @@ import { Wordmark } from '../../ui/components/Wordmark';
 import { AddProduct } from './AddProduct';
 import { BulkAdd } from './BulkAdd';
 import { ProductCard, type ProductAction } from './ProductCard';
-import { bulkAddStrings, categoryName, libraryStrings as t } from './strings';
+import { bulkAddStrings, categoryName, curtainNoteStrings, libraryStrings as t } from './strings';
 import '../home/home.css';
 import '../home/project-card.css';
 import './library.css';
@@ -90,7 +90,7 @@ export function LibraryScreen({ settings, onBack }: LibraryScreenProps) {
         currency={settings.currency}
         editing={wizard.editing}
         onCancel={() => setWizard(null)}
-        onSaved={(saved) => { const wasNew = !wizard.editing; setWizard(null); setFresh(saved.id); say(wasNew ? t.toastAdded : t.toastSaved); void refresh(); }}
+        onSaved={(saved) => { const wasNew = !wizard.editing; setWizard(null); setFresh(saved.id); say(saved.sample ? curtainNoteStrings.ready(saved.name) : wasNew ? t.toastAdded : t.toastSaved); void refresh(); }}
       />
     );
   }

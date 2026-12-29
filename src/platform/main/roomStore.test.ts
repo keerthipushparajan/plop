@@ -93,11 +93,13 @@ describe('ROOM-00 everything from the add-a-room steps is saved', () => {
     const { writeFile } = await import('node:fs/promises');
     const photo = join(base, 'IMG_1.jpg');
     await writeFile(photo, 'a photo');
-    const door = { id: 'd1', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, hidden: false, locked: false };
-    const ac = { id: 'f1', kind: 'other' as const, name: 'AC unit', wall: 1, fromCornerMm: 0, widthMm: 900, depthMm: 250, heightMm: 300, fromFloorMm: 2100, hidden: false, locked: false };
+    const door = { id: 'd1', kind: 'door' as const, wall: 2, fromCornerMm: 300, widthMm: 900, heightMm: 2100, sillMm: 0, hinge: 'left' as const, swing: 'in' as const, glass: true, hidden: false, locked: false };
+    const ac = { id: 'f1', kind: 'other' as const, name: 'AC unit', wall: 1, fromCornerMm: 0, widthMm: 900, depthMm: 250, heightMm: 300, fromFloorMm: 2100, outMm: 0, hidden: false, locked: false };
     const light = { id: 's1', kind: 'light' as const, count: 1, place: { on: 'ceiling' as const, alongMm: 2100, outMm: 1800 }, hidden: false, locked: false };
-    const made = await rooms.create(project, { ...living, openings: [door], fixed: [ac], sockets: [light], photos: [photo, join(base, 'not-there.jpg')] });
+    const made = await rooms.create(project, { ...living, openings: [door], fixed: [ac], sockets: [light], photos: [photo, join(base, 'not-there.jpg')], wallAFacesDeg: 270 });
     const room = await rooms.load(project, made.folder);
+    // ROOM-09.1: the direction given while adding the room is saved with it.
+    expect(room.wallAFacesDeg).toBe(270);
     expect(room.openings).toEqual([door]);
     expect(room.fixed).toEqual([{ ...ac, locked: true }]);
     expect(room.sockets).toEqual([light]);

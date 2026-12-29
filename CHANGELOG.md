@@ -4,6 +4,119 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.36.0 (Drag the sides of doors and windows, and no more rooms made too soon)
+- **Resize doors, windows and archways by dragging their sides in 3D (you asked on 29 December).** Click one and small squares appear on its sides and corners. Drag a side to change the width or height, or a corner to change both. The numbers on the right follow, and one Undo puts it back.
+  - It stops at the ends of the wall, the ceiling and the next door or window. Doors stay on the floor. Dragging the middle still moves it. A locked one can't be resized this way.
+  - It works in a finished room and while adding a room.
+- **Create room now asks first (you said yes on 29 December):** "Create it now, or keep adding?", with the steps you haven't been to yet. Once you've been to every step, it doesn't ask.
+- **The back button in a room says All rooms** instead of the project's name, so a project called Home no longer shows two Home buttons (you said yes on 29 December).
+- **What changes on screens you've already approved:** the All rooms button, the small squares on a chosen door, window or archway in 3D, and the new question.
+- Room and library files don't change. Spec 1.69 (OPEN-06, ROOM-00.6, APP-11.7).
+
+### 0.35.0 (Copy and paste doors and windows)
+- **Ctrl+C and Ctrl+V work for doors, windows and archways in a finished room (you asked on 29 December).** Click one, press Ctrl+C, then Ctrl+V, and another just like it appears beside it: same size, hinge side and way it opens, and its curtain if it has one. Press Ctrl+V again for more.
+  - The copy is chosen straight away, so you can drag it, or click another wall to move a door there. To paste straight onto another wall, choose that wall in the list on the left first.
+  - If the wall is full, the copy goes on the next wall with space, and a message says which. If no wall has space, plop. says so. Each copy is one Undo.
+- **What changes on screens you've already approved:** short messages after copying and pasting. Ctrl+Z and Ctrl+Y now also work right after you click an option like Hinge side; before, you had to click somewhere else first.
+- Room and library files don't change. Spec 1.68 (OPEN-05).
+
+### 0.34.2 (Choosing an option no longer makes the page jump)
+- **Fixed: choosing how a door opens could scroll the page down to a blank space (you spotted this on 29 December).** Each option has a small hidden part, and those were adding empty space below the page. It happened in the Doors and windows step while adding a room and in a finished room, with any row of options there, like Hinge side as well as Opens. All of them stay put now.
+- Nothing looks different, and room and library files don't change. Spec 1.67 (APP-11.6).
+
+### 0.34.1 (The crash fix, in the clearer room screen)
+- **Fixed: typing new sizes in Edit product could blank the app** (your friend's report). Add product had the same fault, and a room holding a very small seat, table, bed or lamp (under about 15 cm wide or high, or 10 cm deep) could fail to open. Details are under 0.33.2 below.
+- **Side by side in a small window now always puts the plan above the 3D.** It already did when the window was a bit taller. In a short one, Turn left, Turn right and Hide ceiling no longer fitted beside each other. Normal window sizes look the same as before.
+- Room and library files don't change. Spec 1.66 (PROD-02.11, VIEW-01.8).
+
+### 0.34.0 (The clearer room screen)
+Built from the mockup you approved on 29 December, after your friend found paint and buttons hard to spot.
+- **A row of named tools** runs across the top of every room: Add a product (red), Paint, Wallpaper, Tiles and wood, Curtains, Lights, Doors and sockets, Photos. The one you're using is filled in dark, and its options are on the right.
+- **Every one of those panels starts the same way.** First **Where?** (a button for each wall, All walls, floor, ceiling), then **On wall A now** with what's there and an outlined **Take it off**.
+- **Compare two colours** is its own step: the wall splits in half, both colours sit side by side, and each has **Keep this one**. It works on a bare wall too.
+- **Twelve ready-made paint colours** to start from, above your own saved ones.
+- **Curtains** have their own button, and you pick the window, door or archway from a list.
+- **Home, back to the project, Library, Settings, Undo and Redo** are proper buttons with their names on, also inside a room. Library and Settings bring you back to the room, and Undo still works.
+- **What changes on screens you've already approved:**
+  - Paint, Wallpaper and Tiles and wood were tabs in the panel; they are now in the row. Clicking a wall keeps the tool you're using.
+  - Add a product moved from the bottom right of the 3D view to the start of the row, and its list opens downwards. The small + beside it is gone; "Add a new product" is the last line of the list.
+  - Turn left, Turn right and Hide ceiling are bigger buttons with their names (you once asked for these small). The wall you face reads "Wall A", not "A".
+  - Lights, Which way it faces and Photos left the list on the left. Lights and Photos are in the row; which way the room faces is inside Lights.
+  - The buttons for adding a door, window, fixed feature or socket are under Doors and sockets.
+  - Clicking a window opens Curtains, with the window's measurements folded underneath. A door or archway has a Hang a curtain button.
+  - A wall's measurements and How much to buy are folded away until you open them; the litres, tiles or rolls show on the fold.
+  - "This wall / All walls / Part of this wall" became the Where? buttons, plus Whole wall / Part of it. "This wall only" (which took a tile off the other walls) is gone: take it off each wall instead.
+  - "HEX code" is now "Colour code", "Pick a colour" is "Any colour", "No paint" and "Take the curtain down" are both "Take it off".
+  - Picking a paint colour for a wall that has wallpaper or tiles all over takes them off, says so, and Undo brings them back.
+  - The list on the left is called "In this room", shows a dot of each surface's colour, and has the walls open. "Click anything to see it" is gone.
+  - Buttons that looked like plain words have outlines everywhere in the app, and outlines of boxes and choices are darker. A picked choice is solid blue with white words.
+  - Project and room cards have an Open button and a More button instead of three dots. "← All projects" became Home.
+  - On a small window the bar shows the room's total only.
+- Room and library files don't change. Spec 1.65 (VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7).
+
+### 0.33.2 (Typing new sizes no longer crashes)
+- **Fixed: typing new sizes in Edit product could crash plop.** The picture follows your typing, so typing 1200 passes through 1. At a size that small, some furniture (seating, tables, beds and lamps left on the Box shape, and lamps in Lighting) sent the cartoon drawing round in circles until the app went blank. Add product had the same fault.
+  - The same fault could stop a room from opening if one of those products was saved smaller than about 15 cm, such as a slim lamp. That's fixed too, and nothing in your files was harmed.
+- Nothing else changes. Spec 1.66 (PROD-02.11).
+
+### 0.33.1 (Click a wall to pick it in finished rooms too)
+- **Click a wall to pick it, in finished rooms too (you asked on 29 December).** While a door, window, fixed feature or socket is open in the panel, clicking another wall in 3D or on the plan picks it in the Wall list and moves the thing there. Which way does it face (now in Lights) works the same way.
+  - A short message says where it went, and one Undo puts it back. Something locked stays put, and the message says how to unlock it.
+- **What changes on screens you've already approved:** with one of those open, clicking another wall no longer opens that wall's own panel. Clicking the wall the thing is already on still does, and so does any wall when nothing like that is open. With Lights open, clicking a wall picks it in Which way does it face; to paint it, press Paint first. A window opens Curtains now, so open its Window measurements to move it this way.
+- Room files don't change. Spec 1.64 (ROOM-08.8).
+
+### 0.33.0 (Columns anywhere, and Centre it for beams)
+- **Columns can stand anywhere in the room (you said yes on 29 December).** Drag a column in 3D or on the plan, or type how far **Out from that wall** it is. It stops at the walls, and goes flush when you drag it close to one.
+- **Centre it** in a beam's measurements puts the beam in the middle of the ceiling: the same gap at both ends and on both sides. One Undo puts it back.
+- **What changes on screens you've already approved:** Out from that wall in a column's details, and its Depth no longer says "(out from the wall)"; the Centre it button in a beam's details ("In the middle." once it's there); a few words about columns in the Fixed features step. Choosing a column no longer turns the 3D view, and dragging a column to a wall beside its own no longer turns it: choose another Wall for that. A column out in the room always shows in 3D.
+- Room files don't change. Spec 1.63 (FIX-01.4, FIX-01.5).
+
+### 0.32.0 (More from your friend: lamps, walls, curtains, browsing)
+- **Hanging lamps go anywhere on the ceiling.** In 3D a pendant now follows your pointer across the ceiling, up to the walls. Before, plop. was following your pointer on the floor, so pointing up at a lamp hardly moved it.
+- **Walls are solid.** A product stops flush against the wall when you drag it further, and slides along it. The arrow keys, typed positions, turning and copies stop at the walls too. Holding Alt still turns snapping off, but not the walls.
+- **Curtains are made from fabric, like wallpaper and tiles.** Curtain is no longer a shape in Add product. Type a curtain name there and plop. offers **Make a curtain fabric** with the photo filled in. Search "curtain" in a room and it lists the windows, doors and archways to hang one on.
+  - Curtains you already saved as products stay in your library and rooms exactly as they were. Their details offer to make a fabric from their photo.
+- **Browse your products.** The Add a product list starts with **Browse all with pictures**. It opens a page of photos with search and categories. Click one for a closer look with its turning cartoon, then **Add to room**.
+- **What changes on screens you've already approved:** the yellow Browse all button at the top of the Add a product list; the Curtain shape gone from Add product; the curtain notes in Add product, Add many and an old curtain's details; a copy steps to whichever side has room; a product turned beside a wall moves in to fit; things dragged from the list into 3D land on the ceiling or wall under the pointer; mirrors and art dragged in 3D follow the pointer more closely.
+- Products already through a wall in an older room stay put until you move them. Room and library files don't change. Spec 1.62 (PLACE-05.7, PLACE-02.7, FIN-09.14, FIN-09.15, PROD-04.4).
+
+### 0.31.0 (Your friend's first four points)
+- **Beams go anywhere on the ceiling.** Drag a beam to the middle in 3D or on the plan, or type how far **Out from that wall** it is. While you drag in 3D, plop. shows the space on each side. **Runs along** chooses which way the beam runs. Once a room is made its fixed features are locked as before, so choose Unlock to move first.
+- **Click a wall to pick it.** While adding a room, click a wall in the 3D view or on the plan, and the door, window, feature or socket you're working on moves to that wall in the form too. With nothing selected, the next thing you add starts on the wall you clicked.
+- **Take a picture** under Add photos, while adding a room and in the room's Photos. It uses this computer's camera (the back one first on a tablet). The camera is on only while that box is open, and pictures stay on your computer.
+- **Which way the room faces.** The Shape and size step now asks which way any one wall faces, and plop. works out the rest. The daylight uses it, a small north arrow shows on the plan, and you can change it later from **Which way it faces** in the room's list.
+- **Glass or balcony doors.** A door can be Solid or Glass or balcony. A glass one lets the sun in by time of day, like a window.
+- **What changes on screens you've already approved:** the direction question in Shape and size; Kind of door in a door's details; Out from that wall and Runs along in a beam's details; the Take a picture button; a sentence in the steps about clicking a wall; Which way it faces in the room's list and in the room card's Details; the north arrow once a direction is set; the direction question in the Lights panel can now be answered for any wall. Beams always show in 3D, also when the wall beside them is cut away, and choosing a beam no longer turns the 3D view. Picking another wall in the form never lets a thing run past that wall's end.
+- Room files move to version 12. Older ones open as before. Spec 1.61 (FIX-01.3, ROOM-06.3, ROOM-08.7, ROOM-09, OPEN-01.3, LIGHT-02.7).
+
+### 0.30.0 (Drag the edges of part of a wall)
+- **Drag the edges of a part-wall area in 3D (you said yes on 26 December):** click a wall that has tiles or wallpaper on part of it, and the area shows a blue outline with small squares. Drag an edge to move just that edge, or a corner to move two. The opposite side stays where it is.
+  - It moves in 1 cm steps and goes right to the wall's ends, the floor or the ceiling when you get close. The size shows while you drag, the boxes on the right follow, and the tiles are laid again at true size as you go. One drag is one Undo.
+- **What changes on screens you've already approved:** the blue outline and squares on the area while its wall is selected. Nothing else.
+- Spec 1.60 (FIN-05.7). Room files don't change.
+
+### 0.29.0 (Flowers in vases)
+- **Flowers for your vases**, as you agreed on 18 December. Click a vase in a room and its details now start with **Flowers**: No flowers, Roses, Tulips, Daisies, Leafy stems or Pampas. Then a **Size** (Small, Medium, Tall) and a **Colour** (seven swatches, or any colour with the picker).
+  - They're drawn by plop. in the same cartoon style, standing in the vase's opening and sized to it. A narrow neck holds fewer stems. They move, turn, copy and stack with the vase, and clicking them picks the vase.
+  - Each vase keeps its own flowers, so the same vase can hold roses in one room and pampas in another. Every change can be undone and is saved with the room.
+  - Anything with vase, jar, jug or bottle in its name (or its notes) shows the Flowers section. Any other Decor product has a small **Add flowers** button.
+  - Flowers have no price, so they stay out of the totals. They never cause a "things to check" warning.
+- **What changes on screens you've already approved:** the Flowers section in a vase's details, the Add flowers button in other Decor products' details, and a small flower on a dressed vase on the 2D plan.
+- Room files move to version 11. Older ones open as before. Spec 1.59 (PLACE-11).
+
+### 0.28.0 (Part of a wall and two-tile designs, step 3 of paint and lighting)
+- **Part of a wall**, as in the step 3 mockup you approved. On a wall with a tile or wallpaper, **Where** now has a third choice, **Part of this wall**. It moves the tile or wallpaper into an area and the rest of the wall shows its paint again.
+  - The area starts as a half wall: the wall's whole width, from the floor up to 1.2 m. Type its **Width**, **Height** and **From the floor** in any unit. **From the left corner** (as seen from inside the room) is one extra box that wasn't in the mockup. It lets a splashback start part way along the wall. The area never grows past its wall.
+  - The area has its own laying design and direction. In 3D it shows on the wall at true size, with doors and windows drawn over it.
+  - **This wall** spreads it over the whole wall again, **All walls** puts it on every wall, and **Take it off** removes the area. The list shows "Wall A (part)".
+  - **How much to buy** counts the area on its own, leaving out any window or door inside it. The wall's paint now leaves the area out.
+- **Two tiles in one design**, also from the mockup (you said yes on 17 December). A tile on a wall, the floor or part of a wall has **Just this one**, **Checkerboard** or **Border**. The second tile starts as the first other tile in your library, and **Change** lets you pick another or add your own.
+  - A checkerboard swaps tile every other piece. A border is one row of the second tile round the edge. Both are laid straight, in the first tile's size, so picking a laying design such as Herringbone goes back to Just this one.
+  - **How much to buy** shows each tile on its own line, with its own boxes and price.
+- **What changes on screens you've already approved:** the Where chips on a wall gain Part of this wall. Tiles gain the Two tiles in one design chips. The amounts now name the tile ("528 tiles of Green zellige").
+- **Not in this build yet:** dragging the area's edges on the wall in 3D (the mockup mentions it; for now you type the sizes, and it's listed as an idea to agree). Areas on the floor or ceiling, shapes other than rectangles, and more than one area on a wall come later. Flowers in vases are next.
+- Room files move to version 10. Older ones open as before. Spec 1.58 (FIN-05.4 to 05.6, FIN-04.3 to 04.5).
+
 ### 0.27.0 (Curtains, step 3 of paint and lighting)
 - **Curtains on windows, doors and archways**, as in the step 3 mockup you approved. Click a window (in the room or the list) and its details now start with a **Curtain** section, with its measurements below as before. Pick a fabric from your library, or **+ Add your own** to add a photo of the fabric with its width and price a metre.
   - **Layers:** Single or **Double** (your idea). A double curtain has a back layer, such as a white sheer, hanging straight across on its own rod behind the front fabric.

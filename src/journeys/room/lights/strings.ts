@@ -15,9 +15,7 @@ export const lightStrings = {
   switchedOn: (name: string) => `Switch on ${name}`,
   switchedOff: (name: string) => `Switch off ${name}`,
   // LIGHT-02.3
-  facing: 'Which way does wall A face?',
   facingNote: 'This sets where the sun comes from.',
-  notSet: 'Not set yet, so plop. takes wall A as facing north.',
   facingLabel: (point: string) => `Wall A faces ${point}`,
   compass: { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' } satisfies Record<CompassPoint, string>,
   windowFaces: (name: string, wall: string, point: string) => `${name} on wall ${wall} faces ${point}.`,

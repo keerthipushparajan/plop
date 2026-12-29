@@ -1,6 +1,6 @@
 import { AdditiveBlending, AmbientLight, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Object3D, PointLight, SpotLight, Sprite, SpriteMaterial, type Mesh, type MeshBasicMaterial, type PerspectiveCamera, type Scene, type Vector3 } from 'three';
 import { onWall, walls } from '../core/room/geometry';
-import { kelvinHex, lampShows, realLights, sunAt, sunThrough, wallBearings } from '../core/room/light';
+import { kelvinHex, lampShows, letsDaylightIn, realLights, sunAt, sunThrough, wallBearings } from '../core/room/light';
 import type { ShownProduct } from '../core/room/products';
 import type { PlacedLight } from '../core/room/schema';
 import { toThree } from './adapter';
@@ -92,11 +92,11 @@ export function addRoomLights(group: Group, room: Room3D, products: readonly Sho
   const ws = walls(room.shape);
   const bearings = wallBearings(room.shape, room.wallAFacesDeg ?? 0);
   for (const o of room.openings) {
-    if (o.hidden || o.kind !== 'window') continue;
+    if (!letsDaylightIn(o)) continue;
     const w = ws[o.wall];
     if (!w) continue;
     const middle = onWall(w, o.fromCornerMm + o.widthMm / 2);
-    const z = o.sillMm + o.heightMm / 2;
+    const z = (o.kind === 'window' ? o.sillMm : 0) + o.heightMm / 2;
     const light = new SpotLight('#FFFFFF', 0, 0, Math.atan(Math.max(o.widthMm, o.heightMm) / 2 / SUN_FROM_MM) * 1.4, 0.6, 0);
     const target = new Object3D();
     light.target = target;

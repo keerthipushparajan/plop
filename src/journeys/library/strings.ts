@@ -36,6 +36,14 @@ export const libraryStrings = {
   toastCategoryRemoved: (name: string, n: number) => (n === 0 ? `“${name}” removed.` : `“${name}” removed. ${n} product${n === 1 ? '' : 's'} moved to Other.`),
 };
 
+/** FIN-09.14 / 09.15: curtains are made from fabric, like wallpaper and tiles. */
+export const curtainNoteStrings = {
+  fresh: 'Curtains are made from their fabric. Add a photo of the fabric (a close-up works best), then click a window, door or archway in a room to hang it.',
+  old: 'Curtains are now made from their fabric and hung on a window, door or archway. This one stays as it is. To hang it the new way, make a fabric from its photo, or from a close-up of the cloth.',
+  button: 'Make a curtain fabric',
+  ready: (name: string) => `${name} is ready. Click a window, door or archway in a room to hang it.`,
+};
+
 /** PROD-02.9: Tidy the cut-out (wording from the mockup Keerthi approved, 14 December 2026). */
 export const tidyStrings = {
   open: 'Tidy the cut-out',
@@ -156,6 +164,7 @@ export const bulkAddStrings = {
   name: 'Name',
   namePlaceholder: 'Name it',
   nameNeeded: 'Give it a name',
+  curtainRow: 'Curtains are made from fabric: click a window, door or archway in a room and add the fabric there.',
   category: 'Category',
   width: 'Width',
   depth: 'Depth',

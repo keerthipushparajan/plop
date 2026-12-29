@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome } from './launch';
+import { freshSandbox, launchPlop, skipToHome, tool } from './launch';
 
 // J3 steps 3 to 6: doors and windows, fixed features, sockets and lights, photos.
 
@@ -98,7 +98,9 @@ test('J3 a room with a door, a window, an AC unit, a ceiling light and a photo',
   const list = page.locator('.room-screen__contents');
   await expect(list.getByRole('group', { name: 'Doors and windows' }).getByRole('button')).toHaveText(['Door', 'Window']);
   await expect(list.getByRole('group', { name: 'Fixed features' }).getByRole('button')).toHaveText(['AC unit']);
-  await expect(list.getByRole('button', { name: 'Photos (1)' })).toBeVisible();
+  // VIEW-06.1: the photos open from the tool row.
+  await tool(page, 'Photos').click();
+  await expect(page.getByTestId('details').getByTestId('photo-thumb')).toHaveCount(1);
 
   // FIX-01.2: the AC unit is locked, so dragging it says so and it stays put.
   const acId = (await page.locator('[data-testid^="fixed-"]').first().getAttribute('data-testid'))!;

@@ -4,17 +4,13 @@
 .room-card:hover .crop-mark, .room-card:focus-within .crop-mark { opacity: 1; }
 .room-card__open { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .room-card__art { display: block; aspect-ratio: 4 / 3; padding: var(--space-3); background: var(--canvas); border-radius: var(--radius-md) var(--radius-md) 0 0; }
-.room-card__info { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) 52px var(--space-3) var(--space-4); }
+.room-card__info { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
 .room-card__name { font: 650 var(--size-title) / 1.15 var(--font-display); overflow-wrap: anywhere; }
-/* PROJ-06.4: the ⋯ menu, the same as on project cards. */
-.room-card__more {
-  position: absolute; right: var(--space-2); bottom: var(--space-2); width: 40px; height: 40px;
-  display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
-}
-.room-card__more:hover { background: var(--sage-light); }
-.room-card__more svg { width: 20px; height: 20px; fill: var(--ink); }
+/* PROJ-06.4: the Open and More buttons, and the menu, the same as on project cards. */
+.room-card__buttons { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+.room-card__go { flex: 1; justify-content: center; }
 .room-card__menu {
-  position: absolute; right: var(--space-2); bottom: 50px; z-index: 5; min-width: 210px; padding: 6px;
+  position: absolute; right: var(--space-2); bottom: 62px; z-index: 5; min-width: 210px; padding: 6px;
   display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--hairline);
   border-radius: var(--radius-md); box-shadow: var(--shadow-dialog);
 }

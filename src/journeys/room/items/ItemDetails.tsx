@@ -7,6 +7,8 @@ import { ItemFields, type ItemRoom } from './ItemFields';
 import { FIXED_NAMES, itemName, OPENING_NAMES, SOCKET_ADD, itemStrings as t } from './strings';
 import { newFixed, newOpening, newSocket } from '../../../core/room/items';
 import { FIXED_KINDS, OPENING_KINDS, SOCKET_KINDS } from '../../../core/room/schema';
+import { toolStrings } from '../tools/strings';
+import '../tools/tools.css';
 import { newItemId } from './ItemStep';
 import './items.css';
 
@@ -18,20 +20,22 @@ interface ItemDetailsProps {
   unitSystem: UnitSystem;
   onChange: (item: Item, label: string) => void;
   onRemove: (label: string) => void;
-  /** FIN-09: a window's, door's or archway's Curtain section, shown above its measurements. */
+  /** Shown above its measurements (VIEW-06.3: Hang a curtain). */
   extra?: React.ReactNode;
+  /** Inside another panel that already names it. */
+  untitled?: boolean;
 }
 
 // The room screen's details panel for one item (VIEW-04.2): its measurements, then labelled
 // buttons "Hide for now" and "Lock in place" / "Unlock to move", each with one line of explanation.
-export function ItemDetails({ room, item: ref, unitSystem, onChange, onRemove, extra }: ItemDetailsProps) {
+export function ItemDetails({ room, item: ref, unitSystem, onChange, onRemove, extra, untitled = false }: ItemDetailsProps) {
   const item = findItem(room, ref);
   if (!item) return null;
   const name = itemName(room, ref);
   return (
     <>
-      <h2>{name}</h2>
-      {extra}
+      {!untitled && <h2>{name}</h2>}
+      {extra && <div>{extra}</div>}
       <ItemFields room={room} item={ref} unitSystem={unitSystem} onChange={onChange} />
       <div className="item-details__buttons">
         <div>
@@ -55,6 +59,7 @@ interface AddItemsProps {
 
 /** ROOM-07.1: doors, windows, features and sockets can be added any time after the room is made. */
 export function AddItems({ room, onAdd }: AddItemsProps) {
+  // ROOM-07.3: the Doors and sockets tool: three plain choices.
   const [open, setOpen] = useState<string | null>(null);
   const id = newItemId;
   const groups = [
@@ -64,11 +69,12 @@ export function AddItems({ room, onAdd }: AddItemsProps) {
   ];
   return (
     <div className="item-add">
-      <h3 className="label-caps">{t.addTitle}</h3>
+      <h2>{toolStrings.tools.doors}</h2>
+      <p className="item-add__intro">{t.addTitle}</p>
       {/* Calm by default: three plain choices; the kinds show only for the one opened. */}
       {groups.map((g) => (
         <div key={g.title} className="item-add__group">
-          <Button variant="quiet" icon={<PlusIcon />} aria-expanded={open === g.title} onClick={() => setOpen(open === g.title ? null : g.title)}>{g.ask}</Button>
+          <Button className="tool-step__wide" icon={<PlusIcon />} aria-expanded={open === g.title} onClick={() => setOpen(open === g.title ? null : g.title)}>{g.ask}</Button>
           {open === g.title && (
             <div className="item-step__adds" role="group" aria-label={g.title}>
               {g.buttons.map((b) => (

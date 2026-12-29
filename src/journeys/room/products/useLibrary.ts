@@ -4,6 +4,7 @@ import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/p
 import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
 import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import type { PreviewProduct } from '../../../view3d/CartoonPreview';
 import type { Curtain3D } from '../../../view3d/curtain3D';
 import type { Finish3D, Finishes3D } from '../../../view3d/finishTexture';
 
@@ -63,21 +64,32 @@ export function useLibrary() {
       shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {},
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
       ...(isLight(look, drawn) ? { light: lightOf(pl, look.heightMm) } : {}),
+      ...(pl.flowers ? { flowers: pl.flowers } : {}),
     };
   }), [byId, pictures]);
 
+  /** PROD-04.4: a library product as the room would draw it, for the turning cartoon. */
+  const preview = useCallback((p: Product): PreviewProduct => {
+    const pics: PreviewProduct['pictures'] = {};
+    for (const a of PHOTO_ANGLES) { const f = p.photos[a]; const url = f ? pictures[f] : null; if (url) pics[a] = url; }
+    return { name: p.name, notes: p.notes, shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, pictures: pics, colours: p.colours, cutouts: p.cutouts };
+  }, [pictures]);
+
   /** FIN-03.1: the room's wallpaper, tiles and wood with their sample photos, once those are read. */
   const finishes3D = useCallback((finishes: RoomFinishes): Finishes3D => {
+    const photoOf = (id: string) => { const p = byId.get(id); const file = p?.photos.front; const picture = file ? pictures[file] : null; return p?.sample && picture ? { picture, sample: p.sample } : null; };
     const one = (f: SurfaceFinish | undefined): Finish3D | undefined => {
-      const p = f ? byId.get(f.productId) : undefined;
-      const file = p?.photos.front;
-      const picture = file ? pictures[file] : null;
-      return f && p?.sample && picture ? { picture, sample: p.sample, design: f.design, direction: f.direction } : undefined;
+      const got = f ? photoOf(f.productId) : null;
+      if (!f || !got) return undefined;
+      // FIN-04.3: the second tile joins in once its photo is read.
+      const two = f.second ? photoOf(f.second.productId) : null;
+      return { ...got, design: f.design, direction: f.direction, ...(two && f.second ? { second: { ...two, pattern: f.second.pattern } } : {}) };
     };
     const walls: Record<string, Finish3D> = {};
     for (const [k, f] of Object.entries(finishes.walls)) { const x = one(f); if (x) walls[k] = x; }
     const floor = one(finishes.floor), ceiling = one(finishes.ceiling);
-    return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}) };
+    const areas = finishes.areas.flatMap((a) => { const look = one(a.finish); return look ? [{ wall: a.wall, fromCornerMm: a.fromCornerMm, fromFloorMm: a.fromFloorMm, widthMm: a.widthMm, heightMm: a.heightMm, look }] : []; });
+    return { walls, ...(floor ? { floor } : {}), ...(ceiling ? { ceiling } : {}), areas };
   }, [byId, pictures]);
 
   /** FIN-09: the room's curtains with their fabric, rod and rod-end photos, once the fabric's is read. */
@@ -100,5 +112,5 @@ export function useLibrary() {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, finishes3D, curtains3D, setColours, recent: recentlyUsed };
+  return { products, byId, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

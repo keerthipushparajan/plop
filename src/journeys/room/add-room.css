@@ -15,11 +15,11 @@
 .add-room__form h2 { font: 650 var(--size-display-l) / 1.05 var(--font-display); margin: 0; }
 .add-room__lede { margin: calc(var(--space-2) * -1) 0 0; color: var(--ink-muted); }
 .add-room__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.add-room__chip { min-height: 40px; padding: var(--space-1) var(--space-4); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
-.add-room__chip[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt); font-weight: 600; }
+.add-room__chip { min-height: 40px; padding: var(--space-1) var(--space-4); border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
+.add-room__chip[aria-pressed='true'] { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-pick); font-weight: 600; }
 .add-room__hint { margin: 0; padding: var(--space-3) var(--space-4); background: var(--butter); border-radius: var(--radius-md); font-size: var(--size-small); }
 .add-room__shapes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.add-room__shape { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: var(--space-3); border: 1.5px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; }
+.add-room__shape { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: var(--space-3); border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; }
 .add-room__shape[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt); }
 .add-room__shape:disabled { opacity: 0.55; }
 .add-room__shape small { color: var(--ink-muted); font-size: var(--size-small); }
@@ -39,7 +39,7 @@
 
 /* APP-02.5: undo and redo while adding a room. */
 .add-room__history { display: flex; gap: var(--space-1); margin: var(--space-4) var(--space-2) 0; }
-.add-room__history .room-screen__icon { border: 1.5px solid var(--hairline); }
+.add-room__history .room-screen__icon { border: 1.5px solid var(--edge); }
 .add-room__history svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* PROD-01.9: the paste hint on Add product's photos step. */

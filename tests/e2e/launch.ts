@@ -9,6 +9,8 @@ export interface Sandbox {
   bin: string;
   /** Photos the system "Add photos" dialog will hand back (ROOM-06.1). */
   photos?: string[];
+  /** A pretend camera showing a moving test picture (ROOM-06.3). */
+  camera?: boolean;
 }
 
 /** A throwaway computer: settings, projects folder and Recycle Bin stand-in. */
@@ -34,7 +36,7 @@ export async function launchPlop(appDataOrSandbox: string | Sandbox, region = 'I
   const sandbox = typeof appDataOrSandbox === 'string' ? { appData: appDataOrSandbox, projects: join(appDataOrSandbox, 'PLOP Projects'), bin: join(appDataOrSandbox, 'bin') } : appDataOrSandbox;
   const app = await electron.launch({
     // Macs (including GitHub's) draw with their own graphics, so they keep the normal setting.
-    args: [...(process.platform === 'darwin' ? [] : SOFTWARE_GRAPHICS), resolve(__dirname, '../../out/main/index.js')],
+    args: [...('camera' in sandbox && sandbox.camera ? ['--use-fake-device-for-media-stream'] : []), ...(process.platform === 'darwin' ? [] : SOFTWARE_GRAPHICS), resolve(__dirname, '../../out/main/index.js')],
     env: { ...process.env, PLOP_USER_DATA: sandbox.appData, PLOP_REGION: region, PLOP_PROJECTS_DIR: sandbox.projects, PLOP_TEST_TRASH: sandbox.bin, PLOP_LIBRARY_DIR: join(sandbox.projects, '..', 'PLOP Library'), PLOP_TEST_PHOTOS: ('photos' in sandbox && sandbox.photos?.join(delimiter)) || '' },
   });
   const page = await app.firstWindow();
@@ -46,4 +48,37 @@ export async function skipToHome(page: Page): Promise<void> {
   await page.getByTestId('opening').waitFor();
   await page.keyboard.press('Escape');
   await page.getByTestId('home').waitFor();
+}
+
+/** VIEW-06.1: a button in the row of tools across the top of a room. */
+export const tool = (page: Page, name: string) => page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name, exact: true });
+
+/** VIEW-04.1: a row of the In this room list (the panel's Where? buttons share the walls' names). */
+export const inList = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'In this room' }).getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
+
+/** PROD-04.1: opens Add a product if it isn't open, and gives its search box. */
+export async function openFind(page: Page) {
+  const box = page.getByLabel('Search your library', { exact: true });
+  if (!(await box.isVisible())) await tool(page, 'Add a product').click();
+  await box.waitFor();
+  return box;
+}
+
+/** ROOM-00.6: Create room now, pressed before every step was opened, asks first. */
+export async function createNow(page: Page) {
+  await page.getByRole('button', { name: 'Create room now' }).click();
+  await page.getByRole('dialog', { name: 'Create it now, or keep adding?' }).getByRole('button', { name: 'Create it now' }).click();
+}
+
+/** Moves the pointer along a line in the 3D view until it shows this resize arrow; returns where. */
+export async function findEdge(page: Page, cursor: string, from: [number, number], to: [number, number]): Promise<{ x: number; y: number }> {
+  const canvas = page.getByTestId('view3d-canvas');
+  const b = (await canvas.boundingBox())!;
+  const steps = Math.ceil(Math.max(Math.abs(to[0] - from[0]) * b.width, Math.abs(to[1] - from[1]) * b.height) / 5);
+  for (let i = 0; i <= steps; i++) {
+    const x = b.x + b.width * (from[0] + ((to[0] - from[0]) * i) / steps), y = b.y + b.height * (from[1] + ((to[1] - from[1]) * i) / steps);
+    await page.mouse.move(x, y);
+    if ((await canvas.evaluate((el) => (el as HTMLElement).style.cursor)) === cursor) return { x, y };
+  }
+  throw new Error(`no ${cursor} found`);
 }

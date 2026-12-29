@@ -14,12 +14,16 @@ interface PlanItemsProps {
   onPointerDown?: (ref: ItemRef, e: PointerEvent<SVGElement>) => void;
   onKeySelect?: (ref: ItemRef) => void;
   itemName?: (ref: ItemRef) => string;
+  /** FIX-01.3: beams out in the room are drawn under the products, so what stands below stays easy to pick up. */
+  layer?: 'under' | 'over';
 }
+
+const isUnder = (f: FixedFeature) => f.kind === 'beam' && f.outMm > 0;
 
 const pts = (list: Point[]) => list.map((p) => `${p[0]},${-p[1]}`).join(' ');
 const at = (p: Point) => ({ x: p[0], y: -p[1] });
 
-export function PlanItems({ room, selected, onPointerDown, onKeySelect, itemName }: PlanItemsProps) {
+export function PlanItems({ room, selected, onPointerDown, onKeySelect, itemName, layer = 'over' }: PlanItemsProps) {
   const ws = walls(room.shape);
   const isSel = (kind: ItemRef['kind'], id: string) => selected?.kind === kind && selected.id === id;
   // Every item is a button for the keyboard too (CLAUDE.md 8.4).
@@ -33,9 +37,9 @@ export function PlanItems({ room, selected, onPointerDown, onKeySelect, itemName
   });
   return (
     <g className="plan__items">
-      {room.fixed.filter((f) => !f.hidden).map((f) => <Fixed key={f.id} f={f} room={room} selected={isSel('fixed', f.id)} onPointerDown={down({ kind: 'fixed', id: f.id })} />)}
-      {room.openings.filter((o) => !o.hidden && ws[o.wall]).map((o) => <OpeningMark key={o.id} o={o} room={room} selected={isSel('opening', o.id)} onPointerDown={down({ kind: 'opening', id: o.id })} />)}
-      {room.sockets.filter((s) => !s.hidden).map((s) => <SocketMark key={s.id} s={s} room={room} selected={isSel('socket', s.id)} onPointerDown={down({ kind: 'socket', id: s.id })} />)}
+      {room.fixed.filter((f) => !f.hidden && isUnder(f) === (layer === 'under')).map((f) => <Fixed key={f.id} f={f} room={room} selected={isSel('fixed', f.id)} onPointerDown={down({ kind: 'fixed', id: f.id })} />)}
+      {layer === 'over' && room.openings.filter((o) => !o.hidden && ws[o.wall]).map((o) => <OpeningMark key={o.id} o={o} room={room} selected={isSel('opening', o.id)} onPointerDown={down({ kind: 'opening', id: o.id })} />)}
+      {layer === 'over' && room.sockets.filter((s) => !s.hidden).map((s) => <SocketMark key={s.id} s={s} room={room} selected={isSel('socket', s.id)} onPointerDown={down({ kind: 'socket', id: s.id })} />)}
     </g>
   );
 }
@@ -53,7 +57,7 @@ type MarkProps<T> = { room: PlanRoom; selected: boolean; onPointerDown: Handlers
 function Fixed({ f, room, selected, onPointerDown }: MarkProps<{ f: FixedFeature }>) {
   const w = walls(room.shape)[f.wall];
   if (!w) return null;
-  const corners = [onWall(w, f.fromCornerMm), onWall(w, f.fromCornerMm + f.widthMm), onWall(w, f.fromCornerMm + f.widthMm, f.depthMm), onWall(w, f.fromCornerMm, f.depthMm)];
+  const corners = [onWall(w, f.fromCornerMm, f.outMm), onWall(w, f.fromCornerMm + f.widthMm, f.outMm), onWall(w, f.fromCornerMm + f.widthMm, f.outMm + f.depthMm), onWall(w, f.fromCornerMm, f.outMm + f.depthMm)];
   // Overhead things (beams, and things high on the wall such as an AC unit) are dashed, as on drawings.
   const overhead = f.kind === 'beam' || (f.kind !== 'column' && f.kind !== 'chimney' && f.fromFloorMm >= 1500);
   return (

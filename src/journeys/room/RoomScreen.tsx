@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
 import { hangOnWall, mountFor, startHeight, type Mount } from '../../core/room/mount';
+import { copySpot, keepInside, settle } from '../../core/room/keepInside';
 import { carriedBy, carryAlong, dropCarried, isStacked, surfaceAt, type StackLook } from '../../core/room/stack';
 import { RemoveStackDialog } from './products/RemoveStackDialog';
 import type { PlacedProduct, RoomShape } from '../../core/room/schema';
 import { fitProblems, type FitProblem } from '../../core/room/fit';
 import { AddProduct } from '../library/AddProduct';
+import { CurtainNote } from '../library/CurtainNote';
+import { curtainNoteStrings } from '../library/strings';
+import { isCurtainName } from '../../core/product/words';
 import { FindProduct } from './products/FindProduct';
+import { BrowseProducts } from './products/BrowseProducts';
 import { FitHints } from './products/FitHints';
 import { ProductDetails } from './products/ProductDetails';
 import { fitStrings, roomProductStrings as pt } from './products/strings';
@@ -16,59 +21,72 @@ import { markUsed, useLibrary } from './products/useLibrary';
 import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
-import { areaMm2, wallLetter, walls, type Point } from '../../core/room/geometry';
-import { dragItemTo, isLocked, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
-import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS, withWallLength } from '../../core/room/rules';
+import { dragItemTo, findItem, isLocked, moveToWall, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import type { RoomFile } from '../../core/room/schema';
-import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
+import { resizeOpening } from '../../core/room/resizeOpening';
+import { copyOpening, pasteOpening, withPasted, type CopiedOpening } from '../../core/room/pasteOpening';
+import { matchesShortcut, shortcutLabel, SHORTCUTS } from '../../core/shortcuts';
+import { isTyping } from '../typing';
 import { formatLength, formatPlanLength } from '../../core/units';
 import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
-import type { Drag3DTarget } from '../../view3d/RoomView3D';
-import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
+import type { Drag3DTarget, Drop3D } from '../../view3d/RoomView3D';
+import { dragIn3D, dragReadout, RoomViews, sizeReadout, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
-import { LengthField } from '../../ui/components/LengthField';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
-import { Wordmark } from '../../ui/components/Wordmark';
 import { registerPendingSave } from '../pendingSaves';
 import { AddItems, ItemDetails } from './items/ItemDetails';
-import { itemName, itemStrings } from './items/strings';
+import { itemName, itemStrings, OPENING_NAMES } from './items/strings';
 import { RoomPhotos } from './photos/RoomPhotos';
+import { roomStrings as t } from './strings';
 import { ShapeProblemNote } from './ShapeFields';
-import { shapeStrings } from './shapeStrings';
-import { AngleField } from '../../ui/components/AngleField';
-import { addRoomStrings, roomStrings as t } from './strings';
+import { RoomBar } from './RoomBar';
+import { RoomContents } from './RoomContents';
+import { CurtainOptions } from './tools/CurtainOptions';
+import { bareColour } from './tools/look';
+import { toolStrings } from './tools/strings';
+import { SurfaceMeasurements } from './tools/SurfaceMeasurements';
+import { SurfaceOptions } from './tools/SurfaceOptions';
+import { ToolRow } from './tools/ToolRow';
+import { isSurface, isSurfaceTool, takes, toolForSurface, toolForThing, type Tool } from './tools/tools';
+import { Icon } from '../../ui/components/Icon';
+import { isFoldOpen } from '../../ui/components/Fold';
 import './room.css';
-import { onAllWalls, paintAreaMm2, paintOf, withPaint, type PaintSurface } from '../../core/room/paint';
-import type { Paint } from '../../core/room/schema';
-import { PaintPanel } from './paint/PaintPanel';
-import { isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
+import { wallLetter, walls, type Point } from '../../core/room/geometry';
+import { withWallLength } from '../../core/room/rules';
+import { onSurface, onTarget, putFinish, repaint, type SurfaceTarget } from '../../core/room/onSurface';
+import { paintOf } from '../../core/room/paint';
+import { ComparePanel } from './paint/ComparePanel';
+import { inColour } from './paint/PaintPanel';
+import { areaOn, dragEdges, withArea, type AreaEdges } from '../../core/room/finishArea';
+import type { Curtain } from '../../core/room/schema';
+import { compassPoint, isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
 import { shapeFor } from '../../core/product/cartoon';
 import type { PlacedLight } from '../../core/room/schema';
+import { takesFlowers } from '../../core/room/flowers';
+import { FlowerFields } from './flowers/FlowerFields';
 import { LightFields } from './lights/LightFields';
 import { LightsPanel, type RoomLight } from './lights/LightsPanel';
 import { TimeOfDay } from './lights/TimeOfDay';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
-import { finishOf, finishOnAllWalls, withFinish, type Surface } from '../../core/room/finish';
 import { isSample, type SampleKind } from '../../core/product/schema';
-import { FinishPanel, tabOf } from './finish/FinishPanel';
-import { SurfacePanel } from './finish/SurfacePanel';
 import { AddSample } from './finish/AddSample';
-import { CurtainPanel } from './finish/CurtainPanel';
 import { newCurtain } from '../../core/room/curtain';
 import { finishStrings } from './finish/strings';
-
-/** What the details panel shows: anything the plan can select, or the room's photos. */
-type Selection = PlanSelection | { kind: 'photos' } | { kind: 'lights' };
 
 interface RoomScreenProps {
   project: ProjectSummary;
   roomFolder: string;
   onBackToProject: () => void;
   onHome: () => void;
-  /** PROD-04: opens the product library (from the find box when the library is empty). */
+  /** APP-11.3: Library and Settings open over the room, and Back returns to it. */
   onLibrary: () => void;
+  onSettings: () => void;
+  /** APP-11.3: the room's undo history, kept while the library or Settings is open. */
+  kept: MutableRefObject<KeptRoom | null>;
 }
+
+export interface KeptRoom { folder: string; history: History<RoomFile> }
 
 /** Signed whole millimetres for the readout, e.g. "+450" or "−50" (shown in the project's units). */
 const signed = (mm: number, f: (mm: number) => string) => (Math.round(mm) > 0 ? `+${f(Math.round(mm))}` : Math.round(mm) < 0 ? `−${f(-Math.round(mm))}` : f(0));
@@ -80,9 +98,11 @@ const same = (a: RoomFile, b: RoomFile) => JSON.stringify(a) === JSON.stringify(
 
 // The room screen: what's in the room | 2D plan | details. Every edit is a command, so it
 // can be undone (APP-02) and is saved automatically (APP-03). The 3D view joins in step 7.
-export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary }: RoomScreenProps) {
+export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary, onSettings, kept }: RoomScreenProps) {
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selection, setSelection] = useState<PlanSelection>(null);
+  // VIEW-06: the tool in use, whose options show on the right.
+  const [tool, setTool] = useState<Tool | null>(null);
   // LIGHT-02.1: opens at Midday; a way of looking, so not saved and not an undo step.
   const [hour, setHour] = useState(OPENING_HOUR);
   const [dragged, setDragged] = useState<RoomFile | null>(null);
@@ -90,7 +110,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // VIEW-01.11 (Keerthi, 14 December 2026): the room opens showing only the 3D model.
   const views = useRoomViews('3d');
   const dragBlocked = useRef(false);
-  const [showWalls, setShowWalls] = useState(false);
+  // ROOM-09: the wall whose direction is being asked about.
+  const [askedWall, setAskedWall] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const saved = useRef<RoomFile | null>(null);
@@ -100,6 +121,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const grab = useRef<{ dx: number; dy: number; dz: number | null; carried: string[]; stacked: boolean } | null>(null);
   // PLACE-09.2: removing something with things on it asks first.
   const [removing, setRemoving] = useState<{ placed: PlacedProduct; carried: string[] } | null>(null);
+  // FIN-05.7: the area's size while one of its edges is dragged.
+  const [areaReadout, setAreaReadout] = useState<string | null>(null);
   const [productReadout, setProductReadout] = useState<string | null>(null);
   // COST-05: products placed in the project's other rooms, for the project total.
   const [otherRooms, setOtherRooms] = useState<string[]>([]);
@@ -113,17 +136,25 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   useEffect(() => {
     let alive = true;
     window.plop.rooms.load(project.folder, roomFolder).then(
-      (room) => { if (alive) { saved.current = room; setHistory(startHistory(room)); } },
+      (room) => {
+        if (!alive) return;
+        saved.current = room;
+        // APP-11.3: back from the library or Settings, the room carries on where it was, Undo included.
+        const back = kept.current?.folder === roomFolder ? kept.current.history : null;
+        kept.current = null;
+        setHistory(back ?? startHistory(room));
+      },
       () => { if (alive) setLoadFailed(true); },
     );
     return () => { alive = false; };
-  }, [project.folder, roomFolder]);
+  }, [project.folder, roomFolder, kept]);
 
   // Autosave shortly after the last change (APP-03.1). Ctrl+S waits for it via saveNow.
   const room = history?.present ?? null;
   const { wantPictures } = library;
   // FIN-03.1: finish samples' photos are wanted too, for the 3D view.
-  useEffect(() => { if (room) wantPictures([...room.products, ...Object.values(room.finishes.walls), ...(room.finishes.floor ? [room.finishes.floor] : []), ...(room.finishes.ceiling ? [room.finishes.ceiling] : []),
+  useEffect(() => { if (room) wantPictures([...room.products, ...[...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling, ...room.finishes.areas.map((a) => a.finish)]
+    .flatMap((f) => (f ? [{ productId: f.productId }, ...(f.second ? [{ productId: f.second.productId }] : [])] : [])),
     ...Object.values(room.curtains).flatMap((c) => [c.fabricId, c.backFabricId, c.rodId, c.endsId].flatMap((productId) => (productId ? [{ productId }] : [])))]); }, [room, wantPictures]);
   const unsaved = useRef<RoomFile | null>(null);
   const saveLatest = useCallback(async () => {
@@ -151,43 +182,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   }, [saveLatest]);
 
   const doCommand = useCallback((command: Command<RoomFile>) => setHistory((h) => (h ? run(h, command, same) : h)), []);
-  // FIN-01: paint on a wall, the floor or the ceiling, one undoable step each.
-  const [compare, setCompare] = useState<{ wall: number; hex: string } | null>(null);
-  const paintPanel = (surface: PaintSurface, what: string, ownToken: string) => room && (
-    <PaintPanel key={JSON.stringify(surface)} paint={paintOf(room.paint, surface)} ownHex={ownColour(ownToken)} areaMm2={paintAreaMm2(room, surface)} isWall={surface.kind === 'wall'}
-      onChange={(value: Paint | undefined) => doCommand({ label: value ? paintStrings.painted(what) : paintStrings.unpainted(what), apply: (r) => ({ ...r, paint: withPaint(r.paint, surface, value) }) })}
-      onAllWalls={surface.kind === 'wall' ? (value) => doCommand({ label: paintStrings.paintedAll, apply: (r) => ({ ...r, paint: onAllWalls(r.paint, r, value) }) }) : undefined}
-      compare={surface.kind === 'wall' && compare?.wall === surface.index ? compare.hex : null}
-      onCompare={surface.kind === 'wall' ? (hex) => setCompare(hex ? { wall: surface.index, hex } : null) : undefined} />
-  );
-  // FIN-03 / FIN-04: Paint, Wallpaper, and Tiles and wood tabs on each surface.
-  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; surface: Surface; what: string } | null>(null);
+  const say = useCallback((text: string) => setToast({ id: Date.now(), text }), []);
+  // FIN-01.3: the wall split in two, and the right half's colour once one is picked.
+  const [compare, setCompare] = useState<{ wall: number; hex: string | null } | null>(null);
   const samples = useMemo(() => library.products.filter((p) => !p.deleted && isSample(p)), [library.products]);
-  const inSentence = (what: string) => (what.toLowerCase().startsWith('wall') ? what : `the ${what}`);
-  const surfacePanel = (surface: Surface, what: string, ownToken: string) => room && (
-    <SurfacePanel key={JSON.stringify(surface)} surface={surface}
-      start={tabOf(library.byId.get(finishOf(room.finishes, surface)?.productId ?? '')?.sample?.kind) ?? 'paint'}
-      paint={paintPanel(surface, what, ownToken)}
-      finish={(tab) => (
-        <FinishPanel room={room} surface={surface} what={inSentence(what)} tab={tab} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
-          onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, value) }) })}
-          onAllWalls={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: finishOnAllWalls(r.finishes, r, value) }) }) : undefined}
-          onOnlyThisWall={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: { ...r.finishes, walls: { [String(surface.index)]: value } } }) }) : undefined}
-          onAddSample={(kind) => setAddingSample({ kind, surface, what })} />
-      )} />
-  );
-  // FIN-09: a curtain on a window, door or archway.
+  // FIN-03.5: a sample being added, and what it goes on when it is saved.
+  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; target: SurfaceTarget; forSecond: boolean } | null>(null);
   const [addingCurtainPart, setAddingCurtainPart] = useState<{ kind: SampleKind; openingId: string } | null>(null);
-  const curtainPanel = (openingId: string) => {
-    const opening = room?.openings.find((o) => o.id === openingId);
-    if (!room || !opening) return null;
-    const what = `the ${itemName(room, { kind: 'opening', id: openingId }).toLowerCase()}`;
-    return (
-      <CurtainPanel opening={opening} ceilingMm={room.ceilingMm} curtain={room.curtains[openingId]} what={what} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
-        onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, curtains: value ? { ...r.curtains, [openingId]: value } : withoutKey(r.curtains, openingId) }) })}
-        onAddSample={(kind) => setAddingCurtainPart({ kind, openingId })} />
-    );
-  };
   const doUndo = useCallback(() => {
     if (!history || !canUndo(history)) return;
     setToast({ id: Date.now(), text: t.undone(undoLabel(history)!) });
@@ -201,26 +202,70 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
   // PROD-04.3: Add product open over the room (the room's own shortcuts rest meanwhile).
   const [adding, setAdding] = useState(false);
+  // PROD-04.4: Browse your products, over the room.
+  const [browsing, setBrowsing] = useState(false);
+  const stopBrowsing = useCallback(() => setBrowsing(false), []);
+  // FIN-09.15: a curtain fabric being made from an older curtain product.
+  const [fabricFrom, setFabricFrom] = useState<Product | null>(null);
   // PROD-03.8: Edit product from the room, over the room like Add product.
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isTyping(e.target)) return;
       const p = window.plop.platform;
       if (matchesShortcut(e, SHORTCUTS.undo, p)) { e.preventDefault(); doUndo(); }
       else if (matchesShortcut(e, SHORTCUTS.redo, p) || matchesShortcut(e, SHORTCUTS.redoAlt, p)) { e.preventDefault(); doRedo(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, adding, editingProduct]);
+  }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, fabricFrom]);
+
+  // OPEN-05: Ctrl+C and Ctrl+V (Cmd on Mac) for doors, windows and archways.
+  const copied = useRef<CopiedOpening | null>(null);
+  const copyChosen = () => {
+    const ref = selection?.kind === 'item' && selection.ref.kind === 'opening' ? selection.ref : null;
+    const copy = ref && history && copyOpening(history.present, ref.id);
+    if (!ref || !copy) return false;
+    copied.current = copy;
+    setToast({ id: Date.now(), text: itemStrings.copied(itemName(history.present, ref), shortcutLabel(SHORTCUTS.paste, window.plop.platform)), stayMs: 4000 });
+    return true;
+  };
+  const pasteCopied = () => {
+    const copy = copied.current;
+    if (!copy || !history) return false;
+    const now = history.present;
+    // It goes on the wall that is chosen, or the wall of the door or window that is.
+    const beside = selection?.kind === 'item' && selection.ref.kind === 'opening' ? now.openings.find((o) => o.id === selection.ref.id)?.wall : undefined;
+    const placed = pasteOpening(now, copy, newId(), selection?.kind === 'wall' ? selection.index : beside);
+    if (!placed) { setToast({ id: Date.now(), text: itemStrings.noSpace(OPENING_NAMES[copy.opening.kind]), stayMs: 4000 }); return true; }
+    const ref: ItemRef = { kind: 'opening', id: placed.id };
+    const next = withPasted(now, placed, copy.curtain);
+    doCommand({ label: itemStrings.added(itemName(next, ref)), apply: (r) => withPasted(r, placed, copy.curtain) });
+    setSelection({ kind: 'item', ref });
+    setTool((was) => toolForThing(was, 'opening', placed.kind));
+    views.faceFor(next, { kind: 'item', ref });
+    setToast({ id: Date.now(), text: itemStrings.pasted(itemName(next, ref), wallLetter(placed.wall)), stayMs: 4000 });
+    return true;
+  };
+  useEffect(() => {
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom || compare || removing) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Words someone has marked on the screen copy as words.
+      if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
+      const p = window.plop.platform;
+      if (matchesShortcut(e, SHORTCUTS.copy, p) ? copyChosen() : matchesShortcut(e, SHORTCUTS.paste, p) && pasteCopied()) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
   useEffect(() => {
-    if (!selectedProduct) return;
+    if (!selectedProduct || browsing || fabricFrom) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
@@ -231,12 +276,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
         e.preventDefault();
         const locked = history?.present.products.find((p) => p.id === selectedProduct)?.locked;
         if (locked) { setToast({ id: Date.now(), text: pt.lockedMove(productName(selectedProduct)) }); return; }
-        const nudged = (p: PlacedProduct, shape: RoomShape): PlacedProduct => {
-          const at: Point = [p.xMm + move[0], p.yMm + move[1]];
-          // PLACE-05.1: a wall thing stays flush on its wall, sliding along it.
-          const hung = p.mount === 'wall' ? hangOnWall(shape, at, footprint(p)) : null;
-          return hung ? { ...p, xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : { ...p, xMm: at[0], yMm: at[1] };
-        };
+        // PLACE-05.1 / PLACE-02.7: a wall thing slides along its wall; the rest stop at the walls.
+        const nudged = (p: PlacedProduct, shape: RoomShape) => settle(shape, { ...p, xMm: p.xMm + move[0], yMm: p.yMm + move[1] }, footprint(p));
         doCommand({ label: pt.moveLabel(productName(selectedProduct)), apply: (r) => { const p = r.products.find((x) => x.id === selectedProduct); return p ? withCarried(r, p, nudged(p, r.shape)) : r; } });
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
@@ -256,7 +297,9 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   /** PLACE-09.2: one product moves from `before` to `after`, and what stands on it comes along. */
   const withCarried = (r: RoomFile, before: PlacedProduct, after: PlacedProduct, carried?: string[]): RoomFile => {
     const ids = new Set(carried ?? carriedBy(r.products, before.id, stackLook));
-    return { ...r, products: carryAlong(r.products, ids, { from: before, to: after }).map((x) => (x.id === after.id ? after : x)) };
+    const moved = before.xMm !== after.xMm || before.yMm !== after.yMm || before.turnDeg !== after.turnDeg;
+    // PLACE-02.7: what stands on it stops at the walls too.
+    return { ...r, products: carryAlong(r.products, ids, { from: before, to: after }).map((x) => (x.id === after.id ? after : moved && ids.has(x.id) ? settle(r.shape, x, footprint(x)) : x)) };
   };
   const productName = (placedId: string) => {
     const pl = history?.present.products.find((p) => p.id === placedId);
@@ -278,39 +321,89 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return { room: roomMinor, project: projectMinor, other };
   }, [history, library.byId, otherRooms, project.currency]);
 
-  // FIN-01.3: comparing a colour only lasts while its wall is selected.
-  useEffect(() => { if (compare && !(selection?.kind === 'wall' && selection.index === compare.wall)) setCompare(null); }, [selection, compare]);
+  // FIN-01.3: comparing only lasts while Paint is open on its wall.
+  useEffect(() => { if (compare && !(tool === 'paint' && selection?.kind === 'wall' && selection.index === compare.wall)) setCompare(null); }, [tool, selection, compare]);
   const compareRoom = useMemo(() => {
     const base = dragged ?? room;
-    return compare && base ? { ...base, compare } : null;
+    return compare?.hex && base ? { ...base, compare: { wall: compare.wall, hex: compare.hex } } : null;
   }, [dragged, room, compare]);
   // FIN-03.1: wallpaper, tiles and wood drawn with their sample photos.
   const { finishes3D, curtains3D } = library;
-  const finishLooks = useMemo(() => (room ? finishes3D(room.finishes) : undefined), [room?.finishes, finishes3D]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finishLooks = useMemo(() => (room ? finishes3D((dragged ?? room).finishes) : undefined), [(dragged ?? room)?.finishes, finishes3D]); // eslint-disable-line react-hooks/exhaustive-deps
   // FIN-09: curtains drawn with their fabric photos.
   const curtainLooks = useMemo(() => (room ? curtains3D(room.curtains) : undefined), [room?.curtains, curtains3D]); // eslint-disable-line react-hooks/exhaustive-deps
   const dressedRoom = useMemo(() => {
     const base = compareRoom ?? dragged ?? room;
     return base && finishLooks ? { ...base, finishLooks, curtainLooks } : base;
   }, [compareRoom, dragged, room, finishLooks, curtainLooks]);
+  // APP-11.3: the library and Settings open over the room; its undo history waits here.
+  const leaveFor = (go: () => void) => { if (history) kept.current = { folder: roomFolder, history }; go(); };
   if (loadFailed) return <div className="room-screen__failed"><p>{t.loadFailed}</p><Button onClick={onBackToProject}>{project.name}</Button></div>;
   if (!history || !room) return <div className="room-screen" aria-busy="true" />;
 
   const ws = walls(room.shape);
   const units = project.unitSystem;
+  const surface = isSurface(selection) ? selection : null;
   // While dragging, the plan and the typed numbers show where the item is going (ROOM-08.5).
   const shown = dragged ?? room;
   const viewRoom = dressedRoom ?? shown;
+  // VIEW-06.2 to 06.4: what is clicked decides which tool's options show.
+  const select = (s: PlanSelection) => {
+    setSelection(s);
+    if (!s) return;
+    if (isSurface(s)) {
+      const on = s.kind === 'walls' ? null : onSurface(room, s);
+      setTool((now) => toolForSurface(now, s, library.byId.get((on?.part?.finish ?? on?.cover)?.productId ?? '')?.sample?.kind));
+    } else if (s.kind === 'item') {
+      const opening = room.openings.find((o) => o.id === s.ref.id);
+      setTool((now) => toolForThing(now, s.ref.kind, opening?.kind));
+    } else setTool((now) => toolForThing(now, 'product'));
+  };
   // Selecting something turns the 3D view to face it (VIEW-02.2); clicking it again lets go.
-  const pick = (s: Selection) => {
-    const again = !!selection && !!s && JSON.stringify(selection) === JSON.stringify(s);
-    setSelection(again ? null : s);
-    if (!again && s && s.kind !== 'photos' && s.kind !== 'lights') views.faceFor(room, s);
+  const pick = (s: PlanSelection) => {
+    const again = !!s && JSON.stringify(selection) === JSON.stringify(s);
+    select(again ? null : s);
+    if (!again && s) views.faceFor(room, s);
+  };
+  /**
+   * ROOM-08.8: a wall clicked while a panel with a Wall list is open is picked in that list. A
+   * thing's own wall, and things without a list (ceiling lights), open the wall as usual.
+   */
+  const pickInWallList = (wall: number): boolean => {
+    if (tool === 'lights') { setAskedWall(wall); views.faceWall(wall); return true; }
+    // In Curtains the Wall list is in the window's folded measurements: only while those are open.
+    if (selection?.kind !== 'item' || (tool === 'curtains' && !isFoldOpen('measurements'))) return false;
+    const { ref } = selection;
+    const moved = moveToWall(room, ref, wall);
+    if (findItem(moved, ref) === findItem(room, ref)) return false;
+    const name = itemName(room, ref);
+    if (isLocked(room, ref)) { setToast({ id: Date.now(), text: itemStrings.lockedDrag(name), stayMs: 4000 }); return true; }
+    doCommand({ label: itemStrings.moved(name), apply: (r) => moveToWall(r, ref, wall) });
+    views.faceWall(wall);
+    setToast({ id: Date.now(), text: itemStrings.nowOnWall(name, wallLetter(wall)), stayMs: 4000 });
+    return true;
   };
   const pickFromView = (s: PlanSelection) => {
-    if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else if (s?.kind === 'product') setSelection(s); else pick(s);
+    if (s?.kind === 'wall' && pickInWallList(s.index)) return;
+    if (s?.kind === 'item') { select(s); views.faceFor(room, s); } else if (s?.kind === 'product') select(s); else pick(s);
   };
-  const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
+  // VIEW-06.1: a tool keeps what is chosen where it can work on it, and otherwise asks Where?
+  const openTool = (next: Tool) => {
+    setTool(next);
+    if (isSurfaceTool(next)) { if (!isSurface(selection) || !takes(next, selection)) setSelection(null); }
+    else if (next === 'curtains') {
+      const chosen = selection?.kind === 'item' && selection.ref.kind === 'opening';
+      const only = room.openings.length === 1 ? room.openings[0] : undefined;
+      if (!chosen) openCurtain(only?.id ?? null);
+    } else setSelection(null);
+  };
+  const openCurtain = (openingId: string | null) => {
+    setTool('curtains');
+    const s: PlanSelection = openingId ? { kind: 'item', ref: { kind: 'opening', id: openingId } } : null;
+    setSelection(s);
+    if (s) views.faceFor(room, s);
+  };
+  const setCurtain = (openingId: string, value: Curtain | undefined, label: string) => doCommand({ label, apply: (r) => ({ ...r, curtains: value ? { ...r.curtains, [openingId]: value } : withoutKey(r.curtains, openingId) }) });
   const nameOf = (ref: ItemRef) => itemName(room, ref);
 
   // ROOM-08: a drag is one undo step; FIX-01.2: a locked item says so and stays put.
@@ -328,6 +421,35 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   };
   const dragItem = (ref: ItemRef, p: Point, phase: DragPhase) => dragWith(ref, phase, (r) => dragItemTo(r, ref, p));
   const dragItem3D = (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => dragWith(ref, phase, (r) => dragIn3D(r, ref, target));
+  // FIN-05.7: an edge or corner of a wall's area, dragged; one undo step, the typed sizes follow along.
+  const dragArea = (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => {
+    const w = ws[wall];
+    const area = areaOn(room.finishes, wall);
+    if (!w || !area) return;
+    const next = dragEdges(area, edges, alongMm, heightMm, w.lengthMm, room.ceilingMm);
+    if (phase === 'end') {
+      setDragged(null);
+      setAreaReadout(null);
+      doCommand({ label: finishStrings.areaResized(t.wall(wallLetter(wall))), apply: (r) => ({ ...r, finishes: withArea(r.finishes, wall, next) }) });
+      return;
+    }
+    const f = (mm: number) => formatLength(mm, units);
+    setDragged({ ...room, finishes: withArea(room.finishes, wall, next) });
+    setAreaReadout(finishStrings.areaReadout(f(next.widthMm), f(next.heightMm)));
+  };
+  // OPEN-06: a side of a door, window or archway, dragged; one undo step, like the area above.
+  const resizeSide = (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => {
+    const resized = (r: RoomFile) => resizeOpening(r, id, edges, alongMm, heightMm);
+    if (phase === 'end') {
+      setDragged(null);
+      setAreaReadout(null);
+      doCommand({ label: itemStrings.resized(nameOf({ kind: 'opening', id })), apply: resized });
+      return;
+    }
+    const next = resized(room);
+    setDragged(next);
+    setAreaReadout(sizeReadout(next, id, units));
+  };
   const changeItem = (ref: ItemRef) => (item: { id: string }, label: string) => doCommand({ label, apply: (r) => withItem(r, ref, () => item) });
   const removeItem = (ref: ItemRef) => (label: string) => {
     setSelection(null);
@@ -360,16 +482,27 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const hung = mount === 'wall' ? hangOnWall(room.shape, at ?? [onFloor.xMm, onFloor.yMm], f) : null;
     // PLACE-09.1: dropped onto a table (or anything with a top), it stands on that top.
     const surface = mount === 'floor' && at ? surfaceAt(room.products, at, stackLook, new Set()) : null;
-    const placed = surface
+    const landed = surface
       ? { ...base, xMm: Math.round(at![0] / 10) * 10, yMm: Math.round(at![1] / 10) * 10, mount, fromFloorMm: surface.topMm }
       : { ...onFloor, mount, fromFloorMm: startHeight(mount, product, room.ceilingMm), ...(hung ? { xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : {}) };
+    const placed = settle(room.shape, landed, f);
     markUsed(product.id);
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
-    setSelection({ kind: 'product', id: placed.id });
+    select({ kind: 'product', id: placed.id });
     // PLACE-01.3: say so, and what it adds to the total.
     setToast({ id: Date.now(), text: pt.added(product.name, priceText(product)) });
   };
+  // FIN-09.14: a curtain fabric isn't put in the room as a thing; it says where to hang it.
+  const fabricReady = (fabric: Product) => setToast({ id: Date.now(), text: curtainNoteStrings.ready(fabric.name), stayMs: 6000 });
   const dropProduct = (productId: string, p: Point) => { const product = library.byId.get(productId); if (product) placeProduct(product, p); };
+  // PLACE-01.2: dropped in 3D, a pendant goes where the pointer meets the ceiling, a mirror where it meets a wall.
+  const dropProduct3D = (productId: string, at: Drop3D) => {
+    const product = library.byId.get(productId);
+    if (!product) return;
+    const mount = mountFor(product);
+    const p = (mount === 'ceiling' ? at.ceiling : mount === 'wall' ? at.wall : null) ?? at.floor;
+    if (p) placeProduct(product, p);
+  };
   const dragProduct = (id: string, p: Point, phase: DragPhase, alt: boolean, heightMm?: number) => {
     const pl = room.products.find((x) => x.id === id);
     if (!pl) return;
@@ -381,7 +514,10 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
       return;
     }
     if (dragBlocked.current || !grab.current) return;
-    const wanted: Point = [p[0] + grab.current.dx, p[1] + grab.current.dy];
+    const aimed: Point = [p[0] + grab.current.dx, p[1] + grab.current.dy];
+    // PLACE-02.7: walls are solid, with or without Alt.
+    const inside = (at: Point): Point => (pl.mount === 'wall' ? at : keepInside(room.shape, at, pl.turnDeg, footprint(pl)));
+    const wanted = inside(aimed);
     // PLACE-05.1: a wall thing slides along the walls, always flush and facing into the room.
     const hung = pl.mount === 'wall' ? hangOnWall(room.shape, wanted, footprint(pl)) : null;
     // PLACE-09.1: over a table's top it goes onto the table; dragged off something, back to the floor.
@@ -389,7 +525,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const surface = pl.mount === 'floor' ? surfaceAt(room.products, wanted, stackLook, new Set([id, ...carried])) : null;
     const free: Point = [Math.round(wanted[0] / 10) * 10, Math.round(wanted[1] / 10) * 10];
     const result = hung ? { at: hung.at, snapped: [`wall ${wallLetter(hung.wall)}`] }
-      : surface || alt ? { at: free, snapped: [] } : snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl));
+      : surface || alt ? { at: inside(free), snapped: [] } : (({ at, snapped }) => ({ at: inside(at), snapped }))(snapPlacement(room.shape, wanted, pl.turnDeg, footprint(pl)));
     const turnDeg = hung ? hung.turnDeg : pl.turnDeg;
     // PLACE-05.6: in 3D a wall thing also goes up and down with the pointer, kept between floor and ceiling.
     const tall = library.byId.get(pl.productId)?.heightMm ?? 0;
@@ -414,28 +550,43 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     if (!product || mount === pl.mount) return;
     const hung = mount === 'wall' ? hangOnWall(room.shape, [pl.xMm, pl.yMm], footprint(pl)) : null;
     const next = { ...pl, mount, fromFloorMm: startHeight(mount, product, room.ceilingMm), ...(hung ? { xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : {}) };
-    changeProduct(next, pt.mountLabel(product.name, pt.mounts[mount]));
+    changeProduct(settle(room.shape, next, footprint(pl)), pt.mountLabel(product.name, pt.mounts[mount]));
   };
   const changeProduct = (wanted: PlacedProduct, label: string) => {
     // PLACE-05.1: a wall thing given a new position by typing goes flush on the wall nearest to it.
     const before = room.products.find((x) => x.id === wanted.id);
     const moved = before && (before.xMm !== wanted.xMm || before.yMm !== wanted.yMm);
-    const hung = wanted.mount === 'wall' && moved ? hangOnWall(room.shape, [wanted.xMm, wanted.yMm], footprint(wanted)) : null;
-    const next = hung ? { ...wanted, xMm: hung.at[0], yMm: hung.at[1], turnDeg: hung.turnDeg } : wanted;
+    // PLACE-02.7: a typed position, or a turn, never puts it through a wall.
+    const turned = before && wanted.mount !== 'wall' && before.turnDeg !== wanted.turnDeg;
+    const next = moved || turned ? settle(room.shape, wanted, footprint(wanted)) : wanted;
     doCommand({ label, apply: (r) => { const was = r.products.find((x) => x.id === next.id); return was ? withCarried(r, was, next) : r; } });
+  };
+  // PLACE-11: the flowers in a vase (or, once asked for, in any other Decor product).
+  const flowersPanel = (pl: PlacedProduct) => {
+    const product = library.byId.get(pl.productId);
+    const takes = product ? takesFlowers(product) : null;
+    if (!takes && !pl.flowers) return null;
+    return <FlowerFields name={productName(pl.id)} flowers={pl.flowers} isVase={takes === 'vase'} onChange={(flowers, label) => changeProduct({ ...pl, flowers }, label)} />;
   };
   const duplicateProduct = (pl: PlacedProduct) => {
     // PLACE-09.2: what stands on it is copied too.
     // A copy with things on it goes right beside the original, so the two stacks never tangle.
     const carried = room.products.filter((x) => carriedBy(room.products, pl.id, stackLook).includes(x.id));
-    const step = footprint(pl).widthMm + 100;
-    const beside = (x: PlacedProduct): PlacedProduct => (carried.length
-      ? { ...duplicatePlacement(newId(), x), xMm: x.xMm + step * Math.cos(pl.turnDeg * Math.PI / 180), yMm: x.yMm + step * Math.sin(pl.turnDeg * Math.PI / 180) }
-      : duplicatePlacement(newId(), x));
-    const copy = beside(pl);
-    const copies = [copy, ...carried.map(beside)];
+    const copyOf = (x: PlacedProduct, dx: number, dy: number): PlacedProduct => ({ ...duplicatePlacement(newId(), x), xMm: x.xMm + dx, yMm: x.yMm + dy });
+    // PLACE-02.7: on whichever side the walls leave more room.
+    const stepBeside = () => {
+      const a = pl.turnDeg * Math.PI / 180;
+      const far = footprint(pl).widthMm + 100;
+      const tries = [1, -1].map((way) => settle(room.shape, { ...pl, xMm: pl.xMm + way * far * Math.cos(a), yMm: pl.yMm + way * far * Math.sin(a) }, footprint(pl)));
+      const gone = (x: PlacedProduct) => Math.hypot(x.xMm - pl.xMm, x.yMm - pl.yMm);
+      return gone(tries[0]!) >= gone(tries[1]!) - 1 ? tries[0]! : tries[1]!;
+    };
+    const spot = carried.length ? stepBeside() : copySpot(room.shape, pl, footprint(pl));
+    const [dx, dy] = [spot.xMm - pl.xMm, spot.yMm - pl.yMm];
+    const copy = { ...copyOf(pl, dx, dy), turnDeg: spot.turnDeg };
+    const copies = [copy, ...carried.map((x) => copyOf(x, dx, dy))];
     doCommand({ label: pt.duplicateLabel(productName(pl.id)), apply: (r) => ({ ...r, products: [...r.products, ...copies] }) });
-    setSelection({ kind: 'product', id: copy.id });
+    select({ kind: 'product', id: copy.id });
   };
   const removeProduct = (pl: PlacedProduct) => {
     const carried = carriedBy(room.products, pl.id, stackLook);
@@ -482,13 +633,10 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     label: on ? lt.allOnLabel : lt.allOffLabel,
     apply: (r) => ({ ...r, products: r.products.map((p) => { const bulb = bulbOf(p); return bulb ? { ...p, light: { ...bulb, on } } : p; }) }),
   });
-  const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const)[deg / 45]!]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
+  const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[compassPoint(deg)]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
 
-  const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
-    { title: itemStrings.doorsTitle, kind: 'opening', ids: room.openings },
-    { title: itemStrings.fixedTitle, kind: 'fixed', ids: room.fixed },
-    { title: itemStrings.socketsTitle, kind: 'socket', ids: room.sockets },
-  ];
+  const looks = { byId: library.byId, thumbs: library.thumbs };
+  const whatOf = (s: SurfaceTarget) => (s.kind === 'walls' ? toolStrings.allTheWalls : s.kind === 'wall' ? `wall ${wallLetter(s.index)}` : `the ${(s.kind === 'floor' ? t.floor : t.ceiling).toLowerCase()}`);
   const setWall = (index: number, mm: number) => doCommand({
     label: t.setWall(wallLetter(index), formatPlanLength(mm, units)),
     apply: (r) => ({ ...r, shape: withWallLength(r.shape, index, mm) }),
@@ -502,91 +650,60 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   if (editingProduct) {
     return (
       <AddProduct unitSystem={units} currency={project.currency} editing={editingProduct} onCancel={() => setEditingProduct(null)}
-        onSaved={() => { setEditingProduct(null); void library.refresh(); }} />
+        onSaved={(saved) => { setEditingProduct(null); void library.refresh(); if (saved.sample) fabricReady(saved); }} />
     );
   }
   if (adding) {
     return (
       <AddProduct unitSystem={units} currency={project.currency} onCancel={() => setAdding(false)}
-        onSaved={(saved) => { setAdding(false); void library.refresh(); placeProduct(saved); }} />
+        onSaved={(saved) => { setAdding(false); void library.refresh(); if (saved.sample) fabricReady(saved); else placeProduct(saved); }} />
     );
   }
 
   return (
     <div className="room-screen" data-testid="room-screen">
-      <header className="room-screen__bar">
-        <Wordmark size="small" />
-        <nav className="room-screen__crumbs" aria-label="Where you are">
-          <button type="button" onClick={onHome}>{t.allProjects}</button><span aria-hidden="true">›</span>
-          <button type="button" onClick={onBackToProject}>{project.name}</button><span aria-hidden="true">›</span>
-          <b>{room.name}</b>
-        </nav>
-        <span className="room-screen__spacer" />
-        <div className="running-total" aria-label={pt.total} data-testid="running-total" title={totals.other ? pt.otherCurrency(totals.other) : undefined}>
-          <span>{pt.room} <b>{formatMoney({ minor: totals.room, currency: project.currency })}</b></span>
-          <span>{pt.project} <b>{formatMoney({ minor: totals.project, currency: project.currency })}</b></span>
-        </div>
-        <IconButton label={t.undo} title={t.undoWhat(undoLabel(history))} disabled={!canUndo(history)} onClick={doUndo} path="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" />
-        <IconButton label={t.redo} title={t.redoWhat(redoLabel(history))} disabled={!canRedo(history)} onClick={doRedo} path="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" />
-      </header>
+      <RoomBar projectName={project.name} roomName={room.name} currency={project.currency} totals={totals} undoLabel={undoLabel(history)} redoLabel={redoLabel(history)}
+        onUndo={doUndo} onRedo={doRedo} onHome={onHome} onProject={onBackToProject} onLibrary={() => leaveFor(onLibrary)} onSettings={() => leaveFor(onSettings)} />
+      <ToolRow tool={tool} onTool={openTool} addProduct={
+        <FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={() => leaveFor(onLibrary)} onNewProduct={() => { setSelection(null); setAdding(true); }}
+          onBrowse={() => setBrowsing(true)} openings={room.openings.map((o) => ({ id: o.id, name: nameOf({ kind: 'opening', id: o.id }) }))} onCurtain={openCurtain} />} />
 
       <div className="room-screen__body">
-        <nav className="room-screen__contents" aria-label={t.contentsTitle}>
-          <p className="room-screen__intro">{t.contentsIntro}</p>
-          <h2 className="label-caps">{t.theRoom}</h2>
-          <button type="button" className="room-screen__group" aria-expanded={showWalls} onClick={() => setShowWalls(!showWalls)}>
-            <span>{t.walls(ws.length)}</span><span aria-hidden="true">{showWalls ? '▾' : '▸'}</span>
-          </button>
-          {showWalls && ws.map((w) => (
-            <ListItem key={w.index} selected={isSel({ kind: 'wall', index: w.index })} onClick={() => pick({ kind: 'wall', index: w.index })}>{t.wall(wallLetter(w.index))}</ListItem>
-          ))}
-          <ListItem selected={isSel({ kind: 'floor' })} onClick={() => pick({ kind: 'floor' })}>{t.floor}</ListItem>
-          <ListItem selected={isSel({ kind: 'ceiling' })} onClick={() => pick({ kind: 'ceiling' })}>{t.ceiling}</ListItem>
-          <ListItem selected={isSel({ kind: 'photos' })} onClick={() => pick({ kind: 'photos' })}>{t.photos(room.photos.length)}</ListItem>
-          <h2 className="label-caps">{lt.section}</h2>
-          <ListItem selected={isSel({ kind: 'lights' })} onClick={() => pick({ kind: 'lights' })}>{lt.open}</ListItem>
-          {groups.filter((g) => g.ids.length > 0).map((g) => (
-            <div key={g.kind} role="group" aria-label={g.title}>
-              <h2 className="label-caps">{g.title}</h2>
-              {g.ids.map((i) => {
-                const ref = { kind: g.kind, id: i.id };
-                return (
-                  <ListItem key={i.id} selected={isSel({ kind: 'item', ref })} onClick={() => pick({ kind: 'item', ref })}>
-                    {nameOf(ref)}{g.kind === 'opening' && room.curtains[i.id] && <span className="room-screen__hidden"> {finishStrings.curtainTag}</span>}{i.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
-                  </ListItem>
-                );
-              })}
-            </div>
-          ))}
-          {room.products.length > 0 && (
-            <div role="group" aria-label={pt.productsTitle}>
-              <h2 className="label-caps">{pt.productsTitle}</h2>
-              {room.products.map((p) => (
-                <ListItem key={p.id} selected={isSel({ kind: 'product', id: p.id })} onClick={() => pick({ kind: 'product', id: p.id })}>
-                  {productName(p.id)}{p.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
-                  {warned.has(p.id) && <span className="room-screen__warn"><span className="visually-hidden">{fitStrings.dotLabel}</span></span>}
-                </ListItem>
-              ))}
-            </div>
-          )}
-        </nav>
+        <RoomContents room={shown} selection={selection} onPick={pick} nameOf={nameOf} productName={productName} warned={warned} looks={looks} />
 
         <section className="room-screen__view">
-          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' || selection?.kind === 'lights' ? null : selection} onSelect={pickFromView}
-            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} readout={productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
-            products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} planReadout={productReadout}
-            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
-            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }} />} />
+          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
+            label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} onResizeOpening={resizeSide} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
+            products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
+            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
           <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
-          {selection === null && (
-            <>
-              <h2>{room.name}</h2>
-              <p className="room-screen__note">{t.nothingSelected}</p>
-              <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
-            </>
+          {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>}
+          {compare ? (
+            <ComparePanel key={compare.wall} wall={t.wall(wallLetter(compare.wall))} paint={paintOf(room.paint, { kind: 'wall', index: compare.wall })} ownHex={bareColour('wall')} right={compare.hex}
+              onRight={(hex) => setCompare({ ...compare, hex })} onKeepLeft={() => { setCompare(null); say(paintStrings.keptLeft); }}
+              onKeepRight={(hex, name) => {
+                const target: SurfaceTarget = { kind: 'wall', index: compare.wall };
+                setCompare(null);
+                doCommand({ label: paintStrings.painted(whatOf(target)), apply: (r) => repaint(r, target, (now) => inColour(now, hex, name)) });
+                say(paintStrings.keptRight);
+              }} />
+          ) : isSurfaceTool(tool) && (
+            <SurfaceOptions tool={tool} room={shown} target={surface} what={surface ? whatOf(surface) : ''} {...looks} samples={samples} unitSystem={units} doCommand={doCommand} say={say}
+              onTarget={(target) => { setSelection(target); views.faceFor(room, target); }}
+              onCompare={() => { if (surface?.kind === 'wall') { setCompare({ wall: surface.index, hex: null }); views.faceFor(room, surface); } }}
+              onAddSample={(kind, forSecond) => { if (surface) setAddingSample({ kind, target: surface, forSecond }); }}
+              measurements={surface && <SurfaceMeasurements room={room} target={surface} unitSystem={units} onWall={setWall} onCorner={setCorner} onCeiling={setCeiling} />} />
+          )}
+          {tool === 'curtains' && (
+            <CurtainOptions room={shown} openingId={selection?.kind === 'item' ? selection.ref.id : null} onOpening={openCurtain} nameOf={(id) => nameOf({ kind: 'opening', id })} {...looks} samples={samples} unitSystem={units}
+              onChange={setCurtain} onTakenOff={() => say(toolStrings.takenOff)} onAddSample={(kind, openingId) => setAddingCurtainPart({ kind, openingId })} onAddOpening={() => openTool('doors')}
+              measurements={selection?.kind === 'item' && <ItemDetails key={selection.ref.id} untitled room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />} />
+          )}
+          {tool === 'doors' && selection === null && (
+            <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
           )}
           {selection?.kind === 'product' && selectedPlaced && (
             <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
@@ -596,69 +713,41 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)}
               onEdit={() => { const p = library.byId.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }}
               onMount={(m) => changeMount(selectedPlaced, m)}
-              light={(() => { const bulb = bulbOf(selectedPlaced); return bulb && <LightFields name={productName(selectedPlaced.id)} bulb={bulb} onChange={(b, label) => setBulb(selectedPlaced.id, b, label)} />; })()} />
+              light={(() => { const bulb = bulbOf(selectedPlaced); return bulb && <LightFields name={productName(selectedPlaced.id)} bulb={bulb} onChange={(b, label) => setBulb(selectedPlaced.id, b, label)} />; })()}
+              curtainNote={(() => { const p = library.byId.get(selectedPlaced.productId); return p && (p.shape === 'curtain' || (p.shape === 'box' && isCurtainName(p.name))) ? <CurtainNote old onFabric={() => setFabricFrom(p)} /> : null; })()}
+              flowers={flowersPanel(selectedPlaced)} />
           )}
-          {selection?.kind === 'lights' && (
+          {tool === 'lights' && (
             <LightsPanel room={room} lights={roomLights} windowName={(id) => nameOf({ kind: 'opening', id })}
               onSwitch={(id, on) => { const l = roomLights.find((x) => x.id === id); if (l) setBulb(id, { ...l.bulb, on }, on ? lt.switchedOn(l.name) : lt.switchedOff(l.name)); }}
-              onAll={switchAll} onFacing={setFacing} />
+              onAll={switchAll} onFacing={setFacing} askedWall={askedWall} onAskedWall={setAskedWall} />
           )}
-          {selection?.kind === 'item' && (
+          {selection?.kind === 'item' && tool !== 'curtains' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)}
-              extra={selection.ref.kind === 'opening' ? curtainPanel(selection.ref.id) : undefined} />
+              extra={selection.ref.kind === 'opening' ? <Button icon={<Icon name="curtains" />} onClick={() => openCurtain(selection.ref.id)}>{room.curtains[selection.ref.id] ? toolStrings.itsCurtain : toolStrings.hangOne}</Button> : undefined} />
           )}
-          {selection?.kind === 'photos' && (
+          {tool === 'photos' && (
             <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos}
               onAdd={(added, label) => doCommand({ label, apply: (r) => ({ ...r, photos: [...r.photos, ...added.filter((a) => !r.photos.some((p) => p.file === a.file))] }) })}
               onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
           )}
-          {selection?.kind === 'wall' && ws[selection.index] && (
-            <>
-              <h2>{t.wall(wallLetter(selection.index))}</h2>
-              {surfacePanel({ kind: 'wall', index: selection.index }, t.wall(wallLetter(selection.index)), '--room-wall')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <LengthField key={`w${selection.index}`} label={t.length} mm={ws[selection.index]!.lengthMm} unitSystem={units} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm}
-                onChange={(mm) => setWall(selection.index, mm)} warn={(mm) => (unusualWall(mm) ? addRoomStrings.unusualWall : null)} />
-              {room.shape.kind === 'rectangle' && <p className="room-screen__note">{t.lengthNote}</p>}
-              {room.shape.kind === 'l-shape' && <p className="room-screen__note">{shapeStrings.lNote}</p>}
-              {room.shape.kind === 'walls' && (
-                <>
-                  <AngleField key={`c${selection.index}`} label={shapeStrings.corner(wallLetter((selection.index + 1) % ws.length))} degrees={room.shape.walls[selection.index]!.cornerDeg} onChange={(deg) => setCorner(selection.index, deg)} />
-                  <p className="room-screen__note">{shapeStrings.wallsNote}</p>
-                </>
-              )}
-              <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
-              <p className="room-screen__note">{t.thickness}: {t.thicknessNote(formatLength(room.wallThicknessMm, units))}</p>
-            </>
-          )}
-          {selection?.kind === 'floor' && (
-            <>
-              <h2>{t.floor}</h2>
-              {surfacePanel({ kind: 'floor' }, t.floor.toLowerCase(), '--room-floor')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <p className="room-screen__fact"><span>{t.area}</span> <b>{(areaMm2(room.shape) / 1e6).toFixed(2)} m²</b></p>
-            </>
-          )}
-          {selection?.kind === 'ceiling' && (
-            <>
-              <h2>{t.ceiling}</h2>
-              {surfacePanel({ kind: 'ceiling' }, t.ceiling.toLowerCase(), '--room-ceiling')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
-              <p className="room-screen__note">{t.ceilingNote}</p>
-            </>
-          )}
-          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => setSelection({ kind: 'product', id })} onDismiss={dismissProblem} />}
+          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => select({ kind: 'product', id })} onDismiss={dismissProblem} />}
         </aside>
       </div>
       {addingSample && (
         <AddSample kind={addingSample.kind} unitSystem={units} currency={project.currency} onCancel={() => setAddingSample(null)}
           onSaved={(saved) => {
             // FIN-03.5: a new sample goes straight onto the surface it was added from.
-            const { surface, what } = addingSample;
+            const { target, forSecond } = addingSample;
             setAddingSample(null);
             void library.refresh();
-            doCommand({ label: finishStrings.put(saved.name, inSentence(what)), apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, { productId: saved.id, design: 'straight', direction: 'horizontal' }) }) });
+            doCommand({ label: finishStrings.put(saved.name, whatOf(target)), apply: (r) => {
+              // FIN-05: on a wall with an area, it goes on the area. FIN-04.4: added as the second tile, it becomes that.
+              const on = onTarget(r, target);
+              const current = on?.part?.finish ?? on?.cover;
+              return putFinish(r, target, forSecond && current ? { ...current, design: 'straight', second: { productId: saved.id, pattern: current.second?.pattern ?? 'checker' } }
+                : { productId: saved.id, design: 'straight', direction: 'horizontal', second: null });
+            } });
           }} />
       )}
       {addingCurtainPart && (
@@ -679,27 +768,21 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             });
           }} />
       )}
+      {browsing && (
+        <BrowseProducts products={library.products} thumbs={library.thumbs} unitSystem={units} preview={library.preview} onLook={(p) => library.wantPictures([{ productId: p.id }])}
+          onAdd={(p) => { setBrowsing(false); placeProduct(p); }} onClose={stopBrowsing} />
+      )}
+      {fabricFrom && (
+        <AddSample kind="fabric" unitSystem={units} currency={project.currency} onCancel={() => setFabricFrom(null)}
+          start={{ name: fabricFrom.name, photo: fabricFrom.photos.front ? { value: fabricFrom.photos.front, thumb: library.thumbs[fabricFrom.photos.front] ?? null } : null }}
+          onSaved={(saved) => { setFabricFrom(null); void library.refresh(); fabricReady(saved); }} />
+      )}
       {removing && <RemoveStackDialog name={productName(removing.placed.id)} count={removing.carried.length} onCancel={() => setRemoving(null)} onChoose={finishRemove} />}
       {toast && <Toast message={toast} onDismiss={dismiss} timeoutMs={1800} />}
     </div>
   );
 }
 
-/** The colour a surface shows with no paint, from the design tokens. */
-const ownColour = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim().toUpperCase() || '#FFFFFF';
-
 const withoutKey = <T,>(record: Record<string, T>, key: string): Record<string, T> => { const next = { ...record }; delete next[key]; return next; };
 
 const listOf = (kind: ItemKind) => (kind === 'opening' ? 'openings' : kind === 'fixed' ? 'fixed' : 'sockets') as 'openings' | 'fixed' | 'sockets';
-
-function ListItem({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" className={`room-screen__item${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={onClick}>{children}</button>;
-}
-
-function IconButton({ label, title, disabled, onClick, path }: { label: string; title: string; disabled: boolean; onClick: () => void; path: string }) {
-  return (
-    <button type="button" className="room-screen__icon" aria-label={label} title={title} disabled={disabled} onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
-    </button>
-  );
-}

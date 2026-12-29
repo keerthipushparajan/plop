@@ -19,6 +19,7 @@ const newRoomSchema = z.object({
   name: z.string().max(200), type: z.enum(ROOM_TYPES), shape: roomShapeSchema, ceilingMm: z.number().finite().positive(),
   openings: z.array(openingSchema).default([]), fixed: z.array(fixedFeatureSchema).default([]), sockets: z.array(socketSchema).default([]),
   photos: z.array(z.string()).default([]),
+  wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
 });
 export type { NewRoom };
 
@@ -80,7 +81,7 @@ export class RoomStore {
   private summary(folder: string, room: RoomFile): RoomSummary {
     return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), productIds: room.products.map((p) => p.productId),
       // FIN-03: wallpaper, tiles and wood on its surfaces are library products it uses too.
-      finishIds: [...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling].flatMap((f) => (f ? [f.productId] : [])) };
+      finishIds: [...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling, ...room.finishes.areas.map((a) => a.finish)].flatMap((f) => (f ? [f.productId, ...(f.second ? [f.second.productId] : [])] : [])) };
   }
 
   /** PROJ-06.1: the project's rooms in order. A room whose folder has gone is skipped. */
@@ -111,7 +112,7 @@ export class RoomStore {
       const room = roomFileSchema.parse({
         ...newRoomFile({
           id: this.newId(), name: input.name.trim() || folder, type: input.type, shape: input.shape, ceilingMm: input.ceilingMm,
-          wallThicknessMm: this.options.wallThicknessMm(), createdAt: this.now().toISOString(),
+          wallThicknessMm: this.options.wallThicknessMm(), createdAt: this.now().toISOString(), wallAFacesDeg: input.wallAFacesDeg,
         }),
         openings: input.openings,
         // FIX-01.2: once the room is made, fixed features are locked so they can't be knocked by accident.

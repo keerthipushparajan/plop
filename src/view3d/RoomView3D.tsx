@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
+import { PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
-import { itemWall, type ItemRef } from '../core/room/items';
+import { openingBox } from '../core/room/resizeOpening';
+import { edgesAt, type AreaEdges } from '../core/room/finishArea';
+import { fixedCentre, itemWall, type ItemRef } from '../core/room/items';
 import type { ShownProduct } from '../core/room/products';
 import { fromThree, toThree } from './adapter';
 import { buildRoom, builtOf, disposeRoom, PRODUCT_LAYER, ROOM_LAYER, type Pick3D, type Room3D, type RoomColours } from './buildRoom';
 import { addSceneLights, setTimeOfDay, type SceneLights } from './lighting';
 import { OPENING_HOUR } from '../core/room/light';
-import { EYE_MM, facingEye, nearestFacedWall, rayOnCeiling, rayOnWall, wallFacesCamera } from './camera';
+import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnLevel, rayOnWall, wallFacesCamera } from './camera';
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
 import { finishImage } from './finishTexture';
+import { Icon } from '../ui/components/Icon';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
-export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'ceiling'; point: Point };
+export type Drag3DTarget = { on: 'wall'; alongMm: number; heightMm: number } | { on: 'level'; point: Point };
+/** How a dragged thing is held: the level it is followed on, and how far on screen its spot there is from the pointer. */
+interface Hold { planeMm: number; off: { x: number; y: number } }
 export type DragPhase = 'start' | 'move' | 'end';
+/** PLACE-01.2: where a dropped product would go on the floor, the ceiling and the nearest wall under the pointer. */
+export interface Drop3D { floor: Point | null; ceiling: Point | null; wall: Point | null }
 
 /** How much darker a painted wall looks when seen at an angle (like --room-wall-side against --room-wall). */
 const SIDE_SHADE = 0.94;
@@ -31,20 +38,22 @@ interface RoomView3DProps {
   onSelect?: (pick: Pick3D | null) => void;
   /** ROOM-08.2 / 08.3: an item dragged on its wall or on the ceiling. */
   onDragItem?: (ref: ItemRef, target: Drag3DTarget, phase: DragPhase) => void;
+  /** FIN-05.7: an edge (or corner) of the selected wall's area dragged to a point on that wall. */
+  onDragArea?: (wall: number, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
+  /** OPEN-06: a side (or corner) of the selected door, window or archway dragged to a point on its wall. */
+  onResizeOpening?: (id: string, edges: AreaEdges, alongMm: number, heightMm: number, phase: DragPhase) => void;
   /** Shown beside the view while dragging (ROOM-08.2). */
   readout?: string | null;
   label: string;
   /** VIEW-01.9: the Show ceiling switch. Left out, the ceiling always shows and there is no switch. */
   ceiling?: { shown: boolean; onToggle: () => void };
-  /** VIEW-01.10: extra controls shown just left of the turn and ceiling buttons. */
-  tools?: ReactNode;
   /** PLACE-01: products placed in the room. */
   products?: readonly ShownProduct[];
   /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
   /** PLACE-05.6: for a wall thing, `heightMm` is where the pointer meets the wall (up from the floor). */
   onDragProduct?: (id: string, point: Point, phase: DragPhase, alt: boolean, heightMm?: number) => void;
-  /** PROD-04.1: a product from the find box dropped onto the floor at `point`. */
-  onDropProduct?: (productId: string, point: Point) => void;
+  /** PROD-04.1: a product from the find box dropped into the room. */
+  onDropProduct?: (productId: string, at: Drop3D) => void;
   /** LIGHT-02.1: the time of day, in hours (13.5 is 1:30 pm); left out, Midday. */
   hour?: number;
   /** LIGHT-02.1: shown in the bottom left corner (the Time of day box). */
@@ -57,6 +66,13 @@ const PRODUCT_DRAG_TYPE = 'application/x-plop-product';
 /** VIEW-02.3: turning to a wall is a short smooth animation. */
 const TURN_MS = 450;
 const DRAG_START_PX = 4;
+/** PLACE-05.7: closer to eye level than this, a level plane is seen edge-on and is no use for dragging. */
+const EDGE_ON_MM = 400;
+/** FIN-05.7: how near an area's edge the pointer grabs it; fingers and pens get more room. */
+const EDGE_REACH_PX = 9;
+const EDGE_REACH_TOUCH_PX = 20;
+/** The resize arrow for each edge and corner, as in any picture editor. */
+const edgeCursor = ({ across, up }: AreaEdges) => (!up ? 'ew-resize' : !across ? 'ns-resize' : (across === 'left') === (up === 'top') ? 'nwse-resize' : 'nesw-resize');
 
 function readColours(): RoomColours {
   const css = getComputedStyle(document.documentElement);
@@ -82,23 +98,14 @@ interface Stage {
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
 // the model itself (CLAUDE.md 5). Opens at eye height facing a wall, with the walls between
 // you and the room cut away (VIEW-01.4). Zoom, pan and turn freely; the room stays upright.
-const FOV = 50;
-const WIDE_ASPECT = 1.4;
-/** A narrow pane (side by side) keeps the same sideways view by opening the lens up, so the whole room still fits. */
-function fovFor(aspect: number): number {
-  if (aspect >= WIDE_ASPECT) return FOV;
-  const halfWide = Math.atan(Math.tan((FOV * Math.PI) / 360) * WIDE_ASPECT);
-  return Math.min(80, (Math.atan(Math.tan(halfWide) / aspect) * 360) / Math.PI);
-}
-
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, readout, label, ceiling, products, onDragProduct, onDropProduct, tools, hour = OPENING_HOUR, corner }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, onResizeOpening, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [facing, setFacing] = useState(face.index);
   const showCeiling = ceiling?.shown ?? true;
-  const latest = useRef({ room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products, hour });
-  latest.current = { room, onSelect, onDragItem, showCeiling, onDragProduct, onDropProduct, products, hour };
+  const latest = useRef({ room, selection, onSelect, onDragItem, onDragArea, onResizeOpening, showCeiling, onDragProduct, onDropProduct, products, hour });
+  latest.current = { room, selection, onSelect, onDragItem, onDragArea, onResizeOpening, showCeiling, onDragProduct, onDropProduct, products, hour };
   // VIEW-05.5: what each product's photo says about its colours, worked out once per photo and
   // kept while the view is open. 'reading' while the photo is still being read.
   const looks = useRef(new Map<string, ProductLook | null | 'reading'>());
@@ -202,7 +209,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       return ray;
     };
-    const pickAt = (e: PointerEvent): Pick3D | null => {
+    /** What's under the pointer, and how high up (mm) the pointer meets it. */
+    const hitAt = (e: PointerEvent): { pick: Pick3D; heightMm: number } | null => {
       const group = stage.current?.group;
       if (!group) return null;
       const hits = pointerRay(e).intersectObjects(group.children, true).filter((h) => {
@@ -210,12 +218,67 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
         while (o) { if (!o.visible) return false; o = o.parent; }
         return h.object.userData.pick;
       });
-      return (hits[0]?.object.userData.pick as Pick3D | undefined) ?? null;
+      const hit = hits[0];
+      return hit ? { pick: hit.object.userData.pick as Pick3D, heightMm: fromThree(hit.point)[2] } : null;
     };
-    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number } | null = null;
-    const onFloor = (e: { clientX: number; clientY: number }): Point | null => {
-      const r = pointerRay(e as PointerEvent).ray;
-      return rayOnCeiling(0, fromThree(r.origin), fromThree(r.direction));
+    const pickAt = (e: PointerEvent): Pick3D | null => hitAt(e)?.pick ?? null;
+    // FIN-05.7: where the pointer meets a wall, however far past its ends.
+    const pointOnWall = (e: PointerEvent, index: number) => {
+      const w = walls(latest.current.room.shape)[index];
+      const r = pointerRay(e).ray;
+      return w ? rayOnWall(w, fromThree(r.origin), fromThree(r.direction)) : null;
+    };
+    /** What can be resized: the selected wall's area (FIN-05.7), or the selected door or window (OPEN-06). */
+    const resizable = () => {
+      const { selection: sel, room: current, onDragArea, onResizeOpening: onOpening } = latest.current;
+      if (sel?.kind === 'wall' && onDragArea) {
+        const area = current.finishLooks?.areas?.find((a) => a.wall === sel.index);
+        return area ? { wall: sel.index, box: area, opening: null } : null;
+      }
+      if (sel?.kind !== 'item' || sel.ref.kind !== 'opening' || !onOpening) return null;
+      const o = current.openings.find((x) => x.id === sel.ref.id);
+      return o && !o.locked && !o.hidden ? { wall: o.wall, box: openingBox(o), opening: o } : null;
+    };
+    /** The edge of it under the pointer, and how far off that edge the pointer is. */
+    const edgeAt = (e: PointerEvent): { wall: number; opening: string | null; edges: AreaEdges; dx: number; dz: number } | null => {
+      const thing = resizable();
+      const w = thing && walls(latest.current.room.shape)[thing.wall];
+      const cam = fromThree(camera.position);
+      if (!thing || !w || !wallFacesCamera(w, [cam[0], cam[1]])) return null;
+      const { box, opening } = thing;
+      const hit = pointOnWall(e, thing.wall);
+      if (!hit) return null;
+      const spot: Point = [w.start[0] + w.along[0] * hit.alongMm, w.start[1] + w.along[1] * hit.alongMm];
+      const far = Math.hypot(spot[0] - cam[0], spot[1] - cam[1], hit.heightMm - cam[2]);
+      const mmPerPx = (2 * far * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.clientHeight);
+      const reach = mmPerPx * (e.pointerType === 'mouse' ? EDGE_REACH_PX : EDGE_REACH_TOUCH_PX);
+      // OPEN-06.3: the middle of a slim door or window always stays free to move it by.
+      const edges = edgesAt(box, hit.alongMm, hit.heightMm, opening ? Math.min(reach, box.widthMm / 4, box.heightMm / 4) : reach);
+      if (!edges) return null;
+      // A door or archway stands on the floor: it has no bottom edge to drag.
+      if (opening && opening.kind !== 'window' && edges.up === 'bottom') edges.up = null;
+      if (!edges.across && !edges.up) return null;
+      // Something standing or hanging in front of the edge is what you're pointing at (its own curtain is not).
+      const front = pickAt(e);
+      if (front?.kind === 'product' || (front?.kind === 'item' && front.ref.id !== opening?.id)) return null;
+      const x = box.fromCornerMm + (edges.across === 'right' ? box.widthMm : 0), z = box.fromFloorMm + (edges.up === 'top' ? box.heightMm : 0);
+      return { wall: thing.wall, opening: opening?.id ?? null, edges, dx: edges.across ? x - hit.alongMm : 0, dz: edges.up ? z - hit.heightMm : 0 };
+    };
+    let pulling: (NonNullable<ReturnType<typeof edgeAt>> & { x: number; y: number; id: number; started: boolean }) | null = null;
+    let pullFrame = 0;
+    const pull = (e: PointerEvent, phase: DragPhase) => {
+      if (!pulling) return;
+      const hit = pointOnWall(e, pulling.wall);
+      if (!hit) return;
+      const at = [pulling.edges, hit.alongMm + pulling.dx, hit.heightMm + pulling.dz, phase] as const;
+      if (pulling.opening) latest.current.onResizeOpening?.(pulling.opening, ...at); else latest.current.onDragArea?.(pulling.wall, ...at);
+    };
+    let press: { x: number; y: number; pick: Pick3D | null; dragging: boolean; started: boolean; id: number; beam: { planeMm: number; grip: Point } | null; goal: Drag3DTarget | null; hold: Hold | null; last: { point: Point; heightMm?: number } | null } | null = null;
+    /** Where the pointer (moved by `off` pixels) meets a level plane, never deeper than the room. */
+    const onLevel = (e: { clientX: number; clientY: number }, planeMm: number, off = { x: 0, y: 0 }): Point | null => {
+      const r = pointerRay({ clientX: e.clientX + off.x, clientY: e.clientY + off.y } as PointerEvent).ray;
+      const look = fromThree(camera.getWorldDirection(new Vector3()));
+      return rayOnLevel(planeMm, fromThree(r.origin), fromThree(r.direction), [look[0], look[1]], latest.current.room.shape);
     };
     // PLACE-05.6: a wall thing follows the pointer on the nearest wall it points at, up and down too.
     const onAWall = (e: { clientX: number; clientY: number }): { point: Point; heightMm: number } | null => {
@@ -224,6 +287,8 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       const dir = fromThree(r.direction);
       let best: { point: Point; heightMm: number; dist: number } | null = null;
       for (const w of walls(latest.current.room.shape)) {
+        // Only the walls you can see: the ones cut away in front of you don't catch the pointer.
+        if (!wallFacesCamera(w, [origin[0], origin[1]])) continue;
         const hit = rayOnWall(w, origin, dir);
         if (!hit || hit.alongMm < 0 || hit.alongMm > w.lengthMm) continue;
         const point: Point = [w.start[0] + w.along[0] * hit.alongMm, w.start[1] + w.along[1] * hit.alongMm];
@@ -232,21 +297,71 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       }
       return best;
     };
+    /**
+     * PLACE-05.7: how a product on the floor or the ceiling is held while it is dragged. Its foot
+     * (or, hanging, the spot it hangs from) keeps its distance on screen from the pointer, and is
+     * followed on its own level: the floor or table top it stands on, or the ceiling. Followed on
+     * the floor, a pendant could hardly be moved, because pointing up at it never meets the floor.
+     */
+    const productHold = (e: PointerEvent, id: string): Hold => {
+      const { room: current, products: all } = latest.current;
+      const p = all?.find((x) => x.id === id);
+      const hangs = p?.mount === 'ceiling';
+      const eyeMm = fromThree(camera.position)[2];
+      const planes = hangs ? [current.ceilingMm, 0] : [p?.fromFloorMm ?? 0, 0, current.ceilingMm];
+      const planeMm = planes.find((h) => Math.abs(h - eyeMm) > EDGE_ON_MM) ?? planes[0]!;
+      return p ? holdAt(e, [p.xMm, p.yMm], planeMm) : { planeMm, off: { x: 0, y: 0 } };
+    };
+    /** FIX-01.4: a column is held by its foot, on the floor, like a product. */
+    const columnHold = (e: PointerEvent, ref: ItemRef): Hold | null => {
+      const { room: current } = latest.current;
+      const f = ref.kind === 'fixed' ? current.fixed.find((x) => x.id === ref.id && x.kind === 'column') : undefined;
+      const middle = f && fixedCentre(current.shape, f);
+      return middle ? holdAt(e, middle, 0) : null;
+    };
+    const holdAt = (e: PointerEvent, at: Point, planeMm: number): Hold => {
+      const spot = toThree([at[0], at[1]], planeMm).project(camera);
+      const r = renderer.domElement.getBoundingClientRect();
+      // Behind you (zoomed right in), there is no spot on screen to keep a distance from.
+      if (!(spot.z > -1 && spot.z < 1)) return { planeMm, off: { x: 0, y: 0 } };
+      return { planeMm, off: { x: r.left + ((spot.x + 1) / 2) * r.width - e.clientX, y: r.top + ((1 - spot.y) / 2) * r.height - e.clientY } };
+    };
     const productAt = (e: { clientX: number; clientY: number }, id: string): { point: Point; heightMm?: number } | null => {
       const wallThing = latest.current.products?.find((p) => p.id === id)?.mount === 'wall';
       if (wallThing) return onAWall(e);
-      const p = onFloor(e);
+      const p = onLevel(e, press?.hold?.planeMm ?? 0, press?.hold?.off);
       return p ? { point: p } : null;
+    };
+    /**
+     * FIX-01.3: a beam is long, so it moves by the spot it was picked up at: the pointer is
+     * followed on the level plane through that spot, and `grip` is from there to its middle.
+     */
+    const beamHold = (e: PointerEvent, ref: ItemRef, heightMm: number) => {
+      const { room: current } = latest.current;
+      const f = ref.kind === 'fixed' ? current.fixed.find((x) => x.id === ref.id && x.kind === 'beam') : undefined;
+      const middle = f && fixedCentre(current.shape, f);
+      if (!middle) return null;
+      const r = pointerRay(e).ray;
+      const at = rayOnCeiling(heightMm, fromThree(r.origin), fromThree(r.direction));
+      return at ? { planeMm: heightMm, grip: [middle[0] - at[0], middle[1] - at[1]] as Point } : null;
     };
     const target = (e: PointerEvent, ref: ItemRef): Drag3DTarget | null => {
       const r = pointerRay(e).ray;
       const origin = fromThree(r.origin);
       const dir = fromThree(r.direction);
+      if (press?.beam) {
+        const at = rayOnCeiling(press.beam.planeMm, origin, dir);
+        return at ? { on: 'level', point: [at[0] + press.beam.grip[0], at[1] + press.beam.grip[1]] } : null;
+      }
+      if (press?.hold) {
+        const p = onLevel(e, press.hold.planeMm, press.hold.off);
+        return p ? { on: 'level', point: p } : null;
+      }
       const { room: current } = latest.current;
       const wall = itemWall(current, ref);
       if (wall === null) {
         const p = rayOnCeiling(current.ceilingMm, origin, dir);
-        return p ? { on: 'ceiling', point: p } : null;
+        return p ? { on: 'level', point: p } : null;
       }
       const w = walls(current.shape)[wall];
       const hit = w ? rayOnWall(w, origin, dir) : null;
@@ -254,9 +369,18 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     };
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || e.target !== renderer.domElement) return;
-      const pick = pickAt(e);
+      const edge = edgeAt(e);
+      if (edge) {
+        e.stopPropagation();
+        controls.enabled = false;
+        renderer.domElement.setPointerCapture?.(e.pointerId);
+        pulling = { ...edge, x: e.clientX, y: e.clientY, id: e.pointerId, started: false };
+        return;
+      }
+      const hit = hitAt(e);
+      const pick = hit?.pick ?? null;
       const draggable = (pick?.kind === 'item' && !!latest.current.onDragItem) || (pick?.kind === 'product' && !!latest.current.onDragProduct);
-      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId };
+      press = { x: e.clientX, y: e.clientY, pick, dragging: draggable, started: false, id: e.pointerId, beam: hit && pick?.kind === 'item' ? beamHold(e, pick.ref, hit.heightMm) : null, goal: null, hold: pick?.kind === 'product' ? productHold(e, pick.id) : pick?.kind === 'item' ? columnHold(e, pick.ref) : null, last: null };
       if (draggable) {
         e.stopPropagation();
         controls.enabled = false;
@@ -265,6 +389,16 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
       }
     };
     const move = (e: PointerEvent) => {
+      if (pulling) {
+        if (pulling.id !== e.pointerId) return;
+        if (!pulling.started && Math.hypot(e.clientX - pulling.x, e.clientY - pulling.y) < DRAG_START_PX) return;
+        pulling.started = true;
+        // Laying small tiles again takes a moment, so only the newest position is drawn each frame.
+        cancelAnimationFrame(pullFrame);
+        pullFrame = requestAnimationFrame(() => pull(e, 'move'));
+        return;
+      }
+      if (!press) { const edge = edgeAt(e); renderer.domElement.style.cursor = edge ? edgeCursor(edge.edges) : ''; }
       if (!press?.dragging || press.id !== e.pointerId) return;
       if (!press.started && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_START_PX) return;
       if (press.pick?.kind === 'product') {
@@ -276,28 +410,37 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
           latest.current.onDragProduct?.(id, p0.point, 'start', e.altKey, p0.heightMm);
         }
         const p = productAt(e, id);
-        if (p) latest.current.onDragProduct?.(id, p.point, 'move', e.altKey, p.heightMm);
+        if (p) { press.last = p; latest.current.onDragProduct?.(id, p.point, 'move', e.altKey, p.heightMm); }
         return;
       }
       if (press.pick?.kind !== 'item') return;
       const goal = target(e, press.pick.ref);
       if (!goal) return;
+      press.goal = goal;
       latest.current.onDragItem?.(press.pick.ref, goal, press.started ? 'move' : 'start');
       if (!press.started) { press.started = true; latest.current.onDragItem?.(press.pick.ref, goal, 'move'); }
     };
     const up = (e: PointerEvent) => {
+      if (pulling && pulling.id === e.pointerId) {
+        cancelAnimationFrame(pullFrame);
+        if (pulling.started) pull(e, 'end');
+        pulling = null;
+        controls.enabled = true;
+        return;
+      }
       if (!press || press.id !== e.pointerId) return;
       const p = press;
+      // Let go where the pointer no longer meets the ceiling (or wall): it stays where it last was.
+      const end = p.dragging && p.started && p.pick?.kind === 'item' ? target(e, p.pick.ref) ?? p.goal : null;
+      const endProduct = p.dragging && p.started && p.pick?.kind === 'product' ? productAt(e, p.pick.id) ?? p.last : null;
       press = null;
       controls.enabled = true;
       if (p.dragging && p.started && p.pick?.kind === 'product') {
-        const at = productAt(e, p.pick.id);
-        if (at) latest.current.onDragProduct?.(p.pick.id, at.point, 'end', e.altKey, at.heightMm);
+        if (endProduct) latest.current.onDragProduct?.(p.pick.id, endProduct.point, 'end', e.altKey, endProduct.heightMm);
         return;
       }
       if (p.dragging && p.started && p.pick?.kind === 'item') {
-        const goal = target(e, p.pick.ref);
-        if (goal) latest.current.onDragItem?.(p.pick.ref, goal, 'end');
+        if (end) latest.current.onDragItem?.(p.pick.ref, end, 'end');
         return;
       }
       // A click without moving selects what's under the pointer, or nothing (VIEW-03.1).
@@ -310,10 +453,9 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     };
     const drop = (e: DragEvent) => {
       const id = e.dataTransfer?.getData(PRODUCT_DRAG_TYPE);
-      const at = onFloor(e);
-      if (!id || !at || !latest.current.onDropProduct) return;
+      if (!id || !latest.current.onDropProduct) return;
       e.preventDefault();
-      latest.current.onDropProduct(id, at);
+      latest.current.onDropProduct(id, { floor: onLevel(e, 0), ceiling: onLevel(e, latest.current.room.ceilingMm), wall: onAWall(e)?.point ?? null });
     };
     el.addEventListener('dragover', dragOver);
     el.addEventListener('drop', drop);
@@ -324,6 +466,7 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
 
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(pullFrame);
       el.removeEventListener('dragover', dragOver);
       el.removeEventListener('drop', drop);
       el.removeEventListener('pointerdown', down, true);
@@ -421,26 +564,16 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     <div className="view3d" ref={host} role="group" aria-label={label} data-testid="view3d" data-facing={wallLetter(facing)}>
       {failed && <p className="view3d__failed">{t.noGraphics}</p>}
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
-      {/* VIEW-01.10: quiet controls together in the bottom right corner, with any extra tools
-          (the Add a product box on the room screen) just left of them. */}
       {/* LIGHT-02.1: the Time of day box, bottom left; in a narrow view (side by side) it moves to
           the top left so the controls keep their row along the bottom (VIEW-01.10). */}
       {corner && !failed && <div className="view3d__corner">{corner}</div>}
+      {/* VIEW-01.10: the named buttons, together in the bottom right corner. */}
       <div className={`view3d__controls${corner && !failed ? ' view3d__controls--beside-corner' : ''}`}>
-        {tools}
         {!failed && (<>
-          <div className="view3d__turn">
-            <button type="button" aria-label={t.turnLeft} title={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7.5 7.5 0 1 1 .6 6" /><path d="M4.5 4.5V10H10" /></svg>
-            </button>
-            <span data-testid="facing" title={t.facing(wallLetter(facing))}><span className="visually-hidden">{t.facingPrefix}</span>{wallLetter(facing)}</span>
-            <button type="button" aria-label={t.turnRight} title={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a7.5 7.5 0 1 0-.6 6" /><path d="M19.5 4.5V10H14" /></svg>
-            </button>
-          </div>
-          {ceiling && (
-            <button type="button" className="view3d__ceiling" aria-label={t.showCeiling} aria-pressed={ceiling.shown} onClick={ceiling.onToggle}>{t.ceilingShort}</button>
-          )}
+          <button type="button" className="view3d__button" onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}><Icon name="turnLeft" />{t.turnLeft}</button>
+          <span className="view3d__facing" data-testid="facing"><span className="visually-hidden">{t.facingPrefix}</span>{t.wall(wallLetter(facing))}</span>
+          <button type="button" className="view3d__button" onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}><Icon name="turnRight" />{t.turnRight}</button>
+          {ceiling && <button type="button" className="view3d__button" onClick={ceiling.onToggle}><Icon name="ceiling" />{ceiling.shown ? t.hideCeiling : t.showCeiling}</button>}
         </>)}
       </div>
     </div>

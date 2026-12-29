@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
+import { checkPhotoPaths, copyPhotosInto, photoPath, saveTakenPhoto } from './photoStore';
 
 let base: string;
 beforeEach(async () => { base = await mkdtemp(join(tmpdir(), 'plop-photos-')); });
@@ -65,5 +65,22 @@ describe('PROD-01.9 pasted photos', () => {
     expect(await savePastedPhoto(dir, bytes, 'image/gif')).toBeNull();
     expect(await savePastedPhoto(dir, 'not bytes', 'image/png')).toBeNull();
     expect(await savePastedPhoto(dir, new Uint8Array(MAX_PASTED_BYTES + 1), 'image/png')).toBeNull();
+  });
+});
+
+describe('ROOM-06.3 pictures taken with the camera', () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  const now = new Date(2026, 11, 26, 9, 5, 7);
+  it('keeps a JPEG, named by when it was taken; two in the same second both stay', async () => {
+    const one = await saveTakenPhoto(base, jpeg, now);
+    const two = await saveTakenPhoto(base, jpeg, now);
+    expect(one).toBe(join(base, 'Camera 2026-12-26 09.05.07.jpg'));
+    expect(two).not.toBe(one);
+    expect(await checkPhotoPaths([one, two])).toHaveLength(2);
+  });
+  it('refuses anything that is not a JPEG', async () => {
+    expect(await saveTakenPhoto(base, new Uint8Array([1, 2, 3, 4, 5]), now)).toBeNull();
+    expect(await saveTakenPhoto(base, 'text', now)).toBeNull();
+    expect(await readdir(base)).toEqual([]);
   });
 });

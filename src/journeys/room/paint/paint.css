@@ -1,24 +1,31 @@
-/* FIN-01 / FIN-02: the Paint section of a wall's, the floor's or the ceiling's details. */
-.paint { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--hairline); }
-.paint h3 { margin: 0; }
-.paint__row { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
-.paint__picker { width: 44px; height: 40px; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper); cursor: pointer; }
-.paint__hex { width: 104px; font-family: var(--font-mono); text-transform: uppercase; }
-.paint__name { flex: 1; min-width: 90px; }
+/* FIN-01 / FIN-02: painting a surface. Chips are shared with wallpaper, tiles and curtains. */
 .paint__label { font-size: var(--size-small); color: var(--ink-muted); }
-.paint__swatches { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.paint__swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--hairline); padding: 0; cursor: pointer; }
-.paint__swatch:hover { outline: 2px solid var(--cobalt); outline-offset: 1px; }
-.paint__swatch--add { background: transparent; border-style: dashed; color: var(--ink-muted); }
-.paint__chips { display: flex; gap: var(--space-1); flex-wrap: wrap; }
-.paint__chip { padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-size: var(--size-small); color: var(--ink); cursor: pointer; }
-.paint__chip[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); background: var(--oat); font-weight: 600; }
-.paint__small { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--size-small); color: var(--ink-muted); }
-.paint__small .field__input { width: 110px; }
+.paint__swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+.paint__swatch { aspect-ratio: 1; padding: 0; border: 1.5px solid var(--edge); border-radius: 50%; cursor: pointer; }
+.paint__swatch:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--edge); }
+.paint__swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--cobalt); }
+.paint__swatch:focus-visible, .paint__chip:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.paint__chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.paint__chip { min-height: 40px; padding: 4px 11px; border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); font: inherit; font-weight: 500; color: var(--ink); cursor: pointer; }
+.paint__chip:hover { background: var(--butter); }
+.paint__chip[aria-pressed='true'] { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-pick); font-weight: 600; }
+.paint__small { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: var(--size-small); font-weight: 600; }
+.paint__small .field__input { width: 100%; min-width: 0; font-weight: 400; }
+.paint__small .paint__hex { font-family: var(--font-mono); text-transform: uppercase; }
 .paint__qty { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--oat); font-size: var(--size-small); }
 .paint__qty b { font: 700 var(--size-title) var(--font-display); }
-.paint__buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.paint__compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.paint__compare .paint__row { grid-column: 1 / -1; }
-.paint__big { height: 72px; border-radius: var(--radius-md); border: 1px solid var(--hairline); display: flex; align-items: flex-end; padding: var(--space-2); }
-.paint__big span { background: var(--paper); border-radius: var(--radius-sm); padding: 2px 6px; font: 600 var(--size-label) var(--font-mono); }
+/* The computer's colour picker, laid invisibly over a normal button. */
+.colour-input { position: relative; overflow: hidden; }
+.colour-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.colour-input:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+/* FIN-01.3 Compare two colours. */
+.compare__how { margin: 0; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1.5px solid var(--ink); border-radius: var(--radius-md); }
+.compare__half { min-width: 0; padding: 10px; display: flex; flex-direction: column; gap: var(--space-2); }
+.compare__half + .compare__half { border-left: 1.5px solid var(--ink); }
+.compare__half small { font-size: var(--size-small); color: var(--ink-muted); }
+.compare__half b { line-height: 1.2; overflow-wrap: anywhere; }
+.compare__half .compare__code { font-family: var(--font-mono); }
+.compare__half .button { justify-content: center; margin-top: auto; padding: 6px 4px; font-size: var(--size-tool); }
+.compare__colour { height: 92px; border: 1.5px solid var(--edge); border-radius: var(--radius-sm); }
+.compare__colour.is-empty { background: repeating-linear-gradient(45deg, var(--paper) 0 8px, var(--cutout-checker) 8px 16px); }

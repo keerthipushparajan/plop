@@ -17,3 +17,6 @@ portable:
 mac:
   target: dir
   category: public.app-category.lifestyle
+  # ROOM-06.3: what a Mac shows when plop. first asks for the camera.
+  extendInfo:
+    NSCameraUsageDescription: plop. uses the camera only when you choose Take a picture, to add photos of your room.

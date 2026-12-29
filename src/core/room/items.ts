@@ -1,3 +1,4 @@
+import { dragColumn, placeColumn } from './freeFixed';
 import { onWall, walls, type Point, type Wall } from './geometry';
 import type { FixedFeature, Opening, RoomFile, RoomShape, Socket } from './schema';
 
@@ -39,43 +40,50 @@ export function freeSpot(wanted: number, widthMm: number, wallLengthMm: number, 
 }
 
 type Others = Partial<Pick<RoomFile, 'openings' | 'fixed' | 'sockets'>>;
-const spans = (list: { wall: number; fromCornerMm: number; widthMm: number }[], wall: number): [number, number][] =>
-  list.filter((i) => i.wall === wall).map((i) => [i.fromCornerMm, i.fromCornerMm + i.widthMm]);
+const spans = (list: { wall: number; fromCornerMm: number; widthMm: number; outMm?: number }[], wall: number): [number, number][] =>
+  list.filter((i) => i.wall === wall && !i.outMm).map((i) => [i.fromCornerMm, i.fromCornerMm + i.widthMm]);
 
-/** A sensible first door, window or archway on a sensible wall, clear of the ones already there. */
-export function newOpening(id: string, kind: Opening['kind'], shape: RoomShape, others: Others = {}): Opening {
+/**
+ * A sensible first door, window or archway on a sensible wall, clear of the ones already there.
+ * ROOM-08.7: `on` is a wall clicked beforehand; the new thing starts there.
+ */
+export function newOpening(id: string, kind: Opening['kind'], shape: RoomShape, others: Others = {}, on?: number): Opening {
   const ws = walls(shape);
   const taken = (wall: number) => spans(others.openings ?? [], wall);
   if (kind === 'window') {
-    const wall = ws[0]!;
+    const wall = ws[on ?? 0] ?? ws[0]!;
     const widthMm = Math.min(1500, Math.max(300, wall.lengthMm - 200));
-    const fromCornerMm = freeSpot(snap(Math.max(0, (wall.lengthMm - widthMm) / 2)), widthMm, wall.lengthMm, taken(0));
-    return { id, kind, wall: 0, fromCornerMm, widthMm, heightMm: 1200, sillMm: 900, hinge: 'left', swing: 'in', hidden: false, locked: false };
+    const fromCornerMm = freeSpot(snap(Math.max(0, (wall.lengthMm - widthMm) / 2)), widthMm, wall.lengthMm, taken(wall.index));
+    return { id, kind, wall: wall.index, fromCornerMm, widthMm, heightMm: 1200, sillMm: 900, hinge: 'left', swing: 'in', glass: false, hidden: false, locked: false };
   }
-  const wall = Math.min(2, ws.length - 1);
+  const wall = Math.min(on ?? 2, ws.length - 1);
   const widthMm = kind === 'door' ? 900 : 1000;
   const fromCornerMm = freeSpot(300, widthMm, ws[wall]!.lengthMm, taken(wall));
-  return { id, kind, wall, fromCornerMm, widthMm, heightMm: 2100, sillMm: 0, hinge: 'left', swing: 'in', hidden: false, locked: false };
+  return { id, kind, wall, fromCornerMm, widthMm, heightMm: 2100, sillMm: 0, hinge: 'left', swing: 'in', glass: false, hidden: false, locked: false };
 }
 
-export function newFixed(id: string, kind: FixedFeature['kind'], shape: RoomShape, others: Others = {}): FixedFeature {
-  const wall = Math.min(1, walls(shape).length - 1);
+export function newFixed(id: string, kind: FixedFeature['kind'], shape: RoomShape, others: Others = {}, on?: number): FixedFeature {
+  const wall = Math.min(on ?? 1, walls(shape).length - 1);
   const size = FIXED_DEFAULTS[kind];
   const fromCornerMm = freeSpot(0, size.widthMm, walls(shape)[wall]!.lengthMm, spans(others.fixed ?? [], wall));
-  return { id, kind, name: '', wall, fromCornerMm, ...size, hidden: false, locked: false };
+  return { id, kind, name: '', wall, fromCornerMm, outMm: 0, ...size, hidden: false, locked: false };
 }
 
+/** ROOM-08.7: how high a light point starts when a wall was picked for it. */
+const WALL_LIGHT_MM = 1800;
+
 /** Kitchens put new sockets at worktop height (ROOM-00.3); switches sit at hand height. */
-export function newSocket(id: string, kind: Socket['kind'], room: Pick<RoomFile, 'shape' | 'type'> & Others): Socket {
-  if (kind === 'light') {
+export function newSocket(id: string, kind: Socket['kind'], room: Pick<RoomFile, 'shape' | 'type'> & Others, on?: number): Socket {
+  if (kind === 'light' && on === undefined) {
     const { centre } = ceilingCentre(room.shape);
     // A second light starts 600 mm along from the first, and so on, so none hides another.
     const lights = (room.sockets ?? []).filter((s) => s.place.on === 'ceiling').length;
     const [x, y] = placeOnCeilingAlongA(room.shape, centre[0] + lights * 600, centre[1]);
     return { id, kind, count: 1, place: { on: 'ceiling', alongMm: x, outMm: y }, hidden: false, locked: false };
   }
-  const wall = walls(room.shape).length - 1;
-  const fromFloorMm = kind === 'switch' ? 1200 : room.type === 'kitchen' ? 1100 : 300;
+  const last = walls(room.shape).length - 1;
+  const wall = Math.min(on ?? last, last);
+  const fromFloorMm = kind === 'light' ? WALL_LIGHT_MM : kind === 'switch' ? 1200 : room.type === 'kitchen' ? 1100 : 300;
   const taken = (room.sockets ?? []).flatMap((s): [number, number][] => (s.place.on === 'wall' && s.place.wall === wall ? [[s.place.fromCornerMm, s.place.fromCornerMm]] : []));
   const fromCornerMm = freeSpot(400, 0, walls(room.shape)[wall]!.lengthMm, taken, 250);
   return { id, kind, count: kind === 'power' ? 2 : 1, place: { on: 'wall', wall, fromCornerMm, fromFloorMm }, hidden: false, locked: false };
@@ -162,6 +170,42 @@ export function fixedHeights(f: FixedFeature, ceilingMm: number): [number, numbe
   return [f.fromFloorMm, f.fromFloorMm + f.heightMm];
 }
 
+/** FIX-01.3: the middle of a fixed feature on the plan. */
+export function fixedCentre(shape: RoomShape, f: Pick<FixedFeature, 'wall' | 'fromCornerMm' | 'widthMm' | 'depthMm' | 'outMm'>): Point | null {
+  const w = walls(shape)[f.wall];
+  return w ? onWall(w, f.fromCornerMm + f.widthMm / 2, f.outMm + f.depthMm / 2) : null;
+}
+
+/** How far the room reaches into the room from a wall, in a straight line from it. */
+export const reachFrom = (shape: RoomShape, w: Wall): number =>
+  Math.max(0, ...walls(shape).flatMap((x) => [x.start, x.end]).map((p) => (p[0] - w.start[0]) * w.inward[0] + (p[1] - w.start[1]) * w.inward[1]));
+
+/**
+ * FIX-01.3: a beam hangs anywhere on the ceiling, keeping the direction it runs in. Its place is
+ * saved from the wall it runs along: how far along, and how far out (`outMm`). When the wanted
+ * middle is beyond that wall's reach (the short leg of an L), a wall running the same way that
+ * does reach it takes over.
+ */
+export function placeBeam(shape: RoomShape, f: FixedFeature, centre: Point): FixedFeature {
+  const ws = walls(shape);
+  const own = ws[f.wall];
+  if (!own) return f;
+  const parallel = ws.filter((w) => w !== own && Math.abs(w.along[0] * own.inward[0] + w.along[1] * own.inward[1]) < 1e-6);
+  let best: { f: FixedFeature; off: number } | null = null;
+  for (const w of [own, ...parallel]) {
+    const d: Point = [centre[0] - w.start[0], centre[1] - w.start[1]];
+    const width = Math.min(f.widthMm, w.lengthMm);
+    const fromCornerMm = placeOnWall(w.lengthMm, width, d[0] * w.along[0] + d[1] * w.along[1]);
+    const outMm = placeOnWall(reachFrom(shape, w), f.depthMm, d[0] * w.inward[0] + d[1] * w.inward[1]);
+    const placed = { ...f, wall: w.index, fromCornerMm, outMm };
+    const at = onWall(w, fromCornerMm + width / 2, outMm + f.depthMm / 2);
+    const off = Math.hypot(at[0] - centre[0], at[1] - centre[1]);
+    // The wall it already runs along keeps it unless another is clearly nearer to what's wanted.
+    if (!best || off < best.off - SNAP_MM * 2) best = { f: placed, off };
+  }
+  return best!.f;
+}
+
 type ItemRoom = Pick<RoomFile, 'shape' | 'openings' | 'fixed' | 'sockets'>;
 
 /** The item an ItemRef points at, or null when it has gone. */
@@ -181,7 +225,8 @@ export function withItem<R extends ItemRoom>(room: R, ref: ItemRef, change: (ite
 /**
  * ROOM-08.1 / 08.3 / 08.4: the room with one item dragged so its middle is under the pointer
  * at plan point `p`. Wall items slide along the nearest wall (and can hop to another wall);
- * ceiling items move anywhere inside the room's outline box. Heights never change in 2D.
+ * ceiling items and beams move anywhere inside the room's outline box, columns anywhere on the
+ * floor (FIX-01.4). Heights never change in 2D.
  */
 export function dragItemTo<R extends ItemRoom>(room: R, ref: ItemRef, p: Point): R {
   const ws = walls(room.shape);
@@ -192,7 +237,31 @@ export function dragItemTo<R extends ItemRoom>(room: R, ref: ItemRef, p: Point):
       ? { ...s, place: { on: 'ceiling', ...placeOnCeiling(room.shape, p) } }
       : { ...s, place: { ...s.place, wall: near.wall, fromCornerMm: placeOnWall(wallLength, 0, near.alongMm) } }));
   }
-  return withItem(room, ref, (i: Opening | FixedFeature) => ({ ...i, wall: near.wall, fromCornerMm: placeOnWall(wallLength, Math.min(i.widthMm, wallLength), near.alongMm) }));
+  return withItem(room, ref, (i: Opening | FixedFeature) => {
+    if (i.kind === 'beam') return placeBeam(room.shape, i as FixedFeature, p);
+    if (i.kind === 'column') return dragColumn(room.shape, i as FixedFeature, p);
+    return { ...i, wall: near.wall, fromCornerMm: placeOnWall(wallLength, Math.min(i.widthMm, wallLength), near.alongMm) };
+  });
+}
+
+/**
+ * ROOM-08.7: an item moved to a wall that was clicked (or picked in the form). It keeps its
+ * distance from the corner and its height, never running past the new wall's end. A beam or column
+ * out in the room stays where it is and turns to line up with that wall. Ceiling items stay on the ceiling.
+ */
+export function moveToWall<R extends ItemRoom>(room: R, ref: ItemRef, wall: number): R {
+  const w = walls(room.shape)[wall];
+  if (!w) return room;
+  const along = (fromCornerMm: number, widthMm: number) => Math.min(fromCornerMm, Math.max(0, Math.floor((w.lengthMm - widthMm) / SNAP_MM) * SNAP_MM));
+  if (ref.kind === 'socket') {
+    return withItem(room, ref, (s: Socket) => (s.place.on === 'wall' ? { ...s, place: { ...s.place, wall, fromCornerMm: along(s.place.fromCornerMm, 0) } } : s));
+  }
+  return withItem(room, ref, (i: Opening | FixedFeature) => {
+    if (i.wall === wall) return i;
+    const centre = 'outMm' in i && i.outMm > 0 ? fixedCentre(room.shape, i) : null;
+    if (centre) return (i.kind === 'column' ? placeColumn : placeBeam)(room.shape, { ...(i as FixedFeature), wall }, centre);
+    return { ...i, wall, fromCornerMm: along(i.fromCornerMm, i.widthMm) };
+  });
 }
 
 /** Whether an item may be dragged right now (FIX-01.2: locked things stay put). */
@@ -233,10 +302,10 @@ export function dragOnWallTo<R extends ItemRoom & Pick<RoomFile, 'ceilingMm'>>(r
   });
 }
 
-/** The wall an item sits on, or null for ceiling items. VIEW-02.2 turns the 3D view to face it. */
+/** The wall an item sits on, or null for ceiling items, beams and columns (which can be anywhere). VIEW-02.2 turns the 3D view to face it. */
 export function itemWall(room: ItemRoom, ref: ItemRef): number | null {
   const item = findItem(room, ref);
   if (!item) return null;
   if ('place' in item) return item.place.on === 'wall' ? item.place.wall : null;
-  return item.wall;
+  return item.kind === 'beam' || item.kind === 'column' ? null : item.wall;
 }

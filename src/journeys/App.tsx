@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProjectSummary } from '../core/project';
 import type { Settings } from '../core/settings';
 import { matchesShortcut, SHORTCUTS } from '../core/shortcuts';
@@ -10,7 +10,7 @@ import { LibraryScreen } from './library/LibraryScreen';
 import { flushPendingSaves } from './pendingSaves';
 import { ProjectScreen } from './project/ProjectScreen';
 import { AddRoomWizard } from './room/AddRoomWizard';
-import { RoomScreen } from './room/RoomScreen';
+import { RoomScreen, type KeptRoom } from './room/RoomScreen';
 import { ROOM_TYPE_NAMES } from './room/strings';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { WelcomeScreen } from './welcome/WelcomeScreen';
@@ -28,6 +28,8 @@ export function App() {
   /** Inside a project: a room's folder, 'new' while adding one, or null for the Project screen. */
   const [room, setRoom] = useState<string | 'new' | null>(null);
   const [roomCount, setRoomCount] = useState(0);
+  /** APP-11.3: the room's undo history while the library or Settings is open over it. */
+  const keptRoom = useRef<KeptRoom | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const endOpening = useCallback(() => setOpening(false), []);
   const dismissToast = useCallback(() => setToast(null), []);
@@ -81,13 +83,13 @@ export function App() {
       />
     );
   } else if (settings && project && room) {
-    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} />;
+    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} onSettings={() => setShowSettings(true)} kept={keptRoom} />;
   } else if (settings && project) {
     screen = (
       <ProjectScreen
         project={project}
         onChange={setProject}
-        onBack={() => setProject(null)}
+        onHome={() => setProject(null)}
         onSettings={() => setShowSettings(true)}
         onLibrary={() => setShowLibrary(true)}
         onAddRoom={() => { setRoomCount(project.rooms); setRoom('new'); }}

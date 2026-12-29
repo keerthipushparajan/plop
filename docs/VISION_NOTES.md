@@ -71,3 +71,21 @@ Keerthi on the step 3 mockup (18 December 2026), as written:
 ## 12. Flowers in vases (18 December 2026)
 
 > is it possible to have a way to add flowers to the vases? like for example, we ll already have vases as products.. but to dress it up.. we should be able to add some generic flowers to the vase in different sizes and colors.. nothing too much.. but u know just to enhance the look of the room
+
+## 13. A friend tries plop. (26 December 2026)
+
+Keerthi, passing on a friend's points, as written:
+
+> i had made a friend of mine try the app once to get any feedback. below are her points: 1. after adding a beam as a fixed fixture in the room, she was not able to move that to the center of the ceiling. it was always sticking to the corners and not possible to move. ideally she should be able to drag the beam to the center of the ceiling. 2. while adding fxed feature, if user selects a particular wall in the 3D image then that wall should get selected automatically in the form also.. so that user doesnt have to keep figuring out the name of the wall they can just visually select and that wall would be selected in the form as well. 3. add "take a picture" option in the form in the step where we add room pictures. 4. there should be an option to enter directions as well.. so that we know which room is facing in which direction and also natural light setting can be accordingly as per time of the day and window/balcony direction .. there aare more.. lets fix these first
+
+Later the same day:
+
+> more feedback: 1. the add paint section is a bit confusing to her. she didnt immediately see how to paint the walls and all the options available were not very clear.. i feel this is true overall.. its not easy to spot buttons.. everything doesnt look super organized.. its easy to overlook features.. take it off option not very visible on the wallpaper section ..compare paint feature is also slightly confusing the way its structured now ..2. all navigation button should be clear and visible to the user.. 3. dragging of pendat light not properly possible on the cieling.. my friend was not able to move the pendant anywhere she wanted on the ceiling 4. dont treat curtains like a product.. it should be treated like wallpaper and tiles.. user provides sample.. and the curtain can be constructed in the app.. as product photo may not do justice for a 2d product like curtaians 5. the product keeps monving outside the walls..thats not needed.. the product should be hitting the wall and stopping if dragged further.. the product shouldnt enter/pass through the wall, thats not physically possible 6. in the "add a product" dropdown there should also been an option to see a preview of all the product for a quick browse before adding to room 7.   there are more.. but lets fix these first
+
+On 29 December 2026:
+
+> ok, one last feedback from her.. in the edit product page.. if user enters new dimensions, the app is crashing
+
+## 14. Lowercase, with a vibey period (29 December 2026)
+
+> yes lets call it All rooms.. also.. i want the app to have an aesthetic where we use only lower case.. if u notice name of app is also plop.. not Plop.. or PLOP.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase.

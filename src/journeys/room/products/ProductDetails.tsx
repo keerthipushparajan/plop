@@ -32,6 +32,10 @@ interface ProductDetailsProps {
   onMount?: (mount: Mount) => void;
   /** LIGHT-01.2: a light's switch, brightness and warmth. */
   light?: React.ReactNode;
+  /** PLACE-11.2: a vase's flowers. */
+  flowers?: React.ReactNode;
+  /** FIN-09.15: for a curtain saved as a product before curtains were made from fabric. */
+  curtainNote?: React.ReactNode;
 }
 
 const MOUNTS: Mount[] = ['floor', 'wall', 'ceiling'];
@@ -40,7 +44,7 @@ const FAR_MM = 50000;
 
 // PLACE-04.2: the side panel shows position (from the room's centre), height off the floor
 // and the angle, all editable; PLACE-03.1 turn buttons step 15°.
-export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit, onMount, light }: ProductDetailsProps) {
+export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit, onMount, light, flowers, curtainNote }: ProductDetailsProps) {
   const name = product?.name ?? '?';
   const [x, y] = fromCentre(shape, [placed.xMm, placed.yMm]);
   const [turnText, setTurnText] = useState(`${placed.turnDeg}°`);
@@ -64,7 +68,9 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
           {len(product.widthMm)} × {len(product.depthMm)} × {len(product.heightMm)} · {product.price ? formatMoney(product.price) : t.noPrice}
         </p>
       )}
+      {curtainNote}
       {light}
+      {flowers}
       {/* PLACE-02.6: a locked product's position fields can't be changed until it is unlocked. */}
       <fieldset className="product-details__place" disabled={placed.locked}>
       {onMount && (

@@ -11,6 +11,8 @@
   --ink: #3A230A;          /* Main text and icons */
   --ink-muted: #6B5442;    /* Secondary text and captions */
   --hairline: #D9CBB8;     /* Thin dividers and card outlines */
+  --edge: #8F7660;         /* Outline of anything you can press that isn't a full button (APP-11.1) */
+  --on-pick: #FFFFFF;      /* Words on a picked (cobalt) option */
   --tomato: #C8361C;       /* Wordmark letters and the ONE main action per screen */
   --tomato-pressed: #8E2512;
   --tomato-hover: #B12F17;
@@ -50,6 +52,7 @@
   --size-display-l: 32px;
   --size-title: 20px;
   --size-body: 15px;
+  --size-tool: 14px;       /* Names in the room's tool row */
   --size-small: 13px;
   --size-label: 11px;
   --line-body: 22px;

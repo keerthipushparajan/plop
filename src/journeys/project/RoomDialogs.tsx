@@ -6,6 +6,9 @@ import { formatLength } from '../../core/units';
 import { Button } from '../../ui/components/Button';
 import { Dialog } from '../../ui/components/Dialog';
 import { itemName } from '../room/items/strings';
+import { compassPoint } from '../../core/room/light';
+import { directionStrings } from '../room/direction/strings';
+import { lightStrings } from '../room/lights/strings';
 import { addRoomStrings, ROOM_TYPE_NAMES } from '../room/strings';
 import { projectStrings as t } from './strings';
 import './room-dialogs.css';
@@ -81,11 +84,12 @@ function RoomSpec({ room, unitSystem }: { room: RoomFile; unitSystem: UnitSystem
     [t.spec.type, ROOM_TYPE_NAMES[room.type]],
     [t.spec.shape, addRoomStrings.shapes[room.shape.kind][0]],
     [t.spec.walls, <ul key="w">{ws.map((w) => <li key={w.index}>{wallLetter(w.index)}: {f(w.lengthMm)}</li>)}</ul>],
+    [t.spec.faces, room.wallAFacesDeg === null ? t.spec.facesNotSet : directionStrings.one(wallLetter(0), lightStrings.compass[compassPoint(room.wallAFacesDeg)])],
     [t.spec.ceiling, f(room.ceilingMm)],
     [t.spec.area, t.area((areaMm2(room.shape) / 1e6).toFixed(1))],
     [t.spec.perimeter, f(ws.reduce((sum, w) => sum + w.lengthMm, 0))],
-    [t.spec.openings, list(room.openings.map((o) => `${itemName(room, { kind: 'opening', id: o.id })}: ${t.spec.onWall(wallLetter(o.wall))}, ${t.spec.size(f(o.widthMm), f(o.heightMm))}${o.kind === 'window' ? t.spec.sill(f(o.sillMm)) : ''}`))],
-    [t.spec.fixed, list(room.fixed.map((x) => `${itemName(room, { kind: 'fixed', id: x.id })}: ${t.spec.onWall(wallLetter(x.wall))}, ${t.spec.fixedSize(f(x.widthMm), f(x.depthMm), f(x.heightMm))}`))],
+    [t.spec.openings, list(room.openings.map((o) => `${itemName(room, { kind: 'opening', id: o.id })}: ${t.spec.onWall(wallLetter(o.wall))}, ${t.spec.size(f(o.widthMm), f(o.heightMm))}${o.kind === 'window' ? t.spec.sill(f(o.sillMm)) : o.kind === 'door' && o.glass ? t.spec.glass : ''}`))],
+    [t.spec.fixed, list(room.fixed.map((x) => `${itemName(room, { kind: 'fixed', id: x.id })}: ${t.spec.onWall(wallLetter(x.wall))}${x.outMm > 0 ? t.spec.out(f(x.outMm)) : ''}, ${t.spec.fixedSize(f(x.widthMm), f(x.depthMm), f(x.heightMm))}`))],
     [t.spec.sockets, list(room.sockets.map((s) => `${itemName(room, { kind: 'socket', id: s.id })}: ${where(s)}`))],
     [t.spec.photos, t.spec.photoCount(room.photos.length)],
     [t.spec.made, new Date(room.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })],

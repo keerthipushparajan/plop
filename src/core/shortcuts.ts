@@ -12,6 +12,8 @@ export const SHORTCUTS = {
   undo: { key: 'z', primary: true },
   redo: { key: 'y', primary: true },
   redoAlt: { key: 'z', primary: true, shift: true },
+  copy: { key: 'c', primary: true },
+  paste: { key: 'v', primary: true },
 } as const satisfies Record<string, Shortcut>;
 
 export interface KeyLike {

@@ -6,6 +6,8 @@ export interface ToastMessage {
   text: string;
   undoLabel?: string;
   onUndo?: () => void;
+  /** For a longer sentence: how long it stays, instead of the screen's usual time. */
+  stayMs?: number;
 }
 
 interface ToastProps {
@@ -17,10 +19,11 @@ interface ToastProps {
 
 /** A small message in the corner, never over the room view. */
 export function Toast({ message, onDismiss, timeoutMs = 5000 }: ToastProps) {
+  const stay = message.stayMs ?? timeoutMs;
   useEffect(() => {
-    const timer = window.setTimeout(onDismiss, timeoutMs);
+    const timer = window.setTimeout(onDismiss, stay);
     return () => window.clearTimeout(timer);
-  }, [message.id, onDismiss, timeoutMs]);
+  }, [message.id, onDismiss, stay]);
   return (
     <div className="toast" role="status" data-testid="toast">
       <span>{message.text}</span>

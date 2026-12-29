@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, openFind, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Experiment with finishes (FIN-03, FIN-04, FIN-03.5): add a tile sample from a photo, put it
 // on a wall, lay it in a design, use it on all walls and the floor; amounts; undo; saved; drawn.
@@ -20,9 +20,9 @@ async function emptyRoom(page: Page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByLabel('Length (walls A and C)').fill('4000');
   await page.getByLabel('Width (walls B and D)').fill('3000');
-  await page.getByRole('button', { name: 'Create room now' }).click();
+  await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
 /** The average colour of a small patch of the 3D view, at fractions of its size. */
@@ -51,15 +51,13 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   await emptyRoom(page);
   const details = page.getByTestId('details');
 
-  // FIN-03.3: a wall opens on Paint as before, with Wallpaper and Tiles and wood beside it.
-  await page.getByRole('button', { name: /Walls \(4\)/ }).click();
-  await page.getByRole('button', { name: 'Wall A', exact: true }).click();
-  const tabs = details.getByRole('tablist', { name: 'Paint, wallpaper, tiles or wood' });
-  await expect(tabs.getByRole('tab', { name: 'Paint' })).toHaveAttribute('aria-selected', 'true');
+  // VIEW-06.2: a wall opens Paint; the tools are in the row at the top, and keep the wall.
+  await inList(page, 'Wall A').click();
+  await expect(tool(page, 'Paint')).toHaveAttribute('aria-pressed', 'true');
   await expect(details.getByTestId('paint-panel')).toBeVisible();
-  await tabs.getByRole('tab', { name: 'Tiles and wood' }).click();
+  await tool(page, 'Tiles and wood').click();
   const finish = details.getByTestId('finish-panel');
-  await expect(finish.getByText('Pick one to put it on Wall A.', { exact: false })).toBeVisible();
+  await expect(finish.getByText('Pick one to put it on wall A.', { exact: false })).toBeVisible();
 
   // FIN-03.5: + Add your own opens the short Add a sample form, set to Tile.
   await finish.getByRole('button', { name: /Add your own/ }).click();
@@ -81,7 +79,8 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   // It goes straight onto wall A: 4 m × 2.4 m = 9.6 m² of 10 cm tiles, +10% = 1056 tiles.
   await expect(finish.getByRole('button', { name: /Green tile/ })).toHaveAttribute('aria-pressed', 'true');
   const amount = finish.getByTestId('finish-amount');
-  await expect(amount).toContainText('1056 tiles for wall A (9.6 m²), with 10% extra for cuts.');
+  await finish.getByText('How much to buy').click();
+  await expect(amount).toContainText('1056 tiles of Green tile for wall A (9.6 m²), with 10% extra for cuts.');
   await expect(amount).toContainText(/(1,90,080|190,080)/);
   const saved = libraryFile(box).products[0];
   expect(saved.sample).toEqual({ kind: 'tile', widthMm: 100, lengthMm: 100, repeatMm: 0, priceFor: 'piece', perBox: null });
@@ -95,29 +94,34 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   await expect(finish.getByRole('button', { name: 'Straight' })).toHaveAttribute('aria-pressed', 'true');
 
   // FIN-04.1: all walls in one click, bought together.
-  await finish.getByRole('button', { name: 'All walls' }).click();
+  await details.getByRole('button', { name: 'All walls', exact: true }).click();
+  await finish.getByRole('button', { name: /Green tile/ }).click();
   await expect(amount).toContainText('for walls A, B, C and D');
-  await page.getByRole('button', { name: 'Wall C', exact: true }).click();
-  await expect(details.getByRole('tab', { name: 'Tiles and wood' })).toHaveAttribute('aria-selected', 'true');
-  await expect(finish.getByRole('button', { name: 'All walls' })).toHaveAttribute('aria-pressed', 'true');
-  // Back to this wall alone.
-  await finish.getByRole('button', { name: 'This wall' }).click();
+  await inList(page, 'Wall C').click();
+  await expect(tool(page, 'Tiles and wood')).toHaveAttribute('aria-pressed', 'true');
+  // Taken off the other three, it is only on wall C.
+  for (const wall of ['Wall A', 'Wall B', 'Wall D']) {
+    await details.getByRole('button', { name: wall, exact: true }).click();
+    await details.getByRole('button', { name: 'Take it off' }).click();
+    await expect(details.getByTestId('now-card')).toContainText('Nothing yet');
+  }
+  await details.getByRole('button', { name: 'Wall C', exact: true }).click();
   await expect(amount).toContainText('for wall C');
 
-  // The floor lists it too; its Paint tab is still there.
-  await page.getByRole('button', { name: 'Floor', exact: true }).click();
-  await details.getByRole('tab', { name: 'Tiles and wood' }).click();
+  // The floor lists it too; Paint is one click away in the row.
+  await inList(page, 'Floor').click();
+  await tool(page, 'Tiles and wood').click();
   await finish.getByRole('button', { name: /Green tile/ }).click();
   // Wall C and the floor use the same tile, so it is bought together.
   await expect(amount).toContainText('for wall C and the floor (21.6 m²)');
-  await details.getByRole('tab', { name: 'Paint' }).click();
+  await tool(page, 'Paint').click();
   await expect(details.getByTestId('paint-panel')).toBeVisible();
 
   // Saved in the room file (room schema 8).
   await expect.poll(() => roomFile(box).finishes?.floor?.productId).toBe(saved.id);
   const room = roomFile(box);
-  expect(room.schemaVersion).toBe(9);
-  expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal' } });
+  expect(room.schemaVersion).toBe(12);
+  expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal', second: null } });
 
   // FIN-03.1: the floor wears the green tile in 3D (the floor shows low in the view).
   // GitHub's test machines have smaller screens, so the floor sits at a different height: look
@@ -129,14 +133,13 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   await expect.poll(greenFloor, { timeout: 10000 }).toBe(true);
 
   // Taking it off brings the room's own floor back.
-  await details.getByRole('tab', { name: 'Tiles and wood' }).click();
-  await finish.getByRole('button', { name: 'Take it off' }).click();
+  await tool(page, 'Tiles and wood').click();
+  await details.getByRole('button', { name: 'Take it off' }).click();
   await expect.poll(() => roomFile(box).finishes.floor).toBeUndefined();
 
   // Samples aren't things to place in the room.
-  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
-  await find.click();
-  await find.fill('Green');
+  await openFind(page);
+  await (await openFind(page)).fill('Green');
   await expect(page.getByRole('option', { name: /Green tile/ })).toHaveCount(0);
   await app.close();
 });

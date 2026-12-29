@@ -2,19 +2,18 @@
 .room-views { container-type: size; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .room-views__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); flex-wrap: wrap; }
 .room-views__caption { margin-right: auto; }
-.room-views__switch { display: inline-flex; margin-left: auto; border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); padding: 2px; }
-.room-views__switch button { min-height: 34px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; font: inherit; font-size: var(--size-small); cursor: pointer; }
+.room-views__switch { display: inline-flex; margin-left: auto; border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); padding: 2px; }
+.room-views__switch button { min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; font: inherit; font-size: var(--size-small); cursor: pointer; }
 .room-views__switch button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 600; }
 .room-views__switch button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
 .room-views__stage { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; background: var(--hairline); }
 .room-views__pane { position: relative; min-height: 0; background: var(--canvas); }
 .room-views__label { position: absolute; top: var(--space-2); left: var(--space-3); z-index: 1; pointer-events: none; }
 .room-views__pane > svg { width: 100%; height: 100%; display: block; }
-/* A tall, narrow space (the Add a room preview) puts the plan above the 3D so both stay a useful shape. */
-@container (max-aspect-ratio: 1 / 1) {
+/* A tall space (the Add a room preview) or a narrow one (a small window) puts the plan above the 3D, so both
+   stay a useful shape and the 3D view's named buttons keep one row (VIEW-01.8, VIEW-01.10). */
+@container (max-aspect-ratio: 1 / 1) or (max-width: 720px) {
   .room-views__stage { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); grid-auto-columns: auto; }
 }
 /* PLACE-02.0: the live position while dragging a product, in the corner of the plan. */
 .room-views__readout { position: absolute; left: var(--space-3); bottom: var(--space-3); max-width: calc(100% - 24px); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); font: 500 var(--size-label) / 1.4 var(--font-mono); pointer-events: none; white-space: pre-line; }
-/* VIEW-01.10: with only the plan showing, the Add a product box keeps its bottom right corner. */
-.room-views__tools { position: absolute; right: var(--space-3); bottom: var(--space-3); display: flex; }

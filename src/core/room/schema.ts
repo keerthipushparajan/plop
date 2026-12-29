@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 9;
+export const ROOM_SCHEMA_VERSION = 12;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -54,6 +54,8 @@ export const openingSchema = z.object({
   sillMm: mm.default(0),
   hinge: z.enum(['left', 'right']).default('left'),
   swing: z.enum(['in', 'out']).default('in'),
+  /** OPEN-01.3 (schema 12): a glass or balcony door, which lets daylight in like a window. */
+  glass: z.boolean().default(false),
   ...viewState,
 });
 
@@ -68,6 +70,8 @@ export const fixedFeatureSchema = z.object({
   depthMm: mm,
   heightMm: mm,
   fromFloorMm: mm.default(0),
+  /** FIX-01.3 (schema 12): how far out from its wall a beam hangs or a column stands (FIX-01.4); 0 is against the wall. */
+  outMm: mm.default(0),
   ...viewState,
 });
 
@@ -96,6 +100,18 @@ export const placedLightSchema = z.object({
 });
 export type PlacedLight = z.infer<typeof placedLightSchema>;
 
+/** PLACE-11 (schema 11): generic flowers standing in a vase. Colours are #RRGGBB in capitals. */
+export const FLOWER_KINDS = ['roses', 'tulips', 'daisies', 'leafy', 'pampas'] as const;
+export type FlowerKind = (typeof FLOWER_KINDS)[number];
+export const FLOWER_SIZES = ['small', 'medium', 'tall'] as const;
+export type FlowerSize = (typeof FLOWER_SIZES)[number];
+export const flowersSchema = z.object({
+  kind: z.enum(FLOWER_KINDS),
+  size: z.enum(FLOWER_SIZES).default('medium'),
+  hex: z.string().regex(/^#[0-9A-F]{6}$/),
+});
+export type Flowers = z.infer<typeof flowersSchema>;
+
 export const placedProductSchema = z.object({
   id,
   productId: z.string().min(1),
@@ -109,6 +125,8 @@ export const placedProductSchema = z.object({
   dismissed: z.array(z.string()).default([]),
   /** LIGHT-01 (schema 7): a light's own bulb; left out, it has the bulb a new light starts with. */
   light: placedLightSchema.optional(),
+  /** PLACE-11 (schema 11): the flowers in a vase; left out, it has none. */
+  flowers: flowersSchema.optional(),
   ...viewState,
 });
 export type PlacedProduct = z.infer<typeof placedProductSchema>;
@@ -146,19 +164,42 @@ export type LayingDesign = (typeof LAYING_DESIGNS)[number];
 export const LAYING_DIRECTIONS = ['horizontal', 'vertical'] as const;
 export type LayingDirection = (typeof LAYING_DIRECTIONS)[number];
 
+/** FIN-04.3 (schema 10): two tiles in one design. */
+export const TWO_TILE_PATTERNS = ['checker', 'border'] as const;
+export type TwoTilePattern = (typeof TWO_TILE_PATTERNS)[number];
+
 /** FIN-03 / FIN-04 (schema 8): a tile, wood or wallpaper sample from the library covering one surface. */
 export const surfaceFinishSchema = z.object({
   productId: z.string().min(1),
   design: z.enum(LAYING_DESIGNS).default('straight'),
   direction: z.enum(LAYING_DIRECTIONS).default('horizontal'),
+  /** FIN-04.3 (schema 10): a second tile as a checkerboard or a border, laid straight in the first tile's size. */
+  second: z.object({ productId: z.string().min(1), pattern: z.enum(TWO_TILE_PATTERNS) }).nullable().default(null),
 });
 export type SurfaceFinish = z.infer<typeof surfaceFinishSchema>;
+
+/**
+ * FIN-05 (schema 10): part of a wall with its own finish. `fromCornerMm` is along the wall from
+ * its starting corner (the left as seen from inside), `fromFloorMm` up from the floor.
+ */
+export const wallAreaSchema = z.object({
+  id,
+  wall: z.number().int().min(0),
+  fromCornerMm: z.number().min(0),
+  fromFloorMm: z.number().min(0),
+  widthMm: z.number().min(10),
+  heightMm: z.number().min(10),
+  finish: surfaceFinishSchema,
+});
+export type WallArea = z.infer<typeof wallAreaSchema>;
 
 /** FIN-04.1 (schema 8): finishes on each wall (by wall number as text), the floor and the ceiling. They cover the paint, which is kept. */
 export const roomFinishesSchema = z.object({
   walls: z.record(z.string().regex(/^\d+$/), surfaceFinishSchema).default({}),
   floor: surfaceFinishSchema.optional(),
   ceiling: surfaceFinishSchema.optional(),
+  /** FIN-05 (schema 10): areas on walls, drawn over the wall's paint or finish (one per wall for now). */
+  areas: z.array(wallAreaSchema).default([]),
 });
 export type RoomFinishes = z.infer<typeof roomFinishesSchema>;
 
@@ -208,7 +249,7 @@ export const roomFileSchema = z.object({
   /** LIGHT-02.3 (schema 7): compass bearing wall A faces (0 north, 90 east), or null if not set. */
   wallAFacesDeg: z.number().min(0).lt(360).nullable().default(null),
   /** FIN-03 / FIN-04 (schema 8): wallpaper, tiles and wood on the walls, floor and ceiling. */
-  finishes: roomFinishesSchema.default({ walls: {} }),
+  finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
   /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
   curtains: z.record(z.string(), curtainSchema).default({}),
   createdAt: z.string(),
@@ -231,6 +272,6 @@ export interface RoomSummary {
   finishIds?: string[];
 }
 
-export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {} }, curtains: {}, ...input };
+export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, ...input };
 }

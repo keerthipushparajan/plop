@@ -3,6 +3,7 @@ import { findCurrency } from '../../core/currencies';
 import { sortAndFilterProjects, type ProjectSummary } from '../../core/project';
 import type { Settings } from '../../core/settings';
 import { Button, PlusIcon } from '../../ui/components/Button';
+import { Icon } from '../../ui/components/Icon';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
@@ -105,8 +106,8 @@ export function HomeScreen({ settings, onOpenProject, onSettings, onReplayOpenin
         <button type="button" className="home__chip" aria-label={t.unitsChipLabel} data-testid="units-chip" onClick={onSettings}>
           {t.unitsChip(settings.unitSystem, currency?.symbol ?? '', settings.currency)}
         </button>
-        <Button variant="quiet" onClick={onLibrary}>{t.library}</Button>
-        <Button variant="quiet" onClick={onSettings}>{t.settings}</Button>
+        <Button icon={<Icon name="library" />} onClick={onLibrary}>{t.library}</Button>
+        <Button icon={<Icon name="settings" />} onClick={onSettings}>{t.settings}</Button>
       </header>
       <main className="home__main">
         <div className="home__head">

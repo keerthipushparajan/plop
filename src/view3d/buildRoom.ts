@@ -39,7 +39,8 @@ export const PRODUCT_LAYER = 1;
 /** What the view needs to light a built room: its lights and its window glass. */
 export interface BuiltRoom { lighting: RoomLighting | null; glass: Mesh[] }
 export const builtOf = (g: Group): BuiltRoom => g.userData.built as BuiltRoom;
-export type Pick3D = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
+/** `walls` is every wall at once (FIN-10.4). */
+export type Pick3D = { kind: 'wall'; index: number } | { kind: 'walls' } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
 
 export interface RoomColours {
   ink: string; cobalt: string; tomato: string; butter: string; paper: string;
@@ -49,7 +50,11 @@ export interface RoomColours {
 
 /** Small offsets so things on a wall draw just in front of it, never flickering through it. */
 const ON_WALL_MM = 4;
+/** FIN-05: an area sits between the wall and its doors and windows. */
+const AREA_ON_WALL_MM = 2;
 const SOCKET_HALF_MM = 45;
+/** FIN-05.7 / OPEN-06: the little squares on the edges of a selected wall's area, door or window. */
+const HANDLE_HALF_MM = 32;
 
 function quad(w: Wall, t0: number, t1: number, z0: number, z1: number, into = 0, uvHeight?: number): BufferGeometry {
   const pts = [onWall(w, t0, into), onWall(w, t1, into)];
@@ -101,7 +106,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   // FIN-03.1: a surface with wallpaper, tiles or wood wears the sample's picture, at true size.
   const dressed = (f: Finish3D | undefined, size: { widthMm: number; heightMm: number }): Material | null => {
     const img = f && image?.(f.picture);
-    const map = img && f ? finishTexture(img, f, size.widthMm, size.heightMm) : null;
+    const map = img && f ? finishTexture(img, f, size.widthMm, size.heightMm, f.second ? image?.(f.second.picture) : null) : null;
     if (!map || !f) return null;
     const m = lit('#FFFFFF', FINISH_LOOK[f.sample.kind === 'wood' || f.sample.kind === 'wallpaper' ? f.sample.kind : 'tile']) as MeshPhongMaterial;
     m.map = map;
@@ -109,6 +114,24 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
   };
   const glass: Mesh[] = [];
   const edges = (geometry: BufferGeometry, on: boolean, colour = colours.ink) => new LineSegments(new EdgesGeometry(geometry, 1), new LineBasicMaterial({ color: on ? colours.cobalt : colour, linewidth: 1 }));
+  /** FIN-05.7 / OPEN-06: small squares on the edges and corners of something that can be resized; without `bottom`, none along the floor. */
+  const addHandles = (parts: Group, w: Wall, { t0, t1, z0, z1 }: { t0: number; t1: number; z0: number; z1: number }, pick: Pick3D, bottom = true) => {
+    const h = Math.min(HANDLE_HALF_MM, (t1 - t0) / 6, (z1 - z0) / 6);
+    // Kept whole at the ends of the wall, the floor and the ceiling.
+    const inside = (v: number, max: number) => Math.min(max - h, Math.max(h, v));
+    const middle = { t: (t0 + t1) / 2, z: (z0 + z1) / 2 };
+    for (const t of [t0, middle.t, t1]) for (const z of [z0, middle.z, z1]) {
+      if ((t === middle.t && z === middle.z) || (!bottom && z === z0)) continue;
+      const ct = inside(t, w.lengthMm), cz = inside(z, room.ceilingMm);
+      const square = quad(w, ct - h, ct + h, cz - h, cz + h, ON_WALL_MM * 2);
+      const dot = new Mesh(square, basic(colours.paper));
+      dot.userData = { pick, handle: true };
+      parts.add(dot);
+      const line = edges(square, true);
+      line.userData = { pick: null };
+      parts.add(line);
+    }
+  };
   const add = (mesh: Object3D, pick: Pick3D | null, extra: Record<string, unknown> = {}) => { mesh.userData = { pick, ...extra }; group.add(mesh); return mesh; };
 
   const corners = floorOutline(room.shape);
@@ -138,9 +161,30 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       half.userData = { pick, compare: true };
       parts.add(half);
     }
-    const line = edges(geo, same(pick));
+    const line = edges(geo, same(pick) || selected?.kind === 'walls');
     line.userData = { pick: null };
     parts.add(line);
+    // FIN-05.5: part of the wall with its own finish, just in front of the wall (doors and windows draw over it).
+    for (const a of room.finishLooks?.areas ?? []) {
+      if (a.wall !== w.index) continue;
+      const t0 = Math.max(0, a.fromCornerMm), t1 = Math.min(w.lengthMm, a.fromCornerMm + a.widthMm);
+      const z0 = Math.max(0, a.fromFloorMm), z1 = Math.min(room.ceilingMm, a.fromFloorMm + a.heightMm);
+      const look = dressed(a.look, { widthMm: t1 - t0, heightMm: z1 - z0 });
+      if (!look || t1 <= t0 || z1 <= z0) continue;
+      const g = quad(w, t0, t1, z0, z1, AREA_ON_WALL_MM);
+      // Its picture starts at the area's own lower left corner.
+      g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+      const m = new Mesh(g, look);
+      m.userData = { pick, wallSurface: true, along: w.along, finished: true, area: true };
+      parts.add(m);
+      if (same(pick)) {
+        // FIN-05.7: with its wall selected, the area shows its edges and handles to drag them by.
+        const frame = edges(quad(w, t0, t1, z0, z1, ON_WALL_MM), true);
+        frame.userData = { pick: null };
+        parts.add(frame);
+        addHandles(parts, w, { t0, t1, z0, z1 }, pick);
+      }
+    }
 
     for (const f of room.fixed) {
       if (f.hidden || f.wall !== w.index) continue;
@@ -148,30 +192,37 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       const [z0, z1] = fixedHeights(f, room.ceilingMm);
       const box = new BoxGeometry(f.widthMm, Math.max(10, z1 - z0), f.depthMm);
       // Box centre: halfway along its span, half its depth into the room, halfway up.
-      const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.depthMm / 2);
+      const c = onWall(w, f.fromCornerMm + f.widthMm / 2, f.outMm + f.depthMm / 2);
+      // FIX-01.3: a beam belongs to the ceiling, so it stays in view when its wall is cut away.
+      // FIX-01.4: so does a column standing out in the room.
+      const home = f.kind === 'beam' || f.outMm > 0 ? group : parts;
       box.rotateY(Math.atan2(w.along[1], w.along[0]));
       box.translate(c[0], (z0 + z1) / 2, -c[1]);
       const m = new Mesh(box, lit(colours.fixed, 'matte', 0.75));
       m.userData = { pick: { kind: 'item', ref }, item: ref };
-      parts.add(m);
+      home.add(m);
       const l = edges(box, same({ kind: 'item', ref }), colours.ink);
       l.userData = { pick: null };
-      parts.add(l);
+      home.add(l);
     }
     for (const o of room.openings) {
       if (o.hidden || o.wall !== w.index) continue;
       const ref: ItemRef = { kind: 'opening', id: o.id };
       const z0 = o.kind === 'window' ? o.sillMm : 0;
       const g = quad(w, o.fromCornerMm, o.fromCornerMm + o.widthMm, z0, z0 + o.heightMm, ON_WALL_MM);
-      const colour = o.kind === 'window' ? colours.window : o.kind === 'door' ? colours.door : colours.archway;
+      // OPEN-01.3: a glass door is drawn and lit like a window.
+      const glazed = o.kind === 'window' || (o.kind === 'door' && o.glass);
+      const colour = glazed ? colours.window : o.kind === 'door' ? colours.door : colours.archway;
       // LIGHT-02.2: window glass is bright by day and deep blue at night (set by the view).
-      const m = new Mesh(g, o.kind === 'window' ? basic(colour) : lit(colour));
-      if (o.kind === 'window') glass.push(m);
+      const m = new Mesh(g, glazed ? basic(colour) : lit(colour));
+      if (glazed) glass.push(m);
       m.userData = { pick: { kind: 'item', ref }, item: ref };
       parts.add(m);
       const l = edges(g, same({ kind: 'item', ref }));
       l.userData = { pick: null };
       parts.add(l);
+      // OPEN-06: chosen and not locked, it shows handles to drag its sides by.
+      if (same({ kind: 'item', ref }) && !o.locked) addHandles(parts, w, { t0: o.fromCornerMm, t1: o.fromCornerMm + o.widthMm, z0, z1: z0 + o.heightMm }, { kind: 'item', ref }, o.kind === 'window');
       // FIN-09: its curtain, on the same wall (so it hides with the wall); clicking it picks the opening.
       const curtain = room.curtainLooks?.[o.id];
       if (curtain && image) parts.add(buildCurtain(w, o, room.ceilingMm, curtain, image, { kind: 'item', ref }));

@@ -1,11 +1,10 @@
 // Words for products in the room (CLAUDE.md 8.3).
 export const roomProductStrings = {
   find: 'Add a product',
-  findLabel: 'Add a product from your library',
+  search: 'Search your library',
+  results: 'Your products',
   findHint: 'Click to put it in the room, or drag it to where it should go.',
   noMatch: 'Nothing matches.',
-  newProduct: 'New product',
-  newProductLabel: 'Add a new product to your library',
   addNew: 'Add a new product',
   addNewNoMatch: 'Add it as a new product',
   emptyLibrary: 'Your library is empty. Add your first product.',
@@ -60,6 +59,30 @@ export const roomProductStrings = {
   project: 'Project',
   otherCurrency: (n: number) => `${n} product${n === 1 ? ' is' : 's are'} priced in another currency and not counted.`,
   readoutInvalid: 'Type a distance such as 450 or -1.2 m',
+};
+
+/** PROD-04.4: Browse your products. */
+export const browseStrings = {
+  open: (n: number) => `Browse all ${n} with pictures`,
+  title: 'Browse your products',
+  search: 'Search by name, colour, notes...',
+  searchLabel: 'Search your products',
+  category: 'Category',
+  all: 'All',
+  products: 'Products',
+  noMatch: 'Nothing matches. Try another word.',
+  noPhoto: 'No photo',
+  noPrice: 'No price yet',
+  closer: 'A closer look',
+  pickOne: 'Click a product to see it up close.',
+  photoOf: (name: string) => `Photo of ${name}`,
+  inYourRoom: 'In your room',
+  cartoonOf: (name: string) => `How ${name} will look in your room, turning slowly`,
+  close: 'Close',
+  add: 'Add to room',
+  // FIN-09.14: looking for curtains in the find box.
+  curtains: 'Curtains are made from fabric and hang on a window, door or archway. Where should it go?',
+  curtainsNoOpening: 'Curtains are made from fabric and hang on a window, door or archway. This room has none yet; click an empty spot to add one.',
 };
 
 /** FIT warnings, in plain words with a suggested fix (FIT-06.1). */

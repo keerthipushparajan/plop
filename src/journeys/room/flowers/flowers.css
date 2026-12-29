@@ -1,0 +1,8 @@
+/* PLACE-11: the Flowers section of a vase's details. Tokens only. */
+.flower-fields { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
+.flower-fields h3 { margin: 0; }
+.flower-fields__colours { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.flower-fields__swatch { width: 32px; height: 32px; padding: 0; border: 1px solid var(--ink-muted); border-radius: 50%; cursor: pointer; }
+.flower-fields__swatch:hover, .flower-fields__swatch:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
+.flower-fields__swatch[aria-pressed='true'] { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.flower-fields__picker { width: 44px; height: 40px; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper); cursor: pointer; }

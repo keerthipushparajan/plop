@@ -12,7 +12,8 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    const first = box.current?.querySelector<HTMLElement>('input, button[data-autofocus], button');
+    const find = (what: string) => box.current?.querySelector<HTMLElement>(what);
+    const first = find('button[data-autofocus]:not(:disabled)') ?? find('input, button');
     first?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);

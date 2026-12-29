@@ -16,6 +16,10 @@
 .plan__dimension line { stroke: var(--ink-muted); stroke-width: 12; }
 .plan__dimension text { font-family: var(--font-mono); font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
 .plan__wall.is-selected .plan__dimension text { fill: var(--cobalt); }
+/* ROOM-09.3: the north arrow. */
+.plan__north { pointer-events: none; }
+.plan__north path { fill: var(--tomato); }
+.plan__north text { font-family: var(--font-mono); font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .plan__tag { pointer-events: none; }
 .plan__tag circle { fill: var(--ink); }
 .plan__wall.is-selected .plan__tag circle { fill: var(--cobalt); }
@@ -50,6 +54,8 @@
 .plan__product.is-flat .plan__product-shape { fill: var(--butter); fill-opacity: 0.6; stroke-dasharray: 60 40; }
 .plan__product.is-selected .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
 .plan__product-front { stroke: var(--ink); stroke-width: 36; stroke-linecap: round; opacity: 0.5; }
+.plan__flower { pointer-events: none; stroke: var(--ink); stroke-width: 6; }
+.plan__flower-middle { fill: var(--butter); }
 .plan__product-name { fill: var(--ink); font-family: var(--font-sans); pointer-events: none; }
 .plan__product:focus-visible { outline: none; }
 .plan__product:focus-visible .plan__product-shape { stroke: var(--cobalt); stroke-width: 40; }
