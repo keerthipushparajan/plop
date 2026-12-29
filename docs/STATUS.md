@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 29 Dec 20:10Z: PR 20 (0.37.0, 5aadd6d) green on Windows and Mac. The wrap-up push after it changes documents only.
 - 29 Dec 19:50Z: PR 20 (0.37.0, 5f012a0) green on Windows. The first Mac run was cancelled (no machine free); the second found one capital left on Mac only: the paste hint said "⌘V". Fixed to "⌘v" in Add product and Add a sample, with a test that reads both computers' wording. Nothing changes on Windows, so the shared 0.37.0 zip is still right.
 - 29 Dec: PR 19 (0.36.0, 5225ee0) green on Windows and Mac, merged into main.
 - 29 Dec: PR 19 (0.35.0, d4d1057) green on Windows; on Mac 82 of 83 journey tests passed. The page-jump test asked for a window taller than GitHub's Mac screen. Test-only fix, sent with 0.36.0.
@@ -21,15 +22,15 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; GitHub had no Mac machine free yet). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
-- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. 
+- 29 Dec 20:10Z: PR 20 (0.37.0, lowercase) is waiting for Keerthi's answer on its merge card. It is the only pull request open.
+- 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
 - 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.
 - 29 Dec: 0.37.0 (everything in lowercase, APP-12), with a list of the main wording in chat for Keerthi to pick out any line that isn't right. This is the one to try; it includes 0.36.0.
 - 29 Dec: 0.36.0 (drag the sides of doors and windows in 3D, OPEN-06; Create room now asks first, ROOM-00.6), in main.
-- 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), on PR 19.
-- 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. On PR 19.
+- 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), in main.
+- 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. In main since 0.36.0.
 - 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. Replaced by 0.34.2 for trying. Not yet opened on a real Windows computer.
 - 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Replaced by 0.34.1 for trying. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
 - 29 Dec: Keerthi's friend: typing new sizes in Edit product crashed the app. Cause: a product too small for its furniture shape fell back to "Box", which picked the furniture shape again, for ever; typing 1200 passes through 1. Fixed in 0.33.2 (PROD-02.11) with tests that failed before.
@@ -60,6 +61,13 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: Keerthi's three-wall entry space: floor drawn as a triangle (fixed 0.15.1), drag walls in the add-a-room plan (0.15.1), open sides (0.16.0, Keerthi chose option 1). All on PR 10.
 - 13 Dec: Keerthi agreed cartoons shaped from the photo's outline (VIEW-05.16, mockup approved). 0.15.0 on PR 10. Open question to Keerthi: are side photos usually available? Watch performance with many photo-shaped products on the Surface (about 30k triangles each).
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
+
+### In progress
+- 29 Dec: the Reveal button (REND-04), in its own thread, "Build the Reveal button". Keerthi asked for the next step at 19:05Z; a clickable mockup comes first. Paused until Keerthi allows access to a folder on their computer. It builds on top of 0.37.0.
+
+### Documents
+- 29 Dec: most features in the spec still say `Building`, though they are merged and in the app. `docs/CHANGE_PROCESS.md` says a merged feature becomes `Done`, and that step was missed. To do: go through them one by one, because some have parts that come later and shouldn't be marked Done.
+- 29 Dec: README and How PLOP is built had been missed from 10 to 29 December. Both are up to date and on the wrap-up list.
 
 ### Proposed ideas waiting for Keerthi's yes or no
 - 29 Dec: answered yes: APP-11.7 (a room's back button says All rooms), built in 0.36.0. Answered the same day: no to an "+ Add" button beside Doors and windows in the left list, no to renaming the Doors and sockets tool, yes to "Create it now, or keep adding?" (built in 0.36.0).
