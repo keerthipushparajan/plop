@@ -4,6 +4,31 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.34.0 (The clearer room screen)
+Built from the mockup you approved on 29 December, after your friend found paint and buttons hard to spot.
+- **A row of named tools** runs across the top of every room: Add a product (red), Paint, Wallpaper, Tiles and wood, Curtains, Lights, Doors and sockets, Photos. The one you're using is filled in dark, and its options are on the right.
+- **Every one of those panels starts the same way.** First **Where?** (a button for each wall, All walls, floor, ceiling), then **On wall A now** with what's there and an outlined **Take it off**.
+- **Compare two colours** is its own step: the wall splits in half, both colours sit side by side, and each has **Keep this one**. It works on a bare wall too.
+- **Twelve ready-made paint colours** to start from, above your own saved ones.
+- **Curtains** have their own button, and you pick the window, door or archway from a list.
+- **Home, back to the project, Library, Settings, Undo and Redo** are proper buttons with their names on, also inside a room. Library and Settings bring you back to the room, and Undo still works.
+- **What changes on screens you've already approved:**
+  - Paint, Wallpaper and Tiles and wood were tabs in the panel; they are now in the row. Clicking a wall keeps the tool you're using.
+  - Add a product moved from the bottom right of the 3D view to the start of the row, and its list opens downwards. The small + beside it is gone; "Add a new product" is the last line of the list.
+  - Turn left, Turn right and Hide ceiling are bigger buttons with their names (you once asked for these small). The wall you face reads "Wall A", not "A".
+  - Lights, Which way it faces and Photos left the list on the left. Lights and Photos are in the row; which way the room faces is inside Lights.
+  - The buttons for adding a door, window, fixed feature or socket are under Doors and sockets.
+  - Clicking a window opens Curtains, with the window's measurements folded underneath. A door or archway has a Hang a curtain button.
+  - A wall's measurements and How much to buy are folded away until you open them; the litres, tiles or rolls show on the fold.
+  - "This wall / All walls / Part of this wall" became the Where? buttons, plus Whole wall / Part of it. "This wall only" (which took a tile off the other walls) is gone: take it off each wall instead.
+  - "HEX code" is now "Colour code", "Pick a colour" is "Any colour", "No paint" and "Take the curtain down" are both "Take it off".
+  - Picking a paint colour for a wall that has wallpaper or tiles all over takes them off, says so, and Undo brings them back.
+  - The list on the left is called "In this room", shows a dot of each surface's colour, and has the walls open. "Click anything to see it" is gone.
+  - Buttons that looked like plain words have outlines everywhere in the app, and outlines of boxes and choices are darker. A picked choice is solid blue with white words.
+  - Project and room cards have an Open button and a More button instead of three dots. "← All projects" became Home.
+  - On a small window the bar shows the room's total only.
+- Room and library files don't change. Spec 1.64 (VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7).
+
 ### 0.33.0 (Columns anywhere, and Centre it for beams)
 - **Columns can stand anywhere in the room (you said yes on 29 December).** Drag a column in 3D or on the plan, or type how far **Out from that wall** it is. It stops at the walls, and goes flush when you drag it close to one.
 - **Centre it** in a beam's measurements puts the beam in the middle of the ceiling: the same gap at both ends and on both sides. One Undo puts it back.

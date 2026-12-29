@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, inList, type Sandbox, openFind, tool } from './launch';
 
 // J8 step 5 (LIGHT-01, LIGHT-02): switch each light on or off, change its bulb, say which way
 // the room faces, and drag the time of day from morning to night.
@@ -38,13 +38,12 @@ async function roomWithWindow(page: Page) {
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
 async function place(page: Page, name: string) {
-  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
-  await find.click();
-  await find.fill(name.split(' ')[1]!);
+  await openFind(page);
+  await (await openFind(page)).fill(name.split(' ')[1]!);
   await page.getByRole('option', { name: new RegExp(name) }).click();
 }
 
@@ -76,8 +75,8 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   await place(page, 'Rattan pendant');
   await place(page, 'Linen sofa');
 
-  // LIGHT-01.2: the Lights panel, from the Light heading in the list on the left.
-  await page.getByRole('button', { name: 'Lights and time of day' }).click();
+  // LIGHT-01.2: the Lights panel, from its button in the tool row.
+  await tool(page, 'Lights').click();
   const panel = page.getByTestId('lights-panel');
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   // LIGHT-01.0: the bulbs they start with.
@@ -106,7 +105,7 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   await page.getByRole('button', { name: 'Redo' }).click();
 
   // LIGHT-01.4: a light's own details: switch, brightness, warmth.
-  await page.getByRole('button', { name: /Brass floor lamp/ }).first().click();
+  await inList(page, /Brass floor lamp/).click();
   const fields = page.getByTestId('light-fields');
   await expect(fields.getByRole('switch', { name: 'Light on' })).toHaveAttribute('aria-checked', 'true');
   await fields.getByLabel('Brightness (lumens)').fill('600');
@@ -134,9 +133,9 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   expect(night).toBeLessThan(midday - 40);
   // Side by side, the Time of day box moves to the top so it never covers the controls (VIEW-01.10).
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
-  const findBox = (await page.getByLabel('Add a product from your library', { exact: true }).first().boundingBox())!;
+  const turnBox = (await page.getByTestId('view3d').getByRole('button', { name: 'Turn left' }).boundingBox())!;
   const timeBox = (await time.boundingBox())!;
-  expect(timeBox.y + timeBox.height <= findBox.y || timeBox.x + timeBox.width <= findBox.x).toBe(true);
+  expect(timeBox.y + timeBox.height <= turnBox.y || timeBox.x + timeBox.width <= turnBox.x).toBe(true);
   // Not an undo step, and not saved.
   expect(roomFile(box)).not.toHaveProperty('hour');
   await app.close();

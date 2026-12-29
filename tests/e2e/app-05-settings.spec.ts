@@ -66,7 +66,7 @@ test('APP-05.1 a project keeps its own unit and currency', async () => {
   await expect(page.getByTestId('project-meta')).toContainText('ft·in · £ GBP');
   const file = JSON.parse(readFileSync(join(box.projects, 'London flat', 'project.plop.json'), 'utf8'));
   expect(file).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
-  await page.getByRole('button', { name: '← All projects' }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.getByTestId('units-chip')).toHaveText('mm · ₹ INR');
   await app.close();
 });

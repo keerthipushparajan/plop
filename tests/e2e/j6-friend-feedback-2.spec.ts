@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox, openFind, tool } from './launch';
 
 // The second round from Keerthi's friend (26 December 2026): hanging lamps go anywhere on the
 // ceiling, products stop at the walls, curtains are made from fabric, and Browse your products.
@@ -40,12 +40,11 @@ async function newRoom(page: Page, window = false) {
   }
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(find(page)).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
-const find = (page: Page) => page.getByLabel('Add a product from your library', { exact: true }).first();
 const view = (page: Page, name: string) => page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name }).click();
 async function add(page: Page, name: string) {
-  await find(page).fill(name);
+  await (await openFind(page)).fill(name);
   await page.getByRole('option', { name: new RegExp(name) }).click();
 }
 
@@ -162,7 +161,7 @@ test('PROD-04.4 Browse your products: every product with its picture, search and
   ]);
   const { app, page } = await launchPlop(box);
   await newRoom(page);
-  await find(page).click();
+  await openFind(page);
   await page.getByRole('button', { name: 'Browse all 11 with pictures' }).click();
   const dialog = page.getByRole('dialog', { name: 'Browse your products' });
   const cards = dialog.getByRole('group', { name: 'Products' }).getByRole('button');
@@ -180,7 +179,7 @@ test('PROD-04.4 Browse your products: every product with its picture, search and
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 
-  await find(page).click();
+  await openFind(page);
   await page.getByRole('button', { name: 'Browse all 11 with pictures' }).click();
   await page.getByLabel('Search your products').fill('chair 7');
   await cards.first().click();
@@ -195,7 +194,8 @@ test('FIN-09.14 curtains are made from fabric: the find box offers the window, a
   seed(box, [product('sofa', 'Linen sofa', 2000, 900, 820)]);
   const { app, page } = await launchPlop({ ...box, photos: [FABRIC] });
   await newRoom(page, true);
-  await page.getByRole('button', { name: 'Add a new product to your library' }).first().click();
+  await openFind(page);
+  await page.getByRole('button', { name: 'Add a new product', exact: true }).click();
   await page.getByRole('button', { name: 'Choose photos from the computer' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('group', { name: 'Shape' }).getByRole('button', { name: 'Mirror' })).toBeVisible();
@@ -211,7 +211,7 @@ test('FIN-09.14 curtains are made from fabric: the find box offers the window, a
   await expect.poll(() => libraryFile(box).products.find((p: { name: string }) => p.name === 'Linen curtains')?.sample?.kind).toBe('fabric');
   expect(roomFile(box).products).toHaveLength(0);
 
-  await find(page).fill('curtain');
+  await (await openFind(page)).fill('curtain');
   await page.getByTestId('find-curtains').getByRole('button', { name: /Window/ }).click();
   await page.getByTestId('curtain-panel').getByRole('button', { name: /Linen curtains/ }).click();
   await expect.poll(() => Object.keys(roomFile(box).curtains).length).toBe(1);

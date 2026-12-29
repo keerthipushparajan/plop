@@ -51,7 +51,9 @@ test('J3 add a room: ROOM-01.1 a 4200 × 3600 room shows exactly those lengths, 
   await expect(page.getByTestId('length-A')).toHaveCount(0);
   await page.getByTestId('wall-B').click();
   await expect(page.getByTestId('length-B')).toHaveText('3.60 m');
-  await expect(page.getByTestId('details').getByRole('heading', { name: 'Wall B' })).toBeVisible();
+  // VIEW-06.2: clicking a wall opens Paint for it.
+  await expect(page.getByTestId('details').getByRole('heading', { name: 'Paint' })).toBeVisible();
+  await expect(page.getByTestId('details').getByRole('button', { name: 'Wall B', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByRole('button', { name: 'Our flat' }).click();
   await expect(page.getByTestId('room-card')).toHaveCount(1);
@@ -103,9 +105,9 @@ test('ROOM-05.1 and APP-02.1: change a wall length, then undo and redo it; the c
   // VIEW-01.11: the room opens in 3D only; the plan's lengths are checked here.
   await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
 
-  await page.getByRole('button', { name: 'Walls (4)' }).click();
   await page.getByTestId('details').waitFor();
   await page.locator('.room-screen__contents').getByRole('button', { name: 'Wall C' }).click();
+  await page.getByText('Wall C measurements').click();
   await page.getByLabel('Length').fill('5 m');
   await page.getByLabel('Length').press('Enter');
   await expect(page.getByTestId('length-C')).toHaveText('5.00 m');

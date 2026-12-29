@@ -1,6 +1,6 @@
 /* PROD-04.1 the find box, and PLACE-04 the product details panel. */
 /* The first button in the tool row; its panel opens downwards (VIEW-06.1). */
-.find-product { position: relative; flex: 1.2 1 auto; max-width: 180px; display: flex; }
+.find-product { position: relative; flex: 1.2 1 auto; max-width: 200px; display: flex; }
 .find-product__add svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 .find-product__add { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: 4px; padding: 0 var(--space-2); border: 0; border-top: 1px solid var(--hairline); background: transparent; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .find-product__add:hover { background: var(--sage-light); }

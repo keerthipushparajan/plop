@@ -49,3 +49,17 @@ export async function skipToHome(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await page.getByTestId('home').waitFor();
 }
+
+/** VIEW-06.1: a button in the row of tools across the top of a room. */
+export const tool = (page: Page, name: string) => page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name, exact: true });
+
+/** VIEW-04.1: a row of the In this room list (the panel's Where? buttons share the walls' names). */
+export const inList = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'In this room' }).getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
+
+/** PROD-04.1: opens Add a product if it isn't open, and gives its search box. */
+export async function openFind(page: Page) {
+  const box = page.getByLabel('Search your library', { exact: true });
+  if (!(await box.isVisible())) await tool(page, 'Add a product').click();
+  await box.waitFor();
+  return box;
+}

@@ -19,6 +19,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. Don't offer a merge until Keerthi brings it up. Merge in that order when they do.
 
 ### Builds waiting for Keerthi to try
+- 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Waiting for Keerthi and their friend to try it. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
 - 29 Dec: 0.33.0 (columns anywhere, Centre it for beams). On PR 18, on top of 0.32.0, not merged. The clearer screens build comes next on top of it, as 0.34.0, in another thread.
 - 26 Dec: 0.32.0 (more points from the friend: lamps on the ceiling, solid walls, curtains from fabric, Browse your products). Same branch and PR as 0.31.0 (PR 18). Shared 26 Dec; waiting for Keerthi to try it. Not yet opened on a real Windows computer. Her points 1 and 2 (clearer paint section, buttons and navigation) go through a mockup in another thread first. More of her points are coming.
 - 26 Dec: 0.31.0 (Keerthi's friend's first four points: beams anywhere, click a wall to pick it, Take a picture, which way the room faces with glass doors). On top of 0.30.0, not merged (Keerthi: build more first). Take a picture was tested with a pretend camera only; it still needs a try on the Surface's real cameras. More points from the friend to come.

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox, inList, tool } from './launch';
 
 // J8 Experiment with finishes: part of a wall (FIN-05.4 to 05.6) and two tiles in one design
 // (FIN-04.3 to 04.5): a tiled half wall, its size typed, a checkerboard and a border, undo, saved.
@@ -35,28 +35,27 @@ async function emptyRoom(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3000');
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
-test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboard and border; FIN-04.5 / FIN-05.6 amounts; undo; This wall; saved', async () => {
+test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboard and border; FIN-04.5 / FIN-05.6 amounts; undo; Whole wall; saved', async () => {
   const box = freshSandbox({ welcomeDone: true });
   seedLibrary(box);
   const { app, page } = await launchPlop(box);
   await emptyRoom(page);
   const details = page.getByTestId('details');
   const finish = details.getByTestId('finish-panel');
-  const where = finish.getByRole('group', { name: 'Where' });
+  const where = finish.getByRole('group', { name: 'How much of the wall?' });
 
-  await page.getByRole('button', { name: /Walls \(4\)/ }).click();
-  await page.getByRole('button', { name: 'Wall A', exact: true }).click();
-  await details.getByRole('tab', { name: 'Tiles and wood' }).click();
+  await inList(page, 'Wall A').click();
+  await tool(page, 'Tiles and wood').click();
   await finish.getByRole('button', { name: /Green zellige/ }).click();
-  await expect(where.getByRole('button')).toHaveText(['This wall', 'All walls', 'Part of this wall']);
-  await expect(where.getByRole('button', { name: 'This wall', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(where.getByRole('button')).toHaveText(['Whole wall', 'Part of it']);
+  await expect(where.getByRole('button', { name: 'Whole wall' })).toHaveAttribute('aria-pressed', 'true');
 
-  // FIN-05.4: Part of this wall: a half wall, the whole width, from the floor up to 1.2 m.
-  await where.getByRole('button', { name: 'Part of this wall' }).click();
-  await expect(where.getByRole('button', { name: 'Part of this wall' })).toHaveAttribute('aria-pressed', 'true');
+  // FIN-05.4: Part of it: a half wall, the whole width, from the floor up to 1.2 m.
+  await where.getByRole('button', { name: 'Part of it' }).click();
+  await expect(where.getByRole('button', { name: 'Part of it' })).toHaveAttribute('aria-pressed', 'true');
   const area = finish.getByTestId('wall-area');
   await expect(area).toContainText('The rest of the wall keeps its paint.');
   await expect.poll(() => roomFile(box).finishes.areas).toHaveLength(1);
@@ -64,8 +63,9 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   expect(saved.schemaVersion).toBe(12);
   expect(saved.finishes.walls['0']).toBeUndefined();
   expect(saved.finishes.areas[0]).toMatchObject({ wall: 0, fromCornerMm: 0, fromFloorMm: 0, widthMm: 4000, heightMm: 1200, finish: { productId: 'zel', design: 'straight', second: null } });
-  await expect(page.getByRole('button', { name: 'Wall A (part)', exact: true })).toBeVisible();
+  await expect(inList(page, 'Wall A (part)')).toBeVisible();
   // FIN-05.6: counted on its own: 4 m × 1.2 m = 480 tiles plus 10%.
+  await finish.getByText('How much to buy').click();
   await expect(finish.getByTestId('finish-amount').first()).toContainText('6 boxes (528 tiles of Green zellige)');
   await expect(finish.getByTestId('finish-amount').first()).toContainText('for part of wall A (4.8 m²)');
 
@@ -104,13 +104,13 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   await page.keyboard.press('ControlOrMeta+z');
   await expect(finish.getByTestId('second-tile')).toContainText('every other tile');
 
-  // FIN-05.5: This wall spreads the area's finish over the whole wall again.
-  await where.getByRole('button', { name: 'This wall', exact: true }).click();
+  // FIN-05.5: Whole wall spreads the area's finish over the whole wall again.
+  await where.getByRole('button', { name: 'Whole wall' }).click();
   await expect(finish.getByTestId('wall-area')).toHaveCount(0);
   await expect.poll(() => roomFile(box).finishes.areas).toHaveLength(0);
   saved = roomFile(box);
   expect(saved.finishes.walls['0']).toMatchObject({ productId: 'zel', second: { productId: 'blk', pattern: 'checker' } });
-  await expect(page.getByRole('button', { name: 'Wall A', exact: true })).toBeVisible();
+  await expect(inList(page, 'Wall A')).toBeVisible();
   await app.close();
 });
 
@@ -132,12 +132,11 @@ test('J8 FIN-05.7 drag the edges of a wall area in 3D: the opposite edge stays, 
   seedLibrary(box);
   const { app, page } = await launchPlop(box);
   await emptyRoom(page);
-  await page.getByRole('button', { name: /Walls \(4\)/ }).click();
-  await page.getByRole('button', { name: 'Wall A', exact: true }).click();
-  await page.getByRole('tab', { name: 'Tiles and wood' }).click();
+  await inList(page, 'Wall A').click();
+  await tool(page, 'Tiles and wood').click();
   const finish = page.getByTestId('finish-panel');
   await finish.getByRole('button', { name: /Green zellige/ }).click();
-  await finish.getByRole('button', { name: 'Part of this wall' }).click();
+  await finish.getByRole('button', { name: 'Part of it' }).click();
   const area = finish.getByTestId('wall-area');
   await area.getByLabel('Width').fill('2 m');
   await area.getByLabel('Width').press('Enter');

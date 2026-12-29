@@ -15,6 +15,7 @@
 .item-fields p.field__problem { margin: 0; }
 .item-details__buttons { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
 .item-details__buttons > div { display: flex; flex-direction: column; gap: 4px; }
-.item-add { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+.item-add { display: flex; flex-direction: column; gap: var(--space-3); }
+.item-add__intro { margin: 0; }
 .item-add h3 { margin: 0; }
 .item-add__group { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }

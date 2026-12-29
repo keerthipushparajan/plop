@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, tool, type Sandbox } from './launch';
 
 // J8 Curtains (FIN-09): add a fabric sample, hang a curtain on a window, change its length,
 // layers and hang, take it down; amounts; undo; saved; drawn in 3D; goes with its window.
@@ -23,7 +23,7 @@ async function roomWithWindow(page: Page) {
   await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
   await page.getByRole('button', { name: 'Create room now' }).click();
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
 test('J8 FIN-09 hang a curtain on a window from a fabric sample: length, layers, tied back; amounts; undo; saved; removed with its window', async () => {
@@ -32,10 +32,12 @@ test('J8 FIN-09 hang a curtain on a window from a fabric sample: length, layers,
   await roomWithWindow(page);
   const details = page.getByTestId('details');
 
-  // FIN-09.5: a window's details start with a Curtain section, its measurements below as before.
+  // VIEW-06.3: clicking a window opens Curtains for it, its measurements folded underneath.
   await page.getByRole('button', { name: 'Window', exact: true }).click();
   const panel = details.getByTestId('curtain-panel');
-  await expect(panel.getByText('Hang a curtain on this window: pick a fabric from your library.')).toBeVisible();
+  await expect(tool(page, 'Curtains')).toHaveAttribute('aria-pressed', 'true');
+  await expect(details.getByTestId('now-card')).toContainText('No curtain yet');
+  await expect(panel.getByText('Pick a fabric to hang it on this window.')).toBeVisible();
 
   // FIN-03.5: + Add your own adds a curtain fabric (photo, width, price a metre) and hangs it.
   await panel.getByRole('button', { name: /Add your own/ }).click();
@@ -79,10 +81,11 @@ test('J8 FIN-09 hang a curtain on a window from a fabric sample: length, layers,
   expect(roomFile(box).schemaVersion).toBe(12);
 
   // Take it down, and undo; removing the window takes its curtain with it.
-  await panel.getByRole('button', { name: 'Take the curtain down' }).click();
-  await expect(panel.getByText('Hang a curtain on this window', { exact: false })).toBeVisible();
+  await details.getByRole('button', { name: 'Take it off' }).click();
+  await expect(details.getByTestId('now-card')).toContainText('No curtain yet');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(panel.getByRole('button', { name: 'Tied back' })).toHaveAttribute('aria-pressed', 'true');
+  await details.getByText('Window measurements').click();
   await details.getByRole('button', { name: /Remove/ }).last().click();
   await expect.poll(() => roomFile(box).curtains).toEqual({});
   await app.close();

@@ -8,7 +8,7 @@ async function createProject(page: Page, name: string) {
   await page.getByLabel("What's this place called?").fill(name);
   await page.getByRole('button', { name: 'Create project' }).click();
   await expect(page.getByTestId('project-screen')).toBeVisible();
-  await page.getByRole('button', { name: '← All projects' }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
 }
 const card = (page: Page, name: string) => page.locator(`[data-testid="project-card"][data-name="${name}"]`);
 const menu = async (page: Page, name: string, item: string) => {
@@ -33,7 +33,7 @@ test('J2 start a project: PROJ-01.1 creates the folder, and the card shows on Ho
   expect(readdirSync(folder).sort()).toEqual(['backups', 'deliverables', 'project.plop.json', 'rooms']);
   expect(JSON.parse(readFileSync(join(folder, 'project.plop.json'), 'utf8'))).toMatchObject({ name: 'Our flat Chennai', currency: 'INR', unitSystem: 'metric' });
 
-  await page.getByRole('button', { name: '← All projects' }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(card(page, 'Our flat Chennai')).toContainText('0 rooms · opened today');
   await app.close();
 });
@@ -48,7 +48,7 @@ test('PROJ-01.2 and APP-01.2: same names get (2), newest opened first, search fi
   await expect(page.getByTestId('project-card')).toHaveCount(3);
   await expect(page.getByTestId('project-card').first()).toHaveAttribute('data-name', 'our flat (2)');
   await page.getByRole('button', { name: 'Open Studio' }).click();
-  await page.getByRole('button', { name: '← All projects' }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.getByTestId('project-card').first()).toHaveAttribute('data-name', 'Studio');
   await page.getByLabel('Search projects').fill('FLAT');
   await expect(page.getByTestId('project-card')).toHaveCount(2);

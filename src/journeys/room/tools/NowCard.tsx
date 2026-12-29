@@ -18,10 +18,11 @@ export interface NowLine {
 export function NowCard({ what, lines }: { what: string; lines: NowLine[] }) {
   return (
     <div className="now-card" data-testid="now-card">
+      <small className="now-card__title">{t.onNow(what)}</small>
       {lines.map((l) => (
         <div key={l.id} className="now-card__line">
           <span className={`now-card__swatch${l.swatch ? '' : ' is-mixed'}`} style={l.swatch} aria-hidden="true" />
-          <div className="now-card__words"><small>{t.onNow(what)}</small><b>{l.name}</b>{l.note && <small>{l.note}</small>}</div>
+          <div className="now-card__words"><b>{l.name}</b>{l.note && <small>{l.note}</small>}</div>
           {l.onTakeOff && <Button compact icon={<Icon name="cross" />} onClick={l.onTakeOff}>{t.takeOff}</Button>}
         </div>
       ))}

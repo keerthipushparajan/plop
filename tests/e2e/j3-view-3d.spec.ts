@@ -51,7 +51,7 @@ test('VIEW-01.11 a room opens showing only the 3D view; VIEW-01.1 the switch sho
 
   const view = page.getByTestId('view3d');
   await expect(view).toHaveAttribute('data-facing', 'A');
-  await expect(page.getByTestId('facing')).toHaveText('Facing wall A');
+  await expect(page.getByTestId('facing')).toHaveText('Facing Wall A');
   await page.getByRole('button', { name: 'Turn right' }).click();
   await expect(view).toHaveAttribute('data-facing', 'B');
   await page.getByRole('button', { name: 'Turn left' }).click();
@@ -75,7 +75,9 @@ test('VIEW-03.1 click a window in 3D to select it; ROOM-08.2 drag it in 3D to ch
   const y = canvas.y + canvas.height / 2;
   await page.mouse.click(x, y);
   const card = page.getByTestId('details');
-  await expect(card.getByRole('heading', { name: 'Window', exact: true })).toBeVisible();
+  // VIEW-06.3: a window opens Curtains, with its measurements folded underneath.
+  await expect(card.getByRole('heading', { name: 'Curtains', exact: true })).toBeVisible();
+  await card.getByText('Window measurements').click();
   await expect(card.getByLabel('From the corner')).toHaveValue('1350 mm');
 
   // Drag up and to the right: further from the left-hand corner, and higher off the floor.
@@ -98,7 +100,7 @@ test('VIEW-03.1 click a window in 3D to select it; ROOM-08.2 drag it in 3D to ch
   await app.close();
 });
 
-test('VIEW-03.2 clicking the ceiling in 3D selects it; VIEW-01.9 the Show ceiling switch hides it', async () => {
+test('VIEW-03.2 clicking the ceiling in 3D selects it; VIEW-01.9 Hide ceiling hides it', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await roomWithWindow(page);
@@ -109,17 +111,17 @@ test('VIEW-03.2 clicking the ceiling in 3D selects it; VIEW-01.9 the Show ceilin
   const canvas = (await page.getByTestId('view3d-canvas').boundingBox())!;
   const top = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height * 0.37 };
   await page.mouse.click(top.x, top.y);
-  await expect(page.getByTestId('details').getByRole('heading', { name: 'Ceiling', exact: true })).toBeVisible();
+  const row = page.getByRole('navigation', { name: 'In this room' }).getByRole('button', { name: 'Ceiling', exact: true });
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
 
-  const toggle = page.getByRole('button', { name: 'Show ceiling' });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  // The button says what it will do.
+  await page.getByRole('button', { name: 'Hide ceiling' }).click();
+  await expect(page.getByRole('button', { name: 'Show ceiling' })).toBeVisible();
   // With the ceiling hidden, the same spot is just open air: nothing is selected there.
   await page.keyboard.press('Escape');
   await page.mouse.click(top.x, top.y);
-  await expect(page.getByTestId('details').getByRole('heading', { name: 'Ceiling', exact: true })).toHaveCount(0);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(row).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Show ceiling' }).click();
+  await expect(page.getByRole('button', { name: 'Hide ceiling' })).toBeVisible();
   await app.close();
 });

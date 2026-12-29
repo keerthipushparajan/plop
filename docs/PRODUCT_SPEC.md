@@ -765,7 +765,7 @@ The same start for Paint, Wallpaper, Tiles and wood, and Curtains.
 - FIN-10.1 **Where?** comes first: a button for each wall, **All walls**, and the floor and ceiling where the tool can go. Choosing one turns the 3D view to it. Until one is chosen the panel says "Pick one here, or click it in the room."
 - FIN-10.2 **On wall A now** shows what is there: a swatch, its name and its kind, with an outlined **Take it off** button beside it. It says "Nothing yet" on a bare surface, "covers the paint" when there is paint underneath, and "Different on each wall" when All walls is chosen and they differ. When part of a wall has its own finish, that part and the rest of the wall each have a line with their own Take it off.
 - FIN-10.3 Take it off has the same place and words for paint, wallpaper, tiles, wood and curtains. It takes off what shows first (the wallpaper before the paint), says "Taken off. Undo brings it back.", and is one undoable step.
-- FIN-10.4 With **All walls** chosen, a colour, finish, wallpaper, tile or laying design goes on every wall as one undoable step, and all the walls are outlined in the views.
+- FIN-10.4 With **All walls** chosen, a colour, finish, wallpaper, tile or laying design goes on every wall as one undoable step, and all the walls are outlined in the views. Parts of walls keep their own finish.
 
 #### FIN-06 Ceiling and trim. `Planned`
 - FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.

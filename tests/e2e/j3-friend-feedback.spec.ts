@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { onWall, walls, type Point } from '../../src/core/room/geometry';
 import type { RoomShape } from '../../src/core/room/schema';
 import { EYE_MM, facingEye, fovFor } from '../../src/view3d/camera';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox, tool } from './launch';
 
 // The first feedback from someone other than Keerthi (26 December 2026): beams in the middle of
 // the ceiling, clicking a wall to pick it, taking a picture, and which way the room faces.
@@ -208,10 +208,9 @@ test('ROOM-09 which way the room faces, asked while adding the room and used by 
   await expect(page.getByTestId('room-screen')).toBeVisible();
   expect(roomFile(box)).toMatchObject({ wallAFacesDeg: 90, openings: [{ kind: 'door', glass: true, wall: 2 }] });
 
-  // On the room screen it's in the list, and the Lights panel counts the glass door.
-  await page.getByRole('button', { name: 'Which way it faces' }).click();
+  // On the room screen it's in Lights, which counts the glass door.
+  await tool(page, 'Lights').click();
   await expect(page.getByTestId('direction')).toContainText('Wall C faces west');
-  await page.getByRole('button', { name: 'Lights and time of day' }).click();
   await expect(page.getByTestId('facing-note')).toContainText('Door on wall C faces west.');
   await app.close();
 });

@@ -41,6 +41,7 @@ test('ROOM-02.1 an L-shaped room: the sides must add up before it can be made', 
   expect(roomFile(box.projects, 'Lounge').shape).toEqual({ kind: 'l-shape', wallsMm: [3000, 1440, 1680, 2160, 4680, 3600] });
   // On the room screen, E follows A + C (ROOM-05.1).
   await page.getByTestId('wall-A').click();
+  await page.getByText('Wall A measurements').click();
   await page.getByLabel('Length').fill('3500');
   await page.getByLabel('Length').press('Enter');
   await expect.poll(() => roomFile(box.projects, 'Lounge').shape.wallsMm, { timeout: 5000 }).toEqual([3500, 1440, 1680, 2160, 5180, 3600]);

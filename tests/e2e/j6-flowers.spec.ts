@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { freshSandbox, launchPlop, skipToHome, type Sandbox } from './launch';
+import { freshSandbox, launchPlop, skipToHome, type Sandbox, openFind, tool } from './launch';
 
 // J6 step 5 (PLACE-11): dress a vase with flowers: which kind, how big, what colour, or none.
 
@@ -37,13 +37,12 @@ async function emptyRoom(page: Page) {
   await page.getByLabel('Width (walls B and D)').fill('3000');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Create room now' }).click();
-  await expect(page.getByLabel('Add a product from your library', { exact: true }).first()).toBeVisible();
+  await expect(tool(page, 'Add a product')).toBeVisible();
 }
 
 async function place(page: Page, name: string) {
-  const find = page.getByLabel('Add a product from your library', { exact: true }).first();
-  await find.click();
-  await find.fill(name);
+  await openFind(page);
+  await (await openFind(page)).fill(name);
   await page.getByRole('option', { name: new RegExp(name) }).click();
   await expect(page.getByTestId('product-details').getByRole('heading', { name })).toBeVisible();
 }
