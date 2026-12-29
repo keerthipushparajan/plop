@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.35.0 (Copy and paste doors and windows)
+- **Ctrl+C and Ctrl+V work for doors, windows and archways in a finished room (you asked on 29 December).** Click one, press Ctrl+C, then Ctrl+V, and another just like it appears beside it: same size, hinge side and way it opens, and its curtain if it has one. Press Ctrl+V again for more.
+  - The copy is chosen straight away, so you can drag it, or click another wall to move a door there. To paste straight onto another wall, choose that wall in the list on the left first.
+  - If the wall is full, the copy goes on the next wall with space, and a message says which. If no wall has space, plop. says so. Each copy is one Undo.
+- **What changes on screens you've already approved:** short messages after copying and pasting. Ctrl+Z and Ctrl+Y now also work right after you click an option like Hinge side; before, you had to click somewhere else first.
+- Room and library files don't change. Spec 1.68 (OPEN-05).
+
 ### 0.34.2 (Choosing an option no longer makes the page jump)
 - **Fixed: choosing how a door opens could scroll the page down to a blank space (you spotted this on 29 December).** Each option has a small hidden part, and those were adding empty space below the page. It happened in the Doors and windows step while adding a room and in a finished room, with any row of options there, like Hinge side as well as Opens. All of them stay put now.
 - Nothing looks different, and room and library files don't change. Spec 1.67 (APP-11.6).

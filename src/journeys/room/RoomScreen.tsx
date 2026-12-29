@@ -23,7 +23,9 @@ import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, 
 import type { ProjectSummary } from '../../core/project';
 import { dragItemTo, findItem, isLocked, moveToWall, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
 import type { RoomFile } from '../../core/room/schema';
-import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
+import { copyOpening, pasteOpening, withPasted, type CopiedOpening } from '../../core/room/pasteOpening';
+import { matchesShortcut, shortcutLabel, SHORTCUTS } from '../../core/shortcuts';
+import { isTyping } from '../typing';
 import { formatLength, formatPlanLength } from '../../core/units';
 import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
 import type { Drag3DTarget, Drop3D } from '../../view3d/RoomView3D';
@@ -32,7 +34,7 @@ import { Button } from '../../ui/components/Button';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { registerPendingSave } from '../pendingSaves';
 import { AddItems, ItemDetails } from './items/ItemDetails';
-import { itemName, itemStrings } from './items/strings';
+import { itemName, itemStrings, OPENING_NAMES } from './items/strings';
 import { RoomPhotos } from './photos/RoomPhotos';
 import { roomStrings as t } from './strings';
 import { ShapeProblemNote } from './ShapeFields';
@@ -211,7 +213,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   useEffect(() => {
     if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isTyping(e.target)) return;
       const p = window.plop.platform;
       if (matchesShortcut(e, SHORTCUTS.undo, p)) { e.preventDefault(); doUndo(); }
       else if (matchesShortcut(e, SHORTCUTS.redo, p) || matchesShortcut(e, SHORTCUTS.redoAlt, p)) { e.preventDefault(); doRedo(); }
@@ -219,6 +221,45 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, fabricFrom]);
+
+  // OPEN-05: Ctrl+C and Ctrl+V (Cmd on Mac) for doors, windows and archways.
+  const copied = useRef<CopiedOpening | null>(null);
+  const copyChosen = () => {
+    const ref = selection?.kind === 'item' && selection.ref.kind === 'opening' ? selection.ref : null;
+    const copy = ref && history && copyOpening(history.present, ref.id);
+    if (!ref || !copy) return false;
+    copied.current = copy;
+    setToast({ id: Date.now(), text: itemStrings.copied(itemName(history.present, ref), shortcutLabel(SHORTCUTS.paste, window.plop.platform)), stayMs: 4000 });
+    return true;
+  };
+  const pasteCopied = () => {
+    const copy = copied.current;
+    if (!copy || !history) return false;
+    const now = history.present;
+    // It goes on the wall that is chosen, or the wall of the door or window that is.
+    const beside = selection?.kind === 'item' && selection.ref.kind === 'opening' ? now.openings.find((o) => o.id === selection.ref.id)?.wall : undefined;
+    const placed = pasteOpening(now, copy, newId(), selection?.kind === 'wall' ? selection.index : beside);
+    if (!placed) { setToast({ id: Date.now(), text: itemStrings.noSpace(OPENING_NAMES[copy.opening.kind]), stayMs: 4000 }); return true; }
+    const ref: ItemRef = { kind: 'opening', id: placed.id };
+    const next = withPasted(now, placed, copy.curtain);
+    doCommand({ label: itemStrings.added(itemName(next, ref)), apply: (r) => withPasted(r, placed, copy.curtain) });
+    setSelection({ kind: 'item', ref });
+    setTool((was) => toolForThing(was, 'opening', placed.kind));
+    views.faceFor(next, { kind: 'item', ref });
+    setToast({ id: Date.now(), text: itemStrings.pasted(itemName(next, ref), wallLetter(placed.wall)), stayMs: 4000 });
+    return true;
+  };
+  useEffect(() => {
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom || compare || removing) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Words someone has marked on the screen copy as words.
+      if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
+      const p = window.plop.platform;
+      if (matchesShortcut(e, SHORTCUTS.copy, p) ? copyChosen() : matchesShortcut(e, SHORTCUTS.paste, p) && pasteCopied()) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;

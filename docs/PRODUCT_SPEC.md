@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
+**Spec version:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
+**Earlier:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
 **Earlier:** 1.66 (29 December 2026: typing sizes never crashes, whatever the size PROD-02.11, from Keerthi's friend; side by side also stacks in a small window VIEW-01.8)
 **Earlier:** 1.65 (29 December 2026: Keerthi approved the clearer room screen mockup, `design/mockups/phase4-clearer-room-screen-mockup.html`, after a friend found paint and buttons hard to spot. 0.34.0 builds it: the tool row VIEW-06, clear buttons APP-11, Where and what's on it now FIN-10, ready-made colours FIN-01.6, and Compare as its own step FIN-01.3)
 **Earlier:** 1.64 (29 December 2026: clicking a wall in a finished room picks it in the open panel's Wall list ROOM-08.8, Keerthi's words; ROOM-00.5, ROOM-02.2 and ROOM-03.5 agreed as they work today)
@@ -346,6 +347,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-11.4 In a room, **Undo** and **Redo** are buttons with their names on them.
 - APP-11.5 On a small window (about 1200 px or narrower) the room's bar shows the room's total and leaves out the project's, so the buttons keep their names.
 - APP-11.6 (Keerthi, 29 December 2026: "theres a weird scrolling down thats happening taking us to a blank space") Choosing an option never moves the page. In the room and in Add a room the page itself never scrolls; only the panels do.
+- APP-11.7 `Proposed` (29 December 2026; Keerthi's project is itself called Home, so a room shows two Home buttons side by side) In a room, the back button says **All rooms** instead of the project's name.
 
 #### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
@@ -468,6 +470,13 @@ Width, height, height of the sill from the floor, distance from a corner.
 #### OPEN-04 Opening rules. `Building`
 - OPEN-04.1 Openings can't overlap each other or extend past the wall's ends or above the ceiling; PLOP shows why when you try.
 - OPEN-04.2 Changing a wall's length keeps each opening at its distance from the chosen corner.
+
+#### OPEN-05 Copy and paste doors and windows. `Building` (0.35.0; Keerthi, 29 December 2026: "even clicking on it and selecting it and doing cntrl+c and cntrl+v copy paste is not working")
+- OPEN-05.1 In a finished room, with a door, window or archway chosen, **Ctrl+C** copies it and **Ctrl+V** adds another one just like it: same size, height from the floor, kind of door, hinge side and way it opens, and its curtain if it has one. The copy is chosen, ready to move. Cmd on Mac.
+- OPEN-05.2 The copy goes beside the original on the same wall, in the first free spot. With another wall chosen in the list on the left, it goes on that wall. (Clicking a wall in the room moves the chosen door there instead, ROOM-08.8, so a fresh copy can be moved to another wall with one click.) If that wall is full, it goes on the next wall with space; if no wall has space, plop. says so and adds nothing.
+- OPEN-05.3 Ctrl+V again adds another. Each one is one Undo. A small message says what was copied, and where each copy went.
+- OPEN-05.4 A copy of a locked or hidden one starts unlocked and showing.
+- OPEN-05.5 These shortcuts, and Undo and Redo, work right after clicking an option such as Hinge side. In a box you type in, they copy and paste words as usual.
 
 #### FIX-01 Fixed features. `Building`
 Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboards, and **Something else**: anything not on the list, named by the user (for example an AC unit), with width, depth, height and height from the floor.

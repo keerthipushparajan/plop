@@ -21,7 +21,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. Don't offer a merge until Keerthi brings it up. Merge in that order (16, 17, 18, 19) when they do.
 
 ### Builds waiting for Keerthi to try
-- 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. On PR 19. This is the one to try.
+- 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), on PR 19. This is the one to try.
+- 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. On PR 19.
 - 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. Replaced by 0.34.2 for trying. Not yet opened on a real Windows computer.
 - 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Replaced by 0.34.1 for trying. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
 - 29 Dec: Keerthi's friend: typing new sizes in Edit product crashed the app. Cause: a product too small for its furniture shape fell back to "Box", which picked the furniture shape again, for ever; typing 1200 passes through 1. Fixed in 0.33.2 (PROD-02.11) with tests that failed before.
@@ -54,6 +55,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### Proposed ideas waiting for Keerthi's yes or no
+- 29 Dec: APP-11.7 (a room's back button says All rooms, since a project called Home shows two Home buttons). Also asked in the project chat, not agreed and not built: an "+ Add" button beside Doors and windows in the left list; calling the Doors and sockets tool Doors and windows; asking "Create it now, or keep adding?" when Create room is pressed early.
 - 29 Dec: answered yes: the clearer room screen mockup (friend's points 1 and 2), `design/mockups/phase4-clearer-room-screen-mockup.html`, with its 12 ready-made paint colours and the bigger turn and ceiling buttons (which reverses VIEW-01.10 of 13 Dec). Built in 0.34.0.
 - 29 Dec: answered yes: FIX-01.4 (columns anywhere) and FIX-01.5 (Centre it for beams), built in 0.33.0. ROOM-08.8 (pick a wall by clicking in a finished room): Keerthi answered the same day, no button, clicking a wall should pick it in the Wall list directly. Built as 0.33.1. Asked first on 26 Dec with 0.31.0.
 - 18 Dec: answered yes to all: flowers in vases (Keerthi's ask, PLACE-11 Planned after curtains). Was asked: PLACE-11.2 to 11.5 (Flowers section with kinds, sizes, colours; cartoon-drawn; which products count as vases; no price).

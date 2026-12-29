@@ -1,3 +1,4 @@
+import { isTyping } from '../typing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PickedPhoto } from '../../core/bridge';
 import type { Point } from '../../core/room/geometry';
@@ -69,7 +70,7 @@ export function AddRoomWizard({ project, suggestedName, onCancel, onCreated }: A
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Typing in a box keeps its own undo.
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isTyping(e.target)) return;
       const p = window.plop.platform;
       if (matchesShortcut(e, SHORTCUTS.undo, p)) { e.preventDefault(); history.undo(); }
       else if (matchesShortcut(e, SHORTCUTS.redo, p) || matchesShortcut(e, SHORTCUTS.redoAlt, p)) { e.preventDefault(); history.redo(); }
