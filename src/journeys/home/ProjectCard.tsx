@@ -83,9 +83,10 @@ export function ProjectCard({ project, now, fresh, onAction }: ProjectCardProps)
           <span className="label-caps">{t.rooms(project.rooms)} · {lastOpenedLabel(project.lastOpenedAt, now)}</span>
         </span>
       </button>
-      <button type="button" className="project-card__more" aria-label={t.more(project.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-      </button>
+      <div className="project-card__buttons">
+        <Button className="project-card__go" aria-label={t.openButtonLabel(project.name)} onClick={() => act('open')}>{t.openButton}</Button>
+        <Button aria-label={t.more(project.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>{t.moreButton}</Button>
+      </div>
       {menuOpen && (
         <div className="project-card__menu" role="menu" ref={menu}>
           <button type="button" role="menuitem" onClick={() => act('open')}>{t.menuOpen}</button>

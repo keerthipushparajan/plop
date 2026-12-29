@@ -1,25 +1,16 @@
 /* PROD-04.1 the find box, and PLACE-04 the product details panel. */
-.find-product { position: relative; flex: 1 1 150px; min-width: 150px; max-width: 290px; container-type: inline-size; }
-/* One pill: the search box, with the + for a new product at its right end (PROD-04.3). */
-.find-product__row { display: flex; align-items: center; padding-right: 3px; background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
-.find-product__row:focus-within { border-color: var(--cobalt); }
-.find-product__row .find-product__box { flex: 1; min-width: 0; border: 0; background: transparent; }
-/* PROD-04.3: the small + beside the box, and the Add a new product row under the results. */
-.find-product__new { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sage-light); cursor: pointer; }
-.find-product__new:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
-.find-product__new:hover { background: var(--butter); }
-.find-product__new svg, .find-product__add svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+/* The first button in the tool row; its panel opens downwards (VIEW-06.1). */
+.find-product { position: relative; flex: 1.2 1 auto; max-width: 180px; display: flex; }
+.find-product__add svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 .find-product__add { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: 4px; padding: 0 var(--space-2); border: 0; border-top: 1px solid var(--hairline); background: transparent; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .find-product__add:hover { background: var(--sage-light); }
-.find-product__box { display: flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 0 var(--space-3); background: var(--paper); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); }
-/* When the box is narrow, the / hint steps aside so the words "Add a product" stay whole. */
-@container (max-width: 200px) { .find-product__box { gap: 6px; padding: 0 6px 0 12px; font-size: var(--size-small); } .find-product__box kbd, .find-product__box > svg { display: none; } }
+.find-product__box { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); margin-bottom: 4px; padding: 0 var(--space-3); background: var(--paper); border: 1.5px solid var(--edge); border-radius: var(--radius-pill); }
 .find-product__box:focus-within { border-color: var(--cobalt); }
 .find-product__box svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-muted); stroke-width: 2; }
 .find-product__box input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; outline: none; }
-.find-product__box kbd { padding: 0 6px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); font: var(--size-label) var(--font-mono); color: var(--ink-muted); }
-/* The box sits low in the view (VIEW-01.10), so the results open upwards. */
-.find-product__results { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 10; width: max(100%, 340px); max-height: min(420px, 60vh); overflow: auto; padding: 6px; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
+.find-product__panel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; width: 340px; max-height: min(560px, 70vh); overflow: auto; padding: var(--space-2); display: flex; flex-direction: column; gap: 4px; background: var(--paper); border: 1.5px solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
+.find-product__panel > * { flex: none; }
+.find-product__list { display: flex; flex-direction: column; }
 .find-product__hint, .find-product__empty { margin: var(--space-1) var(--space-2) var(--space-2); font-size: var(--size-small); color: var(--ink-muted); }
 .find-product__empty p { margin: 0 0 var(--space-2); }
 .find-product__link { padding: 0; border: 0; background: none; color: var(--cobalt); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -36,7 +27,7 @@
 .product-details__row .field__input { max-width: 100%; width: 100%; box-sizing: border-box; }
 .product-details__turn { display: flex; align-items: center; gap: var(--space-1); }
 .product-details__turn .field__input { text-align: center; }
-.product-details__turn button { width: var(--target-min); height: var(--target-min); flex: none; display: grid; place-items: center; border: 1.5px solid var(--hairline); border-radius: 50%; background: var(--paper); cursor: pointer; }
+.product-details__turn button { width: var(--target-min); height: var(--target-min); flex: none; display: grid; place-items: center; border: 1.5px solid var(--edge); border-radius: 50%; background: var(--paper); cursor: pointer; }
 .product-details__turn svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; }
 .cartoon-colours { display: grid; gap: var(--space-2); justify-items: start; }
 .cartoon-colours__title { margin: 0; font-size: var(--size-body); font-weight: 600; }
@@ -49,7 +40,7 @@
 .cartoon-colours__name { font-size: var(--size-small); color: var(--ink-muted); }
 .product-details__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-.running-total { display: flex; align-items: center; gap: var(--space-3); padding: 4px var(--space-3); border: 1.5px solid var(--hairline); border-radius: var(--radius-pill); background: var(--paper); font-size: var(--size-small); }
+.running-total { display: flex; align-items: center; gap: var(--space-3); padding: 4px var(--space-3); border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); font-size: var(--size-small); }
 .running-total b { font-variant-numeric: tabular-nums; }
 .product-details__stack { display: flex; flex-direction: column; gap: var(--space-3); }
 .product-details__turn .field__input { width: 90px; flex: none; }
@@ -66,8 +57,6 @@
 .fit-hints__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .fit-hints__actions button { min-height: 34px; padding: 4px var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
 .room-screen__warn { width: 8px; height: 8px; margin-left: auto; flex: none; border-radius: 50%; background: var(--warning); }
-.room-views__tools .find-product__results { left: auto; right: 0; }
-.room-views__tools .find-product { flex: none; width: 290px; }
 /* PLACE-02.6: the position fields sit in one fieldset so locking disables them all at once. */
 .product-details__place { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
 .product-details__lock { display: flex; flex-direction: column; gap: var(--space-1); }

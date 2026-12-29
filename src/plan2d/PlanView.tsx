@@ -14,7 +14,7 @@ import './plan.css';
 // of its own (CLAUDE.md 5). Plan coordinates have y pointing up, SVG has y pointing down,
 // so every point is drawn at (x, -y). Everything is in millimetres; the viewBox scales it.
 
-export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string } | null;
+export type PlanSelection = { kind: 'wall'; index: number } | { kind: 'walls' } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string } | null;
 /** PROD-04.1: what a product dragged in from the find box carries. */
 export const PRODUCT_DRAG_TYPE = 'application/x-plop-product';
 export type DragPhase = 'start' | 'move' | 'end';
@@ -69,7 +69,7 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
   const height = box.maxY - box.minY + margin * 2;
   const font = Math.max(140, Math.min(220, (box.maxX - box.minX) / 22));
   const points = corners.map(svg).join(' ');
-  const isWall = (i: number) => selection?.kind === 'wall' && selection.index === i;
+  const isWall = (i: number) => selection?.kind === 'walls' || (selection?.kind === 'wall' && selection.index === i);
   const select = (s: PlanSelection) => onSelect?.(selection && s && JSON.stringify(s) === JSON.stringify(selection) ? null : s);
   const keySelect = (s: PlanSelection) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s); } };
   const selectedItem = selection?.kind === 'item' ? selection.ref : null;

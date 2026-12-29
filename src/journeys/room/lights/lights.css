@@ -15,8 +15,8 @@
 .time-of-day input[type='range'] { width: 100%; accent-color: var(--cobalt); }
 .time-of-day__chips { display: flex; gap: var(--space-1); flex-wrap: wrap; }
 .time-of-day__chip {
-  border: 1px solid var(--hairline); background: var(--oat); color: var(--ink);
+  border: 1.5px solid var(--edge); background: var(--paper); color: var(--ink);
   border-radius: var(--radius-pill); padding: 2px var(--space-2); font: inherit; cursor: pointer;
 }
-.time-of-day__chip[aria-pressed='true'] { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
+.time-of-day__chip[aria-pressed='true'] { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-pick); }
 .time-of-day__chip:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }

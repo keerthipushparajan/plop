@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { formatMoney } from '../../core/money';
 import type { Product } from '../../core/product/schema';
 import { duplicatePlacement, fromCentre, newPlacement, snapPlacement, wallGaps, type Footprint } from '../../core/room/products';
@@ -21,9 +21,7 @@ import { markUsed, useLibrary } from './products/useLibrary';
 import './products/products.css';
 import { canRedo, canUndo, redo, redoLabel, run, startHistory, undo, undoLabel, type Command, type History } from '../../core/history';
 import type { ProjectSummary } from '../../core/project';
-import { areaMm2, wallLetter, walls, type Point } from '../../core/room/geometry';
 import { dragItemTo, isLocked, withItem, type ItemKind, type ItemRef } from '../../core/room/items';
-import { CEILING_LIMITS, unusualCeiling, unusualWall, WALL_LIMITS, withWallLength } from '../../core/room/rules';
 import type { RoomFile } from '../../core/room/schema';
 import { matchesShortcut, SHORTCUTS } from '../../core/shortcuts';
 import { formatLength, formatPlanLength } from '../../core/units';
@@ -31,21 +29,32 @@ import type { DragPhase, PlanSelection } from '../../plan2d/PlanView';
 import type { Drag3DTarget, Drop3D } from '../../view3d/RoomView3D';
 import { dragIn3D, dragReadout, RoomViews, useRoomViews } from './RoomViews';
 import { Button } from '../../ui/components/Button';
-import { LengthField } from '../../ui/components/LengthField';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
-import { Wordmark } from '../../ui/components/Wordmark';
 import { registerPendingSave } from '../pendingSaves';
 import { AddItems, ItemDetails } from './items/ItemDetails';
 import { itemName, itemStrings } from './items/strings';
 import { RoomPhotos } from './photos/RoomPhotos';
+import { roomStrings as t } from './strings';
 import { ShapeProblemNote } from './ShapeFields';
-import { shapeStrings } from './shapeStrings';
-import { AngleField } from '../../ui/components/AngleField';
-import { addRoomStrings, roomStrings as t } from './strings';
+import { RoomBar } from './RoomBar';
+import { RoomContents } from './RoomContents';
+import { CurtainOptions } from './tools/CurtainOptions';
+import { bareColour } from './tools/look';
+import { toolStrings } from './tools/strings';
+import { SurfaceMeasurements } from './tools/SurfaceMeasurements';
+import { SurfaceOptions } from './tools/SurfaceOptions';
+import { ToolRow } from './tools/ToolRow';
+import { isSurface, isSurfaceTool, takes, toolForSurface, toolForThing, type Tool } from './tools/tools';
+import { Icon } from '../../ui/components/Icon';
 import './room.css';
-import { onAllWalls, paintAreaMm2, paintOf, withPaint, type PaintSurface } from '../../core/room/paint';
-import type { Paint } from '../../core/room/schema';
-import { PaintPanel } from './paint/PaintPanel';
+import { wallLetter, walls, type Point } from '../../core/room/geometry';
+import { withWallLength } from '../../core/room/rules';
+import { onSurface, onTarget, putFinish, repaint, type SurfaceTarget } from '../../core/room/onSurface';
+import { paintOf } from '../../core/room/paint';
+import { ComparePanel } from './paint/ComparePanel';
+import { inColour } from './paint/PaintPanel';
+import { areaOn, dragEdges, withArea, type AreaEdges } from '../../core/room/finishArea';
+import type { Curtain } from '../../core/room/schema';
 import { compassPoint, isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
 import { shapeFor } from '../../core/product/cartoon';
 import type { PlacedLight } from '../../core/room/schema';
@@ -55,30 +64,25 @@ import { LightFields } from './lights/LightFields';
 import { LightsPanel, type RoomLight } from './lights/LightsPanel';
 import { TimeOfDay } from './lights/TimeOfDay';
 import { lightStrings as lt } from './lights/strings';
-import { DirectionField } from './direction/DirectionField';
-import { directionStrings } from './direction/strings';
 import { paintStrings } from './paint/strings';
-import { finishOf, finishOnAllWalls, withFinish, type Surface } from '../../core/room/finish';
-import { areaOn, dragEdges, fitArea, type AreaEdges, intoArea, spreadArea, withArea } from '../../core/room/finishArea';
 import { isSample, type SampleKind } from '../../core/product/schema';
-import { FinishPanel, tabOf } from './finish/FinishPanel';
-import { SurfacePanel } from './finish/SurfacePanel';
 import { AddSample } from './finish/AddSample';
-import { CurtainPanel } from './finish/CurtainPanel';
 import { newCurtain } from '../../core/room/curtain';
 import { finishStrings } from './finish/strings';
-
-/** What the details panel shows: anything the plan can select, or the room's photos. */
-type Selection = PlanSelection | { kind: 'photos' } | { kind: 'lights' } | { kind: 'direction' };
 
 interface RoomScreenProps {
   project: ProjectSummary;
   roomFolder: string;
   onBackToProject: () => void;
   onHome: () => void;
-  /** PROD-04: opens the product library (from the find box when the library is empty). */
+  /** APP-11.3: Library and Settings open over the room, and Back returns to it. */
   onLibrary: () => void;
+  onSettings: () => void;
+  /** APP-11.3: the room's undo history, kept while the library or Settings is open. */
+  kept: MutableRefObject<KeptRoom | null>;
 }
+
+export interface KeptRoom { folder: string; history: History<RoomFile> }
 
 /** Signed whole millimetres for the readout, e.g. "+450" or "−50" (shown in the project's units). */
 const signed = (mm: number, f: (mm: number) => string) => (Math.round(mm) > 0 ? `+${f(Math.round(mm))}` : Math.round(mm) < 0 ? `−${f(-Math.round(mm))}` : f(0));
@@ -90,9 +94,11 @@ const same = (a: RoomFile, b: RoomFile) => JSON.stringify(a) === JSON.stringify(
 
 // The room screen: what's in the room | 2D plan | details. Every edit is a command, so it
 // can be undone (APP-02) and is saved automatically (APP-03). The 3D view joins in step 7.
-export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary }: RoomScreenProps) {
+export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary, onSettings, kept }: RoomScreenProps) {
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selection, setSelection] = useState<PlanSelection>(null);
+  // VIEW-06: the tool in use, whose options show on the right.
+  const [tool, setTool] = useState<Tool | null>(null);
   // LIGHT-02.1: opens at Midday; a way of looking, so not saved and not an undo step.
   const [hour, setHour] = useState(OPENING_HOUR);
   const [dragged, setDragged] = useState<RoomFile | null>(null);
@@ -100,7 +106,6 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // VIEW-01.11 (Keerthi, 14 December 2026): the room opens showing only the 3D model.
   const views = useRoomViews('3d');
   const dragBlocked = useRef(false);
-  const [showWalls, setShowWalls] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const saved = useRef<RoomFile | null>(null);
@@ -125,11 +130,18 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   useEffect(() => {
     let alive = true;
     window.plop.rooms.load(project.folder, roomFolder).then(
-      (room) => { if (alive) { saved.current = room; setHistory(startHistory(room)); } },
+      (room) => {
+        if (!alive) return;
+        saved.current = room;
+        // APP-11.3: back from the library or Settings, the room carries on where it was, Undo included.
+        const back = kept.current?.folder === roomFolder ? kept.current.history : null;
+        kept.current = null;
+        setHistory(back ?? startHistory(room));
+      },
       () => { if (alive) setLoadFailed(true); },
     );
     return () => { alive = false; };
-  }, [project.folder, roomFolder]);
+  }, [project.folder, roomFolder, kept]);
 
   // Autosave shortly after the last change (APP-03.1). Ctrl+S waits for it via saveNow.
   const room = history?.present ?? null;
@@ -164,49 +176,13 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   }, [saveLatest]);
 
   const doCommand = useCallback((command: Command<RoomFile>) => setHistory((h) => (h ? run(h, command, same) : h)), []);
-  // FIN-01: paint on a wall, the floor or the ceiling, one undoable step each.
-  const [compare, setCompare] = useState<{ wall: number; hex: string } | null>(null);
-  const paintPanel = (surface: PaintSurface, what: string, ownToken: string) => room && (
-    <PaintPanel key={JSON.stringify(surface)} paint={paintOf(room.paint, surface)} ownHex={ownColour(ownToken)} areaMm2={paintAreaMm2(room, surface)} isWall={surface.kind === 'wall'}
-      onChange={(value: Paint | undefined) => doCommand({ label: value ? paintStrings.painted(what) : paintStrings.unpainted(what), apply: (r) => ({ ...r, paint: withPaint(r.paint, surface, value) }) })}
-      onAllWalls={surface.kind === 'wall' ? (value) => doCommand({ label: paintStrings.paintedAll, apply: (r) => ({ ...r, paint: onAllWalls(r.paint, r, value) }) }) : undefined}
-      compare={surface.kind === 'wall' && compare?.wall === surface.index ? compare.hex : null}
-      onCompare={surface.kind === 'wall' ? (hex) => setCompare(hex ? { wall: surface.index, hex } : null) : undefined} />
-  );
-  // FIN-03 / FIN-04: Paint, Wallpaper, and Tiles and wood tabs on each surface.
-  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; surface: Surface; what: string; forSecond: boolean } | null>(null);
+  const say = useCallback((text: string) => setToast({ id: Date.now(), text }), []);
+  // FIN-01.3: the wall split in two, and the right half's colour once one is picked.
+  const [compare, setCompare] = useState<{ wall: number; hex: string | null } | null>(null);
   const samples = useMemo(() => library.products.filter((p) => !p.deleted && isSample(p)), [library.products]);
-  const inSentence = (what: string) => (what.toLowerCase().startsWith('wall') ? what : `the ${what}`);
-  const surfacePanel = (surface: Surface, what: string, ownToken: string) => room && (
-    <SurfacePanel key={JSON.stringify(surface)} surface={surface}
-      start={tabOf(library.byId.get((surface.kind === 'wall' ? areaOn(room.finishes, surface.index)?.finish : undefined)?.productId ?? finishOf(room.finishes, surface)?.productId ?? '')?.sample?.kind) ?? 'paint'}
-      paint={paintPanel(surface, what, ownToken)}
-      finish={(tab) => (
-        <FinishPanel room={dragged ?? room} surface={surface} what={inSentence(what)} tab={tab} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
-          onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: withFinish(r.finishes, surface, value) }) })}
-          onAllWalls={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: finishOnAllWalls(withArea(r.finishes, surface.index, undefined), r, value) }) }) : undefined}
-          onOnlyThisWall={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => ({ ...r, finishes: { ...r.finishes, walls: { [String(surface.index)]: value } } }) }) : undefined}
-          onPart={surface.kind === 'wall' ? (value, label) => { const id = newId(); doCommand({ label, apply: (r) => ({ ...r, finishes: intoArea(r.finishes, r, surface.index, value, id) }) }); } : undefined}
-          onArea={surface.kind === 'wall' ? (value, label) => doCommand({ label, apply: (r) => {
-            const wall = walls(r.shape).find((w) => w.index === surface.index);
-            return { ...r, finishes: withArea(r.finishes, surface.index, value && wall ? fitArea(value, wall.lengthMm, r.ceilingMm) : undefined) };
-          } }) : undefined}
-          onSpread={surface.kind === 'wall' ? (label) => doCommand({ label, apply: (r) => ({ ...r, finishes: spreadArea(r.finishes, surface.index) }) }) : undefined}
-          onAddSample={(kind, forSecond) => setAddingSample({ kind, surface, what, forSecond: !!forSecond })} />
-      )} />
-  );
-  // FIN-09: a curtain on a window, door or archway.
+  // FIN-03.5: a sample being added, and what it goes on when it is saved.
+  const [addingSample, setAddingSample] = useState<{ kind: SampleKind; target: SurfaceTarget; forSecond: boolean } | null>(null);
   const [addingCurtainPart, setAddingCurtainPart] = useState<{ kind: SampleKind; openingId: string } | null>(null);
-  const curtainPanel = (openingId: string) => {
-    const opening = room?.openings.find((o) => o.id === openingId);
-    if (!room || !opening) return null;
-    const what = `the ${itemName(room, { kind: 'opening', id: openingId }).toLowerCase()}`;
-    return (
-      <CurtainPanel opening={opening} ceilingMm={room.ceilingMm} curtain={room.curtains[openingId]} what={what} byId={library.byId} samples={samples} thumbs={library.thumbs} unitSystem={units}
-        onChange={(value, label) => doCommand({ label, apply: (r) => ({ ...r, curtains: value ? { ...r.curtains, [openingId]: value } : withoutKey(r.curtains, openingId) }) })}
-        onAddSample={(kind) => setAddingCurtainPart({ kind, openingId })} />
-    );
-  };
   const doUndo = useCallback(() => {
     if (!history || !canUndo(history)) return;
     setToast({ id: Date.now(), text: t.undone(undoLabel(history)!) });
@@ -300,11 +276,11 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return { room: roomMinor, project: projectMinor, other };
   }, [history, library.byId, otherRooms, project.currency]);
 
-  // FIN-01.3: comparing a colour only lasts while its wall is selected.
-  useEffect(() => { if (compare && !(selection?.kind === 'wall' && selection.index === compare.wall)) setCompare(null); }, [selection, compare]);
+  // FIN-01.3: comparing only lasts while Paint is open on its wall.
+  useEffect(() => { if (compare && !(tool === 'paint' && selection?.kind === 'wall' && selection.index === compare.wall)) setCompare(null); }, [tool, selection, compare]);
   const compareRoom = useMemo(() => {
     const base = dragged ?? room;
-    return compare && base ? { ...base, compare } : null;
+    return compare?.hex && base ? { ...base, compare: { wall: compare.wall, hex: compare.hex } } : null;
   }, [dragged, room, compare]);
   // FIN-03.1: wallpaper, tiles and wood drawn with their sample photos.
   const { finishes3D, curtains3D } = library;
@@ -315,24 +291,55 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const base = compareRoom ?? dragged ?? room;
     return base && finishLooks ? { ...base, finishLooks, curtainLooks } : base;
   }, [compareRoom, dragged, room, finishLooks, curtainLooks]);
+  // APP-11.3: the library and Settings open over the room; its undo history waits here.
+  const leaveFor = (go: () => void) => { if (history) kept.current = { folder: roomFolder, history }; go(); };
   if (loadFailed) return <div className="room-screen__failed"><p>{t.loadFailed}</p><Button onClick={onBackToProject}>{project.name}</Button></div>;
   if (!history || !room) return <div className="room-screen" aria-busy="true" />;
 
   const ws = walls(room.shape);
   const units = project.unitSystem;
+  const surface = isSurface(selection) ? selection : null;
   // While dragging, the plan and the typed numbers show where the item is going (ROOM-08.5).
   const shown = dragged ?? room;
   const viewRoom = dressedRoom ?? shown;
+  // VIEW-06.2 to 06.4: what is clicked decides which tool's options show.
+  const select = (s: PlanSelection) => {
+    setSelection(s);
+    if (!s) return;
+    if (isSurface(s)) {
+      const on = s.kind === 'walls' ? null : onSurface(room, s);
+      setTool((now) => toolForSurface(now, s, library.byId.get((on?.part?.finish ?? on?.cover)?.productId ?? '')?.sample?.kind));
+    } else if (s.kind === 'item') {
+      const opening = room.openings.find((o) => o.id === s.ref.id);
+      setTool((now) => toolForThing(now, s.ref.kind, opening?.kind));
+    } else setTool((now) => toolForThing(now, 'product'));
+  };
   // Selecting something turns the 3D view to face it (VIEW-02.2); clicking it again lets go.
-  const pick = (s: Selection) => {
-    const again = !!selection && !!s && JSON.stringify(selection) === JSON.stringify(s);
-    setSelection(again ? null : s);
-    if (!again && s && s.kind !== 'photos' && s.kind !== 'lights' && s.kind !== 'direction') views.faceFor(room, s);
+  const pick = (s: PlanSelection) => {
+    const again = !!s && JSON.stringify(selection) === JSON.stringify(s);
+    select(again ? null : s);
+    if (!again && s) views.faceFor(room, s);
   };
   const pickFromView = (s: PlanSelection) => {
-    if (s?.kind === 'item') { setSelection(s); views.faceFor(room, s); } else if (s?.kind === 'product') setSelection(s); else pick(s);
+    if (s?.kind === 'item') { select(s); views.faceFor(room, s); } else if (s?.kind === 'product') select(s); else pick(s);
   };
-  const isSel = (s: NonNullable<Selection>) => JSON.stringify(selection) === JSON.stringify(s);
+  // VIEW-06.1: a tool keeps what is chosen where it can work on it, and otherwise asks Where?
+  const openTool = (next: Tool) => {
+    setTool(next);
+    if (isSurfaceTool(next)) { if (!isSurface(selection) || !takes(next, selection)) setSelection(null); }
+    else if (next === 'curtains') {
+      const chosen = selection?.kind === 'item' && selection.ref.kind === 'opening';
+      const only = room.openings.length === 1 ? room.openings[0] : undefined;
+      if (!chosen) openCurtain(only?.id ?? null);
+    } else setSelection(null);
+  };
+  const openCurtain = (openingId: string | null) => {
+    setTool('curtains');
+    const s: PlanSelection = openingId ? { kind: 'item', ref: { kind: 'opening', id: openingId } } : null;
+    setSelection(s);
+    if (s) views.faceFor(room, s);
+  };
+  const setCurtain = (openingId: string, value: Curtain | undefined, label: string) => doCommand({ label, apply: (r) => ({ ...r, curtains: value ? { ...r.curtains, [openingId]: value } : withoutKey(r.curtains, openingId) }) });
   const nameOf = (ref: ItemRef) => itemName(room, ref);
 
   // ROOM-08: a drag is one undo step; FIX-01.2: a locked item says so and stays put.
@@ -404,7 +411,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const placed = settle(room.shape, landed, f);
     markUsed(product.id);
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
-    setSelection({ kind: 'product', id: placed.id });
+    select({ kind: 'product', id: placed.id });
     // PLACE-01.3: say so, and what it adds to the total.
     setToast({ id: Date.now(), text: pt.added(product.name, priceText(product)) });
   };
@@ -502,7 +509,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     const copy = { ...copyOf(pl, dx, dy), turnDeg: spot.turnDeg };
     const copies = [copy, ...carried.map((x) => copyOf(x, dx, dy))];
     doCommand({ label: pt.duplicateLabel(productName(pl.id)), apply: (r) => ({ ...r, products: [...r.products, ...copies] }) });
-    setSelection({ kind: 'product', id: copy.id });
+    select({ kind: 'product', id: copy.id });
   };
   const removeProduct = (pl: PlacedProduct) => {
     const carried = carriedBy(room.products, pl.id, stackLook);
@@ -551,11 +558,8 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   });
   const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[compassPoint(deg)]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
 
-  const groups: { title: string; kind: ItemKind; ids: { id: string; hidden: boolean }[] }[] = [
-    { title: itemStrings.doorsTitle, kind: 'opening', ids: room.openings },
-    { title: itemStrings.fixedTitle, kind: 'fixed', ids: room.fixed },
-    { title: itemStrings.socketsTitle, kind: 'socket', ids: room.sockets },
-  ];
+  const looks = { byId: library.byId, thumbs: library.thumbs };
+  const whatOf = (s: SurfaceTarget) => (s.kind === 'walls' ? toolStrings.allTheWalls : s.kind === 'wall' ? `wall ${wallLetter(s.index)}` : `the ${(s.kind === 'floor' ? t.floor : t.ceiling).toLowerCase()}`);
   const setWall = (index: number, mm: number) => doCommand({
     label: t.setWall(wallLetter(index), formatPlanLength(mm, units)),
     apply: (r) => ({ ...r, shape: withWallLength(r.shape, index, mm) }),
@@ -581,82 +585,48 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
 
   return (
     <div className="room-screen" data-testid="room-screen">
-      <header className="room-screen__bar">
-        <Wordmark size="small" />
-        <nav className="room-screen__crumbs" aria-label="Where you are">
-          <button type="button" onClick={onHome}>{t.allProjects}</button><span aria-hidden="true">›</span>
-          <button type="button" onClick={onBackToProject}>{project.name}</button><span aria-hidden="true">›</span>
-          <b>{room.name}</b>
-        </nav>
-        <span className="room-screen__spacer" />
-        <div className="running-total" aria-label={pt.total} data-testid="running-total" title={totals.other ? pt.otherCurrency(totals.other) : undefined}>
-          <span>{pt.room} <b>{formatMoney({ minor: totals.room, currency: project.currency })}</b></span>
-          <span>{pt.project} <b>{formatMoney({ minor: totals.project, currency: project.currency })}</b></span>
-        </div>
-        <IconButton label={t.undo} title={t.undoWhat(undoLabel(history))} disabled={!canUndo(history)} onClick={doUndo} path="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" />
-        <IconButton label={t.redo} title={t.redoWhat(redoLabel(history))} disabled={!canRedo(history)} onClick={doRedo} path="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" />
-      </header>
+      <RoomBar projectName={project.name} roomName={room.name} currency={project.currency} totals={totals} undoLabel={undoLabel(history)} redoLabel={redoLabel(history)}
+        onUndo={doUndo} onRedo={doRedo} onHome={onHome} onProject={onBackToProject} onLibrary={() => leaveFor(onLibrary)} onSettings={() => leaveFor(onSettings)} />
+      <ToolRow tool={tool} onTool={openTool} addProduct={
+        <FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={() => leaveFor(onLibrary)} onNewProduct={() => { setSelection(null); setAdding(true); }}
+          onBrowse={() => setBrowsing(true)} openings={room.openings.map((o) => ({ id: o.id, name: nameOf({ kind: 'opening', id: o.id }) }))} onCurtain={openCurtain} />} />
 
       <div className="room-screen__body">
-        <nav className="room-screen__contents" aria-label={t.contentsTitle}>
-          <p className="room-screen__intro">{t.contentsIntro}</p>
-          <h2 className="label-caps">{t.theRoom}</h2>
-          <button type="button" className="room-screen__group" aria-expanded={showWalls} onClick={() => setShowWalls(!showWalls)}>
-            <span>{t.walls(ws.length)}</span><span aria-hidden="true">{showWalls ? '▾' : '▸'}</span>
-          </button>
-          {showWalls && ws.map((w) => (
-            <ListItem key={w.index} selected={isSel({ kind: 'wall', index: w.index })} onClick={() => pick({ kind: 'wall', index: w.index })}>{t.wall(wallLetter(w.index))}{areaOn(room.finishes, w.index) && <span className="room-screen__hidden"> {finishStrings.partTag}</span>}</ListItem>
-          ))}
-          <ListItem selected={isSel({ kind: 'floor' })} onClick={() => pick({ kind: 'floor' })}>{t.floor}</ListItem>
-          <ListItem selected={isSel({ kind: 'ceiling' })} onClick={() => pick({ kind: 'ceiling' })}>{t.ceiling}</ListItem>
-          <ListItem selected={isSel({ kind: 'direction' })} onClick={() => pick({ kind: 'direction' })}>{directionStrings.open}</ListItem>
-          <ListItem selected={isSel({ kind: 'photos' })} onClick={() => pick({ kind: 'photos' })}>{t.photos(room.photos.length)}</ListItem>
-          <h2 className="label-caps">{lt.section}</h2>
-          <ListItem selected={isSel({ kind: 'lights' })} onClick={() => pick({ kind: 'lights' })}>{lt.open}</ListItem>
-          {groups.filter((g) => g.ids.length > 0).map((g) => (
-            <div key={g.kind} role="group" aria-label={g.title}>
-              <h2 className="label-caps">{g.title}</h2>
-              {g.ids.map((i) => {
-                const ref = { kind: g.kind, id: i.id };
-                return (
-                  <ListItem key={i.id} selected={isSel({ kind: 'item', ref })} onClick={() => pick({ kind: 'item', ref })}>
-                    {nameOf(ref)}{g.kind === 'opening' && room.curtains[i.id] && <span className="room-screen__hidden"> {finishStrings.curtainTag}</span>}{i.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
-                  </ListItem>
-                );
-              })}
-            </div>
-          ))}
-          {room.products.length > 0 && (
-            <div role="group" aria-label={pt.productsTitle}>
-              <h2 className="label-caps">{pt.productsTitle}</h2>
-              {room.products.map((p) => (
-                <ListItem key={p.id} selected={isSel({ kind: 'product', id: p.id })} onClick={() => pick({ kind: 'product', id: p.id })}>
-                  {productName(p.id)}{p.hidden && <span className="room-screen__hidden"> {t.hiddenTag}</span>}
-                  {warned.has(p.id) && <span className="room-screen__warn"><span className="visually-hidden">{fitStrings.dotLabel}</span></span>}
-                </ListItem>
-              ))}
-            </div>
-          )}
-        </nav>
+        <RoomContents room={shown} selection={selection} onPick={pick} nameOf={nameOf} productName={productName} warned={warned} looks={looks} />
 
         <section className="room-screen__view">
-          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection?.kind === 'photos' || selection?.kind === 'lights' || selection?.kind === 'direction' ? null : selection} onSelect={pickFromView}
+          <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
-            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
-            toolbar={<FindProduct products={library.products} thumbs={library.thumbs} recent={library.recent} onPick={(p) => placeProduct(p)} onOpenLibrary={onLibrary} onNewProduct={() => { setSelection(null); setAdding(true); }}
-              onBrowse={() => setBrowsing(true)} openings={room.openings.map((o) => ({ id: o.id, name: nameOf({ kind: 'opening', id: o.id }) }))}
-              onCurtain={(id) => { const s: PlanSelection = { kind: 'item', ref: { kind: 'opening', id } }; setSelection(s); views.faceFor(room, s); }} />} />
+            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} />
         </section>
 
         <aside className="room-screen__details" aria-label="Details" data-testid="details">
           <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
-          {selection === null && (
-            <>
-              <h2>{room.name}</h2>
-              <p className="room-screen__note">{t.nothingSelected}</p>
-              <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
-            </>
+          {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>}
+          {compare ? (
+            <ComparePanel key={compare.wall} wall={t.wall(wallLetter(compare.wall))} paint={paintOf(room.paint, { kind: 'wall', index: compare.wall })} ownHex={bareColour('wall')} right={compare.hex}
+              onRight={(hex) => setCompare({ ...compare, hex })} onKeepLeft={() => { setCompare(null); say(paintStrings.keptLeft); }}
+              onKeepRight={(hex, name) => {
+                const target: SurfaceTarget = { kind: 'wall', index: compare.wall };
+                setCompare(null);
+                doCommand({ label: paintStrings.painted(whatOf(target)), apply: (r) => repaint(r, target, (now) => inColour(now, hex, name)) });
+                say(paintStrings.keptRight);
+              }} />
+          ) : isSurfaceTool(tool) && (
+            <SurfaceOptions tool={tool} room={shown} target={surface} what={surface ? whatOf(surface) : ''} {...looks} samples={samples} unitSystem={units} doCommand={doCommand} say={say}
+              onTarget={(target) => { setSelection(target); views.faceFor(room, target); }}
+              onCompare={() => { if (surface?.kind === 'wall') { setCompare({ wall: surface.index, hex: null }); views.faceFor(room, surface); } }}
+              onAddSample={(kind, forSecond) => { if (surface) setAddingSample({ kind, target: surface, forSecond }); }}
+              measurements={surface && <SurfaceMeasurements room={room} target={surface} unitSystem={units} onWall={setWall} onCorner={setCorner} onCeiling={setCeiling} />} />
+          )}
+          {tool === 'curtains' && (
+            <CurtainOptions room={shown} openingId={selection?.kind === 'item' ? selection.ref.id : null} onOpening={openCurtain} nameOf={(id) => nameOf({ kind: 'opening', id })} {...looks} samples={samples} unitSystem={units}
+              onChange={setCurtain} onTakenOff={() => say(toolStrings.takenOff)} onAddSample={(kind, openingId) => setAddingCurtainPart({ kind, openingId })} onAddOpening={() => openTool('doors')}
+              measurements={selection?.kind === 'item' && <ItemDetails key={selection.ref.id} untitled room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)} />} />
+          )}
+          {tool === 'doors' && selection === null && (
+            <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
           )}
           {selection?.kind === 'product' && selectedPlaced && (
             <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
@@ -670,80 +640,36 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               curtainNote={(() => { const p = library.byId.get(selectedPlaced.productId); return p && (p.shape === 'curtain' || (p.shape === 'box' && isCurtainName(p.name))) ? <CurtainNote old onFabric={() => setFabricFrom(p)} /> : null; })()}
               flowers={flowersPanel(selectedPlaced)} />
           )}
-          {selection?.kind === 'lights' && (
+          {tool === 'lights' && (
             <LightsPanel room={room} lights={roomLights} windowName={(id) => nameOf({ kind: 'opening', id })}
               onSwitch={(id, on) => { const l = roomLights.find((x) => x.id === id); if (l) setBulb(id, { ...l.bulb, on }, on ? lt.switchedOn(l.name) : lt.switchedOff(l.name)); }}
               onAll={switchAll} onFacing={setFacing} />
           )}
-          {selection?.kind === 'direction' && (
-            <>
-              <h2>{directionStrings.open}</h2>
-              <DirectionField shape={room.shape} wallAFacesDeg={room.wallAFacesDeg} onFacing={setFacing} hideTitle />
-            </>
-          )}
-          {selection?.kind === 'item' && (
+          {selection?.kind === 'item' && tool !== 'curtains' && (
             <ItemDetails key={selection.ref.id} room={shown} item={selection.ref} unitSystem={units} onChange={changeItem(selection.ref)} onRemove={removeItem(selection.ref)}
-              extra={selection.ref.kind === 'opening' ? curtainPanel(selection.ref.id) : undefined} />
+              extra={selection.ref.kind === 'opening' ? <Button icon={<Icon name="curtains" />} onClick={() => openCurtain(selection.ref.id)}>{room.curtains[selection.ref.id] ? toolStrings.itsCurtain : toolStrings.hangOne}</Button> : undefined} />
           )}
-          {selection?.kind === 'photos' && (
+          {tool === 'photos' && (
             <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos}
               onAdd={(added, label) => doCommand({ label, apply: (r) => ({ ...r, photos: [...r.photos, ...added.filter((a) => !r.photos.some((p) => p.file === a.file))] }) })}
               onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
           )}
-          {selection?.kind === 'wall' && ws[selection.index] && (
-            <>
-              <h2>{t.wall(wallLetter(selection.index))}</h2>
-              {surfacePanel({ kind: 'wall', index: selection.index }, t.wall(wallLetter(selection.index)), '--room-wall')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <LengthField key={`w${selection.index}`} label={t.length} mm={ws[selection.index]!.lengthMm} unitSystem={units} min={WALL_LIMITS.minMm} max={WALL_LIMITS.maxMm}
-                onChange={(mm) => setWall(selection.index, mm)} warn={(mm) => (unusualWall(mm) ? addRoomStrings.unusualWall : null)} />
-              {room.shape.kind === 'rectangle' && <p className="room-screen__note">{t.lengthNote}</p>}
-              {room.shape.kind === 'l-shape' && <p className="room-screen__note">{shapeStrings.lNote}</p>}
-              {room.shape.kind === 'walls' && (
-                <>
-                  <AngleField key={`c${selection.index}`} label={shapeStrings.corner(wallLetter((selection.index + 1) % ws.length))} degrees={room.shape.walls[selection.index]!.cornerDeg} onChange={(deg) => setCorner(selection.index, deg)} />
-                  <p className="room-screen__note">{shapeStrings.wallsNote}</p>
-                </>
-              )}
-              <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
-              <p className="room-screen__note">{t.thickness}: {t.thicknessNote(formatLength(room.wallThicknessMm, units))}</p>
-            </>
-          )}
-          {selection?.kind === 'floor' && (
-            <>
-              <h2>{t.floor}</h2>
-              {surfacePanel({ kind: 'floor' }, t.floor.toLowerCase(), '--room-floor')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <p className="room-screen__fact"><span>{t.area}</span> <b>{(areaMm2(room.shape) / 1e6).toFixed(2)} m²</b></p>
-            </>
-          )}
-          {selection?.kind === 'ceiling' && (
-            <>
-              <h2>{t.ceiling}</h2>
-              {surfacePanel({ kind: 'ceiling' }, t.ceiling.toLowerCase(), '--room-ceiling')}
-              <h3 className="label-caps">{t.measurements}</h3>
-              <LengthField label={t.height} mm={room.ceilingMm} unitSystem={units} min={CEILING_LIMITS.minMm} max={CEILING_LIMITS.maxMm} onChange={setCeiling} warn={(mm) => (unusualCeiling(mm) ? addRoomStrings.unusualCeiling : null)} />
-              <p className="room-screen__note">{t.ceilingNote}</p>
-            </>
-          )}
-          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => setSelection({ kind: 'product', id })} onDismiss={dismissProblem} />}
+          {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => select({ kind: 'product', id })} onDismiss={dismissProblem} />}
         </aside>
       </div>
       {addingSample && (
         <AddSample kind={addingSample.kind} unitSystem={units} currency={project.currency} onCancel={() => setAddingSample(null)}
           onSaved={(saved) => {
             // FIN-03.5: a new sample goes straight onto the surface it was added from.
-            const { surface, what, forSecond } = addingSample;
+            const { target, forSecond } = addingSample;
             setAddingSample(null);
             void library.refresh();
-            doCommand({ label: finishStrings.put(saved.name, inSentence(what)), apply: (r) => {
+            doCommand({ label: finishStrings.put(saved.name, whatOf(target)), apply: (r) => {
               // FIN-05: on a wall with an area, it goes on the area. FIN-04.4: added as the second tile, it becomes that.
-              const area = surface.kind === 'wall' ? areaOn(r.finishes, surface.index) : undefined;
-              const current = area?.finish ?? finishOf(r.finishes, surface);
-              const value = forSecond && current ? { ...current, design: 'straight' as const, second: { productId: saved.id, pattern: current.second?.pattern ?? 'checker' as const } }
-                : { productId: saved.id, design: 'straight' as const, direction: 'horizontal' as const, second: null };
-              if (area && surface.kind === 'wall') return { ...r, finishes: withArea(r.finishes, surface.index, { ...area, finish: value }) };
-              return { ...r, finishes: withFinish(r.finishes, surface, value) };
+              const on = onTarget(r, target);
+              const current = on?.part?.finish ?? on?.cover;
+              return putFinish(r, target, forSecond && current ? { ...current, design: 'straight', second: { productId: saved.id, pattern: current.second?.pattern ?? 'checker' } }
+                : { productId: saved.id, design: 'straight', direction: 'horizontal', second: null });
             } });
           }} />
       )}
@@ -780,21 +706,6 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   );
 }
 
-/** The colour a surface shows with no paint, from the design tokens. */
-const ownColour = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim().toUpperCase() || '#FFFFFF';
-
 const withoutKey = <T,>(record: Record<string, T>, key: string): Record<string, T> => { const next = { ...record }; delete next[key]; return next; };
 
 const listOf = (kind: ItemKind) => (kind === 'opening' ? 'openings' : kind === 'fixed' ? 'fixed' : 'sockets') as 'openings' | 'fixed' | 'sockets';
-
-function ListItem({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" className={`room-screen__item${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={onClick}>{children}</button>;
-}
-
-function IconButton({ label, title, disabled, onClick, path }: { label: string; title: string; disabled: boolean; onClick: () => void; path: string }) {
-  return (
-    <button type="button" className="room-screen__icon" aria-label={label} title={title} disabled={disabled} onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
-    </button>
-  );
-}

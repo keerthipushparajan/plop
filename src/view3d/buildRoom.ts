@@ -39,7 +39,8 @@ export const PRODUCT_LAYER = 1;
 /** What the view needs to light a built room: its lights and its window glass. */
 export interface BuiltRoom { lighting: RoomLighting | null; glass: Mesh[] }
 export const builtOf = (g: Group): BuiltRoom => g.userData.built as BuiltRoom;
-export type Pick3D = { kind: 'wall'; index: number } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
+/** `walls` is every wall at once (FIN-10.4). */
+export type Pick3D = { kind: 'wall'; index: number } | { kind: 'walls' } | { kind: 'floor' } | { kind: 'ceiling' } | { kind: 'item'; ref: ItemRef } | { kind: 'product'; id: string };
 
 export interface RoomColours {
   ink: string; cobalt: string; tomato: string; butter: string; paper: string;
@@ -142,7 +143,7 @@ export function buildRoom(room: Room3D, colours: RoomColours, selected: Pick3D |
       half.userData = { pick, compare: true };
       parts.add(half);
     }
-    const line = edges(geo, same(pick));
+    const line = edges(geo, same(pick) || selected?.kind === 'walls');
     line.userData = { pick: null };
     parts.add(line);
     // FIN-05.5: part of the wall with its own finish, just in front of the wall (doors and windows draw over it).

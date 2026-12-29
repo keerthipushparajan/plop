@@ -2,15 +2,17 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import './button.css';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** main: the one loud tomato button per screen. outline: secondary. quiet: plain. */
+  /** main: the one loud tomato button per screen. outline: secondary. quiet: a softer outline (APP-11.1). */
   variant?: 'main' | 'outline' | 'quiet';
   big?: boolean;
+  /** Slimmer sides, for a button beside words in a narrow panel. */
+  compact?: boolean;
   icon?: ReactNode;
 }
 
-export function Button({ variant = 'outline', big = false, icon, children, className = '', type = 'button', ...rest }: ButtonProps) {
+export function Button({ variant = 'outline', big = false, compact = false, icon, children, className = '', type = 'button', ...rest }: ButtonProps) {
   return (
-    <button type={type} className={`button button--${variant}${big ? ' button--big' : ''} ${className}`} {...rest}>
+    <button type={type} className={`button button--${variant}${big ? ' button--big' : ''}${compact ? ' button--compact' : ''} ${className}`} {...rest}>
       {icon}
       {children}
     </button>

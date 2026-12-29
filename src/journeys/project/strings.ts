@@ -1,11 +1,14 @@
 export const projectStrings = {
-  back: '← All projects',
+  home: 'Home',
   rooms: (n: number) => `${n} room${n === 1 ? '' : 's'}`,
   addRoom: 'Add a room',
   emptyTitle: 'Add your first room',
   emptyHint: 'Add a room, type its measurements, and plop. draws it for you.',
   area: (m2: string) => `${m2} m²`,
   openRoom: (name: string) => `Open ${name}`,
+  openButton: 'Open room',
+  openButtonLabel: (name: string) => `Open room ${name}`,
+  more: 'More',
   details: 'Project details',
   detailsTitle: 'Project details',
   unit: 'Measurement unit for this project',
@@ -29,7 +32,7 @@ export const projectStrings = {
   restore: 'Restore',
   close: 'Close',
   restored: 'Restored. The version before is in Backups too.',
-  // PROJ-06.4 to 06.8: the room card's ⋯ menu.
+  // PROJ-06.4 to 06.8: the room card's More menu.
   roomMore: (name: string) => `More for ${name}`,
   roomEdit: 'Edit',
   roomDetails: 'Details',

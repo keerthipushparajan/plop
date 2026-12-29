@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RoomSummary } from '../../core/room/schema';
 import type { UnitSystem } from '../../core/settings';
 import { PlanView } from '../../plan2d/PlanView';
+import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { ROOM_TYPE_NAMES } from '../room/strings';
 import { projectStrings as t } from './strings';
@@ -15,7 +16,7 @@ interface RoomCardProps {
   onAction: (action: RoomCardAction, room: RoomSummary) => void;
 }
 
-/** PROJ-06: a room's card shows a small floor plan, its type and floor area. PROJ-06.4: its ⋯ menu. */
+/** PROJ-06: a room's card shows a small floor plan, its type and floor area. PROJ-06.4: its More menu. */
 export function RoomCard({ room, unitSystem, onAction }: RoomCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -45,9 +46,10 @@ export function RoomCard({ room, unitSystem, onAction }: RoomCardProps) {
           <span className="label-caps">{ROOM_TYPE_NAMES[room.type]} · {t.area((room.areaMm2 / 1e6).toFixed(1))}</span>
         </span>
       </button>
-      <button type="button" className="room-card__more" aria-label={t.roomMore(room.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-      </button>
+      <div className="room-card__buttons">
+        <Button className="room-card__go" aria-label={t.openButtonLabel(room.name)} onClick={() => act('open')}>{t.openButton}</Button>
+        <Button aria-label={t.roomMore(room.name)} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>{t.more}</Button>
+      </div>
       {menuOpen && (
         <div className="room-card__menu" role="menu" ref={menu}>
           <button type="button" role="menuitem" onClick={() => act('open')}>{t.roomEdit}</button>

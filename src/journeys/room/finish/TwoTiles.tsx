@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Product } from '../../../core/product/schema';
 import { TWO_TILE_PATTERNS, type SurfaceFinish, type TwoTilePattern } from '../../../core/room/schema';
+import { Button } from '../../../ui/components/Button';
+import { AddOwnCard, SampleCard } from './SampleCard';
 import { finishStrings as t } from './strings';
 
 // FIN-04.3 / FIN-04.4: Two tiles in one design, as in the step 3 mockup: Just this one,
@@ -28,8 +30,8 @@ export function TwoTiles({ finish, others, byId, thumbs, onChange, onAddTile }: 
     onChange({ ...finish, design: 'straight', second: { productId, pattern } });
   };
   return (
-    <>
-      <div className="paint__label">{t.twoTiles}</div>
+    <div className="tool-step">
+      <h3>{t.twoTiles}</h3>
       <div className="paint__chips" role="group" aria-label={t.twoTiles}>
         <button type="button" className="paint__chip" aria-pressed={!finish.second} onClick={() => choose(null)}>{t.justThisOne}</button>
         {TWO_TILE_PATTERNS.map((p) => (
@@ -40,21 +42,18 @@ export function TwoTiles({ finish, others, byId, thumbs, onChange, onAddTile }: 
         <div className="finish__second" data-testid="second-tile">
           <span className="finish__swatch finish__swatch--small" style={thumbOf(second) ? { backgroundImage: `url("${thumbOf(second)}")` } : undefined} aria-hidden="true" />
           <span><b>{second?.name ?? t.missingTile}</b><br />{t.secondNote[finish.second.pattern]}</span>
-          <button type="button" className="finish__link" aria-expanded={changing} onClick={() => setChanging(!changing)}>{t.change}</button>
+          <Button compact aria-expanded={changing} onClick={() => setChanging(!changing)}>{t.change}</Button>
         </div>
       )}
       {finish.second && changing && (
         <div className="finish__mats" role="group" aria-label={t.secondTile}>
           {others.map((p) => (
-            <button key={p.id} type="button" className="finish__mat" aria-pressed={finish.second?.productId === p.id}
-              onClick={() => { onChange({ ...finish, second: { productId: p.id, pattern: finish.second!.pattern } }); setChanging(false); }}>
-              <span className="finish__swatch" style={thumbOf(p) ? { backgroundImage: `url("${thumbOf(p)}")` } : undefined} aria-hidden="true" />
-              {p.name}
-            </button>
+            <SampleCard key={p.id} name={p.name} thumb={thumbOf(p)} chosen={finish.second?.productId === p.id}
+              onPick={() => { onChange({ ...finish, second: { productId: p.id, pattern: finish.second!.pattern } }); setChanging(false); }} />
           ))}
-          <button type="button" className="finish__mat finish__mat--add" onClick={onAddTile}>{t.addOwn}<small>{t.addOwnNote}</small></button>
+          <AddOwnCard note={t.addOwnNote} onAdd={onAddTile} />
         </div>
       )}
-    </>
+    </div>
   );
 }

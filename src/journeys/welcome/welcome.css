@@ -17,7 +17,7 @@
 .welcome__units { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
 .unit-card {
   position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: var(--space-4);
-  border: 1.5px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); cursor: pointer;
+  border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); cursor: pointer;
 }
 .unit-card:hover { border-color: var(--ink); }
 .unit-card[data-checked="true"] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt); }
@@ -27,6 +27,6 @@
 .welcome__select-label { display: block; margin: var(--space-3) 0 6px; }
 .welcome__select {
   width: 100%; min-height: var(--target-min); padding: var(--space-2) 10px; font-size: 16px;
-  border: 1.5px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper);
+  border: 1.5px solid var(--edge); border-radius: var(--radius-sm); background: var(--paper);
 }
 .welcome__note { margin: 0; font-size: var(--size-small); color: var(--ink-muted); }

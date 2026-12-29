@@ -5,7 +5,7 @@
 .browse__search { flex: 0 1 260px; }
 .browse__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: var(--space-4); }
 .browse__grid { min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); align-content: start; gap: var(--space-3); padding: 4px; }
-.browse__card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); border: 1.5px solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; cursor: pointer; }
+.browse__card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; cursor: pointer; }
 .browse__card:hover { background: var(--sage-light); }
 .browse__card[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 1.5px var(--cobalt); }
 .browse__card:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }

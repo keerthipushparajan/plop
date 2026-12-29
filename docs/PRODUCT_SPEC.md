@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.62 (26 December 2026: 0.32.0 builds four more points from Keerthi's friend: hanging lamps drag anywhere on the ceiling PLACE-05.7, products stop at the walls PLACE-02.7, curtains are made from fabric and no longer added as products FIN-09.14 and FIN-09.15, and Browse your products PROD-04.4)
+**Spec version:** 1.64 (29 December 2026: Keerthi approved the clearer room screen mockup, `design/mockups/phase4-clearer-room-screen-mockup.html`, after a friend found paint and buttons hard to spot. 0.34.0 builds it: the tool row VIEW-06, clear buttons APP-11, Where and what's on it now FIN-10, ready-made colours FIN-01.6, and Compare as its own step FIN-01.3)
+**Earlier:** 1.62 (26 December 2026: 0.32.0 builds four more points from Keerthi's friend: hanging lamps drag anywhere on the ceiling PLACE-05.7, products stop at the walls PLACE-02.7, curtains are made from fabric and no longer added as products FIN-09.14 and FIN-09.15, and Browse your products PROD-04.4)
 **Earlier:** 1.61 (26 December 2026: 0.31.0 builds the first four points from Keerthi's friend, who tried the app: beams anywhere on the ceiling FIX-01.3, clicking a wall to pick it ROOM-08.7, Take a picture ROOM-06.3, which way the room faces ROOM-09, with glass doors OPEN-01.3 and LIGHT-02.7)
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
@@ -95,6 +96,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 ### 4.4 Look and feel
 **Direction: a retro editorial studio for your own rooms.** It's based on Keerthi's moodboard, and the full style sheet (colours, type, motifs) lives in the PLOP design system and in `src/ui/tokens`.
 - **Easy to navigate:** one bold `tomato` button per screen for the main action, so the important button is always easy to spot. Everything else is quieter.
+- **Easy to spot buttons** (Keerthi, 26 December 2026): every button has a visible outline and says what it does in words; nothing that can be pressed looks like plain text (`APP-11`).
 - **Wordmark:** **plop.** in lowercase with a full stop, set in Shrikhand, a bold, round retro display font. The letters are tomato and the full stop is cobalt, on oat paper. Colours can be changed in one place.
 - **Colours:** warm paper (oat) background, warm brown-black text, and retro accents (tomato, sage, butter, violet). Cobalt is used for selection and live measurements. Burnt orange is for hints and cherry is for clashes, and both always come with an icon and words.
 - **The room stays true:** the 2D plan and 3D room sit on a neutral background, so paint and fabric colours aren't tinted by the app's own colours.
@@ -117,7 +119,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 | **Home** | A big "New project" button and your existing projects as visual cards (picture of a room, name, number of rooms, last opened). Rename, duplicate, delete, edit from each card. |
 | **Project** | One home: its rooms as visual cards, plus "Add a room". Rename, duplicate, delete, edit each room. The project's deliverables (before/after pictures, cost sheet) are collected here too. |
 | **Add a room** (step-by-step) | Collects everything needed to build the room: name and type, shape and dimensions, doors, windows, fixed features, sockets and outlets, and photos. |
-| **Design phase** | The heart of PLOP. The room in 3D (or 2D plan, one click to toggle), with products, materials, lighting and view controls. |
+| **Design phase** | The heart of PLOP. A row of named tools across the top (Add a product, Paint, Wallpaper, Tiles and wood, Curtains, Lights, Doors and sockets, Photos), what's in the room on the left, the room in 3D (or 2D plan, one click to toggle) in the middle, and the chosen tool's options on the right. |
 | **Product library** | Your products and finishes, shared by all projects, as visual cards: add from photos; search; see where each is used. |
 | **Deliverables** | Before-and-after pictures and the Excel cost sheet, ready to download. |
 | **Settings** | Units, currency, where projects are stored, default clearances, performance options. |
@@ -197,7 +199,7 @@ The design phase should feel like interacting with the actual room.
 4. Click any surface (wall, floor, ceiling) or object to select it.
 5. Go back and change any room measurement at any time.
 
-Uses: `VIEW-01` to `VIEW-04`, `ROOM-05`.
+Uses: `VIEW-01` to `VIEW-04`, `VIEW-06`, `ROOM-05`.
 **Done when:** a first-time user can turn to each wall and select one within a minute, and the 3D view stays smooth on the Surface Pro 9.
 
 ### J5. Add products to the library
@@ -225,14 +227,14 @@ A **Measure** button lets you quickly check any distance (sofa to wall) or find 
 Uses: `FIT-01` to `FIT-07`.
 
 ### J8. Experiment with colour, materials and lighting
-1. Click a wall, floor or ceiling in 3D. Pick a paint colour (colour picker or HEX code) and finish (chalk, matte, eggshell, satin, gloss). Save favourites and compare colours side by side.
+1. Press **Paint** in the tool row and choose where, or click a wall, floor or ceiling in 3D. Pick a paint colour (colour picker or HEX code) and finish (chalk, matte, eggshell, satin, gloss). Save favourites and compare colours side by side.
 2. Paint all walls in one click, or each wall differently.
 3. Lay tiles, wood, wallpaper or other materials on a whole surface or just an area you draw (tiles around the sink, wallpaper on half a wall). Rugs sit on top.
 4. Repaint any product, DIY style (a green wooden bed).
 5. Add lights, switch each lamp on or off with its own button, and drag the time-of-day slider from morning to night to see how the light plays in the room.
 6. PLOP works out paint litres, wallpaper rolls and tiles needed.
 
-Uses: `FIN-01` to `FIN-08`, `LIGHT-01` to `LIGHT-03`.
+Uses: `VIEW-06`, `FIN-01` to `FIN-10`, `LIGHT-01` to `LIGHT-03`.
 
 ### J9. Before and after pictures (deliverable)
 1. Open one of your room photos and **match** it: PLOP lines up its 3D camera to the photo's exact angle (see `PHOTO-01`).
@@ -333,6 +335,13 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-07.3 After a project or room is moved to the Recycle Bin / Trash, or a missing project is removed from the Home list, a small message with **Undo** shows for about 5 seconds. Undo puts it back exactly as it was, folder included.
   (How: the card disappears straight away, and the folder actually moves to the Recycle Bin when the 5 seconds are up, or when plop. closes, whichever comes first.)
 
+#### APP-11 Clear buttons and getting around. `Building` (0.34.0; Keerthi, 26 December 2026: "its not easy to spot buttons.. everything doesnt look super organized.. its easy to overlook features" and "all navigation button should be clear and visible to the user"; mockup approved 29 December 2026)
+- APP-11.1 Every button has a visible outline. In a group of options the picked one is solid blue with white words. No button looks like plain text. (Rows in lists and menus stay plain rows.)
+- APP-11.2 The bar at the top of a room has **Home** and a back button with the project's name as real buttons, then the room's name. The project screen has **Home** in the same place (it replaces "← All projects").
+- APP-11.3 **Library** and **Settings** are on Home, on the project screen and in a room. Opened from a room, their back button returns to that room, and Undo still works.
+- APP-11.4 In a room, **Undo** and **Redo** are buttons with their names on them.
+- APP-11.5 On a small window (about 1200 px or narrower) the room's bar shows the room's total and leaves out the project's, so the buttons keep their names.
+
 #### PROJ-01 Create a project. `Building`
 - PROJ-01.1 Creating "Our flat" creates a folder with a safe name (valid on Windows and Mac) and the standard subfolders.
 - PROJ-01.2 Two projects can't end up with the same folder; PLOP adds " (2)" and so on.
@@ -351,7 +360,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - PROJ-06.1 A project holds any number of rooms; each room is its own folder inside the project's `rooms/` folder.
 - PROJ-06.2 Rooms can be renamed, duplicated (with or without their furniture), deleted (to the Recycle Bin / Trash), edited and their details seen, from their card on the Project screen (PROJ-06.4 to 06.8).
 - PROJ-06.3 Products added in one room are available to every room in the same project.
-- PROJ-06.4 Each room card has a ⋯ menu (Keerthi, 12 December 2026): **Edit**, **Details**, **Rename**, **Duplicate** and **Move to Recycle Bin**. Edit opens the room screen, where everything about the room can be changed. Clicking the card itself still opens the room.
+- PROJ-06.4 Each room card has an **Open room** button and a **More** button (0.34.0; before that, a ⋯ menu; Keerthi, 12 December 2026). More has **Edit**, **Details**, **Rename**, **Duplicate** and **Move to Recycle Bin**. Edit opens the room screen, where everything about the room can be changed. Clicking the card itself still opens the room. Project cards on Home have **Open project** and **More** in the same way.
 - PROJ-06.5 Rename changes the room's name and its folder together. Two rooms in a project can't share a folder; plop. adds " (2)".
 - PROJ-06.6 Duplicate copies the whole room (shape, doors and windows, fixed features, sockets and lights, photos) as "Living room (2)", placed straight after the original. "Without furniture" joins this when products arrive.
 - PROJ-06.7 Move to Recycle Bin asks first. The card goes at once and Undo puts it back; otherwise the room's folder goes to the Recycle Bin / Trash when the Undo message closes (as APP-07.3). plop. never deletes it for good.
@@ -412,7 +421,7 @@ Walk round the room clockwise: wall length, then the corner angle (90° default)
 #### ROOM-07 Edit measurements any time. `Building`
 - ROOM-07.1 Any wall, opening, fixed feature or socket measurement can be changed at any point, including after furnishing.
 - ROOM-07.2 After a change, items keep their distance from their nearest wall; anything that now clashes or ends up outside the room is highlighted, never silently moved or deleted.
-- ROOM-07.3 On the room screen, with nothing selected, "Add to the room" offers three plain choices (a door or window, a fixed feature, a socket or light); the kinds show only for the one opened. Things added here start unlocked.
+- ROOM-07.3 On the room screen, **Doors and sockets** in the tool row (`VIEW-06`) offers three plain buttons (a door or window, a fixed feature, a socket or light point); the kinds show only for the one opened. Things added here start unlocked, and their details open. Pressing Doors and sockets again goes back to the three buttons.
 - ROOM-07.4 Doors, windows, features, sockets and lights can be removed from their details panel (undo brings them back). Removing a photo takes it off the room's list; the copy stays in the room's photos folder.
 
 #### ROOM-08 Drag to place. `Building`
@@ -428,7 +437,7 @@ Doors, windows, archways, fixed features, sockets and lights can be dragged into
 #### ROOM-09 Which way the room faces. `Building` (0.31.0, Keerthi's friend, 26 December 2026)
 "There should be an option to enter directions as well, so that we know which room is facing in which direction, and also natural light can be accordingly as per time of the day and window/balcony direction."
 - ROOM-09.1 Asked in the Shape and size step (it can be skipped): pick any wall, from the list or by clicking it in the preview, and say which way it faces (N, NE, E, SE, S, SW, W, NW). PLOP works out the other walls and lists them. It is the same setting as LIGHT-02.3, so the daylight uses it.
-- ROOM-09.2 On the room screen, **Which way it faces** is in the list on the left and changes it any time; the Lights panel has the same question. The room's Details (from its card) show it too.
+- ROOM-09.2 On the room screen, the question is in the **Lights** tool and can be changed any time (until 0.34.0 it was also in the list on the left). The room's Details (from its card) show it too.
 - ROOM-09.3 Once set, a small north arrow shows in the plan's top right corner.
 
 #### SOCK-01 Sockets and lights. `Building`
@@ -472,8 +481,8 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-01.6 If the computer's graphics can't draw 3D, the 3D pane says so in one line (no turn arrows) and the 2D plan carries on working.
 - VIEW-01.7 (agreed by Keerthi 12 December 2026) When you turn the 3D view to look down from above the room, the ceiling is cut away too, so you can see in.
 - VIEW-01.8 (agreed by Keerthi 12 December 2026) Where the space is taller than it is wide (the add-a-room preview), "side by side" puts the plan above the 3D instead of beside it, so both stay a useful size.
-- VIEW-01.9 (Keerthi, 12 December 2026) A **Show ceiling** switch in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts on (ceiling shown), and stays as you left it while you're on that screen.
-- VIEW-01.10 (Keerthi, 13 December 2026) The 3D view's controls are small and quiet, together in the bottom right corner of the 3D view: the turn button (two rotate arrows with the wall letter between them) and a small **Ceiling** switch. On the room screen the **Add a product** search box (`PROD-04.1`) sits just left of them. With only the 2D plan showing, the Add a product box sits in the same corner of the plan.
+- VIEW-01.9 (Keerthi, 12 December 2026) A button in the 3D view hides or shows the ceiling, so you can look into the room from above or keep the ceiling in place to work on it. It starts shown, and stays as you left it while you're on that screen. The button says what it will do: **Hide ceiling** or **Show ceiling** (0.34.0).
+- VIEW-01.10 The 3D view's controls sit together in its bottom right corner as named buttons: **Turn left**, the wall you're facing ("Wall A"), **Turn right**, and **Hide ceiling** or **Show ceiling**. (0.34.0, mockup approved 29 December 2026. This replaces the small, quiet controls Keerthi asked for on 13 December.) In a narrow view the icons go and the words stay.
 - VIEW-01.11 (0.20.1, Keerthi asked 14 December 2026: "when the room working space is opened, show only the 3d model by default") The room screen opens showing **only the 3D view**. 2D plan and Side by side are one click away in the view switch. The add-a-room preview still opens side by side.
 
 #### VIEW-05 Cartoon look while designing. `Building` (0.13.0: cartoon products; Keerthi's idea, agreed 13 December 2026)
@@ -503,7 +512,7 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 
 #### VIEW-02 Turn to face a wall. `Building`
 Replaces the earlier list of ready-made views, which Keerthi found confusing.
-- VIEW-02.1 Rotate arrows in the 3D view's corner (`VIEW-01.10`) turn to face the next or previous wall. The wall letter between them says which wall you face (read aloud as "Facing wall B").
+- VIEW-02.1 **Turn left** and **Turn right** in the 3D view's corner (`VIEW-01.10`) face the next or previous wall. The wall between them says which one you face (read aloud as "Facing wall B").
 - VIEW-02.2 Selecting an item turns the 3D view to face its wall.
 - VIEW-02.3 Turning is a short smooth animation, so you never lose your bearings.
 - VIEW-02.4 Matched photo angles join as extra views in Phase 6.
@@ -513,8 +522,16 @@ Replaces the earlier list of ready-made views, which Keerthi found confusing.
 - VIEW-03.2 Looking up in 3D, clicking the ceiling selects it, ready for ceiling lights and finishes (`PLACE-01.2`, `FIN-06.2`).
 
 #### VIEW-04 Room contents list. `Building`
-- VIEW-04.1 A calm side list of what's in the room, by name only (no measurements), grouped as The room (walls folded away, floor, ceiling), Doors and windows, Fixed features, Sockets and lights, Products and Lights. Empty groups don't show. Clicking an entry selects it and turns the view towards it.
+- VIEW-04.1 A calm side list titled **In this room**, by name only (no measurements), grouped as The room (walls, open to start with, then floor and ceiling), Doors and windows, Fixed features, Sockets and lights, and Products. Each wall, the floor and the ceiling has a small dot of its colour, or of the wallpaper or tile on it (0.34.0). Empty groups don't show. Clicking an entry selects it and turns the view towards it.
 - VIEW-04.2 The selected item's details panel has labelled buttons "Hide for now" and "Lock in place" / "Unlock to move", with a one-line explanation. No unexplained icons in the list.
+
+#### VIEW-06 The tool row. `Building` (0.34.0; Keerthi, 26 December 2026: "she didnt immediately see how to paint the walls and all the options available were not very clear"; mockup approved 29 December 2026)
+- VIEW-06.1 A row of named tools, each with an icon above its name, runs across the top of the room and is always there: **Add a product** (the red main button), then **Paint**, **Wallpaper**, **Tiles and wood**, **Curtains**, then **Lights**, **Doors and sockets**, **Photos**. The tool in use is filled in dark. Its options show in the panel on the right.
+- VIEW-06.2 Clicking a wall, the floor or the ceiling (in the room or the list) keeps the tool you're using. If you aren't using Paint, Wallpaper or Tiles and wood, it opens the one that matches what's on that surface, or Paint. Wallpaper doesn't go on floors and tiles don't go on ceilings, so with Wallpaper open the floor opens Tiles and wood, and with Tiles and wood open the ceiling opens Wallpaper.
+- VIEW-06.3 Clicking a window opens **Curtains** for it, with its measurements folded underneath. Clicking a door or archway shows its details, with a **Hang a curtain** button. While Curtains is open, clicking any of them picks it; while Doors and sockets is open, clicking any of them shows its details.
+- VIEW-06.4 Clicking a product, fixed feature or socket shows its details as before.
+- VIEW-06.5 With nothing chosen, the panel shows the room's name and "Pick a tool above, or click a wall, the floor or anything in the room."
+- VIEW-06.6 On a window about 1024 px wide every tool still shows with its whole name.
 
 ### Phase 3: Furniture and fit
 The clickable products mockup (library, Add product, placing in the room, fit warnings, running total) was approved by Keerthi on 12 December 2026.
@@ -574,9 +591,9 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
 #### PROD-04 Quick add while designing. `Building` (0.11.0)
-- PROD-04.1 In the design phase, an **Add a product** search box (always visible, beside the 3D view's controls, see `VIEW-01.10`, or press `/`) finds library products as you type; drag a result straight into the room, or click it and then click where it should go.
+- PROD-04.1 In the design phase, **Add a product** starts the tool row (`VIEW-06`; until 0.34.0 it was a search box in the 3D view's corner). Press it, or `/`, and a list opens under it with a search box that finds library products as you type; drag a result straight into the room, or click it to put it in the middle.
 - PROD-04.2 Recently used products appear first.
-- PROD-04.3 (Keerthi, 13 December 2026) Right beside the Add a product box, a small **+** button ("New product") opens the Add product steps (`PROD-01`) without leaving the room. The list under the box also ends with **Add a new product** (it says "Add it as a new product" when nothing matches). When the new product is saved it goes into the library and straight into the middle of the room, selected, as if it had been picked from the list (one Undo takes it out of the room; it stays in the library). Cancel goes back to the room as it was.
+- PROD-04.3 (Keerthi, 13 December 2026) The list ends with **Add a new product** (it says "Add it as a new product" when nothing matches), which opens the Add product steps (`PROD-01`) without leaving the room. When the new product is saved it goes into the library and straight into the middle of the room, selected, as if it had been picked from the list (one Undo takes it out of the room; it stays in the library). Cancel goes back to the room as it was. (Until 0.34.0 a small + beside the box did the same.)
 - PROD-04.4 (0.32.0, Keerthi, 26 December 2026: "in the 'add a product' dropdown there should also been an option to see a preview of all the product for a quick browse before adding to room") The list under the Add a product box starts with **Browse all with pictures** (it shows how many there are). It opens **Browse your products** over the room: every product as a card with its photo, name, size and price, a search box and the categories in use. Clicking a card shows a closer look beside the cards (larger photo, the turning cartoon as it will look in the room, size, price and notes) and changes nothing in the room. **Add to room** puts it in the middle of the room, as from the list. Tiles, wallpaper and curtain fabrics aren't shown here; they are picked on their wall, floor or window.
 
 #### PLACE-01 Place an item. `Building` (0.11.0: floor products; wall and ceiling placement later)
@@ -681,12 +698,14 @@ A **Measure** button (shortcut M) for quick checks, without changing anything.
 ### Phase 4: Finishes and lighting
 
 #### FIN-01 Paint colours. `Building` (0.24.0; mockup `design/mockups/phase4-finishes-lighting-mockup.html` approved by Keerthi on 17 December 2026: "yes lets move ahead")
-- FIN-01.0 Clicking a wall, the floor or the ceiling (in the 3D view or in the room list) shows its **Paint** section at the top of the details panel, with its measurements below it as before.
+- FIN-01.0 **Paint** in the tool row (`VIEW-06`), or clicking a wall, the floor or the ceiling, opens the paint panel: Where, what's on it now (`FIN-10`), Colour, Compare two colours, Use on all walls, Finish, the colour's code and name, then How much to buy and the wall's measurements, both folded away until opened.
 - FIN-01.1 Pick a colour with a colour picker or by typing its HEX code. Colours can be given a name of your choice.
-- FIN-01.2 **Favourite colours** are saved across all projects (kept with the library, in Documents/PLOP Library). ☆ saves the current colour; clicking a favourite uses it.
-- FIN-01.3 **Compare colours** side by side: as large swatches, and on the actual wall (split the wall view between two or more colours). In 0.24.0: two colours, the selected wall split down the middle in 3D; **Use this one** keeps the other colour.
-- FIN-01.4 **All walls in one click**, or a different paint on each wall. **Use on all walls** copies this wall's paint (colour, name, finish) to every wall, as one undoable step.
-- FIN-01.5 The 3D view shows each wall, the floor and the ceiling in its paint colour. A surface with no paint keeps today's colours. **No paint** takes the paint off again. Every paint change can be undone.
+- FIN-01.2 **Saved colours** are kept across all projects (with the library, in Documents/PLOP Library). ☆ **Save it** saves the current colour; clicking a saved colour uses it; right-clicking one forgets it.
+- FIN-01.3 **Compare two colours** is its own step for one wall. The wall is split down the middle in 3D: the **left half** keeps its colour (or is the plain wall) and the **right half** shows the one you pick from the ready-made colours, your saved colours or any other colour. Both show side by side with their name and code, and **Keep this one** under each. Keeping the right one paints the wall, as one undoable step; keeping the left one changes nothing. A wall covered by wallpaper or tiles has to have them taken off first, and PLOP says so. (0.34.0; before that, a Compare a colour button with Use this one.)
+- FIN-01.4 **All walls in one click**, or a different paint on each wall. **Use on all walls** copies this wall's paint (colour, name, finish) to every wall, and choosing **All walls** under Where paints them together. Either is one undoable step.
+- FIN-01.5 The 3D view shows each wall, the floor and the ceiling in its paint colour. A surface with no paint keeps today's colours. **Take it off** takes the paint off again (`FIN-10`). Every paint change can be undone.
+- FIN-01.6 (0.34.0, Claude's idea, in the mockup Keerthi approved on 29 December 2026) **Twelve ready-made colours** to start from: Oat milk, Butter, Peach, Terracotta, Tomato, Dusty pink, Sage, Olive, Teal, Sky, Violet, Ink blue. Picking one fills in its name.
+- FIN-01.7 (0.34.0) Picking a colour for a surface fully covered by wallpaper, tiles or wood takes the covering off so the new colour shows, and says so. It is one undoable step. Part of a wall with its own finish stays.
 
 #### FIN-02 Paint finish. `Building` (0.24.0)
 - FIN-02.1 Choose the finish: chalk, matte, eggshell, satin or gloss (matte to start with). The finish changes how the wall reflects light in 3D and renders. (In 0.24.0 the finish was saved and counted only; from 0.25.0 its sheen shows in 3D, LIGHT-02.4.)
@@ -696,15 +715,15 @@ A **Measure** button (shortcut M) for quick checks, without changing anything.
 Keerthi's words: "tiles, wood, wallpapers are all products.. user will have to upload a sample so that the same can be replicated.. also user should be able to custom select where to put these products.. it should allow one wall at a time or partial walls.. or laying tiles or wallpaper in certain specific design.."
 - FIN-03.1 Tiles, wood (planks, laminate, vinyl) and wallpaper are added to the library like any product (Add product, Add many), with a **sample photo** of the real thing. plop. repeats the sample to cover the surface at its true size, so it looks like the real tile, wood or paper.
 - FIN-03.2 Each has the size of one piece: a tile's width and height; a plank's width and length; a wallpaper roll's width and length plus its pattern repeat. A price per piece, box (with pieces per box) or roll.
-- FIN-03.3 They show in the finish panel's lists (Wallpaper, Tiles and wood) for any wall, the floor or the ceiling, alongside an **Add your own (photo + size)** shortcut to Add product.
+- FIN-03.3 They show under **Wallpaper** and **Tiles and wood** in the tool row (`VIEW-06`) for any wall, the floor or the ceiling, alongside an **Add your own (photo + size)** shortcut to Add product. (Until 0.34.0 these were tabs in the wall's details.)
 - FIN-03.4 Rolls needed are worked out drop by drop, with the pattern repeat and openings; tiles and planks by area plus waste (10%, or 15% for diagonal and herringbone), as pieces and boxes.
 - FIN-03.6 (0.26.0) How it reads the sample photo: a tile's photo is one tile; a plank's photo is one plank (turned to fit if it was photographed standing up); a wallpaper photo is the roll's width by one pattern repeat (by the photo's own shape when there is no repeat). Tiles get light grout lines and planks thin dark joints; planks differ very slightly in shade from one another, like a real floor. Tiles and wood have a soft sheen, wallpaper is matte.
-- FIN-03.7 (0.26.0) In the finish tabs: walls list tiles (and wallpaper on the Wallpaper tab); the floor lists tiles and wood; the ceiling lists wallpaper, as in the mockup. A surface with wallpaper, tiles or wood shows it instead of its paint; its paint is kept and comes back with **Take it off**. A surface opens on the tab of what's on it, otherwise on Paint, as before.
+- FIN-03.7 Walls take tiles and wallpaper; the floor takes tiles and wood; the ceiling takes wallpaper, as in the mockup. A surface with wallpaper, tiles or wood shows it instead of its paint; its paint is kept and comes back with **Take it off**. Clicking a surface opens the tool that matches what's on it, otherwise Paint (`VIEW-06.2`).
 - FIN-03.8 (0.26.0) The amount counts every surface in the room with that same sample together (for example "for walls A, B, C and D" or "for wall C and the floor"), with its price: per tile or plank, per box (with how many are in a box) or per roll. Wallpaper on a ceiling is counted in strips across it. These amounts are not yet in the running total; costs (Phase 5) add them.
 - FIN-03.9 (0.26.0) Samples show in the library with their own **Finishes** filter and the size of one piece; clicking one opens the Add a sample form to edit it. They aren't offered in the room's Add a product box. A sample on a wall or floor counts as "used in" that room.
 
 #### FIN-04 Where it goes, and in what design. `Building` (0.26.0 for whole surfaces; Keerthi, 17 December 2026)
-- FIN-04.1 **You choose where:** one wall at a time, all walls, the floor, the ceiling, or **part of a wall** (an area you draw, `FIN-05`). (0.26.0: This wall and All walls chips; This wall after All walls keeps it on this wall only. 0.28.0 adds the **Part of this wall** chip, FIN-05.4.)
+- FIN-04.1 **You choose where:** one wall at a time, all walls, the floor, the ceiling, or **part of a wall** (an area you draw, `FIN-05`). Where is chosen with the buttons at the top of the panel (`FIN-10`); whole wall or part of it with **How much of the wall?** (`FIN-05.4`).
 - FIN-04.2 **Laying design:** tiles and wood can be laid straight, brick (half offset), herringbone or diagonal, horizontal or vertical; wallpaper straight or half-drop. The design shows in 3D at true size.
 - FIN-04.3 `Building` (0.28.0) (Claude's idea; Keerthi said yes on 17 December 2026) Two products in one design: a checkerboard of two tiles, or a border of one tile round another.
 - FIN-04.4 (0.28.0, as in the step 3 mockup) A tile on a wall, the floor or a part of a wall shows **Two tiles in one design**: **Just this one**, **Checkerboard** or **Border**. Choosing two shows the second tile (the first other tile in your library to start with) with **Change**, which lists your other tiles (and + Add your own). Two-tile designs are laid straight, in the first tile's size: a checkerboard swaps tile every other piece; a border is one row of the second tile round the edge of the wall, floor or area. Picking a laying design goes back to Just this one.
@@ -716,7 +735,7 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-09.2 A curtain is hung **on a window, door, archway or entryway**: pick the opening and the curtain fits its width. Its **length** can be changed (for example sill length, below the sill, or to the floor).
 - FIN-09.3 **Curtain rods** are products too, and so are the **decorative ends** of a rod (finials). A curtain hangs from the rod chosen for it.
 - FIN-09.4 Each curtain can be **tied back** or left **flowing**.
-- FIN-09.5 `Building` (0.27.0) (step 3 mockup, 18 December 2026; Keerthi: "let curtain lengths be quick button, but if needed user should be able to enter the exact dimensions also") Click a window or door (in the room or the list) and its details get a **Curtain** section: fabric, **A pair** or **One panel**, **Length** as quick buttons (To the sill, Below the sill, To the floor; for a door: Door height, Just above floor, To the floor) or typed, **Flowing** or **Tied back**, a **Rod** and **Rod ends** from the library (each with + Add your own), and Take the curtain down. The opening shows a small "curtain" tag in the list.
+- FIN-09.5 `Building` (0.27.0) (step 3 mockup, 18 December 2026; Keerthi: "let curtain lengths be quick button, but if needed user should be able to enter the exact dimensions also") **Curtains** in the tool row (`VIEW-06`) starts with Where? (every window, door and archway) and what hangs there now (`FIN-10`), then: fabric, **A pair** or **One panel**, **Length** as quick buttons (To the sill, Below the sill, To the floor; for a door: Door height, Just above floor, To the floor) or typed, **Flowing** or **Tied back**, a **Rod** and **Rod ends** from the library (each with + Add your own), and Take it off. The opening shows a small "curtain" tag in the list.
 - FIN-09.6 `Building` (0.27.0) (Keerthi said yes) The rod starts 15 cm wider than the opening on each side and 15 cm above it (both can be changed).
 - FIN-09.7 `Building` (0.27.0) (Keerthi said yes) Fabric needed is worked out from the rod width gathered to twice its width, the length and hems, in metres of the fabric's width.
 - FIN-09.9 `Building` (0.27.0, as in the mockup: the back layer has its own fabric and hangs straight across the whole rod behind the front layer; panels, length and hang are set once, for the front) (Keerthi, 18 December 2026: "we should allow for double layered curtains also along with single layer") **Single** or **Double** layer. A double curtain has a back layer (for example a sheer) and a front layer, each with its own fabric, on a double rod; tied back or flowing, length and panels are set for each layer, and fabric is counted for both.
@@ -725,7 +744,7 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-09.11 (0.27.0) Quick lengths, from the rod: a window's To the sill (rod to sill), Below the sill (20 cm past it) and To the floor (1 cm short of it); a door's or archway's Door height, Just above floor (5 cm up) and To the floor. A quick length follows the opening if it is resized; a typed one stays as typed, never past the floor. The rod stays at least 2 cm under the ceiling.
 - FIN-09.12 (0.27.0) Fabric is counted in whole drops of the fabric's width (a pair always an even number), each the length plus 30 cm of hems, rounded up to the next 10 cm. A double curtain counts the back layer across the whole rod, plus a second rod. A rough cost (fabric, rods and ends) shows when they have prices; it is not yet in the running total.
 - FIN-09.13 (0.27.0) Add a sample also takes **Curtain fabric** (photo, width, price a metre), **Curtain rod** (photo, longest length, price) and **Rod ends** (photo, price for the pair). With no rod chosen a plain rod is drawn. A removed window or door takes its curtain with it; the list shows "(curtain)" beside openings that have one.
-- FIN-09.14 (0.32.0, Keerthi, 26 December 2026: "dont treat curtains like a product.. it should be treated like wallpaper and tiles.. user provides sample.. and the curtain can be constructed in the app") **Curtains aren't added as products.** The Curtain shape is gone from Add product. Typing a curtain name there (curtains, drapes, sheers; not rods, tie-backs or blinds) shows a note with **Make a curtain fabric**, which opens Add a sample with the name and photo filled in. Add many shows the note on that row. Searching for curtains in the room's Add a product box lists the room's windows, doors and archways; clicking one opens its Curtain section (FIN-09.5).
+- FIN-09.14 (0.32.0, Keerthi, 26 December 2026: "dont treat curtains like a product.. it should be treated like wallpaper and tiles.. user provides sample.. and the curtain can be constructed in the app") **Curtains aren't added as products.** The Curtain shape is gone from Add product. Typing a curtain name there (curtains, drapes, sheers; not rods, tie-backs or blinds) shows a note with **Make a curtain fabric**, which opens Add a sample with the name and photo filled in. Add many shows the note on that row. Searching for curtains in the room's Add a product box lists the room's windows, doors and archways; clicking one opens Curtains for it (FIN-09.5).
 - FIN-09.15 (0.32.0) **Curtains already saved as products are kept**, in the library and in every room, exactly as they were, and can still be edited. Their details have the same note and **Make a curtain fabric**, which adds a fabric made from the curtain's photo and leaves the old one alone.
 - FIN-03.5 `Building` (0.26.0 for Tile, Wood and Wallpaper; curtain fabric, rods and rod ends come with curtains) (Keerthi said yes: it is Add product, for wallpaper, curtains and tiles) + Add your own opens a short **Add a sample** form: sample photo (drop, paste or choose), what it is (Tile, Wood, Wallpaper, Curtain fabric, Curtain rod, Rod ends), its sizes, name and price. It saves to the library like any product.
 
@@ -733,12 +752,19 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 - FIN-05.1 On any floor, wall or ceiling, draw an area (rectangle or any shape, with typed measurements) and give it its own finish (paint, or a tile, wood or wallpaper product): tiles around a bathtub, a wallpapered half-wall, a tiled kitchen splashback.
 - FIN-05.2 Any number of areas per surface; areas can be moved, resized, duplicated and deleted.
 - FIN-05.3 Rugs and other products sit on top of any floor finish.
-- FIN-05.4 (0.28.0, as in the step 3 mockup) On a wall with wallpaper or a tile, **Where** offers **This wall**, **All walls** and **Part of this wall**. Part of this wall moves the wall's wallpaper or tile into an area and the rest of the wall shows its paint again. The area starts the wall's whole width, from the floor up to 1.2 m (a half wall or splashback), and its **Width**, **Height**, **From the floor** and **From the left corner** (as seen from inside) can be typed in any unit. It is never bigger than the wall.
-- FIN-05.5 (0.28.0) The area has its own laying design, direction and two-tile design. In 3D it shows on top of the wall's paint (or the wall's own wallpaper or tile), at true size, starting from the area's lower left corner; doors and windows show over it. **This wall** spreads the area's finish over the whole wall again, **All walls** over every wall, and **Take it off** removes the area.
+- FIN-05.4 (0.28.0, as in the step 3 mockup) On a wall with wallpaper or a tile, **How much of the wall?** offers **Whole wall** and **Part of it**. Part of it moves the wall's wallpaper or tile into an area and the rest of the wall shows its paint again. The area starts the wall's whole width, from the floor up to 1.2 m (a half wall or splashback), and its **Width**, **Height**, **From the floor** and **From the left corner** (as seen from inside) can be typed in any unit. It is never bigger than the wall.
+- FIN-05.5 (0.28.0) The area has its own laying design, direction and two-tile design. In 3D it shows on top of the wall's paint (or the wall's own wallpaper or tile), at true size, starting from the area's lower left corner; doors and windows show over it. **Whole wall** spreads the area's finish over the whole wall again, and **Take it off** removes the area.
 - FIN-05.6 (0.28.0) The area is counted on its own (less any door or window inside it), together with the same sample elsewhere in the room, and the wall's own paint or finish leaves it out. The room list shows "(part)" beside a wall with an area. Every change can be undone.
 - FIN-05.7 (0.30.0; Keerthi, 26 December 2026: "yes i should be able to drag the edges of a part wall") With its wall selected, the area shows a blue outline with small squares on its edges and corners in 3D. **Dragging an edge** moves that edge only, and a corner moves two; the opposite edges stay put.
   - FIN-05.7a It moves in 10 mm steps, goes right to the wall's ends, the floor or the ceiling when within 30 mm of them, and never gets smaller than 50 mm or bigger than the wall. The size shows in the view and the typed boxes follow while dragging.
   - FIN-05.7b One drag is one undo step. The pointer becomes a resize arrow on an edge; fingers and pens get a wider grip. A product, door or window in front of an edge is picked up first.
+
+#### FIN-10 Where, and what's on it now. `Building` (0.34.0; Keerthi, 26 December 2026: "take it off option not very visible on the wallpaper section"; mockup approved 29 December 2026)
+The same start for Paint, Wallpaper, Tiles and wood, and Curtains.
+- FIN-10.1 **Where?** comes first: a button for each wall, **All walls**, and the floor and ceiling where the tool can go. Choosing one turns the 3D view to it. Until one is chosen the panel says "Pick one here, or click it in the room."
+- FIN-10.2 **On wall A now** shows what is there: a swatch, its name and its kind, with an outlined **Take it off** button beside it. It says "Nothing yet" on a bare surface, "covers the paint" when there is paint underneath, and "Different on each wall" when All walls is chosen and they differ. When part of a wall has its own finish, that part and the rest of the wall each have a line with their own Take it off.
+- FIN-10.3 Take it off has the same place and words for paint, wallpaper, tiles, wood and curtains. It takes off what shows first (the wallpaper before the paint), says "Taken off. Undo brings it back.", and is one undoable step.
+- FIN-10.4 With **All walls** chosen, a colour, finish, wallpaper, tile or laying design goes on every wall as one undoable step, and all the walls are outlined in the views.
 
 #### FIN-06 Ceiling and trim. `Planned`
 - FIN-06.1 Ceiling, skirting and door/window frames can each get a finish.
@@ -754,7 +780,7 @@ Keerthi's words (17 December 2026, VISION_NOTES §11): "along with wallpaper and
 Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens) and warmth (2700K to 6500K).
 - LIGHT-01.0 A product is a light when it is in the **Lighting** category or is drawn as a lamp. Each light placed in a room has its own bulb: **brightness** in lumens and **warmth** (Warm 2700 K, Soft 3000 K, Neutral 4000 K, Daylight 6500 K). A new light starts switched on, Warm, at 800 lm if it hangs from the ceiling, 450 lm if it stands on the floor and is 1 m or taller (a floor lamp), and 300 lm otherwise (a table or wall lamp). The bulb belongs to that light in that room, so the same lamp can have a different bulb elsewhere.
 - LIGHT-01.1 Lights show their glow in 3D: a soft glow at the bulb and a pool of light on the walls, floor and products near it. Switched off, a light shows neither.
-- LIGHT-01.2 Every light has its own **on/off switch**: in its details when it is selected, and in the **Lights** panel, opened from **Lights and time of day** under a new **Light** heading in the list on the left (as in the mockup). The Lights panel lists every light in the room (name, brightness, warmth, switch) and has **All lights on** and **All lights off**. Each switch can be undone and is saved with the room.
+- LIGHT-01.2 Every light has its own **on/off switch**: in its details when it is selected, and in the **Lights** panel, opened from **Lights** in the tool row (`VIEW-06`). The Lights panel lists every light in the room (name, brightness, warmth, switch) and has **All lights on** and **All lights off**. Each switch can be undone and is saved with the room.
 - LIGHT-01.3 How a light looks depends on the time of day: a warm lamp barely shows at bright midday and glows strongly at night, so you see how light really plays in the room.
 - LIGHT-01.4 Brightness and warmth can be changed in the light's details (brightness 50 to 10,000 lm). Undoable and saved.
 

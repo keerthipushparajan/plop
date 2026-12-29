@@ -13,6 +13,7 @@ import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnLe
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
 import { finishImage } from './finishTexture';
+import { Icon } from '../ui/components/Icon';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
 
@@ -41,8 +42,6 @@ interface RoomView3DProps {
   label: string;
   /** VIEW-01.9: the Show ceiling switch. Left out, the ceiling always shows and there is no switch. */
   ceiling?: { shown: boolean; onToggle: () => void };
-  /** VIEW-01.10: extra controls shown just left of the turn and ceiling buttons. */
-  tools?: ReactNode;
   /** PLACE-01: products placed in the room. */
   products?: readonly ShownProduct[];
   /** PLACE-02: a product dragged across the floor; `point` is where the pointer meets the floor. */
@@ -94,7 +93,7 @@ interface Stage {
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
 // the model itself (CLAUDE.md 5). Opens at eye height facing a wall, with the walls between
 // you and the room cut away (VIEW-01.4). Zoom, pan and turn freely; the room stays upright.
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, readout, label, ceiling, products, onDragProduct, onDropProduct, tools, hour = OPENING_HOUR, corner }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -530,26 +529,16 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     <div className="view3d" ref={host} role="group" aria-label={label} data-testid="view3d" data-facing={wallLetter(facing)}>
       {failed && <p className="view3d__failed">{t.noGraphics}</p>}
       {readout && <div className="view3d__readout" role="status">{readout}</div>}
-      {/* VIEW-01.10: quiet controls together in the bottom right corner, with any extra tools
-          (the Add a product box on the room screen) just left of them. */}
       {/* LIGHT-02.1: the Time of day box, bottom left; in a narrow view (side by side) it moves to
           the top left so the controls keep their row along the bottom (VIEW-01.10). */}
       {corner && !failed && <div className="view3d__corner">{corner}</div>}
+      {/* VIEW-01.10: the named buttons, together in the bottom right corner. */}
       <div className={`view3d__controls${corner && !failed ? ' view3d__controls--beside-corner' : ''}`}>
-        {tools}
         {!failed && (<>
-          <div className="view3d__turn">
-            <button type="button" aria-label={t.turnLeft} title={t.turnLeft} onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7.5 7.5 0 1 1 .6 6" /><path d="M4.5 4.5V10H10" /></svg>
-            </button>
-            <span data-testid="facing" title={t.facing(wallLetter(facing))}><span className="visually-hidden">{t.facingPrefix}</span>{wallLetter(facing)}</span>
-            <button type="button" aria-label={t.turnRight} title={t.turnRight} onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a7.5 7.5 0 1 0-.6 6" /><path d="M19.5 4.5V10H14" /></svg>
-            </button>
-          </div>
-          {ceiling && (
-            <button type="button" className="view3d__ceiling" aria-label={t.showCeiling} aria-pressed={ceiling.shown} onClick={ceiling.onToggle}>{t.ceilingShort}</button>
-          )}
+          <button type="button" className="view3d__button" onClick={() => onFace(((turningTo.current ?? facing) - 1 + n) % n)}><Icon name="turnLeft" />{t.turnLeft}</button>
+          <span className="view3d__facing" data-testid="facing"><span className="visually-hidden">{t.facingPrefix}</span>{t.wall(wallLetter(facing))}</span>
+          <button type="button" className="view3d__button" onClick={() => onFace(((turningTo.current ?? facing) + 1) % n)}><Icon name="turnRight" />{t.turnRight}</button>
+          {ceiling && <button type="button" className="view3d__button" onClick={ceiling.onToggle}><Icon name="ceiling" />{ceiling.shown ? t.hideCeiling : t.showCeiling}</button>}
         </>)}
       </div>
     </div>

@@ -7,6 +7,7 @@ import { RoomCard, type RoomCardAction } from './RoomCard';
 import { RoomBinDialog, RoomDetailsDialog, RoomNameDialog } from './RoomDialogs';
 import { Button, PlusIcon } from '../../ui/components/Button';
 import { Choice } from '../../ui/components/Choice';
+import { Icon } from '../../ui/components/Icon';
 import { Dialog } from '../../ui/components/Dialog';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
@@ -18,7 +19,8 @@ import '../home/home.css';
 interface ProjectScreenProps {
   project: ProjectSummary;
   onChange: (project: ProjectSummary) => void;
-  onBack: () => void;
+  /** APP-11.2: back to the projects on Home. */
+  onHome: () => void;
   onSettings: () => void;
   /** PROD-03: opens the product library. */
   onLibrary: () => void;
@@ -27,7 +29,7 @@ interface ProjectScreenProps {
 }
 
 // J2 step 2 and PROJ-06: the Project screen, with a card for each room and Add a room (ROOM-00).
-export function ProjectScreen({ project, onChange, onBack, onSettings, onLibrary, onAddRoom, onOpenRoom }: ProjectScreenProps) {
+export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary, onAddRoom, onOpenRoom }: ProjectScreenProps) {
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   useEffect(() => {
     let alive = true;
@@ -37,7 +39,7 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onLibrary
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [roomDialog, setRoomDialog] = useState<{ kind: 'details' | 'rename' | 'bin'; room: RoomSummary } | null>(null);
 
-  // PROJ-06.4 to 06.8: the room card's ⋯ menu. The room count in the heading follows the list.
+  // PROJ-06.4 to 06.8: the room card's More menu. The room count in the heading follows the list.
   const reload = async () => {
     const list = await window.plop.rooms.list(project.folder);
     setRooms(list);
@@ -65,13 +67,13 @@ export function ProjectScreen({ project, onChange, onBack, onSettings, onLibrary
     <div className="home" data-testid="project-screen">
       <header className="home__bar">
         <Wordmark size="small" />
+        <Button icon={<Icon name="home" />} onClick={onHome}>{t.home}</Button>
         <span style={{ marginLeft: 'auto' }} />
-        <Button variant="quiet" onClick={onLibrary}>{t.library}</Button>
-        <Button variant="quiet" onClick={onSettings}>{t.settings}</Button>
+        <Button icon={<Icon name="library" />} onClick={onLibrary}>{t.library}</Button>
+        <Button icon={<Icon name="settings" />} onClick={onSettings}>{t.settings}</Button>
       </header>
       <main className="home__main">
-        <Button variant="quiet" onClick={onBack}>{t.back}</Button>
-        <div className="home__head" style={{ marginTop: 'var(--space-2)' }}>
+        <div className="home__head">
           <div>
             <h1>{project.name}</h1>
             <div className="home__count label-caps" data-testid="project-meta">
