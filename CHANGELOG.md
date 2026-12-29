@@ -4,6 +4,11 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.33.2 (Typing new sizes no longer crashes)
+- **Fixed: typing new sizes in Edit product could crash plop.** The picture follows your typing, so typing 1200 passes through 1. At a size that small, some furniture (seating, tables, beds and lamps left on the Box shape, and lamps in Lighting) sent the cartoon drawing round in circles until the app went blank. Add product had the same fault.
+  - The same fault could stop a room from opening if one of those products was saved smaller than about 15 cm, such as a slim lamp. That's fixed too, and nothing in your files was harmed.
+- Nothing else changes. Spec 1.65 (PROD-02.11).
+
 ### 0.33.1 (Click a wall to pick it in finished rooms too)
 - **Click a wall to pick it, in finished rooms too (you asked on 29 December).** While a door, window, fixed feature or socket is open in the panel, clicking another wall in 3D or on the plan picks it in the Wall list and moves the thing there. Which way it faces works the same way.
   - A short message says where it went, and one Undo puts it back. Something locked stays put, and the message says how to unlock it.

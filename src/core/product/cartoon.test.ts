@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRODUCT_SHAPES } from './schema';
+import { PRODUCT_CATEGORIES, PRODUCT_SHAPES } from './schema';
 import { cartoonParts, colourRolesOf, partsBounds, shapeFor } from './cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels, retroGrade } from './palette';
 
@@ -21,6 +21,17 @@ describe('VIEW-05.7 cartoon products are true to size', () => {
     });
   }
 
+  it('PROD-02.11 any size draws, down to the 1 mm there is while typing 1200, for every shape, category and name', () => {
+    for (const shape of PRODUCT_SHAPES) for (const category of PRODUCT_CATEGORIES) for (const name of ['', 'Side table', 'Bedside lamp']) {
+      for (const [widthMm, depthMm, heightMm] of [[1, 800, 800], [800, 1, 800], [800, 800, 5], [120, 120, 400], [1, 1, 20000]] as const) {
+        const parts = cartoonParts({ shape, category, name, widthMm, depthMm, heightMm });
+        expect(parts.length).toBeGreaterThan(0);
+        expect(parts.every((p) => [...p.at, ...p.size, p.roundMm].every(Number.isFinite))).toBe(true);
+      }
+    }
+    // Too small for a chair: a plain block of exactly its size.
+    expect(partsBounds(cartoonParts({ shape: 'box', category: 'Seating', widthMm: 120, depthMm: 300, heightMm: 400 }))).toEqual({ min: [-60, 0, -150], max: [60, 400, 150] });
+  });
   it('VIEW-05.8 a deep, low chair is an armchair; a tall, shallow one a dining chair', () => {
     const arm = cartoonParts({ shape: 'chair', category: 'Seating', widthMm: 820, depthMm: 840, heightMm: 800 });
     const dining = cartoonParts({ shape: 'chair', category: 'Seating', widthMm: 450, depthMm: 500, heightMm: 900 });

@@ -231,8 +231,9 @@ export function cartoonParts(input: CartoonInput): CartoonPart[] {
   const h = Math.max(rawH, 5);
   // Too small or flat for its furniture shape to make sense: a plain rounded block of its size.
   const detailed = !['rug', 'round', 'box', 'mirror', 'art', 'curtain', 'cushion'].includes(shape);
-  if (detailed && (h < 150 || w < 150 || d < 100)) return cartoonParts({ shape: 'box', category, widthMm: w, depthMm: d, heightMm: h, name: '', notes: '' });
-  switch (shape) {
+  // Asking for a "Box" again here would pick the furniture shape from its category once more, for
+  // ever: that crashed plop. while a small size was being typed (PROD-02.11).
+  switch (detailed && (h < 150 || w < 150 || d < 100) ? 'box' : shape) {
     case 'sofa': return sofa(w, d, h);
     case 'chair': return d > 650 && h < 1000 ? sofa(w, d, h) : diningChair(w, d, h);
     case 'table': return table(w, d, h);
