@@ -1,3 +1,4 @@
+import { dragColumn, placeColumn } from './freeFixed';
 import { onWall, walls, type Point, type Wall } from './geometry';
 import type { FixedFeature, Opening, RoomFile, RoomShape, Socket } from './schema';
 
@@ -224,7 +225,8 @@ export function withItem<R extends ItemRoom>(room: R, ref: ItemRef, change: (ite
 /**
  * ROOM-08.1 / 08.3 / 08.4: the room with one item dragged so its middle is under the pointer
  * at plan point `p`. Wall items slide along the nearest wall (and can hop to another wall);
- * ceiling items and beams move anywhere inside the room's outline box. Heights never change in 2D.
+ * ceiling items and beams move anywhere inside the room's outline box, columns anywhere on the
+ * floor (FIX-01.4). Heights never change in 2D.
  */
 export function dragItemTo<R extends ItemRoom>(room: R, ref: ItemRef, p: Point): R {
   const ws = walls(room.shape);
@@ -235,13 +237,17 @@ export function dragItemTo<R extends ItemRoom>(room: R, ref: ItemRef, p: Point):
       ? { ...s, place: { on: 'ceiling', ...placeOnCeiling(room.shape, p) } }
       : { ...s, place: { ...s.place, wall: near.wall, fromCornerMm: placeOnWall(wallLength, 0, near.alongMm) } }));
   }
-  return withItem(room, ref, (i: Opening | FixedFeature) => (i.kind === 'beam' ? placeBeam(room.shape, i as FixedFeature, p) : { ...i, wall: near.wall, fromCornerMm: placeOnWall(wallLength, Math.min(i.widthMm, wallLength), near.alongMm) }));
+  return withItem(room, ref, (i: Opening | FixedFeature) => {
+    if (i.kind === 'beam') return placeBeam(room.shape, i as FixedFeature, p);
+    if (i.kind === 'column') return dragColumn(room.shape, i as FixedFeature, p);
+    return { ...i, wall: near.wall, fromCornerMm: placeOnWall(wallLength, Math.min(i.widthMm, wallLength), near.alongMm) };
+  });
 }
 
 /**
  * ROOM-08.7: an item moved to a wall that was clicked (or picked in the form). It keeps its
- * distance from the corner and its height, never running past the new wall's end. A beam out in
- * the room stays where it is and turns to run along that wall. Ceiling items stay on the ceiling.
+ * distance from the corner and its height, never running past the new wall's end. A beam or column
+ * out in the room stays where it is and turns to line up with that wall. Ceiling items stay on the ceiling.
  */
 export function moveToWall<R extends ItemRoom>(room: R, ref: ItemRef, wall: number): R {
   const w = walls(room.shape)[wall];
@@ -253,7 +259,7 @@ export function moveToWall<R extends ItemRoom>(room: R, ref: ItemRef, wall: numb
   return withItem(room, ref, (i: Opening | FixedFeature) => {
     if (i.wall === wall) return i;
     const centre = 'outMm' in i && i.outMm > 0 ? fixedCentre(room.shape, i) : null;
-    if (centre) return placeBeam(room.shape, { ...(i as FixedFeature), wall }, centre);
+    if (centre) return (i.kind === 'column' ? placeColumn : placeBeam)(room.shape, { ...(i as FixedFeature), wall }, centre);
     return { ...i, wall, fromCornerMm: along(i.fromCornerMm, i.widthMm) };
   });
 }
@@ -296,10 +302,10 @@ export function dragOnWallTo<R extends ItemRoom & Pick<RoomFile, 'ceilingMm'>>(r
   });
 }
 
-/** The wall an item sits on, or null for ceiling items and beams (which hang from the ceiling). VIEW-02.2 turns the 3D view to face it. */
+/** The wall an item sits on, or null for ceiling items, beams and columns (which can be anywhere). VIEW-02.2 turns the 3D view to face it. */
 export function itemWall(room: ItemRoom, ref: ItemRef): number | null {
   const item = findItem(room, ref);
   if (!item) return null;
   if ('place' in item) return item.place.on === 'wall' ? item.place.wall : null;
-  return item.kind === 'beam' ? null : item.wall;
+  return item.kind === 'beam' || item.kind === 'column' ? null : item.wall;
 }

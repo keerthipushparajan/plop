@@ -7,5 +7,6 @@ export const viewStrings = {
   readout: (from: string, height: string) => `From the corner ${from} · Height ${height}`,
   readoutAlong: (from: string) => `From the corner ${from}`,
   readoutBeam: (wall: string, near: string, far: string) => `${near} from wall ${wall} · ${far} on the other side`,
+  readoutColumn: (wall: string, along: string, out: string) => `Along wall ${wall} ${along} · Out from it ${out}`,
   readoutCeiling: (along: string, out: string) => `Along wall A ${along} · Out from wall A ${out}`,
 };

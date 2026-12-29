@@ -50,6 +50,7 @@ export function dragReadout(room: ViewRoom, ref: ItemRef, units: UnitSystem): st
     const w = walls(room.shape)[item.wall];
     return w ? t.readoutBeam(wallLetter(w.index), f(item.outMm), f(Math.max(0, Math.round(reachFrom(room.shape, w) - item.outMm - item.depthMm)))) : null;
   }
+  if ('outMm' in item && item.kind === 'column') return t.readoutColumn(wallLetter(item.wall), f(item.fromCornerMm), f(item.outMm));
   if ('sillMm' in item) return item.kind === 'window' ? t.readout(f(item.fromCornerMm), f(item.sillMm)) : t.readoutAlong(f(item.fromCornerMm));
   return t.readout(f(item.fromCornerMm), f(item.fromFloorMm));
 }
