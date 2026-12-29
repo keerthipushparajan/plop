@@ -5,6 +5,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 29 Dec 16:35Z: PR 19 (0.34.1, 291138e): Windows green. The Mac check never started because GitHub had no Mac machine free; it runs again with the wrap up's push. The same happened on PR 18 (0.33.2, 3f14ba3): Windows green, Mac started again about 16:07Z.
+- 29 Dec: PR 19 (0.34.0) Mac check failed: in a short, 1024-wide window side by side, the 3D buttons wrapped onto two rows. A real layout fault, fixed in 0.34.1 (VIEW-01.8), with that window size added to the test.
 - 29 Dec: PR 18 (0.33.0) Windows check failed in the new Centre it journey test only: GitHub's machine added the beam and centred it within 0.6 seconds, which adding a room rightly counts as one undo step (APP-02.5). Test-only fix, with the same short pause the other undo tests use; the app didn't change.
 - 17 Dec: PR 14 (024d69a) failed on Windows and Mac in the mirror drag-up test (PLACE-05.6). Cause: GitHub's machines have smaller screens, so the 3D view is narrow and the new Time of day box sits at its top; the test clicked the box instead of the room. Fixed: the box is slimmer when the view is narrow, and the test only clicks where the room shows. Reproduced and fixed locally at a 1024 × 700 window.
 - 14 Dec: the VIEW-05.12 journey test (picked cartoon colours) failed once in a full local run and passed in 18 repeats and the next full run. Cause not found yet; watching it on CI.
@@ -16,13 +18,13 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged (Keerthi, 26 Dec: "lets build more before pushing to main")
-- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. Don't offer a merge until Keerthi brings it up. Merge in that order when they do.
+- 26 Dec: PR 16 (0.28.0), PR 17 (0.29.0 and 0.30.0, on top of 16) and PR 18 (0.31.0 and 0.32.0, on top of 17; 0.32.0 is 756cb0f) are all green on Windows and Mac. PR 18 now also holds 0.33.0 to 0.33.2, and PR 19 (0.34.0 and 0.34.1) sits on top of it. Don't offer a merge until Keerthi brings it up. Merge in that order (16, 17, 18, 19) when they do.
 
 ### Builds waiting for Keerthi to try
-- 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. Not yet opened on a real Windows computer.
-- 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Waiting for Keerthi and their friend to try it. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
+- 29 Dec: 0.34.1 (the crash fix from 0.33.2, and 3D buttons that stay in one row in a small window, which GitHub's Mac check found), PR 19, on top of PR 18, not merged. This is the one to try: it holds everything since 0.31.0. Waiting for Keerthi and their friend. Not yet opened on a real Windows computer.
+- 29 Dec: 0.34.0 (the clearer room screen: VIEW-06, APP-11, FIN-10), on top of 0.33.0. Replaced by 0.34.1 for trying. In a small window side by side, the Time of day box still covers part of the 3D room, as before.
 - 29 Dec: Keerthi's friend: typing new sizes in Edit product crashed the app. Cause: a product too small for its furniture shape fell back to "Box", which picked the furniture shape again, for ever; typing 1200 passes through 1. Fixed in 0.33.2 (PROD-02.11) with tests that failed before.
-- 29 Dec: 0.33.0 (columns anywhere, Centre it for beams). On PR 18, on top of 0.32.0, not merged. The clearer screens build comes next on top of it, as 0.34.0, in another thread.
+- 29 Dec: 0.33.0 (columns anywhere, Centre it for beams). On PR 18, on top of 0.32.0, not merged. Four small column changes were listed in chat with it; no answer yet.
 - 26 Dec: 0.32.0 (more points from the friend: lamps on the ceiling, solid walls, curtains from fabric, Browse your products). Same branch and PR as 0.31.0 (PR 18). Shared 26 Dec; waiting for Keerthi to try it. Not yet opened on a real Windows computer. Her points 1 and 2 (clearer paint section, buttons and navigation) go through a mockup in another thread first. More of her points are coming.
 - 26 Dec: 0.31.0 (Keerthi's friend's first four points: beams anywhere, click a wall to pick it, Take a picture, which way the room faces with glass doors). On top of 0.30.0, not merged (Keerthi: build more first). Take a picture was tested with a pretend camera only; it still needs a try on the Surface's real cameras. More points from the friend to come.
 - 26 Dec: 0.29.0 (flowers in vases, PLACE-11) and 0.30.0 (drag the edges of part of a wall in 3D, FIN-05.7), shared as one build. Checked with Keerthi's own vase photos: when a photo's cut-out is messy, the flowers stand on whatever the cartoon's top is, so tidy the cut-out first (✂). Keerthi asked to build more before merging, so PR 16 and this work stay unmerged for now.

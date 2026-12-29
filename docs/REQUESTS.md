@@ -7,6 +7,9 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## Handled
 
+- **The friend's last point** (Keerthi, 29 Dec 2026): "in the edit product page.. if user enters new dimensions, the app is crashing". → Spec PROD-02.11, fixed in 0.33.2 and shared in 0.34.1.
+- **Pick a wall by clicking it** (Keerthi, 29 Dec 2026): clicking a wall in 3D or on the plan picks it in the Wall list. → Spec ROOM-08.8, built in 0.33.1 and shared in 0.34.0.
+
 - **Clearer buttons and tools** (Keerthi with a friend, 26 Dec 2026): paint hard to find, buttons easy to miss, Take it off not visible, Compare confusing, all navigation clear and visible. → Spec VIEW-06, APP-11, FIN-10, FIN-01.3, FIN-01.6, FIN-01.7; mockup approved 29 Dec 2026, built in 0.34.0.
 
 - **More from the friend** (Keerthi, 26 Dec 2026, afternoon): pendant lights anywhere on the ceiling, curtains from a sample instead of a product, products stop at the walls, preview all products before adding. → Spec PLACE-05.7, FIN-09.14 and 09.15, PLACE-02.7, PROD-04.4, built in 0.32.0. The clearer paint section, buttons and navigation (points 1 and 2) get a mockup first.

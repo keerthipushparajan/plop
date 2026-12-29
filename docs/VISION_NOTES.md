@@ -81,3 +81,7 @@ Keerthi, passing on a friend's points, as written:
 Later the same day:
 
 > more feedback: 1. the add paint section is a bit confusing to her. she didnt immediately see how to paint the walls and all the options available were not very clear.. i feel this is true overall.. its not easy to spot buttons.. everything doesnt look super organized.. its easy to overlook features.. take it off option not very visible on the wallpaper section ..compare paint feature is also slightly confusing the way its structured now ..2. all navigation button should be clear and visible to the user.. 3. dragging of pendat light not properly possible on the cieling.. my friend was not able to move the pendant anywhere she wanted on the ceiling 4. dont treat curtains like a product.. it should be treated like wallpaper and tiles.. user provides sample.. and the curtain can be constructed in the app.. as product photo may not do justice for a 2d product like curtaians 5. the product keeps monving outside the walls..thats not needed.. the product should be hitting the wall and stopping if dragged further.. the product shouldnt enter/pass through the wall, thats not physically possible 6. in the "add a product" dropdown there should also been an option to see a preview of all the product for a quick browse before adding to room 7.   there are more.. but lets fix these first
+
+On 29 December 2026:
+
+> ok, one last feedback from her.. in the edit product page.. if user enters new dimensions, the app is crashing
