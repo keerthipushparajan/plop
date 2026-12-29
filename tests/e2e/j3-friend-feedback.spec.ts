@@ -141,6 +141,8 @@ test('FIX-01.5 Centre it puts a beam in the middle of the ceiling, as one undo s
   await next(page);
   await next(page);
   await page.getByRole('group', { name: 'Fixed features' }).getByRole('button', { name: 'Beam' }).click();
+  // Quick changes in a row are one undo step while adding a room (APP-02.5), so pause as a person would.
+  await page.waitForTimeout(800);
   await card(page).getByRole('button', { name: 'Centre it' }).click();
   await expect(card(page).getByLabel('From the corner')).toHaveValue('300 mm');
   await expect(card(page).getByLabel('Out from that wall')).toHaveValue('1950 mm');
