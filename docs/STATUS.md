@@ -5,6 +5,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 29 Dec 19:50Z: PR 20 (0.37.0, 5f012a0) green on Windows. The first Mac run was cancelled (no machine free); the second found one capital left on Mac only: the paste hint said "⌘V". Fixed to "⌘v" in Add product and Add a sample, with a test that reads both computers' wording. Nothing changes on Windows, so the shared 0.37.0 zip is still right.
+- 29 Dec: PR 19 (0.36.0, 5225ee0) green on Windows and Mac, merged into main.
 - 29 Dec: PR 19 (0.35.0, d4d1057) green on Windows; on Mac 82 of 83 journey tests passed. The page-jump test asked for a window taller than GitHub's Mac screen. Test-only fix, sent with 0.36.0.
 - 29 Dec 17:34Z: PR 19 (0.34.1, 21e3603) green on Windows and Mac. Earlier Mac runs were cancelled because GitHub had no machine free. PR 18 (0.33.2, 3f14ba3) is green on Windows only; both its Mac runs were cancelled the same way, and PR 19 covers the same code.
 - 29 Dec: PR 19 (0.34.0) Mac check failed: in a short, 1024-wide window side by side, the 3D buttons wrapped onto two rows. A real layout fault, fixed in 0.34.1 (VIEW-01.8), with that window size added to the test.

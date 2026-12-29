@@ -49,6 +49,14 @@ describe('APP-12 lowercase, with a vibey period', () => {
     expect(lastOpenedLabel('2026-03-04T10:00:00', new Date('2026-12-29T10:00:00'))).toBe('opened 4 mar');
   });
 
+  it('APP-12.1 shortcuts written on a screen are lowercase on Windows and on Mac', () => {
+    const screens = import.meta.glob(['./**/*.tsx', '../ui/**/*.tsx'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+    expect(Object.keys(screens).length).toBeGreaterThan(30);
+    // Quoted text only: notes in the code may still say Ctrl+V.
+    const capital = Object.entries(screens).flatMap(([file, code]) => [...code.matchAll(/['"`](⌘\p{Lu}|Ctrl\+\w)['"`]/gu)].map((m) => `${file}: ${m[1]}`));
+    expect(capital).toEqual([]);
+  });
+
   it('APP-12.2 names the user typed stay exactly as typed', () => {
     expect(roomProductStrings.added('Velvet Armchair', null)).toBe('plop. Velvet Armchair is in.');
     expect(roomProductStrings.onTop('IKEA Table')).toBe('on the IKEA Table');

@@ -224,7 +224,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
           <>
             <h2>{t.photosTitle}</h2>
             <p className="add-room__lede">{t.photosLede}</p>
-            <p className="add-product__paste">{t.pasteHint(window.plop.platform === 'mac' ? '⌘V' : 'ctrl+v')}</p>
+            <p className="add-product__paste">{t.pasteHint(window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v')}</p>
             {pasteFailed && <p className="field__problem" role="alert">{t.pasteFailed}</p>}
             <div className="add-product__slots">
               {PHOTO_ANGLES.map((a) => {
