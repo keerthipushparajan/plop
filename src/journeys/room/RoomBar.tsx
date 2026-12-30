@@ -35,6 +35,7 @@ export function RoomBar({ projectName, roomName, currency, totals, undoLabel, re
       <div className="running-total" aria-label={pt.total} data-testid="running-total" title={totals.other ? pt.otherCurrency(totals.other) : undefined}>
         <span>{pt.room} <b>{formatMoney({ minor: totals.room, currency })}</b></span>
         <span className="running-total__project">{pt.project} <b>{formatMoney({ minor: totals.project, currency })}</b></span>
+        {totals.other > 0 && <span className="running-total__other" aria-label={pt.notCounted(totals.other)}><span className="running-total__words">{pt.notCounted(totals.other)}</span><span className="running-total__short">+{totals.other}</span></span>}
       </div>
       <Button compact icon={<Icon name="undo" />} title={t.undoWhat(undoLabel)} disabled={!undoLabel} onClick={onUndo}>{t.undo}</Button>
       <Button compact icon={<Icon name="redo" />} title={t.redoWhat(redoLabel)} disabled={!redoLabel} onClick={onRedo}>{t.redo}</Button>
