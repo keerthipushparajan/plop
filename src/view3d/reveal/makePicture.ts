@@ -5,14 +5,18 @@ import type { FromWorker, ToWorker } from './revealWorker';
 // REND-04: shares the picture out over the computer's processor cores, one strip of rows at a
 // time, and puts it together. Cancelling stops every helper at once.
 
+export interface PictureParts { picture: ImageData; fresh: Float32Array; light: Float32Array }
+
 export interface PictureJob {
   /** Resolves with the finished picture, or null when cancelled. */
   done: Promise<ImageData | null>;
+  /** REND-03.4: the same, with what is needed to put it into a photo. */
+  parts: Promise<PictureParts | null>;
   cancel: () => void;
 }
 
 const ROWS = 24;
-const FIELDS = [['light', 3], ['shine', 3], ['colour', 3], ['glow', 3], ['normal', 3], ['depth', 1], ['cover', 1], ['glass', 1], ['square', 1]] as const;
+const FIELDS = [['light', 3], ['shine', 3], ['colour', 3], ['glow', 3], ['normal', 3], ['depth', 1], ['cover', 1], ['glass', 1], ['square', 1], ['kept', 1]] as const;
 
 export function makePicture(scene: RevealScene, o: { width: number; height: number; samples: number; mood: number; onProgress?: (share: number) => void; onPreview?: (picture: ImageData) => void; helpers?: number }): PictureJob {
   const { width: w, height: h, samples } = o;
@@ -20,8 +24,8 @@ export function makePicture(scene: RevealScene, o: { width: number; height: numb
   const count = o.helpers ?? Math.max(1, Math.min(10, (navigator.hardwareConcurrency || 4) - 1));
   const workers = Array.from({ length: count }, () => new Worker(new URL('./revealWorker.ts', import.meta.url), { type: 'module' }));
   let stopped = false;
-  let finish: (p: ImageData | null) => void = () => undefined, fail: (e: unknown) => void = () => undefined;
-  const done = new Promise<ImageData | null>((resolve, reject) => { finish = resolve; fail = reject; });
+  let finish: (p: PictureParts | null) => void = () => undefined, fail: (e: unknown) => void = () => undefined;
+  const parts = new Promise<PictureParts | null>((resolve, reject) => { finish = resolve; fail = reject; });
   const close = () => { stopped = true; for (const k of workers) k.terminate(); };
   const ask = <D extends FromWorker['did']>(k: Worker, m: ToWorker, transfer: Transferable[] = []) => new Promise<Extract<FromWorker, { did: D }>>((resolve, reject) => {
     k.onmessage = (e: MessageEvent<Extract<FromWorker, { did: D }>>) => resolve(e.data);
@@ -52,8 +56,8 @@ export function makePicture(scene: RevealScene, o: { width: number; height: numb
     if (stopped) return;
     const made = await ask<'develop'>(workers[0]!, { do: 'develop', tally: tally as Tally, w, h, samples, mood: o.mood, background: scene.background, outside: scene.outside, tidy: true }, FIELDS.map(([f]) => tally[f].buffer as ArrayBuffer));
     close();
-    finish(new ImageData(made.picture as Uint8ClampedArray<ArrayBuffer>, w, h));
+    finish({ picture: new ImageData(made.picture as Uint8ClampedArray<ArrayBuffer>, w, h), fresh: made.fresh, light: made.light });
   };
   run().catch((e: unknown) => { if (!stopped) { close(); fail(e); } });
-  return { done, cancel: () => { if (!stopped) { close(); finish(null); } } };
+  return { parts, done: parts.then((p) => p && p.picture), cancel: () => { if (!stopped) { close(); finish(null); } } };
 }

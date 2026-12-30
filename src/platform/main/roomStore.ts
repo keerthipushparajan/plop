@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { roomVersion, upgradeRoom } from '../../core/room/migrations';
 import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
 import type { NewRoom } from '../../core/bridge';
-import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
+import { lensOf } from '../../core/photo/exif';
+import { checkPhotoPaths, copyPhotosInto, photoPath, photoType } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
 import { RENDER_FOLDER, saveRenderInto } from './renderStore';
 import { takeBackup } from './backupStore';
@@ -152,6 +153,15 @@ export class RoomStore {
   /** Where one of a room's photos is on disk. Throws for anything outside the room's photos/. */
   photoPath(project: string, folder: string, file: string): string {
     return photoPath(join(project, 'rooms', safeRoomFolder(folder)), file);
+  }
+
+  /** PHOTO-01: a room photo's own bytes, read only. Null when it isn't there any more. */
+  async photo(project: string, folder: string, file: string): Promise<{ bytes: Uint8Array; type: string; lensMm: number | null } | null> {
+    const path = this.photoPath(project, folder, file);
+    try {
+      const bytes = new Uint8Array(await fs.readFile(path));
+      return { bytes, type: photoType(file), lensMm: lensOf(bytes) };
+    } catch { return null; }
   }
 
   load(project: string, folder: string): Promise<RoomFile> {

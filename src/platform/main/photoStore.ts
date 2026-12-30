@@ -74,6 +74,9 @@ export function photoPath(roomDir: string, file: string): string {
   return join(roomDir, PHOTO_FOLDER, name);
 }
 
+/** The kind of picture a photo file is, by its name. */
+export const photoType = (file: string) => Object.keys(PASTED_TYPES).find((type) => PASTED_TYPES[type] === extname(file).toLowerCase()) ?? 'image/jpeg';
+
 /** PROD-01.9: pasted pictures larger than this are refused. */
 export const MAX_PASTED_BYTES = 40 * 1024 * 1024;
 const PASTED_TYPES: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };

@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 12;
+export const ROOM_SCHEMA_VERSION = 14;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -228,6 +228,26 @@ export const curtainSchema = z.object({
 });
 export type Curtain = z.infer<typeof curtainSchema>;
 
+const share = z.number().min(0).max(1);
+/**
+ * PHOTO-01 (schema 14): where a room photo was taken from, as the corners marked on it. Places on
+ * the photo are shares of its width and height. The camera itself is worked out from these and the
+ * room's measurements every time, so correcting a wall never leaves an old one behind.
+ */
+export const photoMatchSchema = z.object({
+  /** The wall straight ahead in the photo. */
+  facing: wallIndex,
+  /** `spot` names a corner of the room or of an opening (core/photo/spots.ts). */
+  marks: z.array(z.object({ spot: z.string().min(1), x: share, y: share })).default([]),
+  /** Spots that can't be seen in this photo. */
+  skipped: z.array(z.string()).default([]),
+  /** How far the person has got: marking corners, saying what is in front, or done. */
+  step: z.enum(['marking', 'framing', 'ready']).default('marking'),
+  /** PHOTO-01.6: the part of the photo that shows the room, when something is in front of it. */
+  frame: z.array(z.tuple([share, share])).min(3).nullable().default(null),
+});
+export type PhotoMatch = z.infer<typeof photoMatchSchema>;
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -241,7 +261,7 @@ export const roomFileSchema = z.object({
   fixed: z.array(fixedFeatureSchema).default([]),
   sockets: z.array(socketSchema).default([]),
   /** ROOM-06: paths relative to the room folder, always with "/". */
-  photos: z.array(z.object({ file: z.string().min(1) })).default([]),
+  photos: z.array(z.object({ file: z.string().min(1), match: photoMatchSchema.optional() })).default([]),
   /** PLACE-01 (schema 2): products from the library placed in this room. */
   products: z.array(placedProductSchema).default([]),
   /** FIN-01 (schema 6): paint on the walls, floor and ceiling. */

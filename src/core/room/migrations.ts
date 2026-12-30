@@ -41,6 +41,10 @@ const steps: Record<number, (old: Raw) => Raw> = {
     fixed: (Array.isArray(old.fixed) ? old.fixed : []).map((f: Raw) => ({ ...f, outMm: 0 })),
     openings: (Array.isArray(old.openings) ? old.openings : []).map((o: Raw) => ({ ...o, glass: false })),
   }),
+  // 12 -> 13: kept for design options (OPT-01), which add their own step here.
+  12: (old) => ({ ...old, schemaVersion: 13 }),
+  // 13 -> 14: a room photo can have its corners marked (PHOTO-01). Old photos have none marked.
+  13: (old) => ({ ...old, schemaVersion: 14 }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

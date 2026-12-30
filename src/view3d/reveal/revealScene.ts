@@ -46,6 +46,10 @@ export interface RevealInput {
   camera: PerspectiveCamera;
   showCeiling: boolean;
   hour: number;
+  /** REND-03.4: for a room photo, mark what the design doesn't change, so the photo's own shows there. */
+  forPhoto?: boolean;
+  /** The room as it is without the new things, for the light they take away or add. Lamps still shine. */
+  bare?: boolean;
 }
 
 export function revealScene(input: RevealInput): RevealScene {
@@ -120,6 +124,8 @@ export function revealScene(input: RevealInput): RevealScene {
     }
   };
 
+  // Everything built in is already in the photo; walls, floor and ceiling only until they get something new.
+  const keep = !!input.forPhoto;
   const eye = fromThree(camera.position), at: Point = [eye[0], eye[1]];
   const ws = walls(room.shape);
   const seen = ws.map((w) => wallFacesCamera(w, at));
@@ -144,6 +150,8 @@ export function revealScene(input: RevealInput): RevealScene {
     // Light points are marks for the electrician, not things you see.
     if (item?.kind === 'socket' && room.sockets.find((s) => s.id === item.id)?.kind === 'light') return;
     const wall = wallOf(o), product = productOf(o);
+    if (input.bare && (product || item?.kind === 'opening')) return;
+    const surface = (o.userData.pick as { kind: string } | null | undefined)?.kind;
     const own = product ? productIndex.get(product.id)! : -1;
     let cut = wall !== null && !seen[wall];
     if (o.userData.ceiling) cut = !input.showCeiling || eye[2] >= room.ceilingMm;
@@ -159,7 +167,9 @@ export function revealScene(input: RevealInput): RevealScene {
     const front = new Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new Quaternion()));
     const glow = product && lit.has(product.id) ? (GLOW * strength(product.light!.lumens)) / (Math.max(product.widthMm, product.heightMm) / 2) ** 2 : 0;
     const warm = glow ? linear(kelvinHex(product!.light!.kelvin)) : null;
-    const base: Partial<RevealMaterial> = { colour, texture, coat: finish[0], rough: finish[1], emit: warm ? (warm.map((c) => c * glow) as Rgb) : [0, 0, 0], mirrorNormal: picture?.mirror ? [front.x, front.y, front.z] : null };
+    const untouched = keep && (o.userData.wallSurface ? !room.paint?.walls[String(wall)] && !o.userData.finished
+      : surface === 'floor' || surface === 'ceiling' ? !room.paint?.[surface] && !room.finishLooks?.[surface] : !!item && item.kind !== 'opening');
+    const base: Partial<RevealMaterial> = { colour, keep: untouched, texture, coat: finish[0], rough: finish[1], emit: warm ? (warm.map((c) => c * glow) as Rgb) : [0, 0, 0], mirrorNormal: picture?.mirror ? [front.x, front.y, front.z] : null };
     const shades = o.geometry.getAttribute('color');
     // Curtains: their folds are shaded by real light here, so their drawn-in shading is left out.
     if (wall !== null && o.userData.wallSurface) { cutWall(ws[wall]!, o, addMaterial(base), cut); return; }
@@ -175,7 +185,7 @@ export function revealScene(input: RevealInput): RevealScene {
   });
 
   // Frames, so windows and doors look like the real thing. They sit around (and just inside) the opening's own size.
-  const white = addMaterial({ colour: linear('#F4F1EA'), coat: 0.4, rough: 0.4 });
+  const white = addMaterial({ keep, colour: linear('#F4F1EA'), coat: 0.4, rough: 0.4 });
   const windows: RevealWindow[] = [];
   const bearings = wallBearings(room.shape, room.wallAFacesDeg ?? 0);
   let sunny = 0;
@@ -189,7 +199,7 @@ export function revealScene(input: RevealInput): RevealScene {
     const p3 = (t: number, into: number, z: number) => toThree(onWall(w, t, into), z);
     const bar = (t: number, z: number, wide: number, high: number, deep: number, into: number, mat = white) => box(p3(t, into, z), along, [wide, high, deep], mat, cut);
     const paint = room.paint?.walls[String(o.wall)]?.hex ?? colours.wall;
-    const lining = addMaterial({ colour: linear(paint) });
+    const lining = addMaterial({ keep, colour: linear(paint) });
     const back = o.kind === 'archway' ? BEYOND_MM : letsDaylightIn(o) ? GLASS_BACK_MM : DOOR_BACK_MM;
     // The sides, top and sill of the hole in the wall.
     const thick = -Math.min(back, WALL_MM);
@@ -199,7 +209,7 @@ export function revealScene(input: RevealInput): RevealScene {
     quad(p3(l, 0, z0), p3(l, thick, z0), p3(r, thick, z0), p3(r, 0, z0), o.kind === 'window' ? white : lining, cut);
     if (o.kind === 'archway') {
       // A plain glimpse of the next room: its floor, and a wall some way behind.
-      const next = addMaterial({ colour: linear('#E9E1D3'), emit: beyond.map((v) => v * 1.2) as Rgb }), ground = addMaterial({ colour: linear(room.paint?.floor?.hex ?? colours.floor) });
+      const next = addMaterial({ keep, colour: linear('#E9E1D3'), emit: beyond.map((v) => v * 1.2) as Rgb }), ground = addMaterial({ keep, colour: linear(room.paint?.floor?.hex ?? colours.floor) });
       const far = -BEYOND_MM, wide = 900;
       quad(p3(l - wide, far, 0), p3(r + wide, far, 0), p3(r + wide, far, top + 600), p3(l - wide, far, top + 600), next, cut);
       quad(p3(l - wide, thick, 0), p3(r + wide, thick, 0), p3(r + wide, far, 0), p3(l - wide, far, 0), ground, cut);
@@ -213,23 +223,23 @@ export function revealScene(input: RevealInput): RevealScene {
     bar(l + T / 2, half, T, o.heightMm, 40, into); bar(r - T / 2, half, T, o.heightMm, 40, into); bar(middle, top - T / 2, o.widthMm, T, 40, into);
     if (!letsDaylightIn(o)) {
       // The door itself, two raised panels and a handle, as on most inside doors.
-      const wood = addMaterial({ colour: linear(colours.door), coat: 0.5, rough: 0.4 }), wide = o.widthMm - 2 * T - 220;
+      const wood = addMaterial({ keep, colour: linear(colours.door), coat: 0.5, rough: 0.4 }), wide = o.widthMm - 2 * T - 220;
       quad(p3(l, -back, z0), p3(r, -back, z0), p3(r, -back, top), p3(l, -back, top), wood, cut);
       if (wide > 100) for (const [a, b] of [[0.09, 0.42], [0.5, 0.92]] as const) bar(middle, z0 + o.heightMm * ((a + b) / 2), wide, o.heightMm * (b - a), 14, -back + 5, wood);
-      bar(o.hinge === 'left' ? r - T - 60 : l + T + 60, z0 + 1000, 110, 18, 24, -back + 25, addMaterial({ colour: linear('#B9A67C'), coat: 0.9, rough: 0.25 }));
+      bar(o.hinge === 'left' ? r - T - 60 : l + T + 60, z0 + 1000, 110, 18, 24, -back + 25, addMaterial({ keep, colour: linear('#B9A67C'), coat: 0.9, rough: 0.25 }));
       continue;
     }
     if (o.kind === 'window') bar(middle, z0 + T / 2, o.widthMm, T, 40, into);
     const parts = Math.max(1, Math.round(o.widthMm / 750));
     for (let i = 1; i < parts; i++) bar(l + (o.widthMm * i) / parts, half, T, o.heightMm, 34, into);
     const corner = p3(l, -back, z0), u = p3(r, -back, z0).sub(corner), n = toThree(w.inward as Point).normalize();
-    quad(corner, p3(r, -back, z0), p3(r, -back, top), p3(l, -back, top), addMaterial({ window: true, emit: sky, colour: [0, 0, 0] }), cut);
+    quad(corner, p3(r, -back, z0), p3(r, -back, top), p3(l, -back, top), addMaterial({ keep, window: true, emit: sky, colour: [0, 0, 0] }), cut);
     windows.push({ corner: xyz(corner), u: xyz(u), v: [0, o.heightMm, 0], area: o.widthMm * o.heightMm, normal: xyz(n), emit: sky });
     sunny = Math.max(sunny, sunThrough(bearings[o.wall] ?? 0, sun));
   }
 
   // A built-in cupboard gets doors with a gap between them and small handles.
-  const gap = addMaterial({ colour: [0.03, 0.03, 0.03] }), metal = addMaterial({ colour: linear('#8C7A5C'), coat: 0.8, rough: 0.3 });
+  const gap = addMaterial({ keep, colour: [0.03, 0.03, 0.03] }), metal = addMaterial({ keep, colour: linear('#8C7A5C'), coat: 0.8, rough: 0.3 });
   for (const f of room.fixed) {
     const w = ws[f.wall];
     if (f.kind !== 'cupboard' || f.hidden || !w) continue;

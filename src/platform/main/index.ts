@@ -190,6 +190,7 @@ void app.whenReady().then(() => {
       try { return [f, thumbnail(rooms.photoPath(text(project), text(room), f))]; } catch { return [f, null]; }
     }));
   });
+  ipcMain.handle('rooms:photo', (_e, project: unknown, room: unknown, file: unknown) => rooms.photo(text(project), text(room), text(file)));
   // ROOM-06.1. PLOP_TEST_PHOTOS lets journey tests "choose" photos without the system dialog.
   const library = new LibraryStore(libraryRoot);
   ipcMain.handle('library:list', () => library.list());

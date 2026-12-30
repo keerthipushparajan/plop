@@ -1,0 +1,60 @@
+/* PHOTO-01 and REND-03: the before and after of the room's photos, laid over the room. */
+.before-after { position: fixed; inset: 0; z-index: 20; display: grid; grid-template: auto minmax(0, 1fr) / 190px minmax(0, 1fr) 330px; background: var(--paper); outline: none; }
+.before-after > header { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--hairline); background: var(--oat); }
+.before-after h1 { margin: 0; font: 700 var(--size-title) / 1.2 var(--font-display); }
+.before-after h2 { margin: 0; font: 700 var(--size-title) / 1.2 var(--font-display); }
+.before-after > nav, .before-after > aside { padding: var(--space-4); overflow: auto; }
+.before-after > nav { border-right: 1px solid var(--hairline); display: flex; flex-direction: column; gap: var(--space-3); }
+.before-after > aside { border-left: 1px solid var(--hairline); display: flex; flex-direction: column; gap: var(--space-3); }
+.before-after > aside h2 { font-size: 26px; }
+.before-after > aside p { margin: 0; color: var(--ink-muted); }
+.before-after > aside p strong { display: block; color: var(--ink); }
+.before-after > aside > .button, .before-after > aside > .reveal-button { justify-content: center; flex: none; }
+.before-after > aside > small { margin-top: auto; padding-top: var(--space-3); font-size: var(--size-small); color: var(--ink-muted); }
+.before-after__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.before-after__photo { flex: none; display: grid; gap: 2px; padding: 6px; border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; cursor: pointer; }
+.before-after__photo:hover { background: var(--butter); }
+.before-after__photo[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
+.before-after__photo:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.before-after__photo img, .before-after__photo i { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 6px; background: var(--canvas); }
+.before-after__photo small { font-size: var(--size-small); color: var(--ink-muted); }
+.before-after > main { position: relative; container-type: size; display: grid; place-items: center; overflow: hidden; background: var(--canvas); }
+.before-after__spots { list-style: none; margin: 0; padding: 0; }
+.before-after__spots li { display: flex; align-items: center; gap: var(--space-2); padding: 4px 0; }
+.before-after__spots b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--olive); color: var(--on-pick); font-size: var(--size-small); }
+.before-after__spots .is-next { font-weight: 600; }
+.before-after__spots .is-next b { background: var(--cobalt); }
+.before-after__say { display: grid; gap: var(--space-2); justify-items: start; padding: 10px var(--space-3); border: 1.5px solid var(--olive); border-radius: var(--radius-md); }
+.before-after__say.is-wrong { border-color: var(--warning); }
+
+.photo-stage { position: relative; width: min(100cqw - 24px, (100cqh - 24px) * var(--shape)); }
+.photo-stage img, .photo-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; }
+.photo-stage svg { overflow: hidden; touch-action: none; outline: none; }
+.photo-stage svg:focus-visible { box-shadow: 0 0 0 3px var(--cobalt); }
+.photo-stage.is-asking svg { cursor: crosshair; }
+.photo-stage polyline, .photo-stage__edge { fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+.photo-stage__under { stroke: var(--paper); stroke-width: 4; }
+.photo-stage__line { stroke: var(--cobalt); stroke-width: 2; }
+.photo-stage circle { vector-effect: non-scaling-stroke; cursor: grab; outline: none; }
+.photo-stage circle:focus-visible { stroke: var(--ink); stroke-width: 5; }
+.photo-stage__mark { fill: var(--cobalt); stroke: var(--paper); stroke-width: 3; }
+.photo-stage__mark.is-wrong { fill: var(--tomato-bright); }
+.photo-stage__front { fill: var(--ink); fill-opacity: 0.62; pointer-events: none; }
+.photo-stage__edge { stroke: var(--butter); stroke-width: 3; }
+.photo-stage__dot { fill: var(--butter); stroke: var(--ink); stroke-width: 2.5; }
+.photo-stage__between { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.photo-stage__loupe { position: absolute; width: 168px; height: 168px; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px var(--paper); background-repeat: no-repeat; pointer-events: none; transform: translate(calc(-50% + var(--flip) * 120px), -50%); }
+.photo-stage__loupe::before, .photo-stage__loupe::after { content: ""; position: absolute; background: var(--cobalt); }
+.photo-stage__loupe::before { left: calc(50% - 1px); top: 32%; bottom: 32%; width: 2px; }
+.photo-stage__loupe::after { top: calc(50% - 1px); left: 32%; right: 32%; height: 2px; }
+
+.room-sketch { flex: none; width: 100%; height: 170px; border-radius: var(--radius-md); background: var(--canvas); }
+.room-sketch polyline { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.room-sketch__ring { fill: none; stroke: var(--cobalt); stroke-width: 2.5; }
+.room-sketch__dot { fill: var(--cobalt); }
+.room-sketch__wall { cursor: pointer; }
+.room-sketch__wall line { stroke: var(--ink); stroke-width: 7; vector-effect: non-scaling-stroke; }
+.room-sketch__wall:hover line, .room-sketch__wall.is-on line { stroke: var(--cobalt); }
+.room-sketch__wall text { fill: var(--ink); font-family: var(--font-display); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+@media (max-width: 1100px) { .before-after { grid-template-columns: 150px minmax(0, 1fr) 290px; } .before-after__photo img { height: 76px; } }

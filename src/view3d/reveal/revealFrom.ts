@@ -22,6 +22,8 @@ export interface RevealSource {
   other: (from: RevealView) => RevealView;
   side: (v: RevealView) => Side;
   prepare: (v: RevealView, hour: number, size: { width: number; height: number }) => Promise<{ before: string; scene: RevealScene; mood: number }>;
+  /** REND-03.1: the room from where a photo was taken, with and without what is new in it. */
+  photo: (v: RevealView, hour: number, size: { width: number; height: number }) => Promise<{ scene: RevealScene; bare: RevealScene; mood: number }>;
 }
 
 interface Stage { renderer: WebGLRenderer; camera: PerspectiveCamera; target: { x: number; y: number; z: number }; colours: RoomColours }
@@ -30,9 +32,10 @@ interface Now { room: Room3D; products: readonly ShownProduct[]; showCeiling: bo
 /** How bright the finished picture is: a night picture stays a little darker than a day one. */
 const moodAt = (hour: number) => 0.68 + 0.16 * sunAt(hour).daylight;
 
-const aim = (camera: PerspectiveCamera, v: RevealView, aspect: number) => {
+export const aim = (camera: PerspectiveCamera, v: RevealView, aspect: number) => {
   camera.position.copy(toThree([v.at[0], v.at[1]], v.at[2]));
   camera.lookAt(toThree([v.to[0], v.to[1]], v.to[2]));
+  camera.rotateZ(((v.rollDeg ?? 0) * Math.PI) / 180);
   camera.fov = v.fov;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
@@ -42,6 +45,17 @@ const aim = (camera: PerspectiveCamera, v: RevealView, aspect: number) => {
 /** `draw` draws this group once, at this hour, with the camera as it stands. */
 export function revealSource(stage: () => Stage | null, now: () => Now, draw: (group: Group, hour: number) => void): RevealSource {
   const s = () => { const got = stage(); if (!got) throw new Error('no 3d view'); return got; };
+  /** Every product's cartoon shape and real photo, ready to use. */
+  const dressed = async () => {
+    const { room: shown, showCeiling } = now();
+    const room = { ...shown, compare: null }, products = now().products.map((p) => ({ ...p, warned: false }));
+    const looks = new Map<string, ProductLook | null>(), photos = new Map<string, RealPhoto | null>();
+    for (const p of products) {
+      looks.set(p.id, await lookOnce(p));
+      photos.set(p.id, await realPhotoOf(p, looks.get(p.id)!));
+    }
+    return { room, products, showCeiling, look: (p: ShownProduct) => looks.get(p.id) ?? null, photo: (p: ShownProduct) => photos.get(p.id) ?? null, image: (url: string) => finishImage(url, () => undefined) };
+  };
   return {
     view: () => ({ at: fromThree(s().camera.position), to: fromThree(s().target), fov: s().camera.fov }),
     pane: () => { const c = s().renderer.domElement; return { width: c.clientWidth, height: c.clientHeight }; },
@@ -53,14 +67,7 @@ export function revealSource(stage: () => Stage | null, now: () => Now, draw: (g
       return { at: [...eye.position, EYE_MM], to: [...eye.target, EYE_MM], fov: fovFor(s().camera.aspect) };
     },
     prepare: async (v, hour, size) => {
-      const { room: shown, showCeiling } = now();
-      const room = { ...shown, compare: null }, products = now().products.map((p) => ({ ...p, warned: false }));
-      const looks = new Map<string, ProductLook | null>(), photos = new Map<string, RealPhoto | null>();
-      for (const p of products) {
-        looks.set(p.id, await lookOnce(p));
-        photos.set(p.id, await realPhotoOf(p, looks.get(p.id)!));
-      }
-      const look = (p: ShownProduct) => looks.get(p.id) ?? null, image = (url: string) => finishImage(url, () => undefined);
+      const { room, products, showCeiling, look, photo, image } = await dressed();
       const { renderer, camera, colours } = s();
       const made = camera.clone();
       aim(made, v, size.width / size.height);
@@ -82,8 +89,14 @@ export function revealSource(stage: () => Stage | null, now: () => Now, draw: (g
         renderer.setPixelRatio(keep.ratio);
         renderer.setSize(keep.w, keep.h, false);
       }
-      const scene = revealScene({ room, products, look, photo: (p) => photos.get(p.id) ?? null, image, colours, camera: made, showCeiling, hour });
+      const scene = revealScene({ room, products, look, photo, image, colours, camera: made, showCeiling, hour });
       return { before, scene, mood: moodAt(hour) };
+    },
+    photo: async (v, hour, size) => {
+      const inThere = await dressed(), { camera, colours } = s(), made = camera.clone();
+      aim(made, v, size.width / size.height);
+      const input = { ...inThere, colours, camera: made, showCeiling: true, hour, forPhoto: true };
+      return { scene: revealScene(input), bare: revealScene({ ...input, bare: true }), mood: moodAt(hour) };
     },
   };
 }

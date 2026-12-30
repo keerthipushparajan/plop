@@ -20,3 +20,5 @@
 .photo-tips { padding: var(--space-3) var(--space-4); background: var(--butter); border-radius: var(--radius-md); font-size: var(--size-small); }
 .photo-tips ul { margin: var(--space-1) 0 0; padding-left: 18px; }
 .photo-tips li { margin: 2px 0; }
+.room-photos__before-after { margin: var(--space-3) 0; }
+.room-photos__before-after .button { width: 100%; justify-content: center; }

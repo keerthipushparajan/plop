@@ -113,8 +113,23 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v11.json'), 'utf8'));
     expect(roomVersion(old)).toBe(11);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room).toEqual({ ...old, schemaVersion: 12, fixed: [{ ...old.fixed[0], outMm: 0 }], openings: [{ ...old.openings[0], glass: false }] });
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, fixed: [{ ...old.fixed[0], outMm: 0 }], openings: [{ ...old.openings[0], glass: false }] });
     expect(room.products[0]!.flowers?.kind).toBe('tulips');
+  });
+
+  it('PHOTO-01.4 a room saved by 0.31.0 to 0.39.1 (schema 12) opens with its photos kept and none of them marked', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v12.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(12);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION });
+    expect(room.photos).toEqual([{ file: 'photos/from-the-hall.jpg' }]);
+  });
+
+  it('PHOTO-01.4 the corners marked on a photo are saved with the room and come back the same', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v12.json'), 'utf8'));
+    const match = { facing: 1, marks: [{ spot: 'corner:1:floor', x: 0.25, y: 0.7 }], skipped: ['corner:1:ceiling'], step: 'framing' as const, frame: [[0, 0], [1, 0], [0.5, 1]] };
+    const saved = JSON.parse(JSON.stringify({ ...(upgradeRoom(old) as object), photos: [{ file: 'photos/from-the-hall.jpg', match }] }));
+    expect(roomFileSchema.parse(saved).photos[0]!.match).toEqual(match);
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {
