@@ -82,6 +82,8 @@ export interface PlopBridge {
     photo(project: string, room: string, file: string): Promise<{ bytes: Uint8Array; type: string; lensMm: number | null } | null>;
     /** REND-04.7: saves a reveal picture (a PNG) in the project's renders/ folder; gives its file name. */
     saveRender(project: string, name: string, png: Uint8Array): Promise<string>;
+    /** REND-03.3: the same for a before or after picture, in the project's deliverables/ folder. */
+    saveBeforeAfter(project: string, name: string, png: Uint8Array): Promise<string>;
   };
   /** PROD-03: the product library shared by every project. */
   library: {

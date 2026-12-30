@@ -51,6 +51,7 @@ const bridge: PlopBridge = {
     importPhotos: (project, room, paths) => call('rooms:importPhotos', project, room, paths),
     photoThumbs: (project, room, files) => call('rooms:photoThumbs', project, room, files),
     photo: (project, room, file) => call('rooms:photo', project, room, file),
+    saveBeforeAfter: (project, name, png) => call('rooms:saveBeforeAfter', project, name, png),
     saveRender: (project, name, png) => call('rooms:saveRender', project, name, png),
   },
   library: {

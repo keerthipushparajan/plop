@@ -139,11 +139,11 @@ export class RoomStore {
   }
 
   /** REND-04.7: a reveal picture, in the project's renders/ folder. Never writes over an older one. */
-  saveRender(project: string, name: string, png: unknown): Promise<string> {
+  saveRender(project: string, name: string, png: unknown, into: string = RENDER_FOLDER): Promise<string> {
     return this.options.serial(async () => {
       // Only into a real plop. project.
       await this.readProject(project);
-      return saveRenderInto(join(project, RENDER_FOLDER), name, png);
+      return saveRenderInto(join(project, into), name, png);
     });
   }
 

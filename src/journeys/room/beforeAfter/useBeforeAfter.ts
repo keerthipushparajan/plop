@@ -110,7 +110,7 @@ export function useBeforeAfter(o: Options) {
   const save = async (f: string, together: boolean) => {
     const shot = shots[f], { room, project, say } = latest.current;
     if (!shot || !room) return;
-    const n = files.indexOf(f) + 1, put = async (png: Blob, which: string) => window.plop.rooms.saveRender(project, t.fileName(room.name, n, which), new Uint8Array(await png.arrayBuffer()));
+    const n = files.indexOf(f) + 1, put = async (png: Blob, which: string) => window.plop.rooms.saveBeforeAfter(project, t.fileName(room.name, n, which), new Uint8Array(await png.arrayBuffer()));
     try {
       if (together) await put(await sideBySide(shot), t.sideBySide);
       else { await put(shot.beforePng, t.before); await put(shot.afterPng, t.after); }

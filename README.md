@@ -2,10 +2,11 @@
 
 **plop.** A free, offline Windows desktop app (Mac later) that lets you recreate your real rooms and see how the products you've been eyeing look in them: exact 2D plans and 3D rooms, precise placement, paint, tiles and lighting, before-and-after pictures, and a cost sheet. No design software knowledge needed.
 
-## Where it is now (0.42.0, 30 December 2026)
+## Where it is now (0.43.0, 30 December 2026)
 
 - **Built:** projects and rooms (rectangle, L-shape, wall by wall, open sides); doors, windows, fixed features and sockets, with copy and paste and dragging their sides; 2D plan and 3D view; a shared product library with cartoons made from product photos; placing, stacking, hanging and fit checks; paint, wallpaper, tiles, wood and curtains; lights and time of day; flowers; room photos; running totals; the cost sheet with a budget and an Excel file; design options with a favourite, compared side by side.
-- **Not built yet:** Reveal (realistic before-and-after pictures), Pack project.
+- **Also built:** reveal!, a realistic picture of the room from inside or outside, by day or night, with a line that slides from the design to the picture; and a before and after for every photo of the room.
+- **Not built yet:** Pack project.
 
 ## Start here
 

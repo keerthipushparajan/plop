@@ -119,7 +119,7 @@ test('PHOTO-01 REND-03 J9 mark the corners, say what is in front, and get a befo
   await panel(page).getByRole('button', { name: 'save before and after' }).click();
   await expect(page.getByText(/saved\. both pictures/)).toBeVisible();
   await panel(page).getByRole('button', { name: 'save them side by side' }).click();
-  await expect.poll(() => readdirSync(join(box.projects, 'Flat', 'renders')).sort()).toEqual(['Hall photo 1, after.png', 'Hall photo 1, before and after.png', 'Hall photo 1, before.png']);
+  await expect.poll(() => readdirSync(join(box.projects, 'Flat', 'deliverables')).sort()).toEqual(['Hall photo 1, after.png', 'Hall photo 1, before and after.png', 'Hall photo 1, before.png']);
 
   // REND-03.2 the next photo, this time from inside, so nothing is in front. Designing carries on meanwhile.
   await panel(page).getByRole('button', { name: 'next: photo 2' }).click();
