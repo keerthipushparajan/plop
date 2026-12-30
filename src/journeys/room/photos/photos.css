@@ -22,3 +22,4 @@
 .photo-tips li { margin: 2px 0; }
 .room-photos__before-after { margin: var(--space-3) 0; }
 .room-photos__before-after .button { width: 100%; justify-content: center; }
+.room-photos__before-after .room-screen__note { margin-top: var(--space-3); }
