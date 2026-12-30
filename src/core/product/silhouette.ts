@@ -5,7 +5,7 @@
 //
 // Pixels are RGBA bytes, row by row from the top, as a canvas gives them. The mesh is in the
 // product's own millimetres: x right, y up from the floor, z towards its front, centred on x and z,
-// exactly the product's width and height and never deeper than its depth.
+// exactly the product's width, height and depth.
 
 import { productMask } from './cutout';
 
@@ -183,18 +183,21 @@ export function shapeFromOutline(front: Outline, side: Outline | null, widthMm: 
 
   smoothOutline(positions, cornerI, cornerJ, cornerSign, inside, (i, j, sign) => ids.get(keyOf(i, j, sign)));
   // Smoothing rounds the corners a little; the shape is stretched back to exactly the product's
-  // width and height, standing on the floor (CLAUDE.md 4.4).
+  // width, height and depth, standing on the floor (CLAUDE.md 4.4). Depth matters most for a thin
+  // table top: smoothing took a third of it away, and the table looked too shallow (VIEW-05.16d).
   const left = (box.x0 - cx) * sx, right = (box.x1 + 1 - cx) * sx;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let k = 0; k < positions.length; k += 3) {
     minX = Math.min(minX, positions[k]!); maxX = Math.max(maxX, positions[k]!);
     minY = Math.min(minY, positions[k + 1]!); maxY = Math.max(maxY, positions[k + 1]!);
+    minZ = Math.min(minZ, positions[k + 2]!); maxZ = Math.max(maxZ, positions[k + 2]!);
   }
   const uvs: number[] = [];
   for (let k = 0; k < positions.length; k += 3) {
     const x = left + ((positions[k]! - minX) / Math.max(1e-6, maxX - minX)) * (right - left);
     const y = ((positions[k + 1]! - minY) / Math.max(1e-6, maxY - minY)) * heightMm;
     positions[k] = x; positions[k + 1] = y;
+    if (maxZ - minZ > 1e-6) positions[k + 2] = ((positions[k + 2]! - minZ) / (maxZ - minZ) - 0.5) * depthMm;
     // The photo is pinned where the point now is, so its colours follow the smoothed edge.
     uvs.push((x / sx + cx) / w, 1 - (box.y1 + 1 - y / sy) / h);
   }

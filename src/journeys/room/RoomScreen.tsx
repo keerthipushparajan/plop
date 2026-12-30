@@ -67,6 +67,10 @@ import { FlowerFields } from './flowers/FlowerFields';
 import { LightFields } from './lights/LightFields';
 import { LightsPanel, type RoomLight } from './lights/LightsPanel';
 import { TimeOfDay } from './lights/TimeOfDay';
+import type { RevealSource } from '../../view3d/reveal/revealFrom';
+import { RevealPanel } from './reveal/RevealPanel';
+import { RevealButton, RevealStage } from './reveal/RevealStage';
+import { useReveal } from './reveal/useReveal';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
 import { isSample, type SampleKind } from '../../core/product/schema';
@@ -202,6 +206,21 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     setHistory(redo(history));
   }, [history]);
 
+  // REND-04: the reveal. Choosing, changing or showing something else goes back to the room.
+  const revealSource = useRef<RevealSource | null>(null);
+  const playSlide = useRef<(() => void) | null>(null);
+  const reveal = useReveal({ source: revealSource, project: project.folder, roomName: room?.name ?? '', hour, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)) });
+  const { back: backFromReveal } = reveal;
+  const revealed = !!reveal.shown;
+  useEffect(() => { backFromReveal(); }, [selection, tool, room, backFromReveal]);
+  useEffect(() => { if (views.view === '2d') backFromReveal(); }, [views.view, backFromReveal]);
+  useEffect(() => {
+    if (!revealed) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') backFromReveal(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [revealed, backFromReveal]);
+
   // PROD-04.3: Add product open over the room (the room's own shortcuts rest meanwhile).
   const [adding, setAdding] = useState(false);
   // PROD-04.4: Browse your products, over the room.
@@ -257,7 +276,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     return true;
   };
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || revealed) return;
     const onKey = (e: KeyboardEvent) => {
       // Words someone has marked on the screen copy as words.
       if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
@@ -271,7 +290,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
   useEffect(() => {
-    if (!selectedProduct || browsing || listing || fabricFrom) return;
+    if (!selectedProduct || browsing || listing || fabricFrom || revealed) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
@@ -367,6 +386,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   };
   // Selecting something turns the 3D view to face it (VIEW-02.2); clicking it again lets go.
   const pick = (s: PlanSelection) => {
+    backFromReveal();
     const again = !!s && JSON.stringify(selection) === JSON.stringify(s);
     select(again ? null : s);
     if (!again && s) views.faceFor(room, s);
@@ -395,6 +415,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   };
   // VIEW-06.1: a tool keeps what is chosen where it can work on it, and otherwise asks Where?
   const openTool = (next: Tool) => {
+    backFromReveal();
     setTool(next);
     if (isSurfaceTool(next)) { if (!isSurface(selection) || !takes(next, selection)) setSelection(null); }
     else if (next === 'curtains') {
@@ -681,10 +702,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} onResizeOpening={resizeSide} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
-            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} />
+            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
+            reveal={{ button: <RevealButton reveal={reveal} />, over: <RevealStage reveal={reveal} play={playSlide} />, source: revealSource }} />
         </section>
 
         <aside className="room-screen__details" aria-label="details" data-testid="details">
+          {reveal.shown ? <RevealPanel reveal={reveal} shot={reveal.shown} play={playSlide} /> : (<>
           <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
           {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>}
           {compare ? (
@@ -738,6 +761,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
           )}
           {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => select({ kind: 'product', id })} onDismiss={dismissProblem} />}
+          </>)}
         </aside>
       </div>
       {addingSample && (
