@@ -5,6 +5,8 @@ type Raw = Record<string, unknown>;
 const steps: Record<number, (old: Raw) => Raw> = {
   // 1 -> 2: a project keeps the exchange rates typed for it (APP-05.3). Old projects have none.
   1: (old) => ({ ...old, schemaVersion: 2, rates: {} }),
+  // 2 -> 3: a project can have a budget, and prices for its paints (COST-01.5, COST-02). Old projects have neither.
+  2: (old) => ({ ...old, schemaVersion: 3, budget: null, paintPrices: {} }),
 };
 
 /** Returns the project upgraded to the newest shape. Anything unrecognised is returned as is. */

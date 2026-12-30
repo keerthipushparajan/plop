@@ -82,8 +82,12 @@ export function paintAreaMm2(room: Pick<RoomFile, 'shape' | 'ceilingMm' | 'openi
 
 /** FIN-02.2: litres = area × coats ÷ coverage, plus 10%, rounded up to the next 0.1 litre. */
 export function litresFor(areaMm2Value: number, paint: Pick<Paint, 'coats' | 'coverageM2'>): number {
-  const m2 = areaMm2Value / 1e6;
-  const exact = (m2 * paint.coats / paint.coverageM2) * (1 + PAINT_WASTE);
+  return litresForCoats((areaMm2Value / 1e6) * paint.coats / paint.coverageM2);
+}
+
+/** The same from litres before the extra 10%, so several surfaces in one paint round up once (COST-01.5). */
+export function litresForCoats(litres: number): number {
+  const exact = litres * (1 + PAINT_WASTE);
   // Work in tenths, and forgive floating-point dust before rounding up.
   return Math.ceil(Math.round(exact * 1e6) / 1e5) / 10;
 }

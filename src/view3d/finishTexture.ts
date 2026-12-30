@@ -94,6 +94,8 @@ export function finishTexture(image: HTMLImageElement, f: Finish3D, widthMm: num
 
 /** Photos read once each (by their address), for finishes. */
 const images = new Map<string, HTMLImageElement | 'loading' | 'failed'>();
+/** Whether a photo asked for is still being read. */
+export const finishImageLoading = (url: string) => images.get(url) === 'loading';
 /** The photo if it is ready; otherwise starts reading it and calls `ready` when done. */
 export function finishImage(url: string, ready: () => void): HTMLImageElement | null {
   const got = images.get(url);

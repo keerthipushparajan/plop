@@ -20,10 +20,12 @@ interface RoomContentsProps {
   /** Placed products with something to check (FIT-06). */
   warned: ReadonlySet<string>;
   looks: SampleLooks;
+  /** OPT-01: the design options, first in the list. */
+  options?: ReactNode;
 }
 
 // VIEW-04.1: the calm list of what's in the room.
-export function RoomContents({ room, selection, onPick, nameOf, productName, warned, looks }: RoomContentsProps) {
+export function RoomContents({ room, selection, onPick, nameOf, productName, warned, looks, options }: RoomContentsProps) {
   const [showWalls, setShowWalls] = useState(true);
   const ws = walls(room.shape);
   const row = (s: NonNullable<PlanSelection>, key: string, children: ReactNode, swatch?: CSSProperties) => {
@@ -43,6 +45,7 @@ export function RoomContents({ room, selection, onPick, nameOf, productName, war
   return (
     <nav className="room-screen__contents" aria-label={t.contentsTitle}>
       <h2 className="room-screen__list-title">{t.contentsTitle}</h2>
+      {options}
       <h3 className="label-caps">{t.theRoom}</h3>
       <button type="button" className="room-screen__group" aria-expanded={showWalls} onClick={() => setShowWalls(!showWalls)}>
         <span>{t.walls(ws.length)}</span><span aria-hidden="true">{showWalls ? '▾' : '▸'}</span>

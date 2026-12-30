@@ -27,6 +27,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
+- 30 Dec: 0.42.0 (cost sheet, budget, Excel file, design options with a favourite; COST-01 to COST-05, OPT-01), on branch claude/project-thread-vi54wh, built on 0.38.0. Keerthi reviews once all features are in. It goes to main after 0.39 to 0.41. Not opened on a real Windows computer yet, and the Excel file was opened with LibreOffice, not Excel itself.
+- 30 Dec: known, from before 0.42.0: at the very smallest window (960 wide) the bar at the top of a room is about 30 pixels too wide.
 - 30 Dec: 0.39.0 (the reveal! button, REND-04). Tried on a copy of Keerthi's entry zone on a Linux test machine: about 1.5 to 4 minutes a picture at "good". Not timed or opened on a real Windows computer yet.
 - 30 Dec: 0.38.0 (type the exchange rate when a project's currency changes, APP-05.3). This is the one to try; it includes 0.37.0. Not opened on a real Windows computer yet.
 - 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.

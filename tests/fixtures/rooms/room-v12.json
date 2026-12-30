@@ -1,7 +1,7 @@
 {
   "schemaVersion": 12,
   "id": "6f1c2a7e-3b9d-4c1e-9a55-2d4b8f0e1a12",
-  "name": "Mudroom",
+  "name": "Beam and flowers (0.38)",
   "type": "living",
   "shape": {
     "kind": "walls",
@@ -41,7 +41,7 @@
       "swing": "in",
       "hidden": false,
       "locked": false,
-      "glass": false
+      "glass": true
     }
   ],
   "fixed": [
@@ -57,15 +57,11 @@
       "fromFloorMm": 0,
       "hidden": false,
       "locked": true,
-      "outMm": 0
+      "outMm": 400
     }
   ],
   "sockets": [],
-  "photos": [
-    {
-      "file": "photos/from-the-hall.jpg"
-    }
-  ],
+  "photos": [],
   "products": [
     {
       "id": "p1",

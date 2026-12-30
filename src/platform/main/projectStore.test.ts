@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECT_FILE } from '../../core/project';
+import { PROJECT_FILE, PROJECT_SCHEMA_VERSION } from '../../core/project';
 import { ProjectStore } from './projectStore';
 
 let base: string;
@@ -45,7 +45,7 @@ describe('PROJ-01 create a project', () => {
     expect(p.folder).toBe(join(root, 'Our flat new'));
     expect((await readdir(p.folder)).sort()).toEqual(['backups', 'deliverables', PROJECT_FILE, 'rooms'].sort());
     const file = await readJson(p.folder);
-    expect(file).toMatchObject({ schemaVersion: 2, name: 'Our flat new', unitSystem: 'metric', currency: 'INR', rooms: [] });
+    expect(file).toMatchObject({ schemaVersion: PROJECT_SCHEMA_VERSION, name: 'Our flat new', unitSystem: 'metric', currency: 'INR', rooms: [] });
   });
 
   it('PROJ-01.2 a second project with the same name gets " (2)"', async () => {
@@ -248,7 +248,7 @@ describe('PROJ-05 projects from other versions', () => {
     expect(await store.backups(folder)).toEqual([]);
     const renamed = await store.rename(folder, 'Fixture home');
     const [backup] = await store.backups(renamed.folder);
-    expect((await readJson(renamed.folder)).schemaVersion).toBe(2);
+    expect((await readJson(renamed.folder)).schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
     expect((await store.restore(renamed.folder, backup!.file)).name).toBe('Fixture home');
   });
 

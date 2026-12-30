@@ -1,5 +1,6 @@
 import type { CartoonColours, FavouritePaint, Product, ProductInput } from './product/schema';
-import type { ProjectDetails, ProjectSummary } from './project';
+import type { Money } from './money';
+import type { ProjectCosts, ProjectDetails, ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
 export interface BackupInfo {
@@ -47,6 +48,12 @@ export interface PlopBridge {
     backups(folder: string): Promise<BackupInfo[]>;
     restore(folder: string, backupFile: string): Promise<ProjectSummary>;
     updateDetails(folder: string, details: ProjectDetails): Promise<ProjectSummary>;
+    /** COST-01.5 / COST-02.1: the budget and the paint prices. */
+    setCosts(folder: string, costs: ProjectCosts): Promise<ProjectSummary>;
+    /** COST-03.1: writes the cost sheet of one room (as it is open) or, with null, of the whole project; returns the file's name. */
+    saveExcel(folder: string, room: string | null): Promise<string>;
+    /** Opens the project's deliverables folder. */
+    showDeliverables(folder: string): Promise<void>;
     /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
     moveToBin(folder: string): Promise<void>;
     undoMoveToBin(folder: string): Promise<boolean>;
@@ -88,6 +95,8 @@ export interface PlopBridge {
     setDeleted(id: string, deleted: boolean): Promise<void>;
     /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
     setColours(id: string, colours: CartoonColours): Promise<Product>;
+    /** COST-01.4: a price typed in the cost sheet. */
+    setPrice(id: string, price: Money | null): Promise<Product>;
     /** FIN-01.2: favourite paint colours, newest first; each change returns the new list. */
     paintFavourites(): Promise<FavouritePaint[]>;
     addPaintFavourite(fav: FavouritePaint): Promise<FavouritePaint[]>;

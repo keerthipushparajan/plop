@@ -18,11 +18,15 @@ interface DetailsDialogProps {
 
 interface Priced { id: string; name: string; price: Money }
 
-/** Every product with a price that this project's rooms use, once each. */
-async function pricedInProject(folder: string): Promise<Priced[]> {
+/** Every product with a price that this project's rooms use, once each, then its paints and budget. */
+async function pricedInProject({ folder, budget, paintPrices }: ProjectSummary): Promise<Priced[]> {
   const [rooms, products] = await Promise.all([window.plop.rooms.list(folder), window.plop.library.list()]);
   const used = new Set(rooms.flatMap((r) => [...r.productIds, ...(r.finishIds ?? []), ...(r.curtainIds ?? [])]));
-  return products.flatMap((p) => (p.price && used.has(p.id) ? [{ id: p.id, name: p.name, price: p.price }] : []));
+  return [
+    ...products.flatMap((p) => (p.price && used.has(p.id) ? [{ id: p.id, name: p.name, price: p.price }] : [])),
+    ...Object.entries(paintPrices).flatMap(([key, { price }]) => (price ? [{ id: `paint ${key}`, name: t.paintTin(key), price }] : [])),
+    ...(budget ? [{ id: 'budget', name: t.budget, price: budget }] : []),
+  ];
 }
 
 /** APP-05.1 and APP-05.3: a project's own unit and currency, and the rates its prices need. */
@@ -35,9 +39,9 @@ export function DetailsDialog({ project, onCancel, onSave }: DetailsDialogProps)
   const [pointOut, setPointOut] = useState(false);
   useEffect(() => {
     let alive = true;
-    pricedInProject(project.folder).then((list) => { if (alive) setPriced(list); }, () => { if (alive) setPriced([]); });
+    pricedInProject(project).then((list) => { if (alive) setPriced(list); }, () => { if (alive) setPriced([]); });
     return () => { alive = false; };
-  }, [project.folder]);
+  }, [project]);
 
   const changed = currency !== project.currency;
   const rows = useMemo(() => currenciesToConvert((priced ?? []).map((p) => p.price), currency).map((from) => {
