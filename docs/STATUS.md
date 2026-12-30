@@ -23,12 +23,14 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 30 Dec: 0.41.0 (product list with links, PROD-06) on branch claude/project-thread-0u7zpb, on top of 0.39.1 (PR 22). Its pull request opens once PR 22 is merged, so only one is open at a time; GitHub's Windows and Mac checks haven't run on it until then.
-- 30 Dec: 0.39.0 (reveal!, REND-04) on branch claude/project-thread-rm18wj. main is 0.38.0 (PR 21 merged on Keerthi's card); its Mac check never ran, so 0.39.0's is the first Mac run of the currency change.
+- 30 Dec 06:30Z: 0.41.0 (product list with links, PROD-06) on branch claude/project-thread-0u7zpb, with 0.40.0 (PR 23) already merged into it. Its pull request opens once PR 23 is merged, so only one is open at a time; GitHub's Windows and Mac checks haven't run on it until then.
+- 30 Dec: 0.40.0 (feng shui and vastu hints, HARM-01) is PR 23, green, waiting for Keerthi's answer on its merge card.
+- 30 Dec: main is 0.39.1 (reveal!, PR 22 merged).
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
-- 30 Dec: 0.41.0 (product list with links, PROD-06). It includes 0.39.1 (reveal!). Not opened on a real Windows computer yet.
+- 30 Dec: 0.41.0 (product list with links, PROD-06). The zip shared at 03:25Z includes 0.39.1 (reveal!) but not 0.40.0. Not opened on a real Windows computer yet.
+- 30 Dec: 0.40.0 (feng shui and vastu hints with a switch in settings, HARM-01; turn the north arrow by hand). Mockup approved the same day. Keerthi reviews everything together once all features are in. Not opened on a real Windows computer yet.
 - 30 Dec: 0.39.0 (the reveal! button, REND-04). Tried on a copy of Keerthi's entry zone on a Linux test machine: about 1.5 to 4 minutes a picture at "good". Not timed or opened on a real Windows computer yet.
 - 30 Dec: 0.38.0 (type the exchange rate when a project's currency changes, APP-05.3). This is the one to try; it includes 0.37.0. Not opened on a real Windows computer yet.
 - 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.

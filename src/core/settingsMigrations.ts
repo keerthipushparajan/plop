@@ -8,6 +8,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
   1: (old) => ({ ...old, schemaVersion: 2, sounds: true }),
   // 2 -> 3: the rest of the Settings screen (APP-05), with today's defaults.
   2: (old) => ({ ...old, schemaVersion: 3, projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good' }),
+  // 3 -> 4: feng shui and vastu hints (HARM-01.2), off until switched on.
+  3: (old) => ({ ...old, schemaVersion: 4, harmonyHints: false, harmonyFrom: 'both' }),
 };
 
 /** Returns the settings upgraded to the newest shape. Anything unrecognised is returned as is. */

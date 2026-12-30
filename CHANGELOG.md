@@ -13,7 +13,18 @@ What changed in each version of PLOP, in plain words. Newest first.
   - Very long links (over 500 characters) can't be kept. plop. says so; a shop's share button often gives a shorter one.
 - plop. never opens a link or goes online to check it.
 - **What changes on screens you've already approved:** the new button, in both places. It only shows once a room uses something from your library.
-- Room and library files don't change. Spec 1.74 (PROD-06). 0.40.0 is kept for the feng shui and vastu hints, which come separately.
+- Room and library files don't change. Spec 1.74 (PROD-06).
+
+### 0.40.0 (Feng shui and vastu hints, if you want them)
+- **Settings has a new switch: feng shui and vastu hints (you asked on 30 December).** It starts off, and while it's off the room never mentions either. When it's on, choose both, vastu or feng shui.
+- **The hints show beside the room, under the fit checks**, and change as you move things. For example: "the head of the Oak bed points north. vastu likes south best, then east." or "your feet point straight out of the door. slide the Oak bed 700 mm towards wall b."
+- Each hint says which one it comes from, and has **show me**, **why?** and **not for me** (undo brings it back). At most three show at a time.
+- They're only suggestions, so they never change "this layout works. nice."
+- Vastu needs to know which way the room faces. If that isn't set, plop. asks and doesn't guess.
+- **You can turn the north arrow on the plan by hand.** Drag it round; one undo puts it back. Clicking it opens the direction question in lights. This works with the hints off too.
+- In settings, storage is now number 07, because the new section is 06.
+- Room, project and library files don't change. The app's own settings file goes up to version 4; your choices carry over.
+- Spec 1.75 (HARM-01).
 
 ### 0.39.1 (reveal! moves to the right)
 - **The reveal! button is on the right now**, in the "logo look" you picked: the same lettering as the plop. logo, with a blue "!" that hops when you point at it.

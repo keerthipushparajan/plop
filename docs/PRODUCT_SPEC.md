@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
+**Spec version:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
+**Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
 **Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
@@ -17,7 +18,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.38.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, and prices that follow the project's currency. 0.39.1 (the reveal! button, REND-04) and 0.41.0 (the product list with links, PROD-06) are built and waiting to be merged. Next is a before and after for every room photo (PHOTO-01), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
+**Status:** Up to 0.39.1 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, and the reveal! button (REND-04). 0.40.0 (feng shui and vastu hints, HARM-01) and 0.41.0 (the product list with links, PROD-06) are built and waiting to be merged. Next is a before and after for every room photo (PHOTO-01), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -900,12 +901,22 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 
-#### HARM-01 Feng shui and Vastu hints. `Planned`
+#### HARM-01 Feng shui and Vastu hints. `Building` (0.40.0)
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
-- HARM-01.1 Each room can have a "Which way is north?" dial on the plan. (0.31.0: the direction and a north arrow, ROOM-09; turning the arrow by hand comes with the hints.)
-- HARM-01.2 A "Feng shui / Vastu hints" switch in Settings, off by default, with a choice of Vastu, feng shui or both.
-- HARM-01.3 When the switch is on, gentle suggestions show in the side panel only (never over the room view). Examples: head of the bed to the south or east, stove in the south-east, heavy furniture along the south-west (Vastu); bed and desk in "command position", no mirror facing the bed (feng shui).
-- HARM-01.4 Worded as suggestions, never warnings; dismissible like fit warnings. Built offline from written rules (no AI).
+(Keerthi, 30 December 2026: "lets add feng shui and vastu in the next version.. it should be a toggle on/off.. only if its on should it give any vastu/feng shui related hints". Mockup: `design/mockups/phase5-harmony-hints-mockup.html`. Approved by Keerthi the same day.)
+- HARM-01.1 Vastu uses the direction already set for the room (`ROOM-09`). The north arrow on the plan can also be turned by hand, in steps of 45 degrees, as one undo step. Clicking it opens Lights, where the direction is set.
+- HARM-01.2 Settings has one switch, **feng shui and vastu hints**, off by default and remembered. When it is on, a choice shows under it: both, vastu or feng shui.
+- HARM-01.3 When the switch is off, the room never mentions feng shui or vastu. When it is on, hints show in the side panel only, under the fit checks and never over the room view.
+- HARM-01.4 Worded as suggestions, never warnings. They don't count in "things to check" and don't change "this layout works. nice." (`FIT-06.2`). Each says whether it comes from vastu, feng shui or both, and has **show me** and **not for me** (hides that hint for that product; saved with the room and undoable). Built offline from written rules (no AI).
+- HARM-01.5 Each hint has **why?**, which opens one line on the idea behind it.
+- HARM-01.6 At most three hints show at a time; the rest wait behind a "more" button. With none, the panel says "all in harmony. lovely."
+- HARM-01.7 With vastu on and no direction set, the panel asks for the direction once, with a button to set it, and gives no vastu hints that need a compass. It never guesses. Feng shui hints work without it.
+- HARM-01.8 Vastu looks for: the head of a bed pointing north (south is best, then east); beds, sofas and storage in the north-east ninth of the room; wardrobes standing on the north, north-east or east side; a desk where you don't face north, north-east or east; a stove outside the south-east; anything but a rug or a bed over the middle of the room.
+- HARM-01.9 Feng shui looks for: a bed you can't see the door from, or whose foot points straight out of the door; a bed with no wall, or a window, behind its head; a desk, sofa or chair with its back to the door.
+- HARM-01.10 Both look for: a mirror facing the bed; a bed under a beam.
+- HARM-01.11 Only points that most guides share are included. Where guides differ (such as which wall a mirror goes on), plop. says nothing.
+- HARM-01.12 What a product counts as (a bed, a desk, a wardrobe, a stove) comes from the shape it is drawn as, then the words in its name. Several of the same product with the same hint, like dining chairs, share one.
+- HARM-01.13 Hints read the same geometry as the plan and the fit checks, and change as a product is moved or turned.
 
 ### Phase 6: Photo match and before-and-after
 

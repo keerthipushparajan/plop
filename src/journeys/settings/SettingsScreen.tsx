@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CURRENCIES } from '../../core/currencies';
+import { TRADITIONS } from '../../core/room/harmony';
 import { SETTINGS_LIMITS, type Settings } from '../../core/settings';
 import { setSoundsOn } from '../../features/sound';
 import { Button } from '../../ui/components/Button';
@@ -99,6 +100,20 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
             options={[{ value: 'draft', label: t.draft }, { value: 'good', label: t.good }, { value: 'best', label: t.best }]}
             onChange={(renderQuality) => void update({ renderQuality })}
           />
+        </section>
+
+        <section className="settings__group" aria-labelledby="s-harmony">
+          <h2 id="s-harmony"><span className="settings__num">06</span>{t.harmony}</h2>
+          <Switch label={t.harmonyHints} hint={t.harmonyHint} on={settings.harmonyHints} onChange={(harmonyHints) => void update({ harmonyHints })} />
+          {settings.harmonyHints && (
+            <Choice
+              label={t.harmonyWhich}
+              hint={t.harmonyWhichHint}
+              value={settings.harmonyFrom}
+              options={TRADITIONS.map((value) => ({ value, label: t.harmonyFrom[value] }))}
+              onChange={(harmonyFrom) => void update({ harmonyFrom })}
+            />
+          )}
         </section>
 
         <StorageSection />
