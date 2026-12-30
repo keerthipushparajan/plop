@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 30 Dec: PR 20's last push (3a0d67c, documents only) green on Windows; its Mac check was cancelled with no machine free. The app code is the same as the commit before, green on both.
 - 29 Dec 20:10Z: PR 20 (0.37.0, 5aadd6d) green on Windows and Mac. The wrap-up push after it changes documents only.
 - 29 Dec 19:50Z: PR 20 (0.37.0, 5f012a0) green on Windows. The first Mac run was cancelled (no machine free); the second found one capital left on Mac only: the paste hint said "⌘V". Fixed to "⌘v" in Add product and Add a sample, with a test that reads both computers' wording. Nothing changes on Windows, so the shared 0.37.0 zip is still right.
 - 29 Dec: PR 19 (0.36.0, 5225ee0) green on Windows and Mac, merged into main.
@@ -22,7 +23,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 29 Dec 20:10Z: PR 20 (0.37.0, lowercase) is waiting for Keerthi's answer on its merge card. It is the only pull request open.
+- 30 Dec: main is 0.37.0 (PR 20 merged on Keerthi's card). Nothing built is waiting to be merged.
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
@@ -63,10 +64,16 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
 ### In progress
-- 29 Dec: the Reveal button (REND-04), in its own thread, "Build the Reveal button". Keerthi asked for the next step at 19:05Z; a clickable mockup comes first. Paused until Keerthi allows access to a folder on their computer. It builds on top of 0.37.0.
+- 29 Dec: the Reveal button (REND-04), in its own thread, "Build the Reveal button". Keerthi asked for the next step at 19:05Z; a clickable mockup comes first. Paused until Keerthi allows access to a folder on their computer. It builds on main (0.37.0).
+
+### Found while checking the spec (30 Dec, from reading the code)
+- Changing a project's currency always says "this project has no prices yet", even when its rooms hold products with prices. Those products then drop out of the total; only hovering over the total says so. Nothing is lost: changing the currency back restores the total. Not fixed yet.
+- A light's notes (cool, bright) don't set its bulb: every new light starts Warm (PROD-01.3).
+- Changing a wall's length leaves products where they are instead of keeping their distance from the wall (ROOM-07.2). The fit checks point out anything left outside.
+- "Needs power" on a product does nothing yet (SOCK-01.2), and neither does the walkway setting (FIT-02).
 
 ### Documents
-- 29 Dec: most features in the spec still say `Building`, though they are merged and in the app. `docs/CHANGE_PROCESS.md` says a merged feature becomes `Done`, and that step was missed. To do: go through them one by one, because some have parts that come later and shouldn't be marked Done.
+- 30 Dec: feature statuses in the spec checked one by one against the app (spec 1.71). 45 are `Done`; 25 stay `Building`, each with a **Still to come** line. The check was missed since the first merge, so every merge from now on includes it.
 - 29 Dec: README and How PLOP is built had been missed from 10 to 29 December. Both are up to date and on the wrap-up list.
 
 ### Proposed ideas waiting for Keerthi's yes or no
