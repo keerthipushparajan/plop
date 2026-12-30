@@ -60,7 +60,7 @@ test('J8 FIN-05.4 part of a wall as a half wall, size typed; FIN-04.4 checkerboa
   await expect(area).toContainText('the rest of the wall keeps its paint.');
   await expect.poll(() => roomFile(box).finishes.areas).toHaveLength(1);
   let saved = roomFile(box);
-  expect(saved.schemaVersion).toBe(13);
+  expect(saved.schemaVersion).toBe(14);
   expect(saved.finishes.walls['0']).toBeUndefined();
   expect(saved.finishes.areas[0]).toMatchObject({ wall: 0, fromCornerMm: 0, fromFloorMm: 0, widthMm: 4000, heightMm: 1200, finish: { productId: 'zel', design: 'straight', second: null } });
   await expect(inList(page, 'wall a (part)')).toBeVisible();

@@ -120,7 +120,7 @@ test('J8 FIN-03.5 add a tile sample from a photo; FIN-04 on a wall, laid in a de
   // Saved in the room file (room schema 8).
   await expect.poll(() => roomFile(box).finishes?.floor?.productId).toBe(saved.id);
   const room = roomFile(box);
-  expect(room.schemaVersion).toBe(13);
+  expect(room.schemaVersion).toBe(14);
   expect(room.finishes.walls).toEqual({ '2': { productId: saved.id, design: 'straight', direction: 'horizontal', second: null } });
 
   // FIN-03.1: the floor wears the Green tile in 3D (the floor shows low in the view).
