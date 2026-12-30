@@ -4,6 +4,18 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.39.0 (reveal!)
+- **New: the reveal! button**, above the 3D view on the left. Press it and a striped curtain closes while plop. makes a realistic picture of your room: real daylight for the time of day you set, lamps, shadows, mirrors that reflect, and your products wearing their own photos. Then the curtain opens. ta-da!
+- **Slide between your design and the picture.** "play before to after" slides the line smoothly by itself, and you can drag it by hand at any time.
+- **From inside and from outside.** The first picture is exactly the view on your screen. The other one is one press away. "do it again at night" (or midday) makes the other time of day. Pictures already made stay ready until you go back to the room.
+- **save the picture** puts it in your project's "renders" folder. Saving again never replaces an older one.
+- **It takes a few minutes, and you don't have to wait.** "carry on designing" opens the curtain again and leaves a small progress bar. When the picture is ready it waits for you to press "show me", so it never interrupts you (in the mockup the curtain closed by itself). Leaving the room stops the picture.
+- "picture quality for renders" in settings now does something: quick, good or best.
+- **Everything is to scale.** Every product in the picture is checked against the width, depth and height you typed. That check found a mistake, now fixed: **products shaped from their photo could be drawn too shallow from front to back** (a 35 cm deep console was drawn 22 cm deep). You will notice some products looking deeper in the 3D view too.
+- Only in the picture, plop. adds frames to windows and doors, panels and handles to doors, and doors to built-in cupboards. Light points don't show, because they are only marks.
+- Not in it yet: a before and after from your own room photos. That is next. Products seen from a side you never photographed look simpler, and glass and chrome look less real.
+- Spec 1.73. No change to your saved files.
+
 ### 0.38.0 (Prices follow your project's currency)
 - **Changing a project's currency now converts its prices** (you said yes on 30 December). In project details, pick the new currency, type the exchange rate ("how many INR is 1 GBP?"), and see what every price becomes before you save. A ₹12,000 lamp at 120 becomes £100.
 - **Undo** in the message afterwards puts the old currency back.

@@ -1,4 +1,4 @@
-import { floorOutline, onWall, walls, type Point } from '../room/geometry';
+import { floorOutline, onWall, outline, walls, type Point } from '../room/geometry';
 import { fixedHeights } from '../room/items';
 import { footprintCorners, roomCentre, type ShownProduct } from '../room/products';
 import type { FixedFeature, RoomShape } from '../room/schema';
@@ -15,6 +15,11 @@ const EYE_MM = 1500;
 const STEP_MM = 100;
 /** A wide lens, like a phone's, so most of the room fits from inside it. */
 const INSIDE_FOV = 60;
+/** With this much room ahead there is no need to turn; with less, looking along the room shows more. */
+const ENOUGH_MM = 2200;
+/** How far out through an open side the camera may stand. */
+const THROUGH_MM = 1100;
+const TURNS = [0, 30, -30, 60, -60, 90, -90];
 
 const toLine = (p: Point, a: Point, b: Point) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
@@ -29,6 +34,21 @@ function within(p: Point, corners: readonly Point[]): boolean {
   return is;
 }
 const toEdge = (p: Point, corners: readonly Point[]) => Math.min(...corners.map((a, i) => toLine(p, a, corners[(i + 1) % corners.length]!)));
+
+/** How far it is from here to the wall straight ahead; 0 where there is no wall, only the open side (`open`: its edge). */
+function roomAhead(p: Point, way: Point, corners: readonly Point[], open: number): number {
+  let near = Infinity, wall = -1;
+  const from = within(p, corners);
+  corners.forEach((a, i) => {
+    const b = corners[(i + 1) % corners.length]!, ex = b[0] - a[0], ey = b[1] - a[1], d = way[0] * ey - way[1] * ex;
+    if (Math.abs(d) < 1e-9) return;
+    const far = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / d, along = ((a[0] - p[0]) * way[1] - (a[1] - p[1]) * way[0]) / d;
+    // Standing just outside the open side, you look in through it.
+    if (i === open && !from) return;
+    if (far > 0 && along >= 0 && along <= 1 && far < near) { near = far; wall = i; }
+  });
+  return wall < 0 || wall === open ? 0 : near;
+}
 
 /** Is this spot in the room itself, rather than looking in from outside it? */
 export const sideOf = (room: { shape: RoomShape; ceilingMm: number }, at: Spot): Side =>
@@ -55,18 +75,42 @@ export function insideView(room: RoomToStandIn, products: readonly ShownProduct[
     }),
   ];
   const xs = floor.map((c) => c[0]), ys = floor.map((c) => c[1]);
-  let best: Point = centre, score = -Infinity;
+  const spots: Point[] = [];
   for (let x = Math.min(...xs) + FROM_WALL_MM; x <= Math.max(...xs) - FROM_WALL_MM + 1; x += STEP_MM) {
     for (let y = Math.min(...ys) + FROM_WALL_MM; y <= Math.max(...ys) - FROM_WALL_MM + 1; y += STEP_MM) {
       const p: Point = [x, y];
       if (!within(p, floor) || toEdge(p, floor) < FROM_WALL_MM - 1) continue;
       if (things.some((t) => within(p, t) || toEdge(p, t) < FROM_THINGS_MM)) continue;
-      const back = -((x - centre[0]) * ahead[0] + (y - centre[1]) * ahead[1]), aside = Math.abs((x - centre[0]) * ahead[1] - (y - centre[1]) * ahead[0]);
-      const s = back - aside * 0.6;
-      if (s > score) { score = s; best = p; }
+      spots.push(p);
     }
   }
-  return { at: [best[0], best[1], eye], to: [best[0] + ahead[0] * 1000, best[1] + ahead[1] * 1000, eye - 90], fov: INSIDE_FOV };
+  // ROOM-03.7: with a side left open, you can also stand a few steps out through it, as at home.
+  const open = outline(room.shape).gapMm > 0.5 ? floor.length - 1 : -1;
+  if (open >= 0) {
+    const a = floor[open]!, b = floor[0]!, long = Math.hypot(b[0] - a[0], b[1] - a[1]), u: Point = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], out: Point = [-u[1], u[0]];
+    for (let t = FROM_WALL_MM; t <= long - FROM_WALL_MM; t += STEP_MM) for (let k = 0; k <= THROUGH_MM; k += STEP_MM) {
+      const p: Point = [a[0] + u[0] * t + out[0] * k, a[1] + u[1] * t + out[1] * k];
+      if (!things.some((q) => within(p, q) || toEdge(p, q) < FROM_THINGS_MM)) spots.push(p);
+    }
+  }
+  if (!spots.length) spots.push(centre);
+  /** The best spot for looking one way: far back, and near the middle from side to side. */
+  const spotFor = (way: Point) => {
+    let best = spots[0]!, score = -Infinity;
+    for (const p of spots) {
+      const s = -((p[0] - centre[0]) * way[0] + (p[1] - centre[1]) * way[1]) - 0.6 * Math.abs((p[0] - centre[0]) * way[1] - (p[1] - centre[1]) * way[0]);
+      if (s > score) { score = s; best = p; }
+    }
+    return best;
+  };
+  let best = spotFor(ahead), way = ahead, score = -Infinity;
+  for (const deg of TURNS) {
+    const a = (deg * Math.PI) / 180, w: Point = [ahead[0] * Math.cos(a) - ahead[1] * Math.sin(a), ahead[0] * Math.sin(a) + ahead[1] * Math.cos(a)], p = spotFor(w);
+    const inView = products.filter((t) => { const f = (t.xMm - p[0]) * w[0] + (t.yMm - p[1]) * w[1]; return f > 300 && Math.abs((t.xMm - p[0]) * w[1] - (t.yMm - p[1]) * w[0]) < f * 0.7; }).length;
+    const s = Math.min(roomAhead(p, w, floor, open), ENOUGH_MM) - Math.abs(deg) * 8 + inView * 60;
+    if (s > score) { score = s; best = p; way = w; }
+  }
+  return { at: [best[0], best[1], eye], to: [best[0] + way[0] * 1000, best[1] + way[1] * 1000, eye - 90], fov: INSIDE_FOV };
 }
 
 /** REND-04.12: how big and how fine the picture is, from the picture quality in settings. */

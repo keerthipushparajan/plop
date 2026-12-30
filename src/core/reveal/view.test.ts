@@ -49,6 +49,24 @@ describe('where the reveal looks from', () => {
     expect(down.to[1]).toBeGreaterThan(down.at[1]);
   });
 
+  it('REND-04.9 in a hallway it looks along the room instead of at a wall right in front', () => {
+    const hall: RoomShape = { kind: 'rectangle', lengthMm: 3000, widthMm: 1200 };
+    const v = insideView({ ...room, shape: hall }, [], { at: [1500, -9000, 1500], to: [1500, -600, 1500], fov: 50 });
+    expect(Math.abs(v.to[0] - v.at[0])).toBeGreaterThan(800);
+    expect(Math.abs(v.at[0] - 1500)).toBeGreaterThan(900);
+  });
+
+  it('REND-04.9 with a side left open it looks in through that side, never out of it', () => {
+    // Three walls round a small entry: a, b and c, open on the left.
+    const entry: RoomShape = { kind: 'walls', walls: [{ lengthMm: 2000, cornerDeg: 90 }, { lengthMm: 1200, cornerDeg: 90 }, { lengthMm: 2000, cornerDeg: 90 }] } as RoomShape;
+    for (const from of [[1000, -9000], [1000, 9000]] as const) {
+      const v = insideView({ ...room, shape: entry }, [], { at: [from[0], from[1], 1500], to: [1000, -600, 1500], fov: 50 });
+      expect(v.to[0]).toBeGreaterThan(v.at[0] + 500);
+      expect(v.at[0]).toBeLessThan(0);
+      expect(v.at[0]).toBeGreaterThan(-1200);
+    }
+  });
+
   it('REND-04.12 the picture keeps the view\'s own shape', () => {
     expect(pictureSize({ width: 900, height: 704 }, 1280)).toEqual({ width: 1280, height: 1001 });
     expect(pictureSize({ width: 300, height: 600 }, 900)).toEqual({ width: 450, height: 900 });
