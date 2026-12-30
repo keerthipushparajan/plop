@@ -1,3 +1,4 @@
+import type { ProjectDetails } from '../../core/project';
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
 import { promises as fs } from 'node:fs';
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
@@ -271,8 +272,8 @@ void app.whenReady().then(() => {
   ipcMain.handle('projects:create', (_e, name: unknown) => store.create(text(name)));
   ipcMain.handle('projects:open', (_e, folder: unknown) => store.open(text(folder)));
   ipcMain.handle('projects:rename', (_e, folder: unknown, name: unknown) => store.rename(text(folder), text(name)));
-  ipcMain.handle('projects:updateDetails', (_e, folder: unknown, details: { unitSystem: 'metric' | 'imperial'; currency: string }) =>
-    store.updateDetails(text(folder), { unitSystem: details?.unitSystem, currency: text(details?.currency) }));
+  ipcMain.handle('projects:updateDetails', (_e, folder: unknown, details: ProjectDetails) =>
+    store.updateDetails(text(folder), { unitSystem: details?.unitSystem, currency: text(details?.currency), rates: details?.rates ?? {} }));
   ipcMain.handle('projects:duplicate', (_e, folder: unknown) => store.duplicate(text(folder)));
   ipcMain.handle('projects:moveToBin', (_e, folder: unknown) => store.scheduleTrash(text(folder)));
   ipcMain.handle('projects:undoMoveToBin', (_e, folder: unknown) => store.cancelTrash(text(folder)));

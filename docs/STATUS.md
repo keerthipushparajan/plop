@@ -23,12 +23,13 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 30 Dec: main is 0.37.0 (PR 20 merged on Keerthi's card). Nothing built is waiting to be merged.
+- 30 Dec: main is 0.37.0 (PR 20 merged on Keerthi's card). PR 21 holds the corrected spec statuses and 0.38.0.
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
+- 30 Dec: 0.38.0 (type the exchange rate when a project's currency changes, APP-05.3). This is the one to try; it includes 0.37.0. Not opened on a real Windows computer yet.
 - 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.
-- 29 Dec: 0.37.0 (everything in lowercase, APP-12), with a list of the main wording in chat for Keerthi to pick out any line that isn't right. This is the one to try; it includes 0.36.0.
+- 29 Dec: 0.37.0 (everything in lowercase, APP-12), with a list of the main wording in chat for Keerthi to pick out any line that isn't right. It includes 0.36.0, and is in main.
 - 29 Dec: 0.36.0 (drag the sides of doors and windows in 3D, OPEN-06; Create room now asks first, ROOM-00.6), in main.
 - 29 Dec: 0.35.0 (copy and paste doors and windows, OPEN-05), in main.
 - 29 Dec: 0.34.2: Keerthi's report, choosing "Out of the room" for a door scrolled down to a blank space. Cause: the hidden radio buttons inside each option were placed on the whole page instead of in their panel, which made the page taller. Fixed for every option (APP-11.6), with a test that failed before in both places. In main since 0.36.0.
@@ -67,7 +68,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 29 Dec: the Reveal button (REND-04), in its own thread, "Build the Reveal button". Keerthi asked for the next step at 19:05Z; a clickable mockup comes first. Paused until Keerthi allows access to a folder on their computer. It builds on main (0.37.0).
 
 ### Found while checking the spec (30 Dec, from reading the code)
-- Changing a project's currency always says "this project has no prices yet", even when its rooms hold products with prices. Those products then drop out of the total; only hovering over the total says so. Nothing is lost: changing the currency back restores the total. Not fixed yet.
+- Changing a project's currency said "this project has no prices yet" even when its rooms had priced products, then left them out of the total. **Fixed in 0.38.0** (APP-05.3) with a test.
 - A light's notes (cool, bright) don't set its bulb: every new light starts Warm (PROD-01.3).
 - Changing a wall's length leaves products where they are instead of keeping their distance from the wall (ROOM-07.2). The fit checks point out anything left outside.
 - "Needs power" on a product does nothing yet (SOCK-01.2), and neither does the walkway setting (FIT-02).

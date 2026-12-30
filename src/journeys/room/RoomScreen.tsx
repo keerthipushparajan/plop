@@ -116,7 +116,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
   const [loadFailed, setLoadFailed] = useState(false);
   const saved = useRef<RoomFile | null>(null);
   const dismiss = useCallback(() => setToast(null), []);
-  const library = useLibrary();
+  const library = useLibrary(project.currency, project.rates);
   // PLACE-02: while a product is dragged, where it was grabbed and what to show.
   const grab = useRef<{ dx: number; dy: number; dz: number | null; carried: string[]; stacked: boolean } | null>(null);
   // PLACE-09.2: removing something with things on it asks first.
@@ -490,7 +490,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     doCommand({ label: pt.addLabel(product.name), apply: (r) => ({ ...r, products: [...r.products, placed] }) });
     select({ kind: 'product', id: placed.id });
     // PLACE-01.3: say so, and what it adds to the total.
-    setToast({ id: Date.now(), text: pt.added(product.name, priceText(product)) });
+    setToast({ id: Date.now(), text: product.price && product.price.currency !== project.currency ? pt.addedNotCounted(product.name) : pt.added(product.name, priceText(product)) });
   };
   // FIN-09.14: a curtain fabric isn't put in the room as a thing; it says where to hang it.
   const fabricReady = (fabric: Product) => setToast({ id: Date.now(), text: curtainNoteStrings.ready(fabric.name), stayMs: 6000 });
@@ -706,12 +706,12 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
             <AddItems room={room} onAdd={(ref, next, label) => { doCommand({ label, apply: (r) => ({ ...r, openings: next.openings, fixed: next.fixed, sockets: next.sockets }) }); setSelection({ kind: 'item', ref }); }} />
           )}
           {selection?.kind === 'product' && selectedPlaced && (
-            <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)}
+            <ProductDetails key={selectedPlaced.id} placed={selectedPlaced} product={library.byId.get(selectedPlaced.productId)} typedPrice={library.raw.get(selectedPlaced.productId)?.price}
               thumb={(() => { const f = library.byId.get(selectedPlaced.productId)?.photos.front; return f ? library.thumbs[f] ?? null : null; })()}
               shape={room.shape} ceilingMm={room.ceilingMm} unitSystem={units} onChange={changeProduct}
               onDuplicate={() => duplicateProduct(selectedPlaced)} onRemove={() => removeProduct(selectedPlaced)}
               shown={shownProducts.find((p) => p.id === selectedPlaced.id)} onColours={(c) => library.setColours(selectedPlaced.productId, c)}
-              onEdit={() => { const p = library.byId.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }}
+              onEdit={() => { const p = library.raw.get(selectedPlaced.productId); if (p && !p.deleted) setEditingProduct(p); }}
               onMount={(m) => changeMount(selectedPlaced, m)}
               light={(() => { const bulb = bulbOf(selectedPlaced); return bulb && <LightFields name={productName(selectedPlaced.id)} bulb={bulb} onChange={(b, label) => setBulb(selectedPlaced.id, b, label)} />; })()}
               curtainNote={(() => { const p = library.byId.get(selectedPlaced.productId); return p && (p.shape === 'curtain' || (p.shape === 'box' && isCurtainName(p.name))) ? <CurtainNote old onFabric={() => setFabricFrom(p)} /> : null; })()}

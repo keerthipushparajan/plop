@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CURRENCIES, findCurrency } from '../../core/currencies';
-import type { ProjectSummary } from '../../core/project';
+import { findCurrency } from '../../core/currencies';
+import type { ProjectDetails, ProjectSummary } from '../../core/project';
 import type { RoomSummary } from '../../core/room/schema';
-import type { UnitSystem } from '../../core/settings';
 import { RoomCard, type RoomCardAction } from './RoomCard';
 import { RoomBinDialog, RoomDetailsDialog, RoomNameDialog } from './RoomDialogs';
 import { Button, PlusIcon } from '../../ui/components/Button';
-import { Choice } from '../../ui/components/Choice';
 import { Icon } from '../../ui/components/Icon';
-import { Dialog } from '../../ui/components/Dialog';
 import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { BackupsDialog } from './BackupsDialog';
+import { DetailsDialog } from './DetailsDialog';
 import { projectStrings as t } from './strings';
 import '../home/home.css';
 
@@ -57,6 +55,17 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
         setToast({ id: Date.now(), text: t.roomDuplicated(copy.name) });
       });
     } else setRoomDialog({ kind: action, room });
+  };
+  // APP-05.3: a change of currency can be undone, rates included.
+  const saveDetails = async (details: ProjectDetails, canUndo: boolean) => {
+    const before: ProjectDetails = { unitSystem: project.unitSystem, currency: project.currency, rates: project.rates };
+    try {
+      onChange(await window.plop.projects.updateDetails(project.folder, details));
+      const undo = canUndo && details.currency !== before.currency;
+      setToast({ id: Date.now(), text: undo ? t.currencyChanged(details.currency) : t.savedDetails, ...(undo ? { undoLabel: t.undo, onUndo: () => void saveDetails(before, false) } : {}) });
+    } catch {
+      setToast({ id: Date.now(), text: t.failed });
+    }
   };
   const [editing, setEditing] = useState(false);
   const [showBackups, setShowBackups] = useState(false);
@@ -104,15 +113,7 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
         <DetailsDialog
           project={project}
           onCancel={() => setEditing(false)}
-          onSave={async (details) => {
-            setEditing(false);
-            try {
-              onChange(await window.plop.projects.updateDetails(project.folder, details));
-              setToast({ id: Date.now(), text: t.savedDetails });
-            } catch {
-              setToast({ id: Date.now(), text: t.failed });
-            }
-          }}
+          onSave={(details) => { setEditing(false); void saveDetails(details, true); }}
         />
       )}
       {showBackups && (
@@ -166,35 +167,5 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
       )}
       {toast && <Toast message={toast} onDismiss={dismiss} />}
     </div>
-  );
-}
-
-interface DetailsDialogProps {
-  project: ProjectSummary;
-  onCancel: () => void;
-  onSave: (details: { unitSystem: UnitSystem; currency: string }) => void;
-}
-
-/** APP-05.1 and APP-05.3: a project's own unit and currency. */
-function DetailsDialog({ project, onCancel, onSave }: DetailsDialogProps) {
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>(project.unitSystem);
-  const [currency, setCurrency] = useState(project.currency);
-  return (
-    <Dialog title={t.detailsTitle} onClose={onCancel}>
-      <form style={{ display: 'contents' }} onSubmit={(e) => { e.preventDefault(); onSave({ unitSystem, currency }); }}>
-        <Choice label={t.unit} value={unitSystem} options={[{ value: 'metric', label: t.metric }, { value: 'imperial', label: t.imperial }]} onChange={setUnitSystem} />
-        <div className="field">
-          <label htmlFor="project-currency">{t.currency}</label>
-          <select id="project-currency" className="field__input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{`${c.symbol}  ${c.name} (${c.code})`}</option>)}
-          </select>
-          {currency !== project.currency && <span className="field__hint">{t.currencyNoPrices}</span>}
-        </div>
-        <div className="dialog__actions">
-          <Button variant="quiet" onClick={onCancel}>{t.cancel}</Button>
-          <Button type="submit" variant="main">{t.save}</Button>
-        </div>
-      </form>
-    </Dialog>
   );
 }

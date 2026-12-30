@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
+**Spec version:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
+**Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
 **Earlier:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
 **Earlier:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
 **Earlier:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
@@ -14,7 +15,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.37.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers and the lowercase wording. Next is Reveal (REND-04), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
+**Status:** Up to 0.37.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers and the lowercase wording. 0.38.0 (converting prices when the currency changes) is built and waiting to be merged. Next is Reveal (REND-04), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -98,7 +99,7 @@ PLOP is a free desktop app for Windows (Mac later). It works fully offline. No a
 
 ### 4.3 Money
 - You choose your currency when you first open PLOP. Each project can use a different one.
-- Changing a project's currency midway converts every price in it. PLOP works offline, so it asks you for the exchange rate ("1 USD = ? INR") and shows the result before applying. Undo works as usual.
+- Changing a project's currency midway converts every price in it. PLOP works offline, so it asks you for the exchange rate ("how many INR is 1 GBP?") and shows the result before applying. Undo works as usual (`APP-05.3`).
 - Prices are stored exactly, so totals never show rounding errors.
 
 ### 4.4 Look and feel
@@ -317,10 +318,14 @@ What PLOP keeps on disk, and nothing more: **your original photos** (room photos
 - APP-09.5 Deleting a room, project or product also removes pictures that nothing else uses (via the Recycle Bin / Trash).
 
 #### APP-05 Settings. `Building`
-**Still to come:** converting prices when a project's currency changes (05.3); until then products priced in another currency are left out of the total. The walkway and picture quality settings are saved, and start to matter with `FIT-02` and `REND-02`. Everything else here is in the app.
+**Still to come:** the walkway and picture quality settings are saved, and start to matter with `FIT-02` and `REND-02`. Everything else here is in the app.
 Units (metric/imperial), default currency, projects folder location, default walkway width, default wall thickness, render quality, sounds on/off.
 - APP-05.1 Changing units (in Settings or for one project) updates every displayed measurement in that project immediately and changes no stored value.
-- APP-05.3 Changing a project's currency converts every price in it using the exchange rate the user types, after showing a preview; the original price and currency are remembered on each product. If the project has no prices yet, the currency simply changes, with nothing to convert.
+- APP-05.3 (0.38.0; Keerthi, 30 December 2026: yes to typing the exchange rate) Changing a project's currency in Project details asks for the exchange rate and converts every price in the project's rooms, after showing what each one becomes ("Brass lamp ₹12,000 → £100"). The new currency isn't saved until the rate can be read. If the rooms have no prices yet, the currency simply changes.
+  - APP-05.3a The question is always about one of the more valuable currency ("how many INR is 1 GBP?"), so the answer is an easy number like 120. A number that could be read two ways ("1,650") is refused, with an example.
+  - APP-05.3b The price typed for a product never changes in the library, because other projects use it too. Each project keeps its own rates. In its rooms, prices and totals show in the project's currency; a product's details also show the price as it was typed, "£100.00 (₹12,000.00)".
+  - APP-05.3c Undo, in the message after saving, puts the currency and its rates back.
+  - APP-05.3d A product priced in a currency the project has no rate for is never left out silently. The room's total says "1 not counted" ("+1" in a small window), adding the product says so too, and Project details asks for the missing rate.
 - APP-05.2 Settings persist across restarts.
 - APP-05.5 Every setting saves the moment it is changed, and a small "Saved ✓" confirms it. Measurements in Settings are typed like any other measurement (`APP-05` uses spec 4.1), and a value plop. can't read, or one outside sensible limits, gets a plain message under the box instead of being saved.
 - APP-05.6 Changing where new projects are saved never moves the projects you already have.
