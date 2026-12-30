@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 14,
+  "id": "6f1c2a7e-3b9d-4c1e-9a55-2d4b8f0e1a12",
+  "name": "Beam and flowers (0.42)",
+  "type": "living",
+  "shape": {
+    "kind": "walls",
+    "walls": [
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 4000,
+        "cornerDeg": 90
+      },
+      {
+        "lengthMm": 3000,
+        "cornerDeg": 90
+      }
+    ],
+    "drawn": false,
+    "openSide": true
+  },
+  "ceilingMm": 2400,
+  "wallThicknessMm": 100,
+  "openings": [
+    {
+      "id": "d1",
+      "kind": "door",
+      "wall": 1,
+      "fromCornerMm": 500,
+      "widthMm": 800,
+      "heightMm": 2000,
+      "sillMm": 0,
+      "hinge": "left",
+      "swing": "in",
+      "hidden": false,
+      "locked": false,
+      "glass": true
+    }
+  ],
+  "fixed": [
+    {
+      "id": "b1",
+      "kind": "beam",
+      "name": "",
+      "wall": 1,
+      "fromCornerMm": 200,
+      "widthMm": 2500,
+      "depthMm": 300,
+      "heightMm": 300,
+      "fromFloorMm": 0,
+      "hidden": false,
+      "locked": true,
+      "outMm": 400
+    }
+  ],
+  "sockets": [],
+  "photos": [
+    {
+      "file": "photos/from-the-hall.jpg",
+      "match": {
+        "facing": 1,
+        "marks": [
+          {
+            "spot": "corner:1:floor",
+            "x": 0.25,
+            "y": 0.7
+          },
+          {
+            "spot": "corner:2:floor",
+            "x": 0.75,
+            "y": 0.71
+          }
+        ],
+        "skipped": [
+          "corner:1:ceiling"
+        ],
+        "step": "ready",
+        "frame": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0.5,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "file": "photos/other.jpg"
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "productId": "sofa",
+      "xMm": 2100,
+      "yMm": -450,
+      "fromFloorMm": 0,
+      "turnDeg": 0,
+      "mount": "floor",
+      "dismissed": [],
+      "hidden": false,
+      "locked": false,
+      "flowers": {
+        "kind": "tulips",
+        "size": "tall",
+        "hex": "#E2523A"
+      }
+    },
+    {
+      "id": "p2",
+      "productId": "vase",
+      "xMm": 900,
+      "yMm": -300,
+      "fromFloorMm": 0,
+      "turnDeg": 30,
+      "mount": "floor",
+      "dismissed": [],
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "id": "p3",
+      "productId": "lamp",
+      "xMm": 3600,
+      "yMm": -300,
+      "fromFloorMm": 0,
+      "turnDeg": 0,
+      "mount": "floor",
+      "dismissed": [],
+      "light": {
+        "on": true,
+        "lumens": 600,
+        "kelvin": 3000
+      },
+      "hidden": false,
+      "locked": false
+    }
+  ],
+  "paint": {
+    "walls": {
+      "0": {
+        "hex": "#F2E6D3",
+        "name": "Oat milk",
+        "finish": "satin",
+        "coats": 2,
+        "coverageM2": 10
+      }
+    },
+    "floor": {
+      "hex": "#4F6815",
+      "name": "",
+      "finish": "gloss",
+      "coats": 2,
+      "coverageM2": 10
+    }
+  },
+  "wallAFacesDeg": 90,
+  "finishes": {
+    "walls": {
+      "1": {
+        "productId": "tile-1",
+        "design": "herringbone",
+        "direction": "vertical",
+        "second": null
+      }
+    },
+    "floor": {
+      "productId": "oak-1",
+      "design": "straight",
+      "direction": "horizontal",
+      "second": null
+    },
+    "areas": [
+      {
+        "id": "a1",
+        "wall": 0,
+        "fromCornerMm": 0,
+        "fromFloorMm": 0,
+        "widthMm": 4000,
+        "heightMm": 1200,
+        "finish": {
+          "productId": "tile-1",
+          "design": "straight",
+          "direction": "horizontal",
+          "second": {
+            "productId": "tile-2",
+            "pattern": "checker"
+          }
+        }
+      }
+    ]
+  },
+  "curtains": {
+    "d1": {
+      "fabricId": "linen-1",
+      "backFabricId": null,
+      "panels": "pair",
+      "length": "floor",
+      "lengthMm": null,
+      "tie": "tied",
+      "rodId": null,
+      "endsId": null,
+      "rodWidthMm": null,
+      "rodAboveMm": 150
+    }
+  },
+  "createdAt": "2026-12-12T10:00:00.000Z",
+  "options": {
+    "openId": "first",
+    "favouriteId": "first",
+    "list": [
+      {
+        "id": "first",
+        "name": "option a",
+        "design": null
+      }
+    ]
+  }
+}

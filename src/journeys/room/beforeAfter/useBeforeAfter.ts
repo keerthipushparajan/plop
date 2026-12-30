@@ -8,15 +8,14 @@ import type { RevealSource } from '../../../view3d/reveal/revealFrom';
 import { revealStrings } from '../reveal/strings';
 import { CURTAIN_MS, pause, still, testSize } from '../reveal/useReveal';
 import { beforeAfterStrings as t } from './strings';
-import { photoPixels, usePhotos, type LoadedPhoto } from './usePhotos';
+import { Stopped, trimmed, useEmptied } from './useEmptied';
+import { photoPixels, pngOf, usePhotos, type LoadedPhoto } from './usePhotos';
 
 // PHOTO-01 and REND-03: the before and after of the room's photos. The marks are saved with the
 // room; the pictures last until the room is left. Making one carries on while someone designs.
 
 export interface PhotoShot { before: string; after: string; beforePng: Blob; afterPng: Blob; width: number; height: number; design: string }
 export interface MakingPhoto { file: string; share: number }
-
-const pngOf = (canvas: HTMLCanvasElement) => new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'));
 
 interface Options {
   source: RefObject<RevealSource | null>;
@@ -43,6 +42,7 @@ export function useBeforeAfter(o: Options) {
   const files = useMemo(() => o.room?.photos.map((p) => p.file) ?? [], [o.room?.photos]);
   const photos = usePhotos(o.project, o.roomFolder, files, open);
   const file = at && files.includes(at) ? at : files[0] ?? null;
+  const emptied = useEmptied(o.project, o.roomFolder, o.room, photos);
   const looking = useRef<string | null>(null);
   looking.current = open ? file : null;
 
@@ -73,6 +73,10 @@ export function useBeforeAfter(o: Options) {
     setShut(true);
     latest.current.show3D();
     try {
+      // PHOTO-03: the design goes into the emptied photo; the before stays the person's own.
+      const empty = match.empty ? await emptied.make(f) : null;
+      if (turn.current !== mine) return;
+      if (match.empty && !empty) { setMaking(null); setShut(false); latest.current.say(t.cantEmpty); return; }
       const settings = await window.plop.getSettings();
       if (!still()) await pause(CURTAIN_MS);
       if (turn.current !== mine) return;
@@ -81,7 +85,8 @@ export function useBeforeAfter(o: Options) {
       const fine = testSize() ?? FINENESS[settings.renderQuality], size = pictureSize(photo, fine.longest);
       const scenes = await source.photo(viewOf(camera, photo), latest.current.hour, size);
       const { canvas, ...pixels } = await photoPixels(photo);
-      const beforePng = await pngOf(canvas);
+      const cut = (c: HTMLCanvasElement) => (empty ? trimmed(c, empty.trim) : c), beforePng = await pngOf(cut(canvas));
+      if (empty) pixels.data = empty.data;
       if (turn.current !== mine) return;
       let told = 0;
       job.current = makePhotoPicture(scenes, pixels, match.frame, { ...size, samples: fine.samples, onProgress: (share) => {
@@ -92,14 +97,14 @@ export function useBeforeAfter(o: Options) {
       const picture = await job.current.done;
       if (!picture || turn.current !== mine) return;
       canvas.getContext('2d')!.putImageData(picture, 0, 0);
-      const afterPng = await pngOf(canvas);
+      const done = cut(canvas), afterPng = await pngOf(done);
       if (turn.current !== mine) return;
-      setShots((all) => { forget(all[f]); return { ...all, [f]: { before: URL.createObjectURL(beforePng), after: URL.createObjectURL(afterPng), beforePng, afterPng, width: pixels.w, height: pixels.h, design } }; });
+      setShots((all) => { forget(all[f]); return { ...all, [f]: { before: URL.createObjectURL(beforePng), after: URL.createObjectURL(afterPng), beforePng, afterPng, width: done.width, height: done.height, design } }; });
       setMaking(null);
       setShut(false);
       if (looking.current !== f) latest.current.onFinished((latest.current.room?.photos.findIndex((p) => p.file === f) ?? 0) + 1);
     } catch (e) {
-      if (turn.current !== mine) return;
+      if (turn.current !== mine || e instanceof Stopped) return;
       console.error(e);
       setMaking(null);
       setShut(false);
@@ -119,13 +124,13 @@ export function useBeforeAfter(o: Options) {
   };
 
   return {
-    open, file, files, photos, shots, making, shut: shut && making?.file === file, checked,
+    open, file, files, photos, emptied, shots, making, shut: shut && making?.file === file, checked,
     current: (f: string) => shots[f]?.design === designOf(f),
     show: (f?: string) => { if (f) setAt(f); setOpen(true); },
     close: () => setOpen(false),
     pick: (f: string) => setAt(f),
     make: (f: string) => void make(f),
-    cancel: () => { turn.current += 1; job.current?.cancel(); setMaking(null); setShut(false); o.say(revealStrings.stopped); },
+    cancel: () => { turn.current += 1; job.current?.cancel(); emptied.stop(); setMaking(null); setShut(false); o.say(revealStrings.stopped); },
     /** Fixing the corners puts the old picture away. */
     drop: (f: string) => setShots((all) => { forget(all[f]); const rest = { ...all }; delete rest[f]; return rest; }),
     save: (f: string, together: boolean) => void save(f, together),

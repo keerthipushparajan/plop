@@ -1,5 +1,5 @@
 import type { ProjectCosts, ProjectDetails } from '../../core/project';
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
 import { promises as fs } from 'node:fs';
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
@@ -171,6 +171,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('session:reopenProject', () => sessionStore.reopen);
   ipcMain.handle('session:setOpenProject', (_e, folder: unknown) => sessionStore.setOpenProject(folder === null ? null : text(folder)));
   ipcMain.handle('app:saveNow', () => store.idle());
+  ipcMain.handle('app:copyText', (_e, words: unknown) => { clipboard.writeText(text(words)); });
   // APP-09.2: PLOP's own cache lives in app data, never in projects.
   const ownCache = join(app.getPath('userData'), 'plop-cache');
   const cacheFolders = () => ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'].map((n) => join(app.getPath('userData'), n)).concat(ownCache);
@@ -244,7 +245,7 @@ void app.whenReady().then(() => {
     if (testPhotos) chosen = testPhotos.split(delimiter);
     else {
       const win = BrowserWindow.fromWebContents(event.sender);
-      const options = { title: purpose === 'product' ? 'add photos of the product' : 'add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
+      const options = { title: purpose === 'product' ? 'add photos of the product' : purpose === 'emptied' ? 'choose the emptied picture' : 'add photos of the room', properties: ['openFile' as const, ...(purpose === 'emptied' ? [] : ['multiSelections' as const])], filters: [{ name: 'photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
       const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
       if (picked.canceled) return [];
       chosen = picked.filePaths;

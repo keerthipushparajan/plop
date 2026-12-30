@@ -103,6 +103,8 @@ test('PHOTO-01 REND-03 J9 mark the corners, say what is in front, and get a befo
   expect(await page.getByRole('button', { name: /^edge dot/ }).count()).toBeGreaterThanOrEqual(4);
   if (process.env.SHOTS) await page.screenshot({ path: '/tmp/pm/e2.png' });
   await panel(page).getByRole('button', { name: 'looks right' }).click();
+  // PHOTO-03.1 then whether anything is in the way.
+  await panel(page).getByRole('button', { name: 'nothing to clear' }).click();
   await panel(page).getByRole('button', { name: 'reveal!', exact: true }).click();
   await expect(panel(page).getByRole('heading', { name: 'ta-da!' })).toBeVisible({ timeout: 60_000 });
 
@@ -127,6 +129,7 @@ test('PHOTO-01 REND-03 J9 mark the corners, say what is in front, and get a befo
   await markAll(page, inside);
   await expect(panel(page).getByText('spot on.')).toBeVisible();
   await panel(page).getByRole('button', { name: 'looks right' }).click();
+  await panel(page).getByRole('button', { name: 'nothing to clear' }).click();
   await expect(panel(page).getByRole('heading', { name: 'ready when you are.' })).toBeVisible();
   await page.evaluate(() => { (window as { plopTestReveal?: object }).plopTestReveal = { longest: 120, samples: 60 }; });
   await panel(page).getByRole('button', { name: 'reveal!', exact: true }).click();
@@ -145,6 +148,105 @@ test('PHOTO-01 REND-03 J9 mark the corners, say what is in front, and get a befo
   await expect(list.getByText('your design changed since')).toHaveCount(1);
   await page.keyboard.press('ControlOrMeta+Shift+z');
   await expect.poll(() => readRoom(box).photos.map((p: { match?: { step: string } }) => p.match?.step)).toEqual(['ready', 'ready']);
+  expect(errors).toEqual([]);
+  await app.close();
+});
+
+/** Something red standing in the way, on the wall above the back of the room. */
+const THING = [0.42, 0.34, 0.56, 0.46] as const;
+const redness = (dot: number[] | undefined) => dot![0]! - (dot![1]! + dot![2]!) / 2;
+
+test('PHOTO-03 J9 clear the things out of a photo by painting over them, or with a copy emptied elsewhere', async () => {
+  test.setTimeout(180_000);
+  const box = freshSandbox({ welcomeDone: true }), copies = join(box.projects, '..', 'emptied');
+  mkdirSync(copies, { recursive: true });
+  const good = join(copies, 'emptied.png'), other = join(copies, 'another room.png');
+  // Emptied by another app: another size, and seen a little closer, so the edges are missing.
+  writeFileSync(good, madeUpPhoto(hall, { ...inside, focalPx: inside.focalPx * 1.05 * (900 / SIZE.height) }, 600, 900));
+  writeFileSync(other, madeUpPhoto({ ...hall, openings: [] }, { ...inside, at: [900, -300, 700], turnDeg: 60, pitchDeg: 20 }, 400, 400));
+  const { app, page } = await launchPlop(box);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(1024, 640));
+  const choosing = (path: string) => app.evaluate((_e, p) => { process.env.PLOP_TEST_PHOTOS = p; }, path);
+  await hallWithPhotos(page, box);
+  // The inside photo again, this time with something in it and its corners already marked.
+  await page.getByRole('button', { name: 'all rooms', exact: true }).click();
+  const marks = spotsFor(hall, 1).flatMap((s) => { const p = onPhoto(inside, SIZE, placeOf(hall, s.id)!); return p && p[0] > 4 && p[1] > 4 && p[0] < SIZE.width - 4 && p[1] < SIZE.height - 4 ? [{ spot: s.id, x: p[0] / SIZE.width, y: p[1] / SIZE.height }] : []; }).slice(0, ENOUGH_MARKS);
+  const file = join(box.projects, 'Flat', 'rooms', 'Hall', 'photos', 'inside.png');
+  writeFileSync(file, madeUpPhoto(hall, inside, SIZE.width, SIZE.height, THING));
+  const original = readFileSync(file);
+  writeFileSync(roomPath(box), JSON.stringify({ ...readRoom(box), openings: [door], paint: { walls: {} }, photos: [{ file: 'photos/inside.png', match: { facing: 1, marks, skipped: [], step: 'ready', frame: null, empty: null } }] }));
+  await page.getByText('Hall', { exact: true }).first().click();
+  await tool(page, 'photos').click();
+  await page.getByRole('button', { name: 'before and after', exact: true }).click();
+
+  // PHOTO-03.1 a photo that was ready before can still be cleared.
+  await panel(page).getByRole('button', { name: 'clear things out' }).click();
+  await expect(panel(page).getByRole('heading', { name: 'anything in the way?' })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/pm/c1.png' });
+  await panel(page).getByRole('button', { name: /^clear it here/ }).click();
+  const clearIt = panel(page).getByRole('button', { name: 'clear it', exact: true }), stage = page.getByTestId('paint-stage');
+  await expect(clearIt).toBeDisabled();
+  const b = (await stage.boundingBox())!, at = (x: number, y: number) => [b.x + x * b.width, b.y + y * b.height] as const;
+  for (const y of [0.36, 0.4, 0.44]) { await page.mouse.move(...at(0.42, y)); await page.mouse.down(); await page.mouse.move(...at(0.56, y), { steps: 6 }); await page.mouse.up(); }
+  // PHOTO-03.2 a stroke too many: rubbed out, undone, or painted with the keyboard.
+  await stage.focus(); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter');
+  const strokes = () => readRoom(box).photos[0].match.empty?.strokes?.length;
+  await expect.poll(strokes).toBe(4);
+  await panel(page).getByRole('button', { name: 'undo', exact: true }).click();
+  await expect.poll(strokes).toBe(3);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(strokes).toBe(4);
+  await panel(page).getByRole('button', { name: 'undo', exact: true }).click();
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/pm/c2.png' });
+  await clearIt.click();
+  await expect(panel(page).getByRole('heading', { name: 'all gone.' })).toBeVisible({ timeout: 60_000 });
+  // PHOTO-03.5 the photo and the cleared one, to slide between.
+  const mid = [(THING[0] + THING[2]) / 2, (THING[1] + THING[3]) / 2] as const;
+  let [was, now] = await dotsAt(page, ...mid);
+  expect(redness(was)).toBeGreaterThan(100);
+  expect(redness(now)).toBeLessThan(40);
+  if (process.env.SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: '/tmp/pm/c3.png' }); }
+
+  // PHOTO-03.3 the other way: save it, ask elsewhere, bring it back.
+  await panel(page).getByRole('button', { name: 'use an emptied copy instead' }).click();
+  await panel(page).getByRole('button', { name: 'save the photo' }).click();
+  await expect.poll(() => readdirSync(join(box.projects, 'Flat', 'deliverables'))).toEqual(['Hall photo 1, to empty.png']);
+  await panel(page).getByRole('button', { name: 'copy the words to ask with' }).click();
+  await expect.poll(() => app.evaluate(({ clipboard }) => clipboard.readText())).toContain('remove all furniture');
+  if (process.env.SHOTS) await page.screenshot({ path: '/tmp/pm/c4.png' });
+  await choosing(other);
+  await panel(page).getByRole('button', { name: 'choose the emptied copy' }).click();
+  await expect(panel(page).getByText("that one doesn't line up.")).toBeVisible({ timeout: 60_000 });
+  await choosing(good);
+  await panel(page).getByRole('button', { name: 'choose the emptied copy' }).click();
+  await expect(panel(page).getByRole('heading', { name: 'it fits!' })).toBeVisible({ timeout: 60_000 });
+  // PHOTO-03.4 both trimmed to what the copy shows.
+  await expect(panel(page).getByText('trimmed a little.')).toBeVisible();
+  [was, now] = await dotsAt(page, ...mid);
+  expect(redness(was)).toBeGreaterThan(100);
+  expect(redness(now)).toBeLessThan(40);
+  if (process.env.SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: '/tmp/pm/c5.png' }); }
+  await panel(page).getByRole('button', { name: 'looks right' }).click();
+  await expect(panel(page).getByText('the after is your design in the emptied one.', { exact: false })).toBeVisible();
+
+  // PHOTO-03.5 the before keeps the thing, the after doesn't.
+  await panel(page).getByRole('button', { name: 'reveal!', exact: true }).click();
+  await expect(panel(page).getByRole('heading', { name: 'ta-da!' })).toBeVisible({ timeout: 60_000 });
+  [was, now] = await dotsAt(page, ...mid);
+  expect(redness(was)).toBeGreaterThan(100);
+  expect(redness(now)).toBeLessThan(40);
+  const sizes = await page.getByTestId('reveal-compare').locator('img').evaluateAll((all) => (all as HTMLImageElement[]).map((i) => [i.naturalWidth, i.naturalHeight]));
+  expect(sizes[0]).toEqual(sizes[1]);
+  expect(sizes[0]![0]).toBeLessThan(SIZE.width);
+
+  // PHOTO-03.6 kept with the room, as a file that isn't one of its photos; the original is untouched.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect.poll(() => readRoom(box).photos).toHaveLength(1);
+  await expect.poll(() => readRoom(box).photos[0].match.empty).toMatchObject({ way: 'copy', file: 'photos/emptied.png' });
+  expect(readFileSync(file).equals(original)).toBe(true);
   expect(errors).toEqual([]);
   await app.close();
 });

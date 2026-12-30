@@ -25,6 +25,8 @@ export interface PlopBridge {
   pickProjectsFolder(): Promise<string | null>;
   /** Where new projects go right now, for people to read. */
   projectsFolderShown(): Promise<string>;
+  /** PROD-06.6: puts plain text on the clipboard. */
+  copyText(text: string): Promise<void>;
   storage: {
     /** APP-09.4: bytes used, by group. */
     report(): Promise<Record<'photos' | 'design' | 'backups' | 'deliverables' | 'cache', number>>;
@@ -117,7 +119,7 @@ export interface PlopBridge {
   };
   /** ROOM-06.1: choosing photos from the computer, or dropping them in. */
   photos: {
-    pick(purpose?: 'room' | 'product'): Promise<PickedPhoto[]>;
+    pick(purpose?: 'room' | 'product' | 'emptied'): Promise<PickedPhoto[]>;
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
     /** PROD-01.9: pictures pasted with Ctrl+V (Cmd+V on Mac): copied files or copied pictures. */
     fromPaste(files: File[]): Promise<PickedPhoto[]>;

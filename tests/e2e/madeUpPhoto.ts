@@ -10,7 +10,8 @@ type Rgb = [number, number, number];
 export const HALLWAY: Rgb = [120, 116, 110];
 const WALLS: Rgb[] = [[214, 206, 192], [196, 186, 170], [226, 220, 208], [206, 198, 184]], FLOOR: Rgb = [150, 112, 78], CEILING: Rgb = [240, 238, 232], DOOR: Rgb = [96, 74, 56];
 
-export function madeUpPhoto(room: RoomForPhotos, camera: PhotoCamera, width: number, height: number): Buffer {
+/** `thing` is something red in the way, as shares of the photo: left, top, right, bottom. */
+export function madeUpPhoto(room: RoomForPhotos, camera: PhotoCamera, width: number, height: number, thing?: readonly [number, number, number, number]): Buffer {
   const { forward, right, up } = axes(camera), ws = walls(room.shape), [ex, ey, ez] = camera.at, h = room.ceilingMm;
   const raw = Buffer.alloc(height * (1 + width * 3));
   const seen = (dx: number, dy: number, dz: number): Rgb => {
@@ -33,7 +34,8 @@ export function madeUpPhoto(room: RoomForPhotos, camera: PhotoCamera, width: num
   };
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const a = (x + 0.5 - width / 2) / camera.focalPx, b = (height / 2 - y - 0.5) / camera.focalPx;
-    raw.set(seen(...([0, 1, 2].map((i) => forward[i]! + right[i]! * a + up[i]! * b) as Rgb)), y * (1 + width * 3) + 1 + x * 3);
+    const red = thing && x >= thing[0] * width && x < thing[2] * width && y >= thing[1] * height && y < thing[3] * height;
+    raw.set(red ? [210, 40, 40] : seen(...([0, 1, 2].map((i) => forward[i]! + right[i]! * a + up[i]! * b) as Rgb)), y * (1 + width * 3) + 1 + x * 3);
   }
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header.set([8, 2, 0, 0, 0], 8);

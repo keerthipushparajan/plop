@@ -4,6 +4,22 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.44.0 (Clear the things out of a room photo)
+Built from the mockup you OK'd on 30 December.
+- **New step: "anything in the way?"** After you mark a photo's corners, plop. asks if there are things to clear before your design goes in. Your own photo always stays as the "before".
+- **clear it here:** paint over a lamp, a picture or something small and press **clear it**. plop. fills in the wall, floor, ceiling or door behind it. No AI, and nothing leaves your computer. Behind big furniture it can come out smudgy, and plop. says so.
+- **use an emptied copy:** for big furniture. **save the photo**, empty it in ChatGPT (**copy the words to ask with** gives you the request), then bring it back. plop. lines it up with your photo by itself, even if it comes back in another size or a little moved, and matches the colours. If it doesn't fit, plop. says so and doesn't use it.
+- If the copy lost a strip at the edge, both the before and the after are trimmed to match.
+- **Slide to compare** your photo with the emptied one before you go on.
+- Photos you already set up stay ready. Press **clear things out** to empty them.
+
+Different from the mockup:
+- **undo** sits beside the brushes, and Ctrl+Z works on paint strokes too.
+- If you press stop, or the copy doesn't fit, you go back to where you were.
+
+Not in it: a door that stands open in the photo is still painted over with its wall.
+- Spec 1.79. Room files go up to version 15. Older ones open as before; a backup is taken before the first change.
+
 ### 0.43.0 (A before and after for every room photo)
 Built from the mockup you OK'd on 30 December.
 - **New: before and after**, a button at the top of **photos** in a room. All the photos of the room are listed, and each one gets its own before and after.

@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 14;
+export const ROOM_SCHEMA_VERSION = 15;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -234,6 +234,24 @@ const share = z.number().min(0).max(1);
  * the photo are shares of its width and height. The camera itself is worked out from these and the
  * room's measurements every time, so correcting a wall never leaves an old one behind.
  */
+/** PHOTO-03: how the things in a photo are cleared out: painted over, or with a copy emptied in another app. */
+export const emptyingSchema = z.discriminatedUnion('way', [
+  z.object({
+    way: z.literal('clear'),
+    /** What was painted, in order; `size` is the brush's width, against the photo's width. */
+    strokes: z.array(z.object({ rub: z.boolean(), size: share, points: z.array(z.tuple([share, share])).min(1) })),
+  }),
+  z.object({
+    way: z.literal('copy'),
+    /** The emptied picture, in the room's photos/ folder. */
+    file: z.string().min(1),
+    /** Where each dot of the photo is in the copy (core/photo/lineUp.ts). */
+    by: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]),
+  }),
+]);
+export type Emptying = z.infer<typeof emptyingSchema>;
+export type Stroke = Extract<Emptying, { way: 'clear' }>['strokes'][number];
+
 export const photoMatchSchema = z.object({
   /** The wall straight ahead in the photo. */
   facing: wallIndex,
@@ -241,10 +259,12 @@ export const photoMatchSchema = z.object({
   marks: z.array(z.object({ spot: z.string().min(1), x: share, y: share })).default([]),
   /** Spots that can't be seen in this photo. */
   skipped: z.array(z.string()).default([]),
-  /** How far the person has got: marking corners, saying what is in front, or done. */
-  step: z.enum(['marking', 'framing', 'ready']).default('marking'),
+  /** How far the person has got: marking corners, saying what is in front, clearing things out, or done. */
+  step: z.enum(['marking', 'framing', 'clearing', 'ready']).default('marking'),
   /** PHOTO-01.6: the part of the photo that shows the room, when something is in front of it. */
   frame: z.array(z.tuple([share, share])).min(3).nullable().default(null),
+  /** PHOTO-03 (schema 15): how it is emptied, or null when nothing is. */
+  empty: emptyingSchema.nullable().default(null),
 });
 export type PhotoMatch = z.infer<typeof photoMatchSchema>;
 

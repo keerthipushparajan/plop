@@ -14,14 +14,15 @@ export function usePhotos(project: string, roomFolder: string, files: readonly s
     for (const file of key.split('\n')) {
       if (!file || asked.current.has(file)) continue;
       asked.current.add(file);
-      void load(project, roomFolder, file).then((p) => setPhotos((now) => ({ ...now, [file]: p })));
+      void loadPhoto(project, roomFolder, file).then((p) => setPhotos((now) => ({ ...now, [file]: p })));
     }
   }, [project, roomFolder, key, on]);
   useEffect(() => () => Object.values(all.current).forEach((p) => p && URL.revokeObjectURL(p.url)), []);
   return photos;
 }
 
-async function load(project: string, roomFolder: string, file: string): Promise<LoadedPhoto | null> {
+/** One picture from the room's photos/ folder, or null when it can't be read. Whoever asks lets go of its `url`. */
+export async function loadPhoto(project: string, roomFolder: string, file: string): Promise<LoadedPhoto | null> {
   try {
     const got = await window.plop.rooms.photo(project, roomFolder, file);
     if (!got) return null;
@@ -33,12 +34,14 @@ async function load(project: string, roomFolder: string, file: string): Promise<
   } catch { return null; }
 }
 
+export const pngOf = (canvas: HTMLCanvasElement) => new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'));
+
 /** The longest a before or after picture gets: sharp on any screen, without taking long to save. */
 const LONGEST = 2560;
 
 /** The photo's own dots, for putting the design in, and its size then. */
-export async function photoPixels(photo: LoadedPhoto): Promise<{ canvas: HTMLCanvasElement; w: number; h: number; data: Uint8ClampedArray }> {
-  const k = Math.min(1, LONGEST / Math.max(photo.width, photo.height)), canvas = document.createElement('canvas');
+export async function photoPixels(photo: LoadedPhoto, longest = LONGEST): Promise<{ canvas: HTMLCanvasElement; w: number; h: number; data: Uint8ClampedArray }> {
+  const k = Math.min(1, longest / Math.max(photo.width, photo.height)), canvas = document.createElement('canvas');
   canvas.width = Math.round(photo.width * k); canvas.height = Math.round(photo.height * k);
   const g = canvas.getContext('2d')!, img = new Image();
   img.src = photo.url;

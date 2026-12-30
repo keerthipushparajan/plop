@@ -12,6 +12,7 @@ import { PhotoStage } from './PhotoStage';
 import { PlanSketch, SpotSketch } from './RoomSketch';
 import { beforeAfterStrings as t } from './strings';
 import type { BeforeAfterState } from './useBeforeAfter';
+import { useEmptying } from './useEmptying';
 import './beforeAfter.css';
 
 interface Props {
@@ -26,7 +27,7 @@ interface Props {
   say: (text: string) => void;
 }
 
-const fresh = (facing: number): PhotoMatch => ({ facing, marks: [], skipped: [], step: 'marking', frame: null });
+const fresh = (facing: number): PhotoMatch => ({ facing, marks: [], skipped: [], step: 'marking', frame: null, empty: null });
 
 // PHOTO-01 and REND-03: every photo of the room on the left, the chosen one in the middle, and
 // what to do next on the right, laid over the room.
@@ -42,16 +43,18 @@ export function BeforeAfter({ state, room, openingName, length, onMatch, onCeili
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [close]);
+  const match = room.photos.find((p) => p.file === file)?.match;
+  const set = (change: Partial<PhotoMatch>, label: string = t.photoLabel) => { if (file) onMatch(file, { ...(match ?? fresh(0)), ...change }, label); };
+  const emptying = useEmptying({ state, file, match, set, say });
   if (!file) return null;
 
-  const photo = photos[file], match = room.photos.find((p) => p.file === file)?.match, shot = shots[file];
+  const photo = photos[file], shot = shots[file];
   const spots = match ? spotsFor(room, match.facing) : [];
   const nameOf = (s: Spot) => { const n = s.name; return n.what === 'corner' ? t.corner(n.side, n.up) : n.what === 'nearEnd' ? t.nearEnd(n.side) : t.opening(openingName(n.openingId), n.edge, n.up); };
   const spotName = (id: string) => { const s = spots.find((x) => x.id === id); return s ? nameOf(s) : ''; };
   const marks = match?.marks.filter((m) => spots.some((s) => s.id === m.spot)) ?? [];
   const checked = match && photo ? state.checked(file) : null, trouble = checked?.trouble ?? null;
   const next = match?.step === 'marking' && marks.length < ENOUGH_MARKS && !(allSeen && marks.length >= FEWEST_MARKS) ? spots.find((s) => !match.marks.some((m) => m.spot === s.id) && !match.skipped.includes(s.id)) ?? null : null;
-  const set = (change: Partial<PhotoMatch>, label: string = t.photoLabel) => onMatch(file, { ...(match ?? fresh(0)), ...change }, label);
   const n = state.files.indexOf(file) + 1;
 
   const statusOf = (f: string) => {
@@ -64,7 +67,7 @@ export function BeforeAfter({ state, room, openingName, length, onMatch, onCeili
   const accept = () => {
     if (!checked || !photo) return;
     const outside = takenFromOutside(room, checked.camera);
-    set(outside ? { step: 'framing', frame: match?.frame ?? tidy(guessFrame(room, checked.camera, photo)) } : { step: 'ready', frame: null });
+    set(outside ? { step: 'framing', frame: match?.frame ?? tidy(guessFrame(room, checked.camera, photo)) } : { step: 'clearing', frame: null });
   };
 
   let panel: ReactNode;
@@ -122,14 +125,16 @@ export function BeforeAfter({ state, room, openingName, length, onMatch, onCeili
   } else if (match.step === 'framing') {
     panel = (<>
       <h2>{t.frameTitle}</h2><p>{t.frameNote}</p><p>{t.frameHelp}</p>
-      <div className="before-after__row"><Button variant="main" onClick={() => set({ step: 'ready' })}>{t.looksRight}</Button><Button onClick={() => set({ step: 'marking' })}>{t.goBack}</Button></div>
+      <div className="before-after__row"><Button variant="main" onClick={() => set({ step: 'clearing' })}>{t.looksRight}</Button><Button onClick={() => set({ step: 'marking' })}>{t.goBack}</Button></div>
     </>);
-  } else {
+  } else if (emptying) panel = emptying.panel;
+  else {
     panel = (<>
       <h2>{t.readyTitle}</h2><p>{t.readyNote}</p>
       <button type="button" className="reveal-button" aria-label={revealStrings.button} disabled={!!making || !checked} onClick={() => state.make(file)}><RevealWord /></button>
       {making && <p>{t.busy}</p>}
-      <p>{t.readyKeeps}</p>
+      <p>{match.empty ? t.readyEmptied : t.readyKeeps}</p>
+      <Button onClick={() => set({ step: 'clearing' })}>{match.empty ? t.changeCleared : t.clearOut}</Button>
       <Button variant="quiet" onClick={() => set({ step: 'marking' })}>{t.fixCorners}</Button>
     </>);
   }
@@ -146,11 +151,11 @@ export function BeforeAfter({ state, room, openingName, length, onMatch, onCeili
         ))}
       </nav>
       <main>
-        {photo && (shot && making?.file !== file
+        {photo && (emptying?.stage && !shot ? emptying.stage : shot && making?.file !== file
           ? <Compare key={shot.after} shot={shot} play={play} words={{ before: t.before, after: t.after, beforeAlt: t.beforeAlt, afterAlt: t.afterAlt, slider: t.slider }} />
           : <PhotoStage key={file} photo={photo} asking={next?.id ?? null} marks={match?.step === 'marking' ? marks : []} wrong={next ? [] : trouble?.spots ?? []} nameOf={spotName} camera={match?.step === 'marking' ? checked?.camera ?? null : null} lines={roomLines(room)} onMark={mark}
               frame={match?.step === 'framing' ? (match.frame as Frame | null) : null} onFrame={(frame) => set({ frame })} />)}
-        <div className={`reveal-stage${state.shut ? ' is-shut is-over' : ''}`}>
+        <div className={`reveal-stage${state.shut || (emptying?.shut && !shot) ? ' is-shut is-over' : ''}`}>
           <div className="reveal-curtain reveal-curtain--left" aria-hidden="true" /><div className="reveal-curtain reveal-curtain--right" aria-hidden="true" />
           {state.shut && making && (
             <div className="reveal-wait" role="group" aria-label={t.photo(n)}>

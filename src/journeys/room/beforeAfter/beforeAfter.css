@@ -12,6 +12,7 @@
 .before-after > aside > .button, .before-after > aside > .reveal-button { justify-content: center; flex: none; }
 .before-after > aside > small { margin-top: auto; padding-top: var(--space-3); font-size: var(--size-small); color: var(--ink-muted); }
 .before-after__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.before-after__row .button[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
 .before-after__photo { flex: none; display: grid; gap: 2px; padding: 6px; border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); font: inherit; text-align: left; cursor: pointer; }
 .before-after__photo:hover { background: var(--butter); }
 .before-after__photo[aria-pressed='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
@@ -26,6 +27,14 @@
 .before-after__spots .is-next b { background: var(--cobalt); }
 .before-after__say { display: grid; gap: var(--space-2); justify-items: start; padding: 10px var(--space-3); border: 1.5px solid var(--olive); border-radius: var(--radius-md); }
 .before-after__say.is-wrong { border-color: var(--warning); }
+.before-after__way { display: grid; gap: 2px; padding: var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-md); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.before-after__way:hover { background: var(--butter); }
+.before-after__way:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.before-after__way small { font-size: var(--size-tool); color: var(--ink-muted); }
+.before-after__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.before-after__steps li { display: grid; grid-template-columns: 26px 1fr; gap: var(--space-2); }
+.before-after__steps li > b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); color: var(--on-pick); font-size: var(--size-small); }
+.before-after__steps .before-after__row { margin-top: var(--space-2); }
 
 .photo-stage { position: relative; width: min(100cqw - 24px, (100cqh - 24px) * var(--shape)); }
 .photo-stage img, .photo-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; }
@@ -39,6 +48,8 @@
 .photo-stage circle:focus-visible { stroke: var(--ink); stroke-width: 5; }
 .photo-stage__mark { fill: var(--cobalt); stroke: var(--paper); stroke-width: 3; }
 .photo-stage__mark.is-wrong { fill: var(--tomato-bright); }
+.photo-stage__paint { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; cursor: none; touch-action: none; outline: none; }
+.photo-stage__brush { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink); pointer-events: none; }
 .photo-stage__front { fill: var(--ink); fill-opacity: 0.62; pointer-events: none; }
 .photo-stage__edge { stroke: var(--butter); stroke-width: 3; }
 .photo-stage__dot { fill: var(--butter); stroke: var(--ink); stroke-width: 2.5; }

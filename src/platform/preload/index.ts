@@ -11,6 +11,7 @@ const bridge: PlopBridge = {
   pickProjectsFolder: () => call('settings:pickProjectsFolder'),
   projectsFolderShown: () => call('settings:projectsFolderShown'),
   saveNow: () => call('app:saveNow'),
+  copyText: (text) => call('app:copyText', text),
   storage: {
     report: () => call('storage:report'),
     clearCache: () => call('storage:clearCache'),
