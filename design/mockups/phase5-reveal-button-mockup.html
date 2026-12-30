@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. reveal button mockup</title>
+<meta name="claude:search" content="Clickable mockup of plop.'s reveal button. Press it in a room, watch a striped curtain close while the realistic picture is made, then slide between the cartoon design and the realistic picture. Also shows standing inside the room against looking in from outside.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--muted:#6B5442;--line:#D9CBB8;--edge:#8F7660;--tomato:#C8361C;--bright:#E8452C;--butter:#FFEDAB;--cobalt:#2F6FDB;--dark:#1F4FA3;
+--word:"Shrikhand",Georgia,serif;--display:"Fraunces",Georgia,serif;--sans:"Space Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E2D6C8;color:var(--ink);font:16px/24px var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+[hidden]{display:none!important}
+.lead,.more{max-width:1240px;margin:0 auto;padding:20px 16px}
+.lead h1,.more h2{font:700 clamp(28px,4vw,42px)/1.08 var(--display);margin:0 0 8px;text-wrap:balance}
+.lead p,.more p{margin:0 0 10px;max-width:68ch}
+.names{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chip{min-height:44px;border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:6px 16px;font-weight:600}
+.chip:hover{background:var(--butter)}.chip[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+#fit{margin:0 auto;padding:0 12px;overflow:hidden}
+#win{width:1440px;height:900px;position:relative;transform-origin:0 0;border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(40,20,0,.28);background:var(--oat)}
+#win>img{position:absolute;inset:0;width:1440px;height:900px}
+/* the 3d pane, exactly where the app has it */
+.pane{position:absolute;left:210px;top:196px;width:900px;height:704px;overflow:hidden}
+.pane img{position:absolute;inset:0;width:900px;height:704px;display:block}
+.hot{position:absolute;opacity:0;border-radius:99px}.hot:focus-visible{opacity:1;background:none;color:transparent}
+.b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;font-size:15px;white-space:nowrap}
+.b:hover{background:var(--butter)}
+#go{position:absolute;left:226px;top:142px;min-height:46px;padding:6px 22px 6px 14px;border-radius:99px;border:0;background:var(--cobalt);color:#fff;font:650 19px/1 var(--display);box-shadow:0 3px 0 var(--dark);display:flex;align-items:center;gap:10px;overflow:hidden}
+#go i{width:30px;height:30px;border-radius:50%;background:repeating-linear-gradient(90deg,var(--bright) 0 5px,var(--butter) 5px 10px);flex:none;transition:transform .3s}
+#go:hover i{transform:rotate(90deg)}#go:active{transform:translateY(3px);box-shadow:none}#go:disabled{opacity:.45;cursor:default}
+/* curtains */
+.cur{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,#C8361C 0 26px,#B12F17 26px 34px,#E8452C 34px 60px,#FFEDAB 60px 74px);transition:transform .9s cubic-bezier(.6,0,.4,1);z-index:3}
+.cur.l{left:0;transform:translateX(-101%)}.cur.r{right:0;transform:translateX(101%)}
+.shut .cur{transform:none}
+.cur::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:radial-gradient(circle at 15px 0,#FFEDAB 14px,transparent 15px) 0 0/30px 26px}
+.wait{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:430px;background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:22px 24px;text-align:center;box-shadow:0 16px 40px rgba(58,35,10,.35)}
+.wait h3{font:700 26px/1.15 var(--display);margin:0 0 6px}.wait p{margin:0 0 14px;font-size:15px;line-height:22px;color:var(--muted)}
+.track{height:14px;border-radius:99px;background:var(--oat);overflow:hidden;margin:0 0 16px}.track i{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--bright) 0 12px,var(--tomato) 12px 24px)}
+.wait div.two{display:flex;gap:10px;justify-content:center}
+.pill{position:absolute;left:210px;top:196px;margin:14px;z-index:5;display:flex;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:99px;padding:6px 8px 6px 18px;font-weight:600;font-size:15px}
+.pill .track{width:130px;margin:0;height:10px}
+/* the picture */
+#after{clip-path:inset(0 0 0 var(--cut,0%))}
+.cut{position:absolute;top:0;bottom:0;left:var(--cut,0%);width:4px;margin-left:-2px;background:var(--paper);box-shadow:0 0 0 1px var(--ink);z-index:2;pointer-events:none}
+.cut::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:var(--cobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/26px no-repeat;border:3px solid var(--paper)}
+#slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2;margin:0}
+#slide:focus-visible~.cut::after{outline:3px solid var(--cobalt);outline-offset:3px}
+.tag{position:absolute;top:14px;background:var(--ink);color:var(--paper);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;line-height:20px;z-index:2;pointer-events:none}
+.ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;z-index:4;pointer-events:none;opacity:0;border:14px dashed var(--butter)}
+.pop .ring{animation:ring .7s ease-out}@keyframes ring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(16) rotate(20deg)}}
+.side{position:absolute;left:1110px;top:138px;width:330px;height:762px;background:var(--paper);border-left:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.side h2{font:700 34px/1.1 var(--display);margin:0}.side p{margin:0;font-size:15px;line-height:22px;color:var(--muted)}.side .b{justify-content:center;min-height:48px}
+.side .main{background:var(--tomato);border-color:var(--tomato);color:#fff;box-shadow:0 3px 0 #8E2512}.side .main:hover{background:#B12F17}
+.side small{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:19px;color:var(--muted)}
+.toast{position:absolute;left:228px;bottom:18px;z-index:9;background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:8px;font-size:15px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin:18px 0 8px}
+figure{margin:0}figure img{width:100%;display:block;border-radius:8px;background:var(--paper)}figcaption{padding-top:8px;font-size:15px;line-height:22px}
+.more section{padding:26px 0;border-top:2px solid var(--ink)}.more ul{margin:0;padding-left:20px;max-width:72ch}.more li{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.cur{transition:none}.pop .ring{animation:none}#go i{transition:none}}
+</style>
+</head>
+<body>
+<div class="lead">
+<h1>press the button in your entry zone.</h1>
+<p>this is your own room, from your own measurements and product photos. the pictures were really made by the new picture maker, not drawn by hand. the wait is sped up to a few seconds here.</p>
+<div class="names" role="group" aria-label="what the button says"><span>try a name on the button:</span>
+<button class="chip" data-n="reveal" aria-pressed="true">reveal</button><button class="chip" data-n="ta-da" aria-pressed="false">ta-da</button><button class="chip" data-n="make it real" aria-pressed="false">make it real</button><button class="chip" data-n="curtain up" aria-pressed="false">curtain up</button></div>
+</div>
+<div id="fit"><div id="win">
+<img id="shot" src="{{E1shot}}" alt="the plop. room screen showing the entry zone as a cartoon">
+<div class="pane" id="pane" hidden>
+<img id="before" src="{{E1c}}" alt="your design as a cartoon">
+<img id="after" src="{{F1}}" alt="the same view as a realistic picture">
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="slide between your design and the picture">
+<div class="cut"></div><span class="tag" style="left:14px">your design</span><span class="tag" style="right:14px">the picture</span>
+</div>
+<div class="pane" id="stage" style="pointer-events:none"><div class="cur l"></div><div class="cur r"></div><div class="ring"></div></div>
+<div class="pane" id="waiting" hidden><div class="wait" role="status"><h3 id="say">turning on the sun...</h3><p>a few minutes. your room stays open, so carry on if you like.</p><div class="track"><i></i></div><div class="two"><button class="b" id="carry">carry on designing</button><button class="b" id="stop">cancel</button></div></div></div>
+<div class="pill" id="pill" hidden><span>making your picture</span><div class="track"><i></i></div><button class="b" id="stop2" style="border-radius:99px">cancel</button></div>
+<button class="hot" id="noon" style="left:308px;top:850px;width:62px;height:30px" aria-label="midday"></button>
+<button class="hot" id="nite" style="left:447px;top:850px;width:54px;height:30px" aria-label="night"></button>
+<button id="go"><i aria-hidden="true"></i><span>reveal</span></button>
+<div class="side" id="side" hidden><h2>ta-da!</h2><p>drag the line across the picture to compare it with your design.</p><button class="b main" id="save">save the picture</button><button class="b" id="again">do it again at night</button><button class="b" id="back">back to the room</button><small>things look best from the side you photographed them. seen from other sides they're simpler, and glass and chrome look less real.</small></div>
+</div></div>
+<div class="more">
+<section>
+<h2>one question: step inside, or look in from outside?</h2>
+<p>when you open a room, plop. stands outside and takes a wall away so you can see in. a real camera can't do that. here is your living room at 8 in the morning, both ways.</p>
+<div class="pair"><figure><img src="{{F3}}" alt="the living room seen from inside, with morning sun on the floor"><figcaption><b>step inside (my pick).</b> if you're looking in from outside, plop. first moves the camera into the room, facing the same way.</figcaption></figure>
+<figure><img src="{{F4}}" alt="the living room seen from outside through a missing wall"><figcaption><b>exactly what's on screen.</b> the picture shows the room from outside, with the wall gone and paper around it.</figcaption></figure></div>
+</section>
+<section>
+<h2>what's in the first version, and what isn't.</h2>
+<ul>
+<li><b>in:</b> the picture of any view of your room, at any time of day, with real shadows, lamps, mirrors and your product photos.</li>
+<li><b>in:</b> small real-life details plop. adds to the picture only: window and door frames, door panels and handles, and doors on built-in cupboards. your light points don't show, because they're only marks.</li>
+<li><b>later:</b> the before and after from one of your own room photos, at exactly the same angle. that needs plop. to match the photo first, which is its own step.</li>
+</ul>
+</section>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),img={day:{shot:"{{E1shot}}",c:"{{E1c}}",r:"{{F1}}"},night:{shot:"{{E2shot}}",c:"{{E2c}}",r:"{{F2}}"}};
+let time='day',timer=0,p=0,name='reveal';
+const says=['turning on the sun...','bouncing light off the walls...','asking the mirror what it sees...','smoothing the edges...'];
+const fit=()=>{const w=$('#fit').clientWidth-24,k=Math.min(1,w/1440);$('#win').style.transform=`scale(${k})`;$('#win').style.marginLeft=Math.max(0,(w-1440*k)/2)+'px';$('#fit').style.height=900*k+30+'px'};
+new ResizeObserver(fit).observe($('#fit'));
+const show=(id,on)=>{$(id).hidden=!on};
+const setTime=t=>{time=t;$('#shot').src=img[t].shot;$('#before').src=img[t].c;$('#after').src=img[t].r;$('#again').textContent=t==='day'?'do it again at night':'do it again at midday'};
+const toast=m=>{$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;$('#win').append(d);setTimeout(()=>d.remove(),2600)};
+const cut=v=>{$('#pane').style.setProperty('--cut',v+'%');$('#slide').value=v};
+const reset=()=>{clearInterval(timer);$('#stage').classList.remove('shut','pop');for(const i of ['#waiting','#pill','#pane','#side'])show(i,false);for(const i of ['#noon','#nite'])show(i,true);$('#go').disabled=false};
+const done=()=>{clearInterval(timer);show('#waiting',false);show('#pill',false);$('#stage').classList.add('shut');
+ setTimeout(()=>{cut(0);show('#pane',true);show('#side',true);$('#stage').classList.remove('shut');$('#stage').classList.add('pop');setTimeout(()=>{$('#stage').classList.remove('pop');cut(35);$('#slide').focus({preventScroll:true})},1100)},950)};
+const start=()=>{reset();p=0;$('#go').disabled=true;show('#noon',false);show('#nite',false);$('#stage').classList.add('shut');setTimeout(()=>{if($('#go').disabled&&$('#pill').hidden)show('#waiting',true)},800);
+ timer=setInterval(()=>{p+=1.6;for(const i of document.querySelectorAll('.track i'))i.style.width=Math.min(100,p)+'%';$('#say').textContent=says[Math.min(3,Math.floor(p/25))];if(p>=100)done()},110)};
+$('#go').onclick=start;
+$('#carry').onclick=()=>{show('#waiting',false);$('#stage').classList.remove('shut');show('#pill',true)};
+$('#stop').onclick=$('#stop2').onclick=()=>{reset();toast('stopped. your room is just as you left it.')};
+$('#slide').oninput=e=>cut(e.target.value);
+$('#back').onclick=reset;
+$('#save').onclick=()=>toast("saved. it's in this project's renders folder.");
+$('#again').onclick=()=>{setTime(time==='day'?'night':'day');start()};
+$('#noon').onclick=()=>setTime('day');$('#nite').onclick=()=>setTime('night');
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{name=b.dataset.n;$('#go span').textContent=name;for(const c of document.querySelectorAll('[data-n]'))c.setAttribute('aria-pressed',c===b)};
+fit();
+}
+</script>
+</body>
+</html>

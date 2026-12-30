@@ -71,6 +71,8 @@ export interface PlopBridge {
     importPhotos(project: string, room: string, paths: string[]): Promise<{ file: string }[]>;
     /** Small previews of the room's own photos, by file. */
     photoThumbs(project: string, room: string, files: string[]): Promise<Record<string, string | null>>;
+    /** REND-04.7: saves a reveal picture (a PNG) in the project's renders/ folder; gives its file name. */
+    saveRender(project: string, name: string, png: Uint8Array): Promise<string>;
   };
   /** PROD-03: the product library shared by every project. */
   library: {

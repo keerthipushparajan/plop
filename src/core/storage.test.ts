@@ -6,6 +6,7 @@ describe('APP-09.4 Storage page groups and sizes', () => {
     expect(storageGroup('project.plop.json')).toBe('design');
     expect(storageGroup('rooms/Kitchen/room.plop.json')).toBe('design');
     expect(storageGroup('rooms/Kitchen/photos/IMG_0001.JPG')).toBe('photos');
+    expect(storageGroup('renders/Kitchen reveal.png')).toBe('deliverables');
     expect(storageGroup('rooms/Kitchen/textures/tiles.png')).toBe('photos');
     expect(storageGroup('backups/2026-12-10T10-00-00.000Z.plop-backup.json')).toBe('backups');
     expect(storageGroup('deliverables/Before and after.jpg')).toBe('deliverables');

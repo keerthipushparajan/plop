@@ -11,6 +11,7 @@ import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, RO
 import type { NewRoom } from '../../core/bridge';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
+import { RENDER_FOLDER, saveRenderInto } from './renderStore';
 import { takeBackup } from './backupStore';
 
 // Rooms inside a project (PROJ-06.1): each room is its own folder in the project's rooms/
@@ -137,6 +138,15 @@ export class RoomStore {
   /** ROOM-06.1: copies photos the person chose into the room; returns entries for the room file. */
   importPhotos(project: string, folder: string, paths: unknown): Promise<{ file: string }[]> {
     return this.options.serial(async () => copyPhotosInto(join(project, 'rooms', safeRoomFolder(folder)), await checkPhotoPaths(paths)));
+  }
+
+  /** REND-04.7: a reveal picture, in the project's renders/ folder. Never writes over an older one. */
+  saveRender(project: string, name: string, png: unknown): Promise<string> {
+    return this.options.serial(async () => {
+      // Only into a real plop. project.
+      await this.readProject(project);
+      return saveRenderInto(join(project, RENDER_FOLDER), name, png);
+    });
   }
 
   /** Where one of a room's photos is on disk. Throws for anything outside the room's photos/. */
