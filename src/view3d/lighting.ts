@@ -61,7 +61,7 @@ function glowMap(): CanvasTexture {
 }
 
 /** Where a light's bulb is: low in a hanging light, near the top of a lamp. */
-function bulbOf(p: ShownProduct): Vector3 {
+export function bulbOf(p: ShownProduct): Vector3 {
   const share = p.mount === 'ceiling' ? 0.2 : p.mount === 'wall' ? 0.6 : 0.85;
   return toThree([p.xMm, p.yMm], p.fromFloorMm + p.heightMm * share);
 }

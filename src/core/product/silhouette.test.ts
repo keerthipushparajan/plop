@@ -92,16 +92,14 @@ describe('VIEW-05.16 cartoons shaped from the photo\'s outline', () => {
     expect(outlineOf(photo(40, 40, WHITE, []), 40, 40)).toBeNull();
   });
 
-  it('VIEW-05.7 the shape is exactly the product\'s width and height and never deeper than its depth', () => {
+  it('VIEW-05.7 VIEW-05.16d the shape is exactly the product\'s width, height and depth', () => {
     const o = outlineOf(table(), 60, 80)!;
     const m = shapeFromOutline(o, null, 500, 500, 620);
     const { min, max } = bounds(m.positions);
     expect(max[0]! - min[0]!).toBeCloseTo(500, 3);
     expect(min[1]).toBeCloseTo(0, 3);
     expect(max[1]).toBeCloseTo(620, 3);
-    expect(max[2]! - min[2]!).toBeLessThanOrEqual(500);
-    // With no side photo, the top is about as deep as it is wide (a round top), the stand much less.
-    expect(max[2]! - min[2]!).toBeGreaterThan(400);
+    expect(max[2]! - min[2]!).toBeCloseTo(500, 3);
     expect(m.indices.length % 3).toBe(0);
     expect(Math.max(...m.indices)).toBeLessThan(m.positions.length / 3);
   });
