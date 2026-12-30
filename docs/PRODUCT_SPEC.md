@@ -1,11 +1,8 @@
 # PLOP product spec
 
-<<<<<<< HEAD
-**Spec version:** 1.74 (30 December 2026: a list of products with their links, ready to copy, PROD-06, `Proposed` from Keerthi's request; 1.71 to 1.73 are in other work not yet merged)
-=======
-**Spec version:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
+**Spec version:** 1.74 (30 December 2026: a list of products with their links, ready to copy, PROD-06, `Proposed` from Keerthi's request; 1.73 is in the reveal! work, not yet merged)
+**Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
->>>>>>> 9afab2e74609d54eb7210ad55b7dcd128ad88f0d
 **Earlier:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
 **Earlier:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
 **Earlier:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
@@ -645,7 +642,6 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 - PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
-<<<<<<< HEAD
 #### PROD-06 Product list with links, ready to copy. `Proposed` (Keerthi, 30 December 2026: "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube"; mockup `design/mockups/phase5-product-list-mockup.html`, waiting for Keerthi's OK)
 - PROD-06.1 A **list with links** button, above the products in a room's list and at the top of the project screen, opens the list. A switch picks **this room** or **whole project** (grouped by room).
 - PROD-06.2 Each product shows once per room, with how many there are, "(x2)". Wallpaper, tiles, wood and curtain samples used in the room are listed too. Paint isn't, as it has no product.
@@ -655,10 +651,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-06.6 **Copy list** copies plain text: the room's name, then each product's name with its link on the next line. What will be copied shows beside the list, with its length against YouTube's 5,000 characters.
 - PROD-06.7 plop. never opens or checks a link (section 4 stays as it is: no internet).
 
-#### PROD-04 Quick add while designing. `Building` (0.11.0)
-=======
 #### PROD-04 Quick add while designing. `Done` (0.11.0)
->>>>>>> 9afab2e74609d54eb7210ad55b7dcd128ad88f0d
 - PROD-04.1 In the design phase, **Add a product** starts the tool row (`VIEW-06`; until 0.34.0 it was a search box in the 3D view's corner). Press it, or `/`, and a list opens under it with a search box that finds library products as you type; drag a result straight into the room, or click it to put it in the middle.
 - PROD-04.2 Recently used products appear first.
 - PROD-04.3 (Keerthi, 13 December 2026) The list ends with **Add a new product** (it says "Add it as a new product" when nothing matches), which opens the Add product steps (`PROD-01`) without leaving the room. When the new product is saved it goes into the library and straight into the middle of the room, selected, as if it had been picked from the list (one Undo takes it out of the room; it stays in the library). Cancel goes back to the room as it was. (Until 0.34.0 a small + beside the box did the same.)
