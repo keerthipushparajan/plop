@@ -74,7 +74,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - "Needs power" on a product does nothing yet (SOCK-01.2), and neither does the walkway setting (FIT-02).
 
 ### Documents
-- 30 Dec: the first Reveal mockup was taken out of the public GitHub project, because it holds a photo of Keerthi's home (Keerthi: "yes remove it"). Its copy stays in the project files. Older versions in GitHub's history still hold it. Photos of Keerthi's home never go on GitHub.
+- 30 Dec: Keerthi was asked about the photos in the mockups on the public GitHub project. Answer: keep them all, the home photo in the first Reveal mockup included ("keep it"), and the project stays public.
 - 30 Dec: feature statuses in the spec checked one by one against the app (spec 1.71). 45 are `Done`; 25 stay `Building`, each with a **Still to come** line. The check was missed since the first merge, so every merge from now on includes it.
 - 29 Dec: README and How PLOP is built had been missed from 10 to 29 December. Both are up to date and on the wrap-up list.
 
