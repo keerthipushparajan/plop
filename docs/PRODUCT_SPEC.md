@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
+**Spec version:** 1.73 (30 December 2026: how the reveal button works, REND-04.5 to REND-04.10, Proposed with a clickable mockup; nothing in the app changes yet)
+**Earlier:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
 **Earlier:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
 **Earlier:** 1.68 (29 December 2026: copy and paste doors and windows OPEN-05, from Keerthi)
 **Earlier:** 1.67 (29 December 2026: choosing an option, like which way a door opens, never makes the page jump APP-11.6, from Keerthi)
@@ -890,6 +891,15 @@ One big, playful button turns the cute sketch of the room into a realistic pictu
 - REND-04.2 Realistic light: daylight through the windows for the time of day, lamps glowing, soft shadows and light bouncing off walls and floor. Done on the laptop's own graphics chip (no internet, no AI), so it takes a few minutes, with progress, a cancel button and a playful reveal at the end.
 - REND-04.3 Products look like their photos: each product is drawn as its furniture shape with its photos on it, and where the camera looks at a product from about the same angle as one of its photos, that photo (with its background removed) is used directly, so it looks just like the real thing.
 - REND-04.4 Limits, said plainly in the app: products seen from angles that were never photographed look simplified, and very glossy, see-through or intricate products (glass, chrome, cane) look less real than solid ones.
+
+`Proposed` (Claude, 30 December 2026, waiting for Keerthi's OK on the mockup `design/mockups/phase5-reveal-button-mockup.html`):
+- REND-04.5 A big round-ended button sits above the 3D view on its left, whichever tool is in use. Its name is Keerthi's pick (working name **reveal**).
+- REND-04.6 Pressing it closes a striped curtain over the 3D view while the picture is made, with a progress bar, **carry on designing** (the curtain opens, and a small progress pill stays) and **cancel**. When it's ready the curtain opens on the picture. With less motion asked for, there is no curtain or splash.
+- REND-04.7 The picture and the cartoon can be compared by dragging a line across them; both are the same view. **save the picture** puts a PNG in the project's `renders/` folder. **do it again at night** (or at midday) makes the other one.
+- REND-04.8 The picture is made from the room's own measurements, by the same code that places everything in the 3D view, so everything is in the same place and at the same size.
+- REND-04.9 Looking in from outside through a cut-away wall, plop. first steps inside the room, facing the same way (open question: or keep the outside view).
+- REND-04.10 Only in the picture, plop. adds frames to windows and doors, panels and a handle to doors, and doors to built-in cupboards. Light points don't show; mirrors reflect the room.
+- REND-04.2 changes if agreed: the picture is worked out on the laptop's processor in the background rather than on its graphics chip, so plop. stays usable while it works (REND-02.2).
 
 ---
 
