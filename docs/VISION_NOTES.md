@@ -89,3 +89,17 @@ On 29 December 2026:
 ## 14. Lowercase, with a vibey period (29 December 2026)
 
 > yes lets call it All rooms.. also.. i want the app to have an aesthetic where we use only lower case.. if u notice name of app is also plop.. not Plop.. or PLOP.. its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase.
+
+## 15. Before and after, for YouTube (30 December 2026)
+
+On a list of products (spec PROD-06):
+
+> we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube
+
+On room photos:
+
+> pictures of the rooms will definitely have things in the room.. you have to empty that space first intelligently regenerate an empty place.. i know it will help you to have pictures with no stuff in the room but thats practically impossible to have pics like that.. max i can do is i can ask chatgpt to pre process the image and empty it and then input those images.. we can do that to increase the quality of projects i am doing for youtube.. but  in general there should be basic cleaning thats possible in this app itself?
+
+On what a finished project gives you:
+
+> as a deliverable, along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor.. first everything is emptied and then positions of products are changed.. how the decor came together..

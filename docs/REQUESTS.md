@@ -4,6 +4,9 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## New
 
+- **Empty a room photo first** (Keerthi, 30 Dec 2026): "pictures of the rooms will definitely have things in the room.. you have to empty that space first ... in general there should be basic cleaning thats possible in this app itself?" Keerthi will also empty photos in ChatGPT for YouTube projects. Mockup approved the same day, both ways: paint over things to clear them inside plop., or bring a copy emptied elsewhere. Being built as 0.44.0 (spec PHOTO-03, in the "Build the Reveal button" thread).
+- **A deck of how the decor came together** (Keerthi, 30 Dec 2026): "as a deliverable, along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor.. first everything is emptied and then positions of products are changed.. how the decor came together.." Mockup and sample deck being made (the "Make a decor progression deck" thread); nothing is built until Keerthi says OK.
+
 
 
 ## Handled

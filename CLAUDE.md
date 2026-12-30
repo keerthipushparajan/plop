@@ -133,6 +133,9 @@ Rules that keep this healthy:
 Follow `docs/CHANGE_PROCESS.md`. In short:
 
 0. **One version on GitHub** (Keerthi, 29 December 2026). `main` is always the current app. Put a merge card in front of Keerthi for each build once its checks pass, before starting to stack another on it; keep at most one PR open; after merging, delete its branch. Never merge or delete without Keerthi's go-ahead.
+   - When several builds are finished at once, they merge one at a time, in the order of their version numbers, each on its own card (30 December 2026).
+   - Checks finishing doesn't always wake a session, so set a reminder for about 30 minutes whenever a pull request opens. PR 23's checks passed on 30 December and nobody noticed for half an hour.
+   - This project is public on GitHub. The photos already in it stay (Keerthi, 30 December 2026). Ask Keerthi before adding any new photo of their home; mockups that hold one stay in the project files only.
 1. One change per branch and per PR. Small is better: a PR should be reviewable in a few minutes.
 2. Order inside the PR: spec update, then tests, then code, then changelog.
 3. The PR description is written for Keerthi: what changed, what you will notice, how to try it, screenshots or a short clip for anything visible, and which spec IDs it covers.

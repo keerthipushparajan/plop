@@ -5,6 +5,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ## Open
 
 ### Checks to watch
+- 30 Dec 06:25Z: PR 23 (0.40.0) green on Windows and Mac. PR 22 (0.39.1) and 0.38.0 are green on both too.
 - 30 Dec: PR 20's last push (3a0d67c, documents only) green on Windows; its Mac check was cancelled with no machine free. The app code is the same as the commit before, green on both.
 - 29 Dec 20:10Z: PR 20 (0.37.0, 5aadd6d) green on Windows and Mac. The wrap-up push after it changes documents only.
 - 29 Dec 19:50Z: PR 20 (0.37.0, 5f012a0) green on Windows. The first Mac run was cancelled (no machine free); the second found one capital left on Mac only: the paste hint said "⌘V". Fixed to "⌘v" in Add product and Add a sample, with a test that reads both computers' wording. Nothing changes on Windows, so the shared 0.37.0 zip is still right.
@@ -65,7 +66,14 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 13 Dec: Keerthi agreed cartoons shaped from the photo's outline (VIEW-05.16, mockup approved). 0.15.0 on PR 10. Open question to Keerthi: are side photos usually available? Watch performance with many photo-shaped products on the Surface (about 30k triangles each).
 - 13 Dec: 0.14.0 (hand-picked cartoon colours VIEW-05.12, shape from name VIEW-05.13) on PR 10. Waiting for Keerthi's yes/no on VIEW-05.14 (pedestal table, see-through glass) and VIEW-05.15 (cartoon preview in Add product).
 
+### Waiting to merge, in this order (30 Dec 06:25Z)
+1. 0.40.0, feng shui and vastu hints: PR 23, merge card in front of Keerthi.
+2. 0.41.0, product list with links. 3. 0.42.0, cost sheet and design options. 4. 0.43.0, before and after for room photos. All built, each opens once the one before it is merged; GitHub's checks haven't run on them yet.
+
+Keerthi, 30 Dec: "i ll review after all features are in". So one complete build goes to Keerthi at the end, and no single build needs trying before then.
+
 ### In progress
+- 30 Dec: 0.44.0, emptying a room photo (PHOTO-03), mockup approved. A deck of how the decor came together: mockup being made.
 - 30 Dec: a before and after for every room photo (PHOTO-01.4, REND-03), Keerthi's ask with the reveal! OK. Next, in the "Build the Reveal button" thread: a clickable mockup of marking corners on a photo comes first.
 
 ### Found while checking the spec (30 Dec, from reading the code)
