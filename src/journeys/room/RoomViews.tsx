@@ -10,6 +10,7 @@ import { PlanView, type DragPhase, type PlanContents, type PlanSelection } from 
 import type { Room3D } from '../../view3d/buildRoom';
 import { RoomView3D, type Drag3DTarget, type Drop3D } from '../../view3d/RoomView3D';
 import type { TakePicture } from '../../view3d/roomPicture';
+import type { RevealSource } from '../../view3d/reveal/revealFrom';
 import { viewStrings as t } from './viewStrings';
 import './views.css';
 
@@ -95,22 +96,25 @@ interface RoomViewsProps {
   timeBox?: ReactNode;
   /** COST-04.3: how Compare gets a picture of each design option from the 3D view. */
   takePicture?: MutableRefObject<TakePicture | null>;
+  /** REND-04: the reveal! button (above a 3D view), what it lays over the views, and what it needs from the 3D view. */
+  reveal?: { button: ReactNode; over: ReactNode; source: MutableRefObject<RevealSource | null> };
 }
 
 // VIEW-01.1: one click switches between the 2D plan, the 3D room and both side by side.
 // Both views show the same room and the same selection.
-export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, onResizeOpening, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, onMoveWall, hour, timeBox, takePicture }: RoomViewsProps) {
+export function RoomViews({ room, views, unitSystem, lengths, selection, onSelect, itemName, onDrag2D, onDrag3D, onDragArea, onResizeOpening, readout, label, caption, products, onDragProduct, onDropProduct, onDropProduct3D, planReadout, onMoveWall, hour, timeBox, takePicture, reveal }: RoomViewsProps) {
   const contents: PlanContents = room;
   const { view, setView, face, faceWall } = views;
   return (
     <div className="room-views">
       <div className="room-views__bar">
         {caption && <span className="label-caps room-views__caption">{caption}</span>}
-        <div className="room-views__switch" role="group" aria-label={t.switchLabel}>
+        <div className={`room-views__switch${reveal ? ' room-views__switch--first' : ''}`} role="group" aria-label={t.switchLabel}>
           {(['2d', '3d', 'both'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t.modes[k]}</button>
           ))}
         </div>
+        {view !== '2d' && reveal?.button}
       </div>
       <div className={`room-views__stage room-views__stage--${view}`}>
         {view !== '3d' && (
@@ -125,9 +129,10 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
           <div className="room-views__pane">
             <span className="label-caps room-views__label">{t.threeD}</span>
             <RoomView3D room={room} selection={selection} face={face} onFace={faceWall} onSelect={onSelect} onDragItem={onDrag3D} onDragArea={onDragArea} onResizeOpening={onResizeOpening} readout={readout} label={t.label3d(label)} ceiling={views.ceiling}
-              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct3D} hour={hour} corner={timeBox} takePicture={takePicture} />
+              products={products} onDragProduct={onDragProduct} onDropProduct={onDropProduct3D} hour={hour} corner={timeBox} takePicture={takePicture} reveal={reveal?.source} />
           </div>
         )}
+        {reveal?.over}
       </div>
     </div>
   );

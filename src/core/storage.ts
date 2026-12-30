@@ -9,7 +9,8 @@ const PICTURE = /\.(jpe?g|png|webp|gif|heic|bmp|tiff?)$/i;
 export function storageGroup(relativePath: string): StorageGroup {
   const [top] = relativePath.split('/');
   if (top === 'backups') return 'backups';
-  if (top === 'deliverables') return 'deliverables';
+  // REND-04.7: reveal pictures live in renders/.
+  if (top === 'deliverables' || top === 'renders') return 'deliverables';
   if (PICTURE.test(relativePath)) return 'photos';
   return 'design';
 }
