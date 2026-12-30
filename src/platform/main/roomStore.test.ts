@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECT_FILE } from '../../core/project';
@@ -36,6 +36,18 @@ describe('PROJ-06 rooms inside a project', () => {
     const projectFile = JSON.parse(await readFile(join(project, PROJECT_FILE), 'utf8'));
     expect(projectFile.rooms).toEqual(['Living room']);
     expect((await projects.list())[0]!.rooms).toBe(1);
+  });
+
+  it('PROJ-05.2 adding a room to a project from an older plop. backs its old file up first', async () => {
+    const file = join(project, PROJECT_FILE);
+    const old = { ...JSON.parse(await readFile(file, 'utf8')), schemaVersion: 1 };
+    delete old.rates;
+    await writeFile(file, JSON.stringify(old));
+    await rooms.create(project, living);
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ schemaVersion: 2, rates: {}, rooms: ['Living room'] });
+    const [name] = await readdir(join(project, 'backups'));
+    const kept = JSON.parse(await readFile(join(project, 'backups', name!), 'utf8'));
+    expect(JSON.parse(kept.files[PROJECT_FILE])).toEqual(old);
   });
 
   it('lists rooms in the order they were added, with their floor area', async () => {

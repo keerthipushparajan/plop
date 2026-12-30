@@ -270,6 +270,8 @@ export interface RoomSummary {
   productIds: string[];
   /** FIN-03: library samples (wallpaper, tiles, wood) on its walls, floor and ceiling, for "used in". */
   finishIds?: string[];
+  /** FIN-09: the fabrics, rods and rod ends of its curtains. */
+  curtainIds?: string[];
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {

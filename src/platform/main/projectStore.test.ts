@@ -45,7 +45,7 @@ describe('PROJ-01 create a project', () => {
     expect(p.folder).toBe(join(root, 'Our flat new'));
     expect((await readdir(p.folder)).sort()).toEqual(['backups', 'deliverables', PROJECT_FILE, 'rooms'].sort());
     const file = await readJson(p.folder);
-    expect(file).toMatchObject({ schemaVersion: 1, name: 'Our flat new', unitSystem: 'metric', currency: 'INR', rooms: [] });
+    expect(file).toMatchObject({ schemaVersion: 2, name: 'Our flat new', unitSystem: 'metric', currency: 'INR', rooms: [] });
   });
 
   it('PROJ-01.2 a second project with the same name gets " (2)"', async () => {
@@ -139,14 +139,25 @@ describe('PROJ-02 rename and duplicate', () => {
 describe('APP-05.1 project details', () => {
   it('APP-05.1 a project keeps its own unit and currency', async () => {
     const p = await store.create('Our flat');
-    const updated = await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    const updated = await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP', rates: {} });
     expect(updated).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
     expect(await readJson(p.folder)).toMatchObject({ unitSystem: 'imperial', currency: 'GBP' });
   });
   it('APP-05.1 an unknown currency is refused and nothing changes', async () => {
     const p = await store.create('Our flat');
-    await expect(store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'XXX' })).rejects.toThrow();
+    await expect(store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'XXX', rates: {} })).rejects.toThrow();
     expect((await readJson(p.folder)).currency).toBe('INR');
+  });
+});
+
+describe('APP-05.3 exchange rates', () => {
+  it('APP-05.3 a project keeps the rates typed for it, and refuses one it cannot read', async () => {
+    const p = await store.create('Our flat');
+    const rates = { INR: { one: 'GBP', equals: '120' } };
+    expect(await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'GBP', rates })).toMatchObject({ currency: 'GBP', rates });
+    expect((await store.list())[0]).toMatchObject({ rates });
+    await expect(store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'USD', rates: { INR: { one: 'USD', equals: 'lots' } } })).rejects.toThrow();
+    expect(await readJson(p.folder)).toMatchObject({ currency: 'GBP', rates });
   });
 });
 
@@ -185,8 +196,8 @@ describe('APP-04 backups', () => {
   it('APP-04.1 each change to a project keeps a text-only backup of what was there before', async () => {
     const p = await store.create('Our flat');
     expect(await store.backups(p.folder)).toEqual([]);
-    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
-    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'EUR' });
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP', rates: {} });
+    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'EUR', rates: {} });
     const list = await store.backups(p.folder);
     expect(list).toHaveLength(2);
     for (const name of await readdir(join(p.folder, 'backups'))) expect(name.endsWith('.plop-backup.json')).toBe(true);
@@ -194,13 +205,13 @@ describe('APP-04 backups', () => {
 
   it('APP-04.1 saving the same thing again makes no new backup', async () => {
     const p = await store.create('Our flat');
-    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'INR' });
+    await store.updateDetails(p.folder, { unitSystem: 'metric', currency: 'INR', rates: {} });
     expect(await store.backups(p.folder)).toEqual([]);
   });
 
   it('APP-04.2 restoring puts the old design back, and is itself undoable', async () => {
     const p = await store.create('Our flat');
-    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP', rates: {} });
     const [beforeChange] = await store.backups(p.folder);
     const restored = await store.restore(p.folder, beforeChange!.file);
     expect(restored).toMatchObject({ unitSystem: 'metric', currency: 'INR', name: 'Our flat' });
@@ -212,7 +223,7 @@ describe('APP-04 backups', () => {
 
   it('APP-04.2 restoring keeps the project name that matches its folder', async () => {
     const p = await store.create('Our flat');
-    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP' });
+    await store.updateDetails(p.folder, { unitSystem: 'imperial', currency: 'GBP', rates: {} });
     const renamed = await store.rename(p.folder, 'Chennai flat');
     const oldest = (await store.backups(renamed.folder)).at(-1)!;
     expect((await store.restore(renamed.folder, oldest.file)).name).toBe('Chennai flat');
@@ -233,6 +244,12 @@ describe('PROJ-05 projects from other versions', () => {
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ name: 'Fixture flat', missing: false, tooNew: false, currency: 'INR' });
     expect((await store.open(folder)).name).toBe('Fixture flat');
+    // Looking changes nothing; the first real change backs the old file up first, a rename included.
+    expect(await store.backups(folder)).toEqual([]);
+    const renamed = await store.rename(folder, 'Fixture home');
+    const [backup] = await store.backups(renamed.folder);
+    expect((await readJson(renamed.folder)).schemaVersion).toBe(2);
+    expect((await store.restore(renamed.folder, backup!.file)).name).toBe('Fixture home');
   });
 
   it('PROJ-05.3 a project from a newer plop. is shown, refused politely, and never changed', async () => {

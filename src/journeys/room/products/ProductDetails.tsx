@@ -16,6 +16,8 @@ import { roomProductStrings as t } from './strings';
 interface ProductDetailsProps {
   placed: PlacedProduct;
   product: Product | undefined;
+  /** APP-05.3: the price as it was typed, shown too when the project uses another currency. */
+  typedPrice?: Product['price'];
   thumb: string | null;
   shape: RoomShape;
   ceilingMm: number;
@@ -44,7 +46,7 @@ const FAR_MM = 50000;
 
 // PLACE-04.2: the side panel shows position (from the room's centre), height off the floor
 // and the angle, all editable; PLACE-03.1 turn buttons step 15°.
-export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit, onMount, light, flowers, curtainNote }: ProductDetailsProps) {
+export function ProductDetails({ placed, product, typedPrice, thumb, shape, ceilingMm, unitSystem, onChange, onDuplicate, onRemove, shown, onColours, onEdit, onMount, light, flowers, curtainNote }: ProductDetailsProps) {
   const name = product?.name ?? '?';
   const [x, y] = fromCentre(shape, [placed.xMm, placed.yMm]);
   const [turnText, setTurnText] = useState(`${placed.turnDeg}°`);
@@ -66,6 +68,7 @@ export function ProductDetails({ placed, product, thumb, shape, ceilingMm, unitS
       {product && (
         <p className="label-caps">
           {len(product.widthMm)} × {len(product.depthMm)} × {len(product.heightMm)} · {product.price ? formatMoney(product.price) : t.noPrice}
+          {product.price && typedPrice && typedPrice.currency !== product.price.currency && ` (${formatMoney(typedPrice)})`}
         </p>
       )}
       {curtainNote}

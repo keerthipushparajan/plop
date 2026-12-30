@@ -4,6 +4,15 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.38.0 (Prices follow your project's currency)
+- **Changing a project's currency now converts its prices** (you said yes on 30 December). In project details, pick the new currency, type the exchange rate ("how many INR is 1 GBP?"), and see what every price becomes before you save. A ₹12,000 lamp at 120 becomes £100.
+- **Undo** in the message afterwards puts the old currency back.
+- In the room, prices and totals show in the project's currency. A product's details also show the price you typed: "£100.00 (₹12,000.00)". Your library keeps every price exactly as you typed it.
+- **Fixed:** changing the currency used to say "this project has no prices yet" even when it did, and then quietly left those products out of the total.
+- If a product is priced in a currency plop. has no rate for, the room's total now says "1 not counted" (just "+1" in a small window), and so does the message when you add it. Type the rate in project details and it joins the total.
+- Not in it yet: wallpaper, tiles, paint and curtains still aren't part of the total. That comes with the cost sheet.
+- Spec 1.72. Project files go up to version 2 (they keep your exchange rates). Older projects open as before; a backup is taken before the first change.
+
 ### 0.37.0 (Everything in lowercase, with a vibey period)
 - **Every word plop. writes is lowercase now (you asked on 29 December):** buttons, headings, messages, hints, wall names (wall a), currency names, ready-made paint colours, dates and shortcuts (ctrl+c). Small headings that used to be in ALL CAPITALS are lowercase too.
 - **What you type stays exactly as you typed it**, everywhere, also inside a sentence. Before, some sentences made the first letter of a product's name small.

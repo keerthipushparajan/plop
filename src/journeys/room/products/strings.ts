@@ -54,12 +54,14 @@ export const roomProductStrings = {
   editProduct: 'edit product',
   duplicate: 'duplicate',
   remove: 'remove from room',
+  addedNotCounted: (name: string) => `plop. ${name} is in. its price is in another currency, so it isn't in the total yet.`,
   noPrice: 'no price yet',
   missing: 'this product is no longer in your library, but stays in this room.',
   total: 'running total',
   room: 'room',
   project: 'project',
-  otherCurrency: (n: number) => `${n} product${n === 1 ? ' is' : 's are'} priced in another currency and not counted.`,
+  otherCurrency: (n: number) => `${n} product${n === 1 ? ' is' : 's are'} priced in another currency and not counted. type the exchange rate in project details.`,
+  notCounted: (n: number) => `${n} not counted`,
   readoutInvalid: 'type a distance such as 450 or -1.2 m',
 };
 
