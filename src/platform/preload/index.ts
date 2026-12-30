@@ -11,6 +11,7 @@ const bridge: PlopBridge = {
   pickProjectsFolder: () => call('settings:pickProjectsFolder'),
   projectsFolderShown: () => call('settings:projectsFolderShown'),
   saveNow: () => call('app:saveNow'),
+  copyText: (text) => call('app:copyText', text),
   storage: {
     report: () => call('storage:report'),
     clearCache: () => call('storage:clearCache'),
@@ -55,6 +56,7 @@ const bridge: PlopBridge = {
     update: (id, input) => call('library:update', id, input),
     duplicate: (id) => call('library:duplicate', id),
     setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),
+    setLink: (id, link) => call('library:setLink', id, link),
     setColours: (id, colours) => call('library:setColours', id, colours),
     paintFavourites: () => call('library:paintFavourites'),
     addPaintFavourite: (fav) => call('library:addPaintFavourite', fav),

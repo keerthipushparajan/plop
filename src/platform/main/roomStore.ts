@@ -8,6 +8,7 @@ import { areaMm2 } from '../../core/room/geometry';
 import { z } from 'zod';
 import { roomVersion, upgradeRoom } from '../../core/room/migrations';
 import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
+import { usedProducts } from '../../core/room/usedProducts';
 import type { NewRoom } from '../../core/bridge';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
@@ -83,11 +84,7 @@ export class RoomStore {
   }
 
   private summary(folder: string, room: RoomFile): RoomSummary {
-    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), productIds: room.products.map((p) => p.productId),
-      // FIN-03: wallpaper, tiles and wood on its surfaces are library products it uses too.
-      finishIds: [...Object.values(room.finishes.walls), room.finishes.floor, room.finishes.ceiling, ...room.finishes.areas.map((a) => a.finish)].flatMap((f) => (f ? [f.productId, ...(f.second ? [f.second.productId] : [])] : [])),
-      // APP-05.3: fabrics, rods and rod ends have prices too.
-      curtainIds: Object.values(room.curtains).flatMap((c) => [c.fabricId, c.backFabricId, c.rodId, c.endsId].filter((id): id is string => !!id)) };
+    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), ...usedProducts(room) };
   }
 
   /** PROJ-06.1: the project's rooms in order. A room whose folder has gone is skipped. */

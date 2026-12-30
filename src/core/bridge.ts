@@ -24,6 +24,8 @@ export interface PlopBridge {
   pickProjectsFolder(): Promise<string | null>;
   /** Where new projects go right now, for people to read. */
   projectsFolderShown(): Promise<string>;
+  /** PROD-06.6: puts plain text on the clipboard. */
+  copyText(text: string): Promise<void>;
   storage: {
     /** APP-09.4: bytes used, by group. */
     report(): Promise<Record<'photos' | 'design' | 'backups' | 'deliverables' | 'cache', number>>;
@@ -82,6 +84,8 @@ export interface PlopBridge {
     update(id: string, input: ProductInput): Promise<Product>;
     duplicate(id: string): Promise<Product>;
     setDeleted(id: string, deleted: boolean): Promise<void>;
+    /** PROD-06.4: puts a shop link in "where it's from" ('' takes it out); other words there stay. */
+    setLink(id: string, link: string): Promise<Product>;
     /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
     setColours(id: string, colours: CartoonColours): Promise<Product>;
     /** FIN-01.2: favourite paint colours, newest first; each change returns the new list. */
