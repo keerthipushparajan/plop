@@ -47,6 +47,7 @@ const bridge: PlopBridge = {
     undoMoveToBin: (project, room) => call('rooms:undoMoveToBin', project, room),
     importPhotos: (project, room, paths) => call('rooms:importPhotos', project, room, paths),
     photoThumbs: (project, room, files) => call('rooms:photoThumbs', project, room, files),
+    saveRender: (project, name, png) => call('rooms:saveRender', project, name, png),
   },
   library: {
     list: () => call('library:list'),

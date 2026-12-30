@@ -22,6 +22,7 @@
   --sage-light: #C9D5C3;
   --butter: #FFEDAB;
   --cobalt: #2F6FDB;       /* Wordmark full stop, selection, live measurements, focus */
+  --cobalt-pressed: #1F4FA3; /* Under the reveal! button */
   --violet: #8B729C;
   --warning: #964A0A;      /* Burnt orange, always with an icon and words */
   --clash: #75070C;        /* Cherry, always with an icon and words */
@@ -88,6 +89,9 @@
   --opening-splash-delay: 1550ms;
   --opening-splash: 500ms;
   --opening-slide: 300ms;
+
+  /* The reveal's curtain, closing or opening (REND-04.6) */
+  --reveal-curtain: 900ms;
 
   /* Touch targets (Surface Pro: mouse, touch and pen) */
   --target-min: 44px;

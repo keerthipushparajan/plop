@@ -1,0 +1,58 @@
+/* REND-04: the reveal! button, its striped curtain and the finished picture, as in the approved mockup. */
+.reveal-button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-right: auto; padding: 6px 22px 6px var(--space-2); border: 0; border-radius: var(--radius-pill); background: var(--cobalt); color: var(--on-pick); box-shadow: 0 3px 0 var(--cobalt-pressed); font: 650 var(--size-title) / 1 var(--font-display); cursor: pointer; }
+.reveal-button__stripes { flex: none; width: 30px; height: 30px; border-radius: 50%; background: repeating-linear-gradient(90deg, var(--tomato-bright) 0 5px, var(--butter) 5px 10px); transition: transform var(--motion-playful); }
+.reveal-button:hover:not(:disabled) .reveal-button__stripes { transform: rotate(90deg); }
+.reveal-button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.reveal-button:disabled { opacity: 0.45; cursor: default; }
+.reveal-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.reveal-stage { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.reveal-stage.is-over { pointer-events: auto; }
+.reveal-stage button { pointer-events: auto; }
+.reveal-curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50.5%; visibility: hidden; transition: transform var(--reveal-curtain) var(--ease-slide), visibility 0s var(--reveal-curtain); background: repeating-linear-gradient(90deg, var(--tomato) 0 26px, var(--tomato-hover) 26px 34px, var(--tomato-bright) 34px 60px, var(--butter) 60px 74px); }
+.reveal-curtain--left { left: 0; transform: translateX(-101%); }
+.reveal-curtain--right { right: 0; transform: translateX(101%); }
+.is-shut .reveal-curtain { transform: none; visibility: visible; transition: transform var(--reveal-curtain) var(--ease-slide); }
+.reveal-curtain::after { content: ""; position: absolute; inset: auto 0 0; height: 26px; background: radial-gradient(circle at 15px 0, var(--butter) 14px, transparent 15px) 0 0 / 30px 26px; }
+.reveal-ring { position: absolute; z-index: 4; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border: 14px dashed var(--butter); border-radius: 50%; opacity: 0; pointer-events: none; }
+.is-popping .reveal-ring { animation: reveal-ring 700ms ease-out; }
+@keyframes reveal-ring { 0% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(16) rotate(20deg); } }
+
+.reveal-wait { position: absolute; z-index: 4; left: 50%; top: 50%; width: min(430px, calc(100% - 24px)); transform: translate(-50%, -50%); padding: var(--space-6); border: 1.5px solid var(--ink); border-radius: var(--radius-md); background: var(--paper); box-shadow: var(--shadow-dialog); text-align: center; animation: reveal-in var(--motion-playful) calc(var(--reveal-curtain) * 0.8) backwards; }
+@keyframes reveal-in { from { opacity: 0; } }
+.reveal-wait h3 { margin: 0 0 6px; font: 700 26px / 1.15 var(--font-display); }
+.reveal-wait p { margin: 0 0 var(--space-3); color: var(--ink-muted); }
+.reveal-wait__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+.reveal-bar { height: 14px; border-radius: var(--radius-pill); background: var(--oat); overflow: hidden; }
+.reveal-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: repeating-linear-gradient(90deg, var(--tomato-bright) 0 12px, var(--tomato) 12px 24px); }
+.reveal-pill { position: absolute; z-index: 5; top: var(--space-3); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-3); max-width: calc(100% - 24px); padding: 6px 8px 6px 18px; border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font-weight: 600; white-space: nowrap; pointer-events: auto; }
+.reveal-pill .reveal-bar { width: 110px; min-width: 40px; height: 10px; }
+.reveal-pill .button { border-radius: var(--radius-pill); }
+
+.reveal-compare { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; background: var(--canvas); }
+.reveal-compare__box { --cut: 0%; position: relative; width: min(100cqw, 100cqh * var(--shape)); overflow: hidden; }
+.reveal-compare__box img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.reveal-compare__box .reveal-compare__after { clip-path: inset(0 0 0 var(--cut)); }
+.reveal-compare__box input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
+.reveal-compare__line { position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--cut); width: 4px; margin-left: -2px; background: var(--paper); box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
+.reveal-compare__line svg { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; padding: 8px; transform: translate(-50%, -50%); border: 3px solid var(--paper); border-radius: 50%; background: var(--cobalt); fill: none; stroke: var(--on-pick); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.reveal-compare__box input:focus-visible ~ .reveal-compare__line svg { outline: 3px solid var(--ink); outline-offset: 2px; }
+.reveal-compare__tag { position: absolute; top: var(--space-3); padding: 4px 12px; border-radius: var(--radius-pill); background: var(--ink); color: var(--paper); font: 600 var(--size-small) / 20px var(--font-sans); pointer-events: none; }
+.reveal-compare__tag--left { left: var(--space-3); }
+.reveal-compare__tag--right { right: var(--space-3); }
+
+.reveal-panel { display: flex; flex-direction: column; gap: var(--space-3); min-height: 100%; }
+.reveal-panel p { margin: 0; color: var(--ink-muted); }
+.reveal-panel .button { justify-content: center; }
+.reveal-panel__play { width: 18px; height: 18px; fill: currentColor; }
+.reveal-panel__sides { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--edge); border-radius: var(--radius-pill); padding: 2px; }
+.reveal-panel__sides button { min-height: 40px; border: 0; border-radius: var(--radius-pill); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.reveal-panel__sides button:hover:not([aria-pressed='true']) { background: var(--butter); }
+.reveal-panel__sides button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.reveal-panel__sides button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+.reveal-panel small { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--hairline); font-size: var(--size-small); color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-curtain, .is-shut .reveal-curtain, .reveal-button__stripes { transition: none; }
+  .is-popping .reveal-ring, .reveal-wait { animation: none; }
+}
