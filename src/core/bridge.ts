@@ -1,12 +1,12 @@
 import type { CartoonColours, FavouritePaint, Product, ProductInput } from './product/schema';
-import type { ProjectSummary } from './project';
+import type { ProjectDetails, ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
 export interface BackupInfo {
   file: string;
   savedAt: string;
 }
-import type { Settings, UnitSystem } from './settings';
+import type { Settings } from './settings';
 
 /** A "Remove from list" that can be undone (APP-07.3). */
 export interface ForgottenProject {
@@ -46,7 +46,7 @@ export interface PlopBridge {
     duplicate(folder: string): Promise<ProjectSummary>;
     backups(folder: string): Promise<BackupInfo[]>;
     restore(folder: string, backupFile: string): Promise<ProjectSummary>;
-    updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary>;
+    updateDetails(folder: string, details: ProjectDetails): Promise<ProjectSummary>;
     /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
     moveToBin(folder: string): Promise<void>;
     undoMoveToBin(folder: string): Promise<boolean>;

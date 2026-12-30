@@ -3,7 +3,8 @@ import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
-import { newProjectFile, PROJECT_FILE, PROJECT_SCHEMA_VERSION, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectFile, type ProjectSummary } from '../../core/project';
+import { newProjectFile, PROJECT_FILE, PROJECT_SCHEMA_VERSION, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectDetails, type ProjectFile, type ProjectSummary } from '../../core/project';
+import { isOlderProject, upgradeProject } from '../../core/projectMigrations';
 import type { UnitSystem } from '../../core/settings';
 import { writeFileAtomic } from './atomicWrite';
 import { listBackups, restoreBackup, takeBackup, type BackupInfo } from './backupStore';
@@ -83,7 +84,7 @@ export class ProjectStore {
 
   private async readProject(folder: string): Promise<ProjectFile | null> {
     try {
-      return projectFileSchema.parse(JSON.parse(await fs.readFile(join(folder, PROJECT_FILE), 'utf8')));
+      return projectFileSchema.parse(upgradeProject(JSON.parse(await fs.readFile(join(folder, PROJECT_FILE), 'utf8'))));
     } catch {
       return null;
     }
@@ -95,7 +96,8 @@ export class ProjectStore {
     const next = `${JSON.stringify(file, null, 2)}\n`;
     const current = await fs.readFile(path, 'utf8').catch(() => null);
     if (current !== null && sameJson(current, file)) return;
-    if (backup && current !== null) await takeBackup(folder, this.now());
+    // CLAUDE.md 7.4: a file from an older plop. is always backed up before it is upgraded.
+    if (current !== null && (backup || isOlderProject(current, PROJECT_SCHEMA_VERSION))) await takeBackup(folder, this.now());
     await writeFileAtomic(path, next);
   }
 
@@ -158,9 +160,9 @@ export class ProjectStore {
     const base = { folder: entry.folder, lastOpenedAt: entry.lastOpenedAt };
     if (!file) {
       const tooNew = await this.isTooNew(entry.folder);
-      return { ...base, name: basename(entry.folder), rooms: 0, cardColour: 0, missing: !tooNew, tooNew, unitSystem: 'metric', currency: 'USD' };
+      return { ...base, name: basename(entry.folder), rooms: 0, cardColour: 0, missing: !tooNew, tooNew, unitSystem: 'metric', currency: 'USD', rates: {} };
     }
-    return { ...base, name: file.name, rooms: file.rooms.length, cardColour: file.cardColour, missing: false, tooNew: false, unitSystem: file.unitSystem, currency: file.currency };
+    return { ...base, name: file.name, rooms: file.rooms.length, cardColour: file.cardColour, missing: false, tooNew: false, unitSystem: file.unitSystem, currency: file.currency, rates: file.rates };
   }
 
   list(): Promise<ProjectSummary[]> {
@@ -239,10 +241,10 @@ export class ProjectStore {
   }
 
   /**
-   * APP-05.1 / APP-05.3: a project's own unit and currency. Prices arrive with products
-   * (Phase 3); until a project has prices, changing its currency converts nothing.
+   * APP-05.1 / APP-05.3: a project's own unit and currency, with the exchange rates typed for
+   * prices in other currencies. The prices themselves stay as they are in the library.
    */
-  updateDetails(folder: string, details: { unitSystem: UnitSystem; currency: string }): Promise<ProjectSummary> {
+  updateDetails(folder: string, details: ProjectDetails): Promise<ProjectSummary> {
     return this.serial(async () => {
       const file = await this.readProject(folder);
       if (!file) throw new Error('Project not found');

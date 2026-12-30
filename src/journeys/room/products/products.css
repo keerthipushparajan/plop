@@ -41,6 +41,8 @@
 .product-details__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .running-total { display: flex; align-items: center; gap: var(--space-3); padding: 4px var(--space-3); border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); font-size: var(--size-small); }
+.running-total__other { color: var(--warning); font-weight: 600; white-space: nowrap; }
+.running-total__short { display: none; }
 .running-total b { font-variant-numeric: tabular-nums; }
 .product-details__stack { display: flex; flex-direction: column; gap: var(--space-3); }
 .product-details__turn .field__input { width: 90px; flex: none; }

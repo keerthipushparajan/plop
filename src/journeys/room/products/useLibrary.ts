@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
+import { priceIn, type Rates } from '../../../core/rates';
 import { isLight, lightOf } from '../../../core/room/light';
 import type { ShownProduct } from '../../../core/room/products';
 import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
@@ -24,8 +25,10 @@ const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: '
 
 // The library as the room screen needs it: every product (deleted ones too, since rooms keep
 // them), small previews for lists, and larger pictures for the 3D view.
-export function useLibrary() {
-  const [products, setProducts] = useState<Product[]>([]);
+// Prices come in the project's currency wherever it has a rate for them (APP-05.3); `raw` has the
+// product as it is in the library, for editing it and for the price as it was typed.
+export function useLibrary(currency: string, rates: Rates) {
+  const [saved, setProducts] = useState<Product[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
   const [pictures, setPictures] = useState<Record<string, string | null>>({});
   const requested = useRef(new Set<string>());
@@ -38,6 +41,11 @@ export function useLibrary() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
+  const products = useMemo(() => saved.map((p) => {
+    const price = p.price ? priceIn(p.price, currency, rates) : null;
+    return price && price !== p.price ? { ...p, price } : p;
+  }), [saved, currency, rates]);
+  const raw = useMemo(() => new Map(saved.map((p) => [p.id, p])), [saved]);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
   /** Loads the larger pictures of the products placed in the room, once each. */
@@ -112,5 +120,5 @@ export function useLibrary() {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
+  return { products, byId, raw, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

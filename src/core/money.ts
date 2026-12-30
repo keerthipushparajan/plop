@@ -10,8 +10,12 @@ export interface Money {
 
 export type Rate = { ok: true; numerator: bigint; denominator: bigint } | { ok: false };
 
-/** Reads a typed exchange rate such as "83.25" or "0,012". Must be more than zero. */
+/**
+ * Reads a typed exchange rate such as "83.25" or "0,012". Must be more than zero. "1,650"
+ * could be 1650 or 1.65 depending on the country, so it is refused rather than guessed.
+ */
 export function parseRate(typed: string): Rate {
+  if (/^[1-9]\d{0,2},\d{3}$/.test(typed.trim())) return { ok: false };
   const text = typed.trim().replace(/,/g, '.');
   const match = text.match(/^(\d+)(?:\.(\d+))?$/);
   if (!match) return { ok: false };

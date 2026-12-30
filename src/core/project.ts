@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { findCurrency } from './currencies';
+import { ratesSchema, type Rates } from './rates';
 import { unitSystemSchema } from './settings';
 
 // project.plop.json: one per project folder (spec 5a). schemaVersion goes up by one
 // whenever this shape changes, with a migration (CLAUDE.md 7).
-export const PROJECT_SCHEMA_VERSION = 1;
+export const PROJECT_SCHEMA_VERSION = 2;
 export const PROJECT_FILE = 'project.plop.json';
 /** Standard subfolders every project gets (PROJ-01.1, spec 5a). */
 export const PROJECT_SUBFOLDERS = ['rooms', 'deliverables', 'backups'] as const;
@@ -16,6 +17,8 @@ export const projectFileSchema = z.object({
   createdAt: z.string(),
   unitSystem: unitSystemSchema,
   currency: z.string().refine((c) => findCurrency(c) !== undefined, 'Unknown currency'),
+  /** APP-05.3: exchange rates typed for this project, by the currency a price was typed in. */
+  rates: ratesSchema,
   /** Room folder names inside rooms/, in display order. Filled in by Phase 2. */
   rooms: z.array(z.string()),
   /** Colour used for the card's drawn room until the project has room photos. */
@@ -36,10 +39,14 @@ export interface ProjectSummary {
   tooNew: boolean;
   unitSystem: ProjectFile['unitSystem'];
   currency: string;
+  rates: Rates;
 }
 
+/** APP-05.1 / APP-05.3: what Project details can change. */
+export type ProjectDetails = Pick<ProjectFile, 'unitSystem' | 'currency' | 'rates'>;
+
 export function newProjectFile(input: { id: string; name: string; createdAt: string; unitSystem: ProjectFile['unitSystem']; currency: string; cardColour: number }): ProjectFile {
-  return { schemaVersion: PROJECT_SCHEMA_VERSION, rooms: [], ...input };
+  return { schemaVersion: PROJECT_SCHEMA_VERSION, rooms: [], rates: {}, ...input };
 }
 
 /** APP-01.2: newest opened first, then search by name (case and accents ignored). */
