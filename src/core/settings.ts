@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { CURRENCY_BY_COUNTRY, findCurrency } from './currencies';
+import { TRADITIONS } from './room/harmony';
 import { upgradeSettings } from './settingsMigrations';
 
 // App-wide settings (APP-05). Saved as settings.json in the computer's app-data folder,
 // not inside any project. schemaVersion goes up whenever the saved shape changes.
 
-export const SETTINGS_SCHEMA_VERSION = 3;
+export const SETTINGS_SCHEMA_VERSION = 4;
 
 export const unitSystemSchema = z.enum(['metric', 'imperial']);
 export type UnitSystem = z.infer<typeof unitSystemSchema>;
@@ -25,6 +26,9 @@ export const settingsSchema = z.object({
   wallThicknessMm: z.number().min(10).max(1000),
   /** REND-02: how fine high-quality renders are. */
   renderQuality: z.enum(['draft', 'good', 'best']),
+  /** HARM-01.2: feng shui and vastu hints, off by default, and which of the two. */
+  harmonyHints: z.boolean(),
+  harmonyFrom: z.enum(TRADITIONS),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -34,6 +38,8 @@ export const SETTINGS_DEFAULTS = {
   walkwayMm: 900,
   wallThicknessMm: 100,
   renderQuality: 'good',
+  harmonyHints: false,
+  harmonyFrom: 'both',
 } as const satisfies Partial<Settings>;
 /** Limits shown to people when a typed value is out of range. */
 export const SETTINGS_LIMITS = { walkwayMm: [300, 3000], wallThicknessMm: [10, 1000] } as const;

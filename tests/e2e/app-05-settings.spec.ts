@@ -39,7 +39,7 @@ test('APP-05 Settings: changes save straight away and survive a restart (APP-05.
   await first.app.close();
 
   const saved = JSON.parse(readFileSync(join(box.appData, 'settings.json'), 'utf8'));
-  expect(saved).toMatchObject({ schemaVersion: 3, unitSystem: 'imperial', currency: 'EUR', sounds: true, walkwayMm: 1100 });
+  expect(saved).toMatchObject({ schemaVersion: 4, unitSystem: 'imperial', currency: 'EUR', sounds: true, walkwayMm: 1100 });
 
   const second = await launchPlop(box);
   await skipToHome(second.page);

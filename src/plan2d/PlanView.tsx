@@ -1,8 +1,8 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { bounds, floorOutline, onWall, outline, wallLetter, walls, type Point, type Wall } from '../core/room/geometry';
-import { northOnPlan } from '../core/room/light';
 import { fixedCentre, type ItemRef } from '../core/room/items';
 import type { RoomFile, RoomShape } from '../core/room/schema';
+import { NorthArrow } from './NorthArrow';
 import { PlanItems } from './PlanItems';
 import { PlanProducts } from './PlanProducts';
 import type { ShownProduct } from '../core/room/products';
@@ -46,6 +46,9 @@ interface PlanViewProps {
   onMoveWall?: (index: number, distanceMm: number, phase: DragPhase) => void;
   /** ROOM-09.3: the bearing wall A faces, once set: a small north arrow shows in the plan's corner. */
   wallAFacesDeg?: number | null;
+  /** HARM-01.1: the arrow turned by hand (in 45° steps), and clicked without turning it. */
+  onTurnNorth?: (wallAFacesDeg: number, phase: DragPhase) => void;
+  onNorth?: () => void;
 }
 
 /** Pointer travel (in screen pixels) before a press on an item counts as a drag, not a click. */
@@ -54,7 +57,7 @@ const DRAG_START_PX = 4;
 const svg = (p: Point) => `${p[0]},${-p[1]}`;
 const WALL_DRAWN_MM = 200; // drawn twice as thick and half covered by the floor, so it sits outside
 
-export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem, products, onDragProduct, onDropProduct, onMoveWall, wallAFacesDeg = null }: PlanViewProps) {
+export function PlanView({ shape, unitSystem, lengths, selection = null, onSelect, thumbnail = false, label, contents, itemName, onDragItem, products, onDragProduct, onDropProduct, onMoveWall, wallAFacesDeg = null, onTurnNorth, onNorth }: PlanViewProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ ref: ItemRef | { product: string }; x: number; y: number; started: boolean; pointer: number; grip?: Point } | null>(null);
   const [dropping, setDropping] = useState(false);
@@ -226,20 +229,8 @@ export function PlanView({ shape, unitSystem, lengths, selection = null, onSelec
         <PlanItems room={{ shape, ...contents }} selected={selectedItem} itemName={itemName} onPointerDown={onSelect || onDragItem ? itemDown : undefined}
           onKeySelect={onSelect ? (ref) => onSelect({ kind: 'item', ref }) : undefined} />
       )}
-      {!thumbnail && wallAFacesDeg !== null && <NorthArrow x={box.maxX + margin * 0.6} y={-box.maxY - margin * 0.55} font={font} turnDeg={northOnPlan(shape, wallAFacesDeg)} />}
+      {!thumbnail && wallAFacesDeg !== null && <NorthArrow x={box.maxX + margin * 0.6} y={-box.maxY - margin * 0.55} font={font} shape={shape} wallAFacesDeg={wallAFacesDeg} onTurn={onTurnNorth} onPress={onNorth} />}
     </svg>
-  );
-}
-
-/** ROOM-09.3: a small arrow pointing north, in the plan's top right corner. */
-function NorthArrow({ x, y, font, turnDeg }: { x: number; y: number; font: number; turnDeg: number }) {
-  const r = font * 1.1;
-  const letter = (turnDeg * Math.PI) / 180;
-  return (
-    <g className="plan__north" data-testid="north-arrow" data-turn={Math.round(turnDeg)} aria-hidden="true">
-      <path transform={`translate(${x} ${y}) rotate(${turnDeg})`} d={`M0 ${-r}L${r * 0.5} ${r * 0.7}L0 ${r * 0.35}L${-r * 0.5} ${r * 0.7}Z`} />
-      <text x={x + Math.sin(letter) * r * 1.65} y={y - Math.cos(letter) * r * 1.65} fontSize={font * 0.85}>n</text>
-    </g>
   );
 }
 
