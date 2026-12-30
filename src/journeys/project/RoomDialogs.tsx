@@ -92,7 +92,7 @@ function RoomSpec({ room, unitSystem }: { room: RoomFile; unitSystem: UnitSystem
     [t.spec.fixed, list(room.fixed.map((x) => `${itemName(room, { kind: 'fixed', id: x.id })}: ${t.spec.onWall(wallLetter(x.wall))}${x.outMm > 0 ? t.spec.out(f(x.outMm)) : ''}, ${t.spec.fixedSize(f(x.widthMm), f(x.depthMm), f(x.heightMm))}`))],
     [t.spec.sockets, list(room.sockets.map((s) => `${itemName(room, { kind: 'socket', id: s.id })}: ${where(s)}`))],
     [t.spec.photos, t.spec.photoCount(room.photos.length)],
-    [t.spec.made, new Date(room.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })],
+    [t.spec.made, new Date(room.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).toLowerCase()],
   ];
   return (
     <dl className="room-spec" data-testid="room-spec">

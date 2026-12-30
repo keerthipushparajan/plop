@@ -15,7 +15,7 @@ import { ROOM_TYPE_NAMES } from './room/strings';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { WelcomeScreen } from './welcome/WelcomeScreen';
 
-const SAVED = 'Saved ✓';
+const SAVED = 'saved ✓';
 
 // J1 First launch and J2 Start a project. The opening plays over whichever screen comes first.
 export function App() {
@@ -77,7 +77,7 @@ export function App() {
     screen = (
       <AddRoomWizard
         project={project}
-        suggestedName={roomCount === 0 ? ROOM_TYPE_NAMES.living : `Room ${roomCount + 1}`}
+        suggestedName={roomCount === 0 ? ROOM_TYPE_NAMES.living : `room ${roomCount + 1}`}
         onCancel={() => setRoom(null)}
         onCreated={(made) => { setProject({ ...project, rooms: project.rooms + 1 }); setRoom(made.folder); }}
       />

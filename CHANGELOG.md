@@ -4,6 +4,26 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.37.0 (Everything in lowercase, with a vibey period)
+- **Every word plop. writes is lowercase now (you asked on 29 December):** buttons, headings, messages, hints, wall names (wall a), currency names, ready-made paint colours, dates and shortcuts (ctrl+c). Small headings that used to be in ALL CAPITALS are lowercase too.
+- **What you type stays exactly as you typed it**, everywhere, also inside a sentence. Before, some sentences made the first letter of a product's name small.
+- **Playful punctuation in headings and short messages; buttons stay plain.** The main new wording:
+  - "in this room.", "your projects.", "your library.", "settings.", "paint.", "lights."
+  - "this layout works. nice."
+  - "create it now... or keep adding?"
+  - "plop. another door! it's on wall a. undo takes it away."
+  - "sofa's locked. it's not going anywhere."
+  - "plop. Velvet armchair is in." (after adding a product to the room)
+  - "plop. it's in your library. every project can use it now."
+  - "nothing here... yet." (an empty library)
+  - "saved. all good.", "found it!", "all walls painted. ta-da.", "left it is." and "right it is." (choosing between two colours)
+  - "say cheese..." (above the camera), "got it. 1 picture added."
+  - "hello. two quick things... then you're in." (the first time plop. opens)
+- **Still with capitals:** units and codes (L, K, MB, INR, #F2E6D3) and the real folder name PLOP Projects.
+- **Fixed: the button on library cards that opens edit, duplicate and delete had shrunk to a tiny blank box.** Since 0.34.0, when project cards got their new buttons, library cards lost theirs. It's now a "more" button, like on project cards. Clicking the card itself always opened edit.
+- **Two small changes that follow from this:** a product name taken from a photo's file name keeps the file's own capitals ("arched-brass-mirror.jpg" gives "arched brass mirror"), and new names plop. suggests, like "room 2", are lowercase. Names already in your projects don't change.
+- Room and library files don't change. Spec 1.70 (APP-12, APP-11.8).
+
 ### 0.36.0 (Drag the sides of doors and windows, and no more rooms made too soon)
 - **Resize doors, windows and archways by dragging their sides in 3D (you asked on 29 December).** Click one and small squares appear on its sides and corners. Drag a side to change the width or height, or a corner to change both. The numbers on the right follow, and one Undo puts it back.
   - It stops at the ends of the wall, the ceiling and the next door or window. Doors stay on the floor. Dragging the middle still moves it. A locked one can't be resized this way.

@@ -14,9 +14,9 @@ interface BackupsDialogProps {
 function when(savedAt: string): string {
   const d = new Date(savedAt);
   const today = new Date();
-  const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === today.toDateString()) return `Today, ${time}`;
-  return `${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
+  const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+  if (d.toDateString() === today.toDateString()) return `today, ${time}`;
+  return `${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).toLowerCase()}, ${time}`;
 }
 
 /** APP-04.2: backups by date, each one restorable. */

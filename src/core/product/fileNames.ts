@@ -15,5 +15,5 @@ export function nameFromFile(fileName: string): string {
   if (!stem || CAMERA_NAMES.some((re) => re.test(stem))) return '';
   const words = stem.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
   if (!/[a-z]/i.test(words)) return '';
-  return (words.charAt(0).toUpperCase() + words.slice(1)).slice(0, 120);
+  return words.slice(0, 120);
 }

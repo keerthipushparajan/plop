@@ -85,7 +85,7 @@ export function onWall(wall: Wall, t: number, into = 0): Point {
 
 /** A, B, C… then AA, AB… for very many walls. */
 export function wallLetter(index: number): string {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
   return index < 26 ? letters[index]! : letters[Math.floor(index / 26) - 1]! + letters[index % 26]!;
 }
 

@@ -12,15 +12,15 @@ test('J1 first launch reaches Home, and APP-05.2 keeps the choices after a resta
   await expect(page.getByTestId('opening')).toBeHidden({ timeout: 4000 });
 
   // APP-05.4: pre-filled from the region (India)
-  await expect(page.getByRole('radio', { name: /Metric/ })).toBeChecked();
-  await expect(page.getByLabel('Currency')).toHaveValue('INR');
+  await expect(page.getByRole('radio', { name: /metric/ })).toBeChecked();
+  await expect(page.getByLabel('currency')).toHaveValue('INR');
 
-  await page.getByText('Imperial', { exact: true }).click();
-  await page.getByLabel('Currency').selectOption('GBP');
-  await page.getByRole('button', { name: "Let's go" }).click();
+  await page.getByText('imperial', { exact: true }).click();
+  await page.getByLabel('currency').selectOption('GBP');
+  await page.getByRole('button', { name: "let's go" }).click();
 
   await expect(page.getByTestId('home')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'your projects' })).toBeVisible();
   await expect(page.getByTestId('units-chip')).toHaveText('ft·in · £ GBP');
   await first.app.close();
 
@@ -34,8 +34,8 @@ test('J1 first launch reaches Home, and APP-05.2 keeps the choices after a resta
 
 test('APP-05.4 a United States computer starts with imperial and US dollars', async () => {
   const { app, page } = await launchPlop(freshAppData(), 'US');
-  await expect(page.getByRole('radio', { name: /Imperial/ })).toBeChecked();
-  await expect(page.getByLabel('Currency')).toHaveValue('USD');
+  await expect(page.getByRole('radio', { name: /imperial/ })).toBeChecked();
+  await expect(page.getByLabel('currency')).toHaveValue('USD');
   await app.close();
 });
 
@@ -104,7 +104,7 @@ test('4.5 plop. makes no network requests', async () => {
 test('APP-08.5 clicking the wordmark on Home plays the opening again and refreshes Home', async () => {
   const { app, page } = await launchPlop(freshSandbox({ welcomeDone: true }));
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Play the opening again' }).click();
+  await page.getByRole('button', { name: 'play the opening again' }).click();
   await expect(page.getByTestId('opening')).toBeVisible();
   await expect(page.getByTestId('opening')).toBeHidden({ timeout: 4000 });
   await expect(page.getByTestId('home')).toBeVisible();

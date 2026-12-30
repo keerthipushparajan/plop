@@ -26,23 +26,23 @@ const placed = (box: Sandbox, id: string) => roomFile(box).products.find((p: { p
 /** A 4200 × 3600 room (x 0 to 4200, y -3600 to 0), with a window if asked. */
 async function newRoom(page: Page, window = false) {
   await skipToHome(page);
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill('Living room');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByLabel('Length (walls A and C)').fill('4200');
-  await page.getByLabel('Width (walls B and D)').fill('3600');
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByLabel('length (walls a and c)').fill('4200');
+  await page.getByLabel('width (walls b and d)').fill('3600');
   if (window) {
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
+    await page.getByRole('button', { name: 'next', exact: true }).click();
+    await page.getByRole('group', { name: 'doors and windows' }).getByRole('button', { name: 'window' }).click();
   }
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(tool(page, 'Add a product')).toBeVisible();
+  await expect(tool(page, 'add a product')).toBeVisible();
 }
-const view = (page: Page, name: string) => page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name }).click();
+const view = (page: Page, name: string) => page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name }).click();
 async function add(page: Page, name: string) {
   await (await openFind(page)).fill(name);
   await page.getByRole('option', { name: new RegExp(name) }).click();
@@ -84,11 +84,11 @@ test('PLACE-05.7 in 3D a pendant drags left, right, nearer and further on the ce
   await drag(0, 14);
   await expect.poll(() => placed(box, 'pendant').yMm).toBeGreaterThan(-1700);
   expect(placed(box, 'pendant').xMm).toBe(2100);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'undo' }).click();
   await expect.poll(() => placed(box, 'pendant').yMm).toBe(-1800);
   await drag(0, -20);
   await expect.poll(() => placed(box, 'pendant').yMm).toBeLessThan(-1900);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'undo' }).click();
   await expect.poll(() => placed(box, 'pendant').yMm).toBe(-1800);
   // Far past the far wall and to the side: it stops in the corner, still hanging from the ceiling.
   await drag(400, 250);
@@ -105,7 +105,7 @@ test('PLACE-02.7 products stop at the walls: dragged on the plan and in 3D, nudg
   await expect.poll(() => placed(box, 'sofa')?.xMm).toBe(2100);
   const details = page.getByTestId('product-details');
 
-  await view(page, '2D plan');
+  await view(page, '2d plan');
   const b = (await page.getByTestId('plan-product').boundingBox())!;
   const pane = (await page.locator('.room-views__pane').first().boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -113,7 +113,7 @@ test('PLACE-02.7 products stop at the walls: dragged on the plan and in 3D, nudg
   // Far past wall A, with Alt held (free placing): still flush inside.
   await page.keyboard.down('Alt');
   await page.mouse.move(b.x + b.width / 2, pane.y + 6, { steps: 8 });
-  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('0 mm to wall A');
+  await expect(page.getByRole('status').filter({ hasText: "from the room's centre" })).toContainText('0 mm to wall a');
   await page.mouse.up();
   await page.keyboard.up('Alt');
   await expect.poll(() => placed(box, 'sofa').yMm).toBe(-450);
@@ -124,15 +124,15 @@ test('PLACE-02.7 products stop at the walls: dragged on the plan and in 3D, nudg
   await expect.poll(() => placed(box, 'sofa')).toMatchObject({ xMm: 3200, yMm: -450 });
   await expect(details.getByLabel('x from centre')).toHaveValue('1100 mm');
   // Turned a quarter, it would reach through wall A, so it moves in.
-  await details.getByLabel('Turned').fill('90');
-  await details.getByLabel('Turned').press('Enter');
+  await details.getByLabel('turned').fill('90');
+  await details.getByLabel('turned').press('Enter');
   await expect.poll(() => placed(box, 'sofa')).toMatchObject({ turnDeg: 90, xMm: 3200, yMm: -1000 });
-  await expect(page.getByText('This layout works')).toBeVisible();
+  await expect(page.getByText('this layout works')).toBeVisible();
 
   // In 3D: pushed far past the right-hand wall.
-  await view(page, '3D');
-  await details.getByLabel('Turned').fill('0');
-  await details.getByLabel('Turned').press('Enter');
+  await view(page, '3d');
+  await details.getByLabel('turned').fill('0');
+  await details.getByLabel('turned').press('Enter');
   await details.getByLabel('x from centre').fill('0');
   await details.getByLabel('x from centre').press('Enter');
   await page.waitForTimeout(500);
@@ -143,9 +143,9 @@ test('PLACE-02.7 products stop at the walls: dragged on the plan and in 3D, nudg
   await page.mouse.move(g.c.x + g.c.width - 5, g.c.y + 30, { steps: 8 });
   await page.mouse.up();
   await expect.poll(() => placed(box, 'sofa')).toMatchObject({ xMm: 3200, yMm: -450 });
-  await expect(page.getByText('This layout works')).toBeVisible();
+  await expect(page.getByText('this layout works')).toBeVisible();
 
-  await details.getByRole('button', { name: 'Duplicate' }).click();
+  await details.getByRole('button', { name: 'duplicate' }).click();
   await expect.poll(() => roomFile(box).products.length).toBe(2);
   const copy = roomFile(box).products[1];
   expect(copy.xMm).toBeLessThanOrEqual(3200);
@@ -162,12 +162,12 @@ test('PROD-04.4 Browse your products: every product with its picture, search and
   const { app, page } = await launchPlop(box);
   await newRoom(page);
   await openFind(page);
-  await page.getByRole('button', { name: 'Browse all 11 with pictures' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Browse your products' });
-  const cards = dialog.getByRole('group', { name: 'Products' }).getByRole('button');
+  await page.getByRole('button', { name: 'browse all 11 with pictures' }).click();
+  const dialog = page.getByRole('dialog', { name: 'browse your products' });
+  const cards = dialog.getByRole('group', { name: 'products' }).getByRole('button');
   await expect(cards).toHaveCount(11);
-  await expect(dialog.getByRole('button', { name: 'Add to room' })).toBeDisabled();
-  await dialog.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Tables' }).click();
+  await expect(dialog.getByRole('button', { name: 'add to room' })).toBeDisabled();
+  await dialog.getByRole('group', { name: 'category' }).getByRole('button', { name: 'tables' }).click();
   await expect(cards).toHaveCount(1);
   await expect(cards.first().locator('img')).toBeVisible();
   await cards.first().click();
@@ -180,10 +180,10 @@ test('PROD-04.4 Browse your products: every product with its picture, search and
   await expect(dialog).toHaveCount(0);
 
   await openFind(page);
-  await page.getByRole('button', { name: 'Browse all 11 with pictures' }).click();
-  await page.getByLabel('Search your products').fill('chair 7');
+  await page.getByRole('button', { name: 'browse all 11 with pictures' }).click();
+  await page.getByLabel('search your products').fill('Chair 7');
   await cards.first().click();
-  await dialog.getByRole('button', { name: 'Add to room' }).click();
+  await dialog.getByRole('button', { name: 'add to room' }).click();
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => roomFile(box).products.map((p: { productId: string }) => p.productId)).toEqual(['c6']);
   await app.close();
@@ -195,24 +195,24 @@ test('FIN-09.14 curtains are made from fabric: the find box offers the window, a
   const { app, page } = await launchPlop({ ...box, photos: [FABRIC] });
   await newRoom(page, true);
   await openFind(page);
-  await page.getByRole('button', { name: 'Add a new product', exact: true }).click();
-  await page.getByRole('button', { name: 'Choose photos from the computer' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('group', { name: 'Shape' }).getByRole('button', { name: 'Mirror' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Shape' }).getByRole('button', { name: 'Curtain' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByLabel('Name').fill('Linen curtains');
-  await page.getByTestId('curtain-note').getByRole('button', { name: 'Make a curtain fabric' }).click();
-  const form = page.getByRole('dialog', { name: 'Add a sample' });
-  await expect(form.getByLabel('Name')).toHaveValue('Linen curtains');
-  await form.getByRole('button', { name: 'Add to library' }).click();
+  await page.getByRole('button', { name: 'add a new product', exact: true }).click();
+  await page.getByRole('button', { name: 'choose photos from the computer' }).click();
+  await page.getByRole('button', { name: 'next' }).click();
+  await expect(page.getByRole('group', { name: 'shape' }).getByRole('button', { name: 'mirror' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'shape' }).getByRole('button', { name: 'curtain' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'next' }).click();
+  await page.getByLabel('name').fill('Linen curtains');
+  await page.getByTestId('curtain-note').getByRole('button', { name: 'make a curtain fabric' }).click();
+  const form = page.getByRole('dialog', { name: 'add a sample' });
+  await expect(form.getByLabel('name')).toHaveValue('Linen curtains');
+  await form.getByRole('button', { name: 'add to library' }).click();
   await expect(page.getByText('Linen curtains is ready.')).toBeVisible();
   // It is a fabric, not a thing standing in the room.
   await expect.poll(() => libraryFile(box).products.find((p: { name: string }) => p.name === 'Linen curtains')?.sample?.kind).toBe('fabric');
   expect(roomFile(box).products).toHaveLength(0);
 
   await (await openFind(page)).fill('curtain');
-  await page.getByTestId('find-curtains').getByRole('button', { name: /Window/ }).click();
+  await page.getByTestId('find-curtains').getByRole('button', { name: /window/ }).click();
   await page.getByTestId('curtain-panel').getByRole('button', { name: /Linen curtains/ }).click();
   await expect.poll(() => Object.keys(roomFile(box).curtains).length).toBe(1);
   await app.close();
@@ -227,9 +227,9 @@ test('FIN-09.15 a curtain saved as a product before stays in its room as it was,
   await expect.poll(() => placed(box, 'old')?.mount).toBe('wall');
   const before = placed(box, 'old');
   const note = page.getByTestId('product-details').getByTestId('curtain-note');
-  await expect(note).toContainText('This one stays as it is.');
-  await note.getByRole('button', { name: 'Make a curtain fabric' }).click();
-  await page.getByRole('dialog', { name: 'Add a sample' }).getByRole('button', { name: 'Add to library' }).click();
+  await expect(note).toContainText('this one stays as it is.');
+  await note.getByRole('button', { name: 'make a curtain fabric' }).click();
+  await page.getByRole('dialog', { name: 'add a sample' }).getByRole('button', { name: 'add to library' }).click();
   await expect.poll(() => libraryFile(box).products.length).toBe(2);
   const [fabric, old] = libraryFile(box).products;
   expect(fabric).toMatchObject({ name: 'Velvet curtain', photos: { front: 'photos/green.png' }, sample: { kind: 'fabric' } });

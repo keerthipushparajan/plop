@@ -1,3 +1,3 @@
 export const openingStrings = {
-  skipHint: 'Click or press any key to skip',
+  skipHint: 'click or press any key to skip',
 };

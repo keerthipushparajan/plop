@@ -10,22 +10,22 @@ export interface Currency {
 }
 
 export const CURRENCIES: readonly Currency[] = [
-  { code: 'INR', symbol: '₹', name: 'Indian rupee', minorUnits: 2 },
-  { code: 'GBP', symbol: '£', name: 'British pound', minorUnits: 2 },
-  { code: 'USD', symbol: '$', name: 'US dollar', minorUnits: 2 },
-  { code: 'EUR', symbol: '€', name: 'Euro', minorUnits: 2 },
-  { code: 'AUD', symbol: 'A$', name: 'Australian dollar', minorUnits: 2 },
-  { code: 'CAD', symbol: 'C$', name: 'Canadian dollar', minorUnits: 2 },
-  { code: 'NZD', symbol: 'NZ$', name: 'New Zealand dollar', minorUnits: 2 },
-  { code: 'SGD', symbol: 'S$', name: 'Singapore dollar', minorUnits: 2 },
-  { code: 'AED', symbol: 'AED', name: 'UAE dirham', minorUnits: 2 },
-  { code: 'SAR', symbol: 'SAR', name: 'Saudi riyal', minorUnits: 2 },
-  { code: 'LKR', symbol: 'Rs', name: 'Sri Lankan rupee', minorUnits: 2 },
-  { code: 'MYR', symbol: 'RM', name: 'Malaysian ringgit', minorUnits: 2 },
-  { code: 'ZAR', symbol: 'R', name: 'South African rand', minorUnits: 2 },
-  { code: 'CHF', symbol: 'CHF', name: 'Swiss franc', minorUnits: 2 },
-  { code: 'SEK', symbol: 'kr', name: 'Swedish krona', minorUnits: 2 },
-  { code: 'JPY', symbol: '¥', name: 'Japanese yen', minorUnits: 0 },
+  { code: 'INR', symbol: '₹', name: 'indian rupee', minorUnits: 2 },
+  { code: 'GBP', symbol: '£', name: 'british pound', minorUnits: 2 },
+  { code: 'USD', symbol: '$', name: 'us dollar', minorUnits: 2 },
+  { code: 'EUR', symbol: '€', name: 'euro', minorUnits: 2 },
+  { code: 'AUD', symbol: 'A$', name: 'australian dollar', minorUnits: 2 },
+  { code: 'CAD', symbol: 'C$', name: 'canadian dollar', minorUnits: 2 },
+  { code: 'NZD', symbol: 'NZ$', name: 'new zealand dollar', minorUnits: 2 },
+  { code: 'SGD', symbol: 'S$', name: 'singapore dollar', minorUnits: 2 },
+  { code: 'AED', symbol: 'AED', name: 'uae dirham', minorUnits: 2 },
+  { code: 'SAR', symbol: 'SAR', name: 'saudi riyal', minorUnits: 2 },
+  { code: 'LKR', symbol: 'Rs', name: 'sri lankan rupee', minorUnits: 2 },
+  { code: 'MYR', symbol: 'RM', name: 'malaysian ringgit', minorUnits: 2 },
+  { code: 'ZAR', symbol: 'R', name: 'south african rand', minorUnits: 2 },
+  { code: 'CHF', symbol: 'CHF', name: 'swiss franc', minorUnits: 2 },
+  { code: 'SEK', symbol: 'kr', name: 'swedish krona', minorUnits: 2 },
+  { code: 'JPY', symbol: '¥', name: 'japanese yen', minorUnits: 0 },
 ];
 
 export function findCurrency(code: string): Currency | undefined {

@@ -15,40 +15,40 @@ test('J5 add a product from a photo; PROD-01.2 the photo is copied; PROD-01.4 no
   const { app, page } = await launchPlop({ ...box, photos: [photo] });
   await skipToHome(page);
 
-  await page.getByRole('button', { name: 'Library' }).click();
-  await expect(page.getByText('Your library is empty')).toBeVisible();
-  await page.getByRole('button', { name: 'Add product' }).click();
+  await page.getByRole('button', { name: 'library' }).click();
+  await expect(page.getByText('nothing here... yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'add product' }).click();
 
   // Step 1: photos
-  await page.getByRole('button', { name: 'Add a front photo' }).click();
-  await expect(page.getByRole('button', { name: 'Remove the front photo' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'add a front photo' }).click();
+  await expect(page.getByRole('button', { name: 'remove the front photo' })).toBeVisible();
+  await page.getByRole('button', { name: 'next' }).click();
 
   // Step 2: shape and size (PROD-02.5: the preview has the 1.7 m person)
-  await page.getByRole('button', { name: 'Round' }).click();
-  await page.getByLabel('Width').fill('400');
-  await page.getByLabel('Depth').fill('400');
-  await page.getByLabel('Height').fill('1.5 m');
+  await page.getByRole('button', { name: 'round' }).click();
+  await page.getByLabel('width').fill('400');
+  await page.getByLabel('depth').fill('400');
+  await page.getByLabel('height').fill('1.5 m');
   await expect(page.getByRole('img', { name: /1500 mm high, beside a 1.7 metre person/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'next' }).click();
 
   // Step 3: price and details
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'next' })).toBeDisabled();
   // VIEW-05.13: the name's words pick the category until one is picked by hand.
-  await page.getByLabel('Name').fill('Leopard side table');
-  await expect(page.getByLabel('Category')).toHaveValue('Tables');
-  await page.getByLabel('Name').fill('Paper floor lamp');
-  await expect(page.getByLabel('Category')).toHaveValue('Lighting');
-  await page.getByLabel('Category').selectOption('Lighting');
-  await page.getByLabel('Price').fill('7,200');
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('name').fill('Leopard side table');
+  await expect(page.getByLabel('category')).toHaveValue('Tables');
+  await page.getByLabel('name').fill('Paper floor lamp');
+  await expect(page.getByLabel('category')).toHaveValue('Lighting');
+  await page.getByLabel('category').selectOption('Lighting');
+  await page.getByLabel('price').fill('7,200');
+  await page.getByRole('button', { name: 'next' }).click();
 
   // Step 4: notes (PROD-01.4)
-  await page.getByLabel('Notes').fill('Warm light, soft glow, not harsh');
-  await expect(page.getByText(/Picked from your notes: needs power, warm 2700K, soft glow/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Warm 2700K' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Cool 4000K+' })).toHaveAttribute('aria-pressed', 'false');
-  await page.getByRole('button', { name: 'Save to library' }).click();
+  await page.getByLabel('notes').fill('Warm light, soft glow, not harsh');
+  await expect(page.getByText(/picked from your notes: needs power, warm 2700k, soft glow/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'warm 2700k' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'cool 4000k+' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'save to library' }).click();
 
   const card = page.getByTestId('product-card');
   await expect(card).toHaveCount(1);
@@ -70,43 +70,43 @@ test('PROD-03.2 search and category filter; PROD-03.5 duplicate, edit and delete
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'library' }).click();
 
   const add = async (name: string, category: string) => {
-    await page.getByRole('button', { name: 'Add product' }).click();
-    await page.getByRole('button', { name: 'Price and details' }).click();
-    await page.getByLabel('Name').fill(name);
-    await page.getByLabel('Category').selectOption(category);
-    await page.getByRole('button', { name: 'Notes' }).click();
-    await page.getByRole('button', { name: 'Save to library' }).click();
+    await page.getByRole('button', { name: 'add product' }).click();
+    await page.getByRole('button', { name: 'price and details' }).click();
+    await page.getByLabel('name').fill(name);
+    await page.getByLabel('category').selectOption(category);
+    await page.getByRole('button', { name: 'notes' }).click();
+    await page.getByRole('button', { name: 'save to library' }).click();
     await expect(page.getByTestId('product-card').filter({ hasText: name })).toBeVisible();
   };
   await add('Linen sofa', 'Seating');
   await add('Oak coffee table', 'Tables');
 
-  await page.getByLabel('Search the library').fill('oak');
+  await page.getByLabel('search the library').fill('oak');
   await expect(page.getByTestId('product-card')).toHaveCount(1);
-  await page.getByLabel('Search the library').fill('');
-  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Seating' }).click();
+  await page.getByLabel('search the library').fill('');
+  await page.getByRole('group', { name: 'category' }).getByRole('button', { name: 'seating' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(1);
-  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'All' }).click();
+  await page.getByRole('group', { name: 'category' }).getByRole('button', { name: 'all' }).click();
 
-  await page.getByRole('button', { name: 'More for Linen sofa' }).click();
-  await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+  await page.getByRole('button', { name: 'more for Linen sofa' }).click();
+  await page.getByRole('menuitem', { name: 'duplicate' }).click();
   await expect(page.getByTestId('product-card').filter({ hasText: 'Linen sofa (copy)' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'More for Linen sofa (copy)' }).click();
-  await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Price and details' }).click();
-  await page.getByLabel('Name').fill('Green sofa');
-  await page.getByRole('button', { name: 'Notes' }).click();
-  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'more for Linen sofa (copy)' }).click();
+  await page.getByRole('menuitem', { name: 'edit' }).click();
+  await page.getByRole('button', { name: 'price and details' }).click();
+  await page.getByLabel('name').fill('Green sofa');
+  await page.getByRole('button', { name: 'notes' }).click();
+  await page.getByRole('button', { name: 'save changes' }).click();
   await expect(page.getByTestId('product-card').filter({ hasText: 'Green sofa' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'More for Green sofa' }).click();
-  await page.getByRole('menuitem', { name: 'Delete from library' }).click();
+  await page.getByRole('button', { name: 'more for Green sofa' }).click();
+  await page.getByRole('menuitem', { name: 'delete from library' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'undo' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(3);
   await app.close();
 });
@@ -115,9 +115,9 @@ test('PROD-01.9 a picture copied from a web page or app can be pasted into the p
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'Add product' }).click();
-  await expect(page.getByText(/Press (Ctrl\+V|⌘V) to paste it in/)).toBeVisible();
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  await expect(page.getByText(/press (ctrl\+v|⌘v) to paste it in/)).toBeVisible();
   // A copied picture arrives as a file with no path on the computer.
   const paste = (type: string) => page.evaluate(async ({ png, type }) => {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
@@ -126,10 +126,10 @@ test('PROD-01.9 a picture copied from a web page or app can be pasted into the p
     window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
   }, { png: PNG, type });
   await paste('image/png');
-  await expect(page.getByRole('button', { name: 'Remove the front photo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'remove the front photo' })).toBeVisible();
   // The next paste fills the next empty slot.
   await paste('image/png');
-  await expect(page.getByRole('button', { name: 'Remove the side photo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'remove the side photo' })).toBeVisible();
   await app.close();
 });
 
@@ -137,46 +137,46 @@ test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, sh
   const box = freshSandbox({ welcomeDone: true });
   const { app, page } = await launchPlop(box);
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'Add product' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  await page.getByRole('button', { name: 'next' }).click();
 
-  for (const shape of ['Mirror', 'Wall art', 'Plant', 'Cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
+  for (const shape of ['mirror', 'wall art', 'plant', 'cushion']) await expect(page.getByRole('button', { name: shape, exact: true })).toBeVisible();
   // FIN-09.14: curtains are made from fabric, so Curtain is no longer a shape to pick.
-  await expect(page.getByRole('button', { name: 'Curtain', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Mirror', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'curtain', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'mirror', exact: true }).click();
   // VIEW-05.15: a small turning cartoon of the product sits in the preview.
-  await expect(page.getByRole('img', { name: 'How this product will look in your room, turning slowly' }).locator('canvas')).toBeVisible();
-  await page.getByLabel('Width').fill('600');
-  await page.getByLabel('Depth').fill('30');
-  await page.getByLabel('Height').fill('900');
-  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('img', { name: 'how this product will look in your room, turning slowly' }).locator('canvas')).toBeVisible();
+  await page.getByLabel('width').fill('600');
+  await page.getByLabel('depth').fill('30');
+  await page.getByLabel('height').fill('900');
+  await page.getByRole('button', { name: 'next' }).click();
 
-  await page.getByLabel('Name').fill('Arched mirror');
-  await expect(page.getByLabel('Category')).toHaveValue('Decor');
-  await page.getByLabel('Category').selectOption({ label: '+ New category…' });
-  await page.getByLabel('Category').fill('decor');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByText('That category is already there')).toBeVisible();
-  await page.getByLabel('Category').fill('Hallway');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByLabel('Category')).toHaveValue('Hallway');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Save to library' }).click();
+  await page.getByLabel('name').fill('Arched mirror');
+  await expect(page.getByLabel('category')).toHaveValue('Decor');
+  await page.getByLabel('category').selectOption({ label: '+ new category…' });
+  await page.getByLabel('category').fill('decor');
+  await page.getByRole('button', { name: 'add', exact: true }).click();
+  await expect(page.getByText('that category is already there')).toBeVisible();
+  await page.getByLabel('category').fill('Hallway');
+  await page.getByRole('button', { name: 'add', exact: true }).click();
+  await expect(page.getByLabel('category')).toHaveValue('Hallway');
+  await page.getByRole('button', { name: 'next' }).click();
+  await page.getByRole('button', { name: 'save to library' }).click();
 
   await expect(page.getByTestId('product-card')).toContainText('Arched mirror');
   await page.getByRole('button', { name: 'Hallway' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Rename' }).click();
-  await page.getByLabel('New name for this category').fill('Entry');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'rename' }).click();
+  await page.getByLabel('new name for this category').fill('Entry');
+  await page.getByRole('button', { name: 'save', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Entry' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('product-card')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Remove category' }).click();
-  await expect(page.getByText('Its 1 product move to Other')).toBeVisible();
-  await page.getByRole('button', { name: 'Remove category' }).click();
+  await page.getByRole('button', { name: 'remove category' }).click();
+  await expect(page.getByText('its 1 product move to other')).toBeVisible();
+  await page.getByRole('button', { name: 'remove category' }).click();
   await expect(page.getByRole('button', { name: 'Entry' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Other', exact: true }).click();
+  await page.getByRole('button', { name: 'other', exact: true }).click();
   await expect(page.getByTestId('product-card')).toContainText('Arched mirror');
   await app.close();
 });
@@ -193,62 +193,62 @@ test('PROD-05 Add many products: 22 photos become 22 rows on one page, more phot
   });
   const { app, page } = await launchPlop({ ...box, photos });
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'Add many' }).click();
-  await page.getByRole('button', { name: 'Pick photos' }).click();
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add many' }).click();
+  await page.getByRole('button', { name: 'pick photos' }).click();
 
   const rows = page.getByTestId('bulk-row');
   await expect(rows).toHaveCount(22);
   await expect(page.getByText('22 products, one below the other')).toBeVisible();
-  const row = (n: number) => page.getByRole('group', { name: `Product ${n}`, exact: true });
-  await expect(row(1).getByLabel('Name')).toHaveValue('Arched brass mirror');
-  await expect(row(1).getByLabel('Category')).toHaveValue('Decor');
-  await expect(row(2).getByLabel('Name')).toHaveValue('Leopard side table');
-  await expect(row(2).getByLabel('Category')).toHaveValue('Tables');
-  await expect(row(4).getByLabel('Name')).toHaveValue('');
+  const row = (n: number) => page.getByRole('group', { name: `product ${n}`, exact: true });
+  await expect(row(1).getByLabel('name')).toHaveValue('arched brass mirror');
+  await expect(row(1).getByLabel('category')).toHaveValue('Decor');
+  await expect(row(2).getByLabel('name')).toHaveValue('leopard side table');
+  await expect(row(2).getByLabel('category')).toHaveValue('Tables');
+  await expect(row(4).getByLabel('name')).toHaveValue('');
 
   // PROD-05.3: more photos for a product, right in its row.
-  await row(1).getByRole('button', { name: 'Add a side photo of product 1' }).click();
-  await expect(row(1).getByRole('button', { name: 'Remove the side photo of product 1' })).toBeVisible();
+  await row(1).getByRole('button', { name: 'add a side photo of product 1' }).click();
+  await expect(row(1).getByRole('button', { name: 'remove the side photo of product 1' })).toBeVisible();
 
   // PROD-05.4: rows still missing something are pointed out; nothing is lost.
-  await page.getByRole('button', { name: 'Add all 22 to Library' }).click();
+  await page.getByRole('button', { name: 'add all 22 to library' }).click();
   await expect(page.getByText('22 need a name or size')).toBeVisible();
-  await expect(row(4).getByText('Give it a name')).toBeVisible();
-  await row(22).getByRole('button', { name: 'Leave product 22 out' }).click();
+  await expect(row(4).getByText('give it a name')).toBeVisible();
+  await row(22).getByRole('button', { name: 'leave product 22 out' }).click();
   await expect(rows).toHaveCount(21);
-  await row(4).getByLabel('Name').fill('Rattan pendant');
-  await expect(row(4).getByLabel('Category')).toHaveValue('Lighting');
+  await row(4).getByLabel('name').fill('Rattan pendant');
+  await expect(row(4).getByLabel('category')).toHaveValue('Lighting');
   for (let n = 1; n <= 21; n++) {
-    await row(n).getByLabel('Width').fill('600');
-    await row(n).getByLabel('Depth').fill('50 cm');
-    await row(n).getByLabel('Height').fill('900');
+    await row(n).getByLabel('width').fill('600');
+    await row(n).getByLabel('depth').fill('50 cm');
+    await row(n).getByLabel('height').fill('900');
   }
   // PROD-05.6: any unit; Enter or leaving the box shows it in millimetres straight away.
-  await row(2).getByLabel('Width').fill('54"');
-  await row(2).getByLabel('Width').press('Enter');
-  await expect(row(2).getByLabel('Width')).toHaveValue('1372 mm');
-  await row(2).getByLabel('Height').fill('30 inches');
-  await row(2).getByLabel('Price').click();
-  await expect(row(2).getByLabel('Height')).toHaveValue('762 mm');
-  await expect(row(2).getByLabel('Depth')).toHaveValue('500 mm');
-  await row(3).getByLabel('Price').fill('84,000');
+  await row(2).getByLabel('width').fill('54"');
+  await row(2).getByLabel('width').press('Enter');
+  await expect(row(2).getByLabel('width')).toHaveValue('1372 mm');
+  await row(2).getByLabel('height').fill('30 inches');
+  await row(2).getByLabel('price').click();
+  await expect(row(2).getByLabel('height')).toHaveValue('762 mm');
+  await expect(row(2).getByLabel('depth')).toHaveValue('500 mm');
+  await row(3).getByLabel('price').fill('84,000');
   await expect(page.getByText('21 products ready to add')).toBeVisible();
   // PROD-05.7: the same sofa in a bigger size, straight below it.
-  await row(3).getByRole('button', { name: 'Duplicate product 3 (for another size)' }).click();
+  await row(3).getByRole('button', { name: 'duplicate product 3 (for another size)' }).click();
   await expect(rows).toHaveCount(22);
-  await expect(row(4).getByLabel('Name')).toHaveValue('Linen sofa');
-  await expect(row(4).getByLabel('Price')).toHaveValue('84,000');
-  await row(4).getByLabel('Width').fill('2400');
+  await expect(row(4).getByLabel('name')).toHaveValue('Linen sofa');
+  await expect(row(4).getByLabel('price')).toHaveValue('84,000');
+  await row(4).getByLabel('width').fill('2400');
   await expect(page.getByText('22 products ready to add')).toBeVisible();
-  await page.getByRole('button', { name: 'Add all 22 to Library' }).click();
+  await page.getByRole('button', { name: 'add all 22 to library' }).click();
 
-  await expect(page.getByText('22 products added to your library. Time to decorate!')).toBeVisible();
+  await expect(page.getByText('22 products added to your library... time to decorate!')).toBeVisible();
   await expect(page.getByTestId('product-card')).toHaveCount(22);
   const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
   expect(saved.products).toHaveLength(22);
   expect(saved.products.filter((p: { name: string }) => p.name === 'Linen sofa').map((p: { widthMm: number }) => p.widthMm).sort()).toEqual([2400, 600]);
-  const mirror = saved.products.find((p: { name: string }) => p.name === 'Arched brass mirror');
+  const mirror = saved.products.find((p: { name: string }) => p.name === 'arched brass mirror');
   expect(mirror.depthMm).toBe(500);
   expect(Object.keys(mirror.photos).sort()).toEqual(['front', 'side']);
   expect(saved.products.find((p: { name: string }) => p.name === 'Linen sofa').price).toEqual({ minor: 8400000, currency: 'INR' });
@@ -263,22 +263,22 @@ test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as ste
   writeBusyPhoto(photo);
   const { app, page } = await launchPlop({ ...box, photos: [photo] });
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'Add product' }).click();
-  await expect(page.getByRole('button', { name: /Tidy the cut-out/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Add a front photo' }).click();
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  await expect(page.getByRole('button', { name: /tidy the cut-out/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'add a front photo' }).click();
 
   // PROD-02.9.1: the button opens the photo split into pieces.
-  await page.getByRole('button', { name: /Tidy the cut-out/ }).click();
+  await page.getByRole('button', { name: /tidy the cut-out/ }).click();
   const tidy = page.getByTestId('tidy-cutout');
-  await expect(tidy.getByRole('heading', { name: 'Tidy the cut-out' })).toBeVisible();
+  await expect(tidy.getByRole('heading', { name: 'tidy the cut-out' })).toBeVisible();
   const canvas = page.getByTestId('tidy-photo');
   await expect(canvas).toBeVisible({ timeout: 15_000 });
   // PROD-02.10: the cartoon and the cut-out beside it.
   await expect(tidy.getByTestId('cartoon-preview')).toBeVisible();
   await expect(tidy.getByTestId('tidy-cut')).toBeVisible();
-  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
-  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeDisabled();
+  await expect(tidy.getByRole('button', { name: /undo/ })).toBeDisabled();
+  await expect(tidy.getByRole('button', { name: 'start again' })).toBeDisabled();
 
   const point = async ([u, v]: readonly [number, number]) => {
     const r = (await canvas.boundingBox())!;
@@ -287,36 +287,36 @@ test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as ste
   // PROD-02.9.2: a click on the wall flips it.
   const wall = await point(BUSY.wall);
   await page.mouse.click(wall.x, wall.y);
-  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeEnabled();
+  await expect(tidy.getByRole('button', { name: /undo/ })).toBeEnabled();
   // PROD-02.9.5: Undo takes it back; Ctrl+Z too.
-  await tidy.getByRole('button', { name: /Undo/ }).click();
-  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
+  await tidy.getByRole('button', { name: /undo/ }).click();
+  await expect(tidy.getByRole('button', { name: /undo/ })).toBeDisabled();
   await page.mouse.click(wall.x, wall.y);
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
-  await expect(tidy.getByRole('button', { name: /Undo/ })).toBeDisabled();
+  await expect(tidy.getByRole('button', { name: /undo/ })).toBeDisabled();
 
   // PROD-02.9.3 small pieces, then a drag over the pot.
-  await tidy.getByRole('button', { name: 'Small pieces' }).click();
-  await expect(tidy.getByRole('button', { name: 'Small pieces' })).toHaveAttribute('aria-pressed', 'true');
+  await tidy.getByRole('button', { name: 'small pieces' }).click();
+  await expect(tidy.getByRole('button', { name: 'small pieces' })).toHaveAttribute('aria-pressed', 'true');
   const pot = await point(BUSY.pot);
   await page.mouse.move(pot.x, pot.y - 20);
   await page.mouse.down();
   await page.mouse.move(pot.x, pot.y + 20, { steps: 8 });
   await page.mouse.up();
   // PROD-02.9.4: a box round the vase.
-  await tidy.getByRole('button', { name: /Draw a box/ }).click();
+  await tidy.getByRole('button', { name: /draw a box/ }).click();
   const a = await point([0.33, 0.2]), b = await point([0.67, 0.8]);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
-  await expect(tidy.getByRole('button', { name: /Draw a box/ })).toHaveAttribute('aria-pressed', 'false');
-  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
+  await expect(tidy.getByRole('button', { name: /draw a box/ })).toHaveAttribute('aria-pressed', 'false');
+  await tidy.getByRole('button', { name: 'use this cut-out' }).click();
 
-  await page.getByRole('button', { name: 'Price and details' }).click();
-  await page.getByLabel('Name').fill('Green vase');
-  await page.getByRole('button', { name: 'Notes' }).click();
-  await page.getByRole('button', { name: 'Save to library' }).click();
+  await page.getByRole('button', { name: 'price and details' }).click();
+  await page.getByLabel('name').fill('Green vase');
+  await page.getByRole('button', { name: 'notes' }).click();
+  await page.getByRole('button', { name: 'save to library' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(1);
 
   // PROD-02.9.6: saved as a short list of steps (text), with no new picture.
@@ -329,17 +329,21 @@ test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as ste
   expect(readdirSync(join(library, 'photos'))).toHaveLength(1);
 
   // Edit product: the steps come back, and Start again goes back to plop.'s own guess.
-  await page.getByRole('button', { name: 'More for Green vase' }).click();
-  await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: /Tidy the cut-out/ }).click();
+  // APP-11.8: a real button with its word on it (it was a tiny blank box from 0.34.0 to 0.36.0).
+  const more = page.getByRole('button', { name: 'more for Green vase' });
+  await expect(more).toHaveText('more');
+  expect((await more.boundingBox())!.height).toBeGreaterThan(32);
+  await more.click();
+  await page.getByRole('menuitem', { name: 'edit' }).click();
+  await page.getByRole('button', { name: /tidy the cut-out/ }).click();
   await expect(page.getByTestId('tidy-photo')).toBeVisible({ timeout: 15_000 });
-  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeEnabled();
-  await tidy.getByRole('button', { name: 'Start again' }).click();
-  await expect(tidy.getByRole('button', { name: 'Start again' })).toBeDisabled();
-  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
-  await page.getByRole('button', { name: 'Notes' }).click();
-  await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('Changes saved.')).toBeVisible();
+  await expect(tidy.getByRole('button', { name: 'start again' })).toBeEnabled();
+  await tidy.getByRole('button', { name: 'start again' }).click();
+  await expect(tidy.getByRole('button', { name: 'start again' })).toBeDisabled();
+  await tidy.getByRole('button', { name: 'use this cut-out' }).click();
+  await page.getByRole('button', { name: 'notes' }).click();
+  await page.getByRole('button', { name: 'save changes' }).click();
+  await expect(page.getByText('saved. all good.')).toBeVisible();
   expect(JSON.parse(readFileSync(join(library, 'library.plop.json'), 'utf8')).products[0].cutouts).toEqual({});
   await app.close();
 });
@@ -353,47 +357,47 @@ test('PROD-02.9.1 Tidy the cut-out from an Add many row: a box is kept with that
   writeFileSync(plain, Buffer.from(PNG, 'base64'));
   const { app, page } = await launchPlop({ ...box, photos: [vase, plain] });
   await skipToHome(page);
-  await page.getByRole('button', { name: 'Library' }).click();
-  await page.getByRole('button', { name: 'Add many' }).click();
-  await page.getByRole('button', { name: 'Pick photos' }).click();
-  const row = (n: number) => page.getByRole('group', { name: `Product ${n}`, exact: true });
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add many' }).click();
+  await page.getByRole('button', { name: 'pick photos' }).click();
+  const row = (n: number) => page.getByRole('group', { name: `product ${n}`, exact: true });
   await expect(page.getByTestId('bulk-row')).toHaveCount(2);
-  await row(1).getByLabel('Width').fill('300');
+  await row(1).getByLabel('width').fill('300');
 
-  await row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' }).click();
+  await row(1).getByRole('button', { name: 'tidy the cut-out of product 1' }).click();
   const tidy = page.getByTestId('tidy-cutout');
   const canvas = page.getByTestId('tidy-photo');
   await expect(canvas).toBeVisible({ timeout: 15_000 });
   await expect(tidy.getByTestId('cartoon-preview')).toBeVisible();
   // Back leaves the row as it was.
-  await tidy.getByRole('button', { name: /Back/ }).click();
-  await expect(row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' })).toBeVisible();
-  await expect(row(1).getByLabel('Width')).toHaveValue('300 mm');
+  await tidy.getByRole('button', { name: /back/ }).click();
+  await expect(row(1).getByRole('button', { name: 'tidy the cut-out of product 1' })).toBeVisible();
+  await expect(row(1).getByLabel('width')).toHaveValue('300 mm');
 
-  await row(1).getByRole('button', { name: 'Tidy the cut-out of product 1' }).click();
+  await row(1).getByRole('button', { name: 'tidy the cut-out of product 1' }).click();
   await expect(canvas).toBeVisible({ timeout: 15_000 });
   const r = (await canvas.boundingBox())!;
-  await tidy.getByRole('button', { name: /Draw a box/ }).click();
+  await tidy.getByRole('button', { name: /draw a box/ }).click();
   await page.mouse.move(r.x + 0.33 * r.width, r.y + 0.2 * r.height);
   await page.mouse.down();
   await page.mouse.move(r.x + 0.67 * r.width, r.y + 0.8 * r.height, { steps: 6 });
   await page.mouse.up();
-  await tidy.getByRole('button', { name: 'Use this cut-out' }).click();
+  await tidy.getByRole('button', { name: 'use this cut-out' }).click();
   // The row shows it was tidied; the typed width is still there.
-  await expect(row(1).getByRole('button', { name: 'Tidy the cut-out of product 1 (tidied)' })).toBeVisible();
-  await expect(row(1).getByLabel('Width')).toHaveValue('300 mm');
+  await expect(row(1).getByRole('button', { name: 'tidy the cut-out of product 1 (tidied)' })).toBeVisible();
+  await expect(row(1).getByLabel('width')).toHaveValue('300 mm');
 
   // A duplicate keeps the choices; a new front photo would forget them (same rule as Add product).
-  await row(1).getByRole('button', { name: 'Duplicate product 1 (for another size)' }).click();
-  await expect(row(2).getByRole('button', { name: 'Tidy the cut-out of product 2 (tidied)' })).toBeVisible();
-  await expect(row(3).getByRole('button', { name: 'Tidy the cut-out of product 3' })).toBeVisible();
+  await row(1).getByRole('button', { name: 'duplicate product 1 (for another size)' }).click();
+  await expect(row(2).getByRole('button', { name: 'tidy the cut-out of product 2 (tidied)' })).toBeVisible();
+  await expect(row(3).getByRole('button', { name: 'tidy the cut-out of product 3' })).toBeVisible();
 
   for (const n of [1, 2, 3]) {
-    if (n !== 1) await row(n).getByLabel('Width').fill('300');
-    await row(n).getByLabel('Depth').fill('300');
-    await row(n).getByLabel('Height').fill('500');
+    if (n !== 1) await row(n).getByLabel('width').fill('300');
+    await row(n).getByLabel('depth').fill('300');
+    await row(n).getByLabel('height').fill('500');
   }
-  await page.getByRole('button', { name: 'Add all 3 to Library' }).click();
+  await page.getByRole('button', { name: 'add all 3 to library' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(3);
   const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8'));
   const vases = saved.products.filter((p: { name: string }) => p.name === 'Green vase');

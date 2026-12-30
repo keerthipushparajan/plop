@@ -26,19 +26,19 @@ const roomFile = (box: Sandbox) => JSON.parse(readFileSync(join(box.projects, 'F
 
 async function roomWithWindow(page: Page) {
   await skipToHome(page);
-  await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByLabel("What's this place called?").fill('Flat');
-  await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('button', { name: 'Add a room' }).click();
-  await page.getByLabel('Room name').fill('Living room');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByLabel('Length (walls A and C)').fill('4200');
-  await page.getByLabel('Width (walls B and D)').fill('3600');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('group', { name: 'Doors and windows' }).getByRole('button', { name: 'Window' }).click();
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByLabel('length (walls a and c)').fill('4200');
+  await page.getByLabel('width (walls b and d)').fill('3600');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByRole('group', { name: 'doors and windows' }).getByRole('button', { name: 'window' }).click();
   await createNow(page);
   await expect(page.getByTestId('room-screen')).toBeVisible();
-  await expect(tool(page, 'Add a product')).toBeVisible();
+  await expect(tool(page, 'add a product')).toBeVisible();
 }
 
 async function place(page: Page, name: string) {
@@ -76,7 +76,7 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   await place(page, 'Linen sofa');
 
   // LIGHT-01.2: the Lights panel, from its button in the tool row.
-  await tool(page, 'Lights').click();
+  await tool(page, 'lights').click();
   const panel = page.getByTestId('lights-panel');
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   // LIGHT-01.0: the bulbs they start with.
@@ -85,55 +85,55 @@ test('J8 LIGHT-01 lights with their own switch, brightness and warmth; LIGHT-02 
   await panel.getByRole('switch', { name: 'Rattan pendant' }).click();
   await expect(panel.getByRole('switch', { name: 'Rattan pendant' })).toHaveAttribute('aria-checked', 'false');
   await expect.poll(() => roomFile(box).products.find((p: { productId: string }) => p.productId === 'pendant')?.light?.on).toBe(false);
-  await panel.getByRole('button', { name: 'All lights off' }).click();
+  await panel.getByRole('button', { name: 'all lights off' }).click();
   await expect(panel.getByRole('switch', { name: 'Brass floor lamp' })).toHaveAttribute('aria-checked', 'false');
-  await panel.getByRole('button', { name: 'All lights on' }).click();
+  await panel.getByRole('button', { name: 'all lights on' }).click();
   await expect(panel.getByRole('switch', { name: 'Brass floor lamp' })).toHaveAttribute('aria-checked', 'true');
   await expect(panel.getByRole('switch', { name: 'Rattan pendant' })).toHaveAttribute('aria-checked', 'true');
   // The sofa isn't a light, so it has no bulb.
   expect(roomFile(box).products.find((p: { productId: string }) => p.productId === 'sofa')?.light).toBeUndefined();
 
   // LIGHT-02.3: which way wall A faces; until set, north is assumed and the panel says so.
-  await expect(panel.getByTestId('direction')).toContainText('Not set yet, so plop. takes wall A as facing north.');
-  await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces north.');
-  await panel.getByRole('button', { name: 'Wall A faces east' }).click();
-  await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces east.');
-  await expect(panel.getByTestId('direction')).not.toContainText('Not set yet');
+  await expect(panel.getByTestId('direction')).toContainText('not set yet, so plop. takes wall a as facing north.');
+  await expect(panel.getByTestId('facing-note')).toContainText('window on wall a faces north.');
+  await panel.getByRole('button', { name: 'wall a faces east' }).click();
+  await expect(panel.getByTestId('facing-note')).toContainText('window on wall a faces east.');
+  await expect(panel.getByTestId('direction')).not.toContainText('not set yet');
   await expect.poll(() => roomFile(box).wallAFacesDeg).toBe(90);
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(panel.getByTestId('facing-note')).toContainText('Window on wall A faces north.');
-  await page.getByRole('button', { name: 'Redo' }).click();
+  await page.getByRole('button', { name: 'undo' }).click();
+  await expect(panel.getByTestId('facing-note')).toContainText('window on wall a faces north.');
+  await page.getByRole('button', { name: 'redo' }).click();
 
   // LIGHT-01.4: a light's own details: switch, brightness, warmth.
   await inList(page, /Brass floor lamp/).click();
   const fields = page.getByTestId('light-fields');
-  await expect(fields.getByRole('switch', { name: 'Light on' })).toHaveAttribute('aria-checked', 'true');
-  await fields.getByLabel('Brightness (lumens)').fill('600');
-  await fields.getByLabel('Brightness (lumens)').press('Enter');
-  await fields.getByRole('button', { name: /Daylight/ }).click();
+  await expect(fields.getByRole('switch', { name: 'light on' })).toHaveAttribute('aria-checked', 'true');
+  await fields.getByLabel('brightness (lumens)').fill('600');
+  await fields.getByLabel('brightness (lumens)').press('Enter');
+  await fields.getByRole('button', { name: /daylight/ }).click();
   await expect.poll(() => roomFile(box).products.find((p: { productId: string }) => p.productId === 'lamp')?.light).toEqual({ on: true, lumens: 600, kelvin: 6500 });
-  await fields.getByLabel('Brightness (lumens)').fill('99999');
-  await fields.getByLabel('Brightness (lumens)').press('Enter');
-  await expect(fields.getByLabel('Brightness (lumens)')).toHaveValue('10000');
-  await fields.getByLabel('Brightness (lumens)').fill('600');
-  await fields.getByLabel('Brightness (lumens)').press('Enter');
-  await fields.getByRole('button', { name: /Warm/ }).click();
+  await fields.getByLabel('brightness (lumens)').fill('99999');
+  await fields.getByLabel('brightness (lumens)').press('Enter');
+  await expect(fields.getByLabel('brightness (lumens)')).toHaveValue('10000');
+  await fields.getByLabel('brightness (lumens)').fill('600');
+  await fields.getByLabel('brightness (lumens)').press('Enter');
+  await fields.getByRole('button', { name: /warm/ }).click();
 
   // LIGHT-02.1: the Time of day box opens at Midday; Night darkens the room (LIGHT-02.2).
   const time = page.getByTestId('time-of-day');
-  await expect(time.getByTestId('time-name')).toHaveText('Midday');
+  await expect(time.getByTestId('time-name')).toHaveText('midday');
   await page.keyboard.press('Escape');
   await page.mouse.move(0, 0);
   const midday = await brightness(page, 0.22, 0.57);
-  await time.getByRole('button', { name: 'Night' }).click();
-  await expect(time.getByTestId('time-name')).toHaveText('Night');
+  await time.getByRole('button', { name: 'night' }).click();
+  await expect(time.getByTestId('time-name')).toHaveText('night');
   const night = await brightness(page, 0.22, 0.57);
-  await time.getByRole('button', { name: 'Morning' }).click();
-  await time.getByRole('button', { name: 'Evening' }).click();
+  await time.getByRole('button', { name: 'morning' }).click();
+  await time.getByRole('button', { name: 'evening' }).click();
   expect(night).toBeLessThan(midday - 40);
   // Side by side, the Time of day box moves to the top so it never covers the controls (VIEW-01.10).
-  await page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name: 'Side by side' }).click();
-  const turnBox = (await page.getByTestId('view3d').getByRole('button', { name: 'Turn left' }).boundingBox())!;
+  await page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: 'side by side' }).click();
+  const turnBox = (await page.getByTestId('view3d').getByRole('button', { name: 'turn left' }).boundingBox())!;
   const timeBox = (await time.boundingBox())!;
   expect(timeBox.y + timeBox.height <= turnBox.y || timeBox.x + timeBox.width <= turnBox.x).toBe(true);
   // Not an undo step, and not saved.

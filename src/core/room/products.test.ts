@@ -30,8 +30,8 @@ describe('PLACE products in the room', () => {
 
   it('PLACE-02.2 gaps to the walls ahead, nearest first; negative means through the wall', () => {
     const gaps = wallGaps(room, [2100, -500], 0, sofa);
-    expect(gaps[0]).toEqual({ wall: 'A', mm: 50 });
-    expect(gaps.find((g) => g.wall === 'C')!.mm).toBe(2650);
+    expect(gaps[0]).toEqual({ wall: 'a', mm: 50 });
+    expect(gaps.find((g) => g.wall === 'c')!.mm).toBe(2650);
     expect(wallGaps(room, [2100, -300], 0, sofa)[0]!.mm).toBe(-150);
   });
 
@@ -39,7 +39,7 @@ describe('PLACE products in the room', () => {
     expect(snapPlacement(room, [2333, -520], 0, sofa).at).toEqual([2330, -450]);
     const corner = snapPlacement(room, [1060, -520], 0, sofa);
     expect(corner.at).toEqual([1000, -450]);
-    expect(corner.snapped).toEqual(['wall A', 'wall D']);
+    expect(corner.snapped).toEqual(['wall a', 'wall d']);
     expect(snapPlacement(room, [2120, -1790], 0, sofa).at).toEqual([2100, -1800]);
     expect(snapPlacement(room, [1500, -1200], 0, sofa).snapped).toEqual([]);
   });

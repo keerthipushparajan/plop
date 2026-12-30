@@ -53,11 +53,11 @@ export function LengthField({ label, hint, mm, unitSystem, min, max, onChange, w
   const commit = () => {
     const result = read(text, unitSystem, signed);
     if (!result.ok) {
-      setProblem(unitSystem === 'metric' ? `Couldn't read that. Try something like 900 mm or 90 cm.` : `Couldn't read that. Try something like 2' 11" or 35 in.`);
+      setProblem(unitSystem === 'metric' ? `couldn't read that. try something like 900 mm or 90 cm.` : `couldn't read that. try something like 2' 11" or 35 in.`);
       return;
     }
     if (result.mm < min || result.mm > max) {
-      setProblem(`Choose between ${show(min, unitSystem)} and ${show(max, unitSystem)}.`);
+      setProblem(`choose between ${show(min, unitSystem)} and ${show(max, unitSystem)}.`);
       return;
     }
     setProblem(null);

@@ -57,7 +57,7 @@ describe('FIN-10 what is on a surface now', () => {
 
 describe('FIN-01.6 ready-made colours', () => {
   it('FIN-01.6 twelve, each with its own name and a proper code', () => {
-    expect(READY_COLOURS.map((c) => c.name)).toEqual(['Oat milk', 'Butter', 'Peach', 'Terracotta', 'Tomato', 'Dusty pink', 'Sage', 'Olive', 'Teal', 'Sky', 'Violet', 'Ink blue']);
+    expect(READY_COLOURS.map((c) => c.name)).toEqual(['oat milk', 'butter', 'peach', 'terracotta', 'tomato', 'dusty pink', 'sage', 'olive', 'teal', 'sky', 'violet', 'ink blue']);
     expect(new Set(READY_COLOURS.map((c) => c.hex)).size).toBe(12);
     for (const c of READY_COLOURS) expect(c.hex).toMatch(/^#[0-9A-F]{6}$/);
   });

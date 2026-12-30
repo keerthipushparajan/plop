@@ -37,7 +37,7 @@ export function CurtainOptions({ room, openingId, onOpening, nameOf, byId, thumb
   const what = `the ${name.toLowerCase()}`;
   return (
     <div className="tool-panel">
-      <h2>{t.tools.curtains}</h2>
+      <h2>{t.heading(t.tools.curtains)}</h2>
       {room.openings.length === 0 ? (
         <>
           <p className="room-screen__note">{t.noOpenings}</p>

@@ -149,12 +149,12 @@ export function placeOnCeiling(shape: RoomShape, p: Point): { alongMm: number; o
 /** OPEN-04.1: why an opening doesn't fit, in plain words; null when it's fine. */
 export function openingProblem(room: Pick<RoomFile, 'shape' | 'ceilingMm' | 'openings'>, opening: Opening): string | null {
   const wall = walls(room.shape)[opening.wall];
-  if (!wall) return 'Pick a wall for this.';
-  if (opening.fromCornerMm + opening.widthMm > wall.lengthMm + 0.5) return 'It runs past the end of its wall. Make it narrower or move it closer to the corner.';
+  if (!wall) return 'pick a wall for this.';
+  if (opening.fromCornerMm + opening.widthMm > wall.lengthMm + 0.5) return 'it runs past the end of its wall. make it narrower or move it closer to the corner.';
   const top = (opening.kind === 'window' ? opening.sillMm : 0) + opening.heightMm;
-  if (top > room.ceilingMm + 0.5) return 'It is taller than the ceiling.';
+  if (top > room.ceilingMm + 0.5) return 'it is taller than the ceiling.';
   const clash = room.openings.find((o) => o.id !== opening.id && o.wall === opening.wall && o.fromCornerMm < opening.fromCornerMm + opening.widthMm && opening.fromCornerMm < o.fromCornerMm + o.widthMm);
-  if (clash) return `It overlaps the ${clash.kind === 'archway' ? 'archway' : clash.kind} on the same wall.`;
+  if (clash) return `it overlaps the ${clash.kind === 'archway' ? 'archway' : clash.kind} on the same wall.`;
   return null;
 }
 

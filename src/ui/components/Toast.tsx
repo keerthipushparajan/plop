@@ -29,7 +29,7 @@ export function Toast({ message, onDismiss, timeoutMs = 5000 }: ToastProps) {
       <span>{message.text}</span>
       {message.onUndo && (
         <button type="button" className="toast__undo" onClick={() => { message.onUndo?.(); onDismiss(); }}>
-          {message.undoLabel ?? 'Undo'}
+          {message.undoLabel ?? 'undo'}
         </button>
       )}
     </div>

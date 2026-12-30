@@ -69,7 +69,7 @@ export function AddItems({ room, onAdd }: AddItemsProps) {
   ];
   return (
     <div className="item-add">
-      <h2>{toolStrings.tools.doors}</h2>
+      <h2>{toolStrings.heading(toolStrings.tools.doors)}</h2>
       <p className="item-add__intro">{t.addTitle}</p>
       {/* Calm by default: three plain choices; the kinds show only for the one opened. */}
       {groups.map((g) => (

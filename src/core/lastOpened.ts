@@ -8,5 +8,5 @@ export function lastOpenedLabel(lastOpenedAt: string, now: Date): string {
   if (days === 1) return 'opened yesterday';
   if (days < 30) return `opened ${days} days ago`;
   const sameYear = opened.getFullYear() === now.getFullYear();
-  return `opened ${opened.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}`;
+  return `opened ${opened.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) }).toLowerCase()}`;
 }

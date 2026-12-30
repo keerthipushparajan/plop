@@ -127,7 +127,7 @@ export function AddSample({ kind: startKind, unitSystem, currency, editing, star
         <button type="button" className={`add-sample__photo${photo?.thumb ? ' has-photo' : ''}`} style={photo?.thumb ? { backgroundImage: `url("${photo.thumb}")` } : undefined}
           onClick={() => void window.plop.photos.pick('product').then(take)}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void window.plop.photos.fromDrop([...e.dataTransfer.files]).then(take); }}>
-          <span>{photo ? t.changePhoto : t.photoPaste(window.plop.platform === 'mac' ? '⌘V' : 'Ctrl+V')}</span>
+          <span>{photo ? t.changePhoto : t.photoPaste(window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v')}</span>
         </button>
         {tried && !photo && <span className="field__problem" role="alert">{t.photoMissing}</span>}
 

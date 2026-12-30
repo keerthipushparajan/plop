@@ -59,7 +59,7 @@ describe('FIT warnings', () => {
     const r = room([put('t', 'table', 3300, -3200), put('h', 'shelf', 2100, -200), put('s', 'sofa', 1000, -1500)], { openings: [door, win] });
     const found = fitProblems(r, look, words, () => '');
     expect(found.map((p) => `${p.placedId}:${p.kind}`)).toEqual(['t:door', 'h:window']);
-    expect(found[0]!.fix).toBe('Slide it 800 mm along wall C.');
+    expect(found[0]!.fix).toBe('Slide it 800 mm along wall c.');
   });
 
   it('FIT-03.2 only the quarter circle the door sweeps counts, not the square around it', () => {

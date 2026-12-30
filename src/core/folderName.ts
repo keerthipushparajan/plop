@@ -6,7 +6,7 @@ const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 const MAX_LENGTH = 80;
 
 /** PROJ-01.1: turns a typed name into a folder name that is valid everywhere. */
-export function cleanFolderName(typed: string, fallback = 'Untitled project'): string {
+export function cleanFolderName(typed: string, fallback = 'untitled project'): string {
   let name = typed.normalize('NFC').replace(/[\t\n\r]/g, ' ').replace(FORBIDDEN, '').replace(/\s+/g, ' ').trim();
   name = name.slice(0, MAX_LENGTH).replace(/[. ]+$/, '').trim();
   if (name === '' || /^\.+$/.test(name)) name = fallback;

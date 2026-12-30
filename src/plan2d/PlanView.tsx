@@ -238,7 +238,7 @@ function NorthArrow({ x, y, font, turnDeg }: { x: number; y: number; font: numbe
   return (
     <g className="plan__north" data-testid="north-arrow" data-turn={Math.round(turnDeg)} aria-hidden="true">
       <path transform={`translate(${x} ${y}) rotate(${turnDeg})`} d={`M0 ${-r}L${r * 0.5} ${r * 0.7}L0 ${r * 0.35}L${-r * 0.5} ${r * 0.7}Z`} />
-      <text x={x + Math.sin(letter) * r * 1.65} y={y - Math.cos(letter) * r * 1.65} fontSize={font * 0.85}>N</text>
+      <text x={x + Math.sin(letter) * r * 1.65} y={y - Math.cos(letter) * r * 1.65} fontSize={font * 0.85}>n</text>
     </g>
   );
 }
@@ -311,7 +311,7 @@ function WallMarks({ labelInside = false, wall, font, selected, showLength, unit
         onKeyDown={onKeyDown}
         tabIndex={onClick ? 0 : undefined}
         role={onClick ? 'button' : undefined}
-        aria-label={`Wall ${letter}`}
+        aria-label={`wall ${letter}`}
         aria-pressed={onClick ? selected : undefined}
         data-testid={`wall-${letter}`}
       />

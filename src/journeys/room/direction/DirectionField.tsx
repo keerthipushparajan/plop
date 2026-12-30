@@ -46,7 +46,7 @@ export function DirectionField({ shape, wallAFacesDeg, wall, onWall, onFacing, i
       <div className="direction__points" role="group" aria-label={t.title}>
         {COMPASS.map((c, i) => (
           <button key={c} type="button" className="add-room__chip" aria-pressed={now === c} aria-label={t.facesLabel(letter, lightStrings.compass[c])}
-            onClick={() => onFacing(wallAFacing(shape, index, i * 45))}>{c}</button>
+            onClick={() => onFacing(wallAFacing(shape, index, i * 45))}>{c.toLowerCase()}</button>
         ))}
       </div>
       <p className="direction__note" role="status">{!bearings ? t.notSet : t.all(ws.length <= LIST_UP_TO ? ws.map((w) => says(w.index)).join(', ') : says(index))}</p>

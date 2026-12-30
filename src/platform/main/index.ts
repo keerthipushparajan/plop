@@ -148,7 +148,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('settings:projectsFolderShown', () => shownPath(projectsRoot()));
   ipcMain.handle('settings:pickProjectsFolder', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
-    const options = { title: 'Where should new projects go?', defaultPath: projectsRoot(), properties: ['openDirectory' as const, 'createDirectory' as const] };
+    const options = { title: 'where should new projects go?', defaultPath: projectsRoot(), properties: ['openDirectory' as const, 'createDirectory' as const] };
     const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
     return picked.canceled ? null : (picked.filePaths[0] ?? null);
   });
@@ -229,7 +229,7 @@ void app.whenReady().then(() => {
     if (testPhotos) chosen = testPhotos.split(delimiter);
     else {
       const win = BrowserWindow.fromWebContents(event.sender);
-      const options = { title: purpose === 'product' ? 'Add photos of the product' : 'Add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'Photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
+      const options = { title: purpose === 'product' ? 'add photos of the product' : 'add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
       const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
       if (picked.canceled) return [];
       chosen = picked.filePaths;
@@ -283,7 +283,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('projects:remember', (_e, entry: ForgottenProject) => store.remember({ folder: text(entry?.folder), lastOpenedAt: text(entry?.lastOpenedAt) }));
   ipcMain.handle('projects:locate', async (event, folder: unknown) => {
     const win = BrowserWindow.fromWebContents(event.sender);
-    const options = { title: 'Find the project folder', properties: ['openDirectory' as const] };
+    const options = { title: 'find the project folder', properties: ['openDirectory' as const] };
     const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
     const chosen = picked.filePaths[0];
     if (picked.canceled || !chosen) return null;
