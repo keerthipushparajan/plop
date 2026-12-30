@@ -51,6 +51,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --size-display-xl: 56px;
   --size-display-l: 32px;
+  --size-reveal: 25px;     /* The reveal! button's logo lettering */
   --size-title: 20px;
   --size-body: 15px;
   --size-tool: 14px;       /* Names in the room's tool row */

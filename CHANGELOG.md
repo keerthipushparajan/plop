@@ -4,6 +4,11 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.39.1 (reveal! moves to the right)
+- **The reveal! button is on the right now**, in the "logo look" you picked: the same lettering as the plop. logo, with a blue "!" that hops when you point at it.
+- To make space, the **2d plan / 3d / side by side switch moved to the left** of the same row in the room screen. It stays on the right while you add a room.
+- Spec 1.73. No change to your saved files.
+
 ### 0.39.0 (reveal!)
 - **New: the reveal! button**, above the 3D view on the left. Press it and a striped curtain closes while plop. makes a realistic picture of your room: real daylight for the time of day you set, lamps, shadows, mirrors that reflect, and your products wearing their own photos. Then the curtain opens. ta-da!
 - **Slide between your design and the picture.** "play before to after" slides the line smoothly by itself, and you can drag it by hand at any time.

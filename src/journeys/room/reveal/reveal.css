@@ -1,8 +1,9 @@
 /* REND-04: the reveal! button, its striped curtain and the finished picture, as in the approved mockup. */
-.reveal-button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-right: auto; padding: 6px 22px 6px var(--space-2); border: 1.5px solid var(--cobalt); border-radius: var(--radius-pill); background: var(--cobalt); color: var(--on-pick); box-shadow: 0 3px 0 var(--cobalt-pressed); font: 650 var(--size-title) / 1 var(--font-display); cursor: pointer; }
-.reveal-button__stripes { flex: none; width: 30px; height: 30px; border-radius: 50%; background: repeating-linear-gradient(90deg, var(--tomato-bright) 0 5px, var(--butter) 5px 10px); transition: transform var(--motion-playful); }
-.reveal-button:hover:not(:disabled) .reveal-button__stripes { transform: rotate(90deg); }
-.reveal-button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.reveal-button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border: 2px solid var(--tomato); border-radius: var(--radius-pill); background: var(--paper); color: var(--tomato); font: 400 var(--size-reveal) / 1 var(--font-wordmark); cursor: pointer; transition: background var(--motion-quick); }
+.reveal-button i { display: inline-block; margin-left: 1px; font-style: normal; color: var(--cobalt); transition: transform var(--motion-playful); }
+.reveal-button:hover:not(:disabled) { background: var(--butter); }
+.reveal-button:hover:not(:disabled) i { transform: translateY(-4px) rotate(10deg); }
+.reveal-button:active:not(:disabled) { transform: translateY(2px); }
 .reveal-button:disabled { opacity: 0.45; cursor: default; }
 .reveal-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
@@ -53,6 +54,6 @@
 .reveal-panel small { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--hairline); font-size: var(--size-small); color: var(--ink-muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-curtain, .is-shut .reveal-curtain, .reveal-button__stripes { transition: none; }
+  .reveal-curtain, .is-shut .reveal-curtain, .reveal-button, .reveal-button i { transition: none; }
   .is-popping .reveal-ring, .reveal-wait { animation: none; }
 }

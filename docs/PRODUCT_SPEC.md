@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next)
+**Spec version:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
 **Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
 **Earlier:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
@@ -926,7 +926,7 @@ One big, playful button turns the cute sketch of the room into a realistic pictu
 - REND-04.4 Limits, said plainly in the app: products seen from angles that were never photographed look simplified, and very glossy, see-through or intricate products (glass, chrome, cane) look less real than solid ones.
 
 Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-reveal-button-mockup.html` ("i like the reveal button.. maybe we can call it "reveal!" with a "!". i love the slider for before and after"):
-- REND-04.5 A big round-ended button named **reveal!** sits above the 3D view on its left, whichever tool is in use. It isn't there while only the 2D plan shows.
+- REND-04.5 A round-ended button named **reveal!** sits above the 3D view on its **right**, whichever tool is in use (0.39.1; Keerthi, 30 December 2026: "can this button be on the right side? can we make it more aesthetic?"). It wears the "logo look" Keerthi picked from four: the plop. logo's lettering in tomato on paper, with a blue "!" that hops when you point at it. The 2d plan / 3d / side by side switch moves to the left of the same row. Both fit in one row in a small window too. It isn't there while only the 2D plan shows.
 - REND-04.6 Pressing it closes a striped curtain over the room while the picture is made, with a progress bar, **carry on designing** and **cancel**. Carrying on opens the curtain and leaves a small progress pill; when the picture is ready the pill says so and waits for **show me**, so nothing interrupts what is being done. Otherwise the curtain opens on the picture by itself. With less motion asked for, there is no curtain movement or splash. Leaving the room (home, all rooms, library, settings) stops the picture.
 - REND-04.7 The picture and the cartoon can be compared by dragging a line across them; both are the same view at the same size. **save the picture** puts a PNG in the project's `renders/` folder; saving again never writes over an older one.
 - REND-04.8 The picture is made from the room's own measurements, by the same code that places everything in the 3D view. Every product is in the same place and at its typed width, depth and height ("every product should be to scale of the room.. thats the whole point of the app").

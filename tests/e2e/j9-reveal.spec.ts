@@ -54,6 +54,16 @@ test('REND-04 J9 reveal!, compare, inside and outside, night, save, and back to 
 
   // REND-04.5 above the 3D view, not above the plan alone.
   await expect(button(page)).toBeVisible();
+  // On the right, with the view switch on the left of the same row, in small windows too.
+  const place = async (width: number, height: number) => {
+    await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]!.setContentSize(w!, h!), [width, height]);
+    await page.waitForTimeout(400);
+    const me = (await button(page).boundingBox())!, others = (await page.getByRole('button', { name: 'side by side', exact: true }).boundingBox())!, pane = (await page.locator('.room-views').boundingBox())!;
+    expect(me.x).toBeGreaterThan(others.x + others.width);
+    expect(pane.x + pane.width - me.x - me.width).toBeLessThan(20);
+    expect(Math.abs(me.y + me.height / 2 - others.y - others.height / 2)).toBeLessThan(4);
+  };
+  for (const [w, h] of [[1024, 700], [1024, 640], [1280, 800]] as const) await place(w, h);
   await page.getByRole('button', { name: '2d plan', exact: true }).click();
   await expect(button(page)).toBeHidden();
   await page.getByRole('button', { name: '3d', exact: true }).click();

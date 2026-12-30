@@ -9,11 +9,11 @@ export type PlaySlide = MutableRefObject<(() => void) | null>;
 
 const PLAY_MS = 2600, PEEK_MS = 700, PEEK_AT = 35;
 
-/** REND-04.5: the big round-ended button above the 3D view. */
+/** REND-04.5: the button above the 3D view on the right, lettered like the plop. logo. */
 export function RevealButton({ reveal }: { reveal: Reveal }) {
   return (
-    <button type="button" className="reveal-button" disabled={!!reveal.making || !!reveal.shown} onClick={reveal.start}>
-      <i className="reveal-button__stripes" aria-hidden="true" />{t.button}
+    <button type="button" className="reveal-button" aria-label={t.button} disabled={!!reveal.making || !!reveal.shown} onClick={reveal.start}>
+      {t.button.slice(0, -1)}<i>{t.button.slice(-1)}</i>
     </button>
   );
 }

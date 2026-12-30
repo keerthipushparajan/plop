@@ -106,12 +106,12 @@ export function RoomViews({ room, views, unitSystem, lengths, selection, onSelec
     <div className="room-views">
       <div className="room-views__bar">
         {caption && <span className="label-caps room-views__caption">{caption}</span>}
-        {view !== '2d' && reveal?.button}
-        <div className="room-views__switch" role="group" aria-label={t.switchLabel}>
+        <div className={`room-views__switch${reveal ? ' room-views__switch--first' : ''}`} role="group" aria-label={t.switchLabel}>
           {(['2d', '3d', 'both'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t.modes[k]}</button>
           ))}
         </div>
+        {view !== '2d' && reveal?.button}
       </div>
       <div className={`room-views__stage room-views__stage--${view}`}>
         {view !== '3d' && (
