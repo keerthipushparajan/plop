@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 12;
+export const ROOM_SCHEMA_VERSION = 13;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -228,6 +228,32 @@ export const curtainSchema = z.object({
 });
 export type Curtain = z.infer<typeof curtainSchema>;
 
+/** OPT-01.4: everything that can differ between the design options of one room. */
+export const roomDesignSchema = z.object({
+  products: z.array(placedProductSchema).default([]),
+  paint: roomPaintSchema.default({ walls: {} }),
+  finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
+  curtains: z.record(z.string(), curtainSchema).default({}),
+});
+export type RoomDesign = z.infer<typeof roomDesignSchema>;
+
+/**
+ * OPT-01 (schema 13): one design option. The option that is open has no design of its own here:
+ * its products, paint, finishes and curtains are the room's (so everything that reads a room
+ * reads the open option), and are put away in `design` when another one is opened.
+ */
+export const roomOptionSchema = z.object({ id, name: z.string().min(1).max(60), design: roomDesignSchema.nullable() });
+export type RoomOption = z.infer<typeof roomOptionSchema>;
+export const roomOptionsSchema = z.object({
+  openId: id,
+  /** COST-05.4 / OPT-01.5: the only option that counts in the project's total. */
+  favouriteId: id,
+  list: z.array(roomOptionSchema).min(1),
+});
+export type RoomOptions = z.infer<typeof roomOptionsSchema>;
+/** Every room starts with one option, which is open and the favourite. */
+export const firstOption = (): RoomOptions => ({ openId: 'first', favouriteId: 'first', list: [{ id: 'first', name: 'option a', design: null }] });
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -252,6 +278,8 @@ export const roomFileSchema = z.object({
   finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
   /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
   curtains: z.record(z.string(), curtainSchema).default({}),
+  /** OPT-01 (schema 13): the room's design options. */
+  options: roomOptionsSchema.default(firstOption),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -266,7 +294,7 @@ export interface RoomSummary {
   type: RoomType;
   shape: RoomShape;
   areaMm2: number;
-  /** Library products placed in the room (PLACE-01), for running totals and "used in". */
+  /** Library products placed in the room (PLACE-01), for "used in". Every design option counts. */
   productIds: string[];
   /** FIN-03: library samples (wallpaper, tiles, wood) on its walls, floor and ceiling, for "used in". */
   finishIds?: string[];
@@ -275,5 +303,5 @@ export interface RoomSummary {
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, options: firstOption(), ...input };
 }

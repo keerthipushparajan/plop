@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  cartoonColoursSchema, categoryNameSchema, favouritePaintSchema, MAX_FAVOURITE_PAINTS, type FavouritePaint, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, moneySchema, categoryNameSchema, favouritePaintSchema, MAX_FAVOURITE_PAINTS, type FavouritePaint, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
 import { upgradeLibrary } from '../../core/product/migrations';
@@ -151,6 +151,19 @@ export class LibraryStore {
       const old = file.products.find((p) => p.id === id);
       if (!old) throw new Error('No such product');
       const product: Product = { ...old, colours: parsed, updatedAt: this.now().toISOString() };
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
+      return product;
+    });
+  }
+
+  /** COST-01.4: a price typed in the cost sheet, or null to take it off. */
+  setPrice(id: string, price: unknown): Promise<Product> {
+    return this.serial(async () => {
+      const parsed = moneySchema.nullable().parse(price);
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const product: Product = { ...old, price: parsed, updatedAt: this.now().toISOString() };
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
       return product;
     });

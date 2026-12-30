@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Group, type Mesh, type MeshPhongMaterial } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { walls, wallLetter, type Point } from '../core/room/geometry';
@@ -14,6 +14,7 @@ import { EYE_MM, facingEye, FOV, fovFor, nearestFacedWall, rayOnCeiling, rayOnLe
 import type { ProductLook } from './cartoonProduct';
 import { lookKey, lookOnce } from './productLook';
 import { finishImage } from './finishTexture';
+import { roomPicture, type TakePicture } from './roomPicture';
 import { Icon } from '../ui/components/Icon';
 import { view3dStrings as t } from './strings';
 import './view3d.css';
@@ -58,6 +59,8 @@ interface RoomView3DProps {
   hour?: number;
   /** LIGHT-02.1: shown in the bottom left corner (the Time of day box). */
   corner?: ReactNode;
+  /** COST-04.3: filled with a way to take a picture of another design from this view, while it shows. */
+  takePicture?: MutableRefObject<TakePicture | null>;
 }
 
 /** PROD-04.1: same as the plan's PRODUCT_DRAG_TYPE (kept here so the 3D view needs nothing from the plan). */
@@ -98,7 +101,7 @@ interface Stage {
 // The 3D room (VIEW-01.3). It reads the model and reports clicks and drags; it never changes
 // the model itself (CLAUDE.md 5). Opens at eye height facing a wall, with the walls between
 // you and the room cut away (VIEW-01.4). Zoom, pan and turn freely; the room stays upright.
-export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, onResizeOpening, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner }: RoomView3DProps) {
+export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem, onDragArea, onResizeOpening, readout, label, ceiling, products, onDragProduct, onDropProduct, hour = OPENING_HOUR, corner, takePicture }: RoomView3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -509,6 +512,28 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
   }, [products]);
 
   useEffect(() => { stage.current?.render(); }, [showCeiling, hour]);
+
+  // COST-04.3: a design option is drawn by this same view, so every picture has the same camera and light.
+  useEffect(() => {
+    if (!takePicture) return;
+    takePicture.current = (other, list) => roomPicture(other, list, () => stage.current?.colours ?? null, (group) => {
+      const s = stage.current!, own = s.group, now = latest.current;
+      if (own) s.scene.remove(own);
+      s.group = group;
+      s.scene.add(group);
+      latest.current = { ...now, room: other };
+      try { s.render(); } finally {
+        s.scene.remove(group);
+        s.group = own;
+        if (own) s.scene.add(own);
+        latest.current = now;
+        // The room itself is back on screen before anything is shown.
+        queueMicrotask(() => stage.current?.render());
+      }
+      return s.renderer.domElement;
+    });
+    return () => { takePicture.current = null; };
+  }, [takePicture]);
 
   // VIEW-02.1 / 02.3: face the asked-for wall, turning smoothly; a new room shape re-aims at once.
   const aimed = useRef<string | null>(null);

@@ -22,6 +22,8 @@ export const projectStrings = {
   ratePreview: 'what each price becomes',
   rateKeeps: 'the prices you typed stay safe in your library.',
   currencyChanged: (code: string) => `done. this project is in ${code} now.`,
+  paintTin: (paint: string) => `a tin of ${paint}`,
+  budget: 'project budget',
   save: 'save',
   cancel: 'cancel',
   savedDetails: 'project details saved.',

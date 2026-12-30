@@ -4,6 +4,23 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.42.0 (What it all costs, and design options)
+Built from the mockup you OK'd on 30 December, with the favourite you asked for.
+- **New: the cost sheet.** Press the total at the top of a room, or **cost sheet** on the project screen. It lists every product, tin of paint, roll of wallpaper, tile and metre of curtain with how many you need, the price for one and the total. Switch between **this room** and **whole project**.
+- **Type prices right there.** Totals follow while you type, and the price is saved to that product everywhere. For paint, type the size of the tin and its price, and plop. works out how many tins (a tin is 4 litres until you change it).
+- **New: a budget.** Type it at the top of the cost sheet. A striped bar shows how much is left, and the total at the top of the room says "82% of budget". Over budget, it turns orange with a "!".
+- **New: save as excel.** A summary of each room, and a list of everything with pictures and links. It goes in the project's "deliverables" folder, and saving again never replaces an earlier file.
+- **New: design options**, at the top of the list in a room. **try another option** makes a copy to play with. Products, paint, wallpaper, tiles, curtains and lights can differ in each; walls, doors, windows and sockets are shared. Every step can be undone.
+- **Mark your favourite with the star.** Only your favourite counts in the project total and the budget, so you can look at the others freely.
+- **compare** shows your options side by side: a picture of each from the view you have open, what each costs, the difference, and a list of only what's different.
+
+What looks or works differently from before:
+- **Your totals may go up:** wallpaper, tiles, wood, paint and curtains now count in them. Before, only placed products did.
+- The total at the top of a room is a button now, and in a smaller window it stands on two lines.
+- The list in a room starts with "design options", so the walls and products sit a little lower.
+- The project screen has a new **cost sheet** button. Project details also converts your budget and paint prices when you change currency.
+- Spec 1.77. Room files go up to version 13 and project files to version 3. Older ones open as before; a backup is taken before the first change.
+
 ### 0.38.0 (Prices follow your project's currency)
 - **Changing a project's currency now converts its prices** (you said yes on 30 December). In project details, pick the new currency, type the exchange rate ("how many INR is 1 GBP?"), and see what every price becomes before you save. A ₹12,000 lamp at 120 becomes £100.
 - **Undo** in the message afterwards puts the old currency back.

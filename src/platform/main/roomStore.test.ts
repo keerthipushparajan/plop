@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECT_FILE } from '../../core/project';
+import { PROJECT_FILE, PROJECT_SCHEMA_VERSION } from '../../core/project';
 import { ROOM_FILE, ROOM_SCHEMA_VERSION } from '../../core/room/schema';
 import { ProjectStore } from './projectStore';
 import { RoomStore } from './roomStore';
@@ -44,7 +44,7 @@ describe('PROJ-06 rooms inside a project', () => {
     delete old.rates;
     await writeFile(file, JSON.stringify(old));
     await rooms.create(project, living);
-    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ schemaVersion: 2, rates: {}, rooms: ['Living room'] });
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ schemaVersion: PROJECT_SCHEMA_VERSION, rates: {}, rooms: ['Living room'] });
     const [name] = await readdir(join(project, 'backups'));
     const kept = JSON.parse(await readFile(join(project, 'backups', name!), 'utf8'));
     expect(JSON.parse(kept.files[PROJECT_FILE])).toEqual(old);

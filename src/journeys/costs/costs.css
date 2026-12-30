@@ -1,0 +1,58 @@
+/* COST-01 to COST-05: the cost sheet, and the running total that opens it. */
+.running-total { display: flex; align-items: center; gap: var(--space-3); padding: 4px var(--space-3); border: 1.5px solid var(--edge); border-radius: var(--radius-pill); background: var(--paper); font-size: var(--size-small); }
+.running-total__other { color: var(--warning); font-weight: 600; white-space: nowrap; }
+.running-total__short { display: none; }
+.running-total b { font-variant-numeric: tabular-nums; }
+.running-total { font: inherit; font-size: var(--size-small); color: inherit; min-height: 40px; cursor: pointer; white-space: nowrap; flex: none; }
+.running-total:hover { background: var(--butter); border-color: var(--ink); }
+.running-total__budget[data-over] { color: var(--warning); font-weight: 700; }
+
+.running-total[data-short] .running-total__words { display: none; }
+.running-total[data-short] .running-total__short { display: inline; }
+/* APP-11.4: in a smaller window the total stands on two lines, so every button in the bar keeps its words. */
+@media (max-width: 1365px) {
+  .running-total { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; gap: 0 var(--space-3); align-items: center; line-height: 17px; text-align: left; border-radius: var(--radius-md); }
+  .running-total__other { grid-row: span 2; }
+}
+@media (max-width: 1200px) {
+  .running-total__project, .running-total .running-total__words { display: none; }
+  .running-total .running-total__short { display: inline; }
+}
+
+.money { font: 600 var(--size-small) / 18px var(--font-mono); font-variant-numeric: tabular-nums; }
+.dialog.cost-sheet { width: min(1060px, 100%); padding: var(--space-6); gap: var(--space-3); overflow: hidden; }
+.cost-sheet > * { flex: none; }
+/* The words are for screen readers: the two choices say it already. */
+.cost-sheet .choice legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cost-sheet .choice { position: relative; }
+.cost-sheet .price-field { width: 100%; max-width: none; min-height: 40px; padding: var(--space-1) 10px; font: 500 var(--size-tool) var(--font-mono); text-align: right; }
+.cost-sheet .price-field--tin { width: 62px; }
+.cost-sheet__budget { display: grid; grid-template-columns: auto 150px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: 10px 14px; border-radius: var(--radius-md); background: var(--oat); }
+.cost-sheet__budget label { font-weight: 600; }
+.cost-sheet__bar { height: 16px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); }
+.cost-sheet__bar i { display: block; height: 100%; background: repeating-linear-gradient(115deg, var(--tomato) 0 8px, var(--stripe-tomato) 8px 16px); }
+[data-over] > .cost-sheet__bar i { background: repeating-linear-gradient(115deg, var(--warning) 0 8px, var(--stripe-warning) 8px 16px); }
+.cost-sheet__over { color: var(--warning); }
+.dialog.cost-sheet .cost-sheet__note { margin: 0; color: var(--ink-muted); font-size: var(--size-small); }
+.cost-sheet > .cost-sheet__scroll { flex: 0 1 auto; min-height: 130px; overflow: auto; padding-right: var(--space-2); }
+.cost-sheet table { width: 100%; border-collapse: collapse; }
+.cost-sheet thead th { position: sticky; top: 0; z-index: 1; padding: 6px var(--space-2); background: var(--paper); color: var(--ink-muted); font: 600 12px / 16px var(--font-mono); text-align: right; }
+.cost-sheet td { padding: var(--space-2); border-bottom: 1px solid var(--hairline); text-align: right; vertical-align: middle; }
+.cost-sheet td:nth-child(3) { width: 150px; }
+.cost-sheet thead th:first-child, .cost-sheet td:first-child { padding-left: 0; text-align: left; }
+.cost-sheet__room th { padding: var(--space-3) 0 var(--space-2); border-bottom: 1.5px solid var(--ink); font: 650 var(--size-title) / 1.2 var(--font-display); text-align: left; overflow-wrap: anywhere; }
+.cost-sheet .cost-sheet__room td { border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+.cost-sheet__room small { color: var(--ink-muted); font: 500 var(--size-tool) var(--font-sans); }
+.cost-sheet__what { display: flex; align-items: center; gap: 10px; }
+.cost-sheet__what b, .cost-sheet__what small { display: block; overflow-wrap: anywhere; }
+.cost-sheet__what b { font-weight: 600; }
+.cost-sheet__what small { color: var(--ink-muted); font-size: var(--size-small); }
+.cost-sheet__picture { flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--canvas); }
+.cost-sheet__picture img { width: 100%; height: 100%; object-fit: contain; }
+.cost-sheet__tins { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cost-sheet__missing { color: var(--warning); font-size: var(--size-small); font-weight: 600; }
+.dialog .cost-sheet__sum { display: flex; justify-content: flex-end; align-items: baseline; gap: var(--space-4); font-weight: 600; text-align: right; }
+.cost-sheet__sum .money { flex: none; font-size: 22px; line-height: 28px; }
+.cost-sheet__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); }
+.cost-sheet__foot .cost-sheet__sum { grid-column: 1 / -1; }
+@media (max-height: 700px) { .dialog.cost-sheet { padding: var(--space-4) var(--space-6); gap: var(--space-2); } }
