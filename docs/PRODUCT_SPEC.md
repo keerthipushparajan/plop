@@ -935,6 +935,16 @@ Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-
 - REND-04.11 **play before to after** slides the line smoothly from the design to the picture. Taking hold of the line stops it.
 - REND-04.12 How fine the picture is follows "picture quality for renders" in settings.
 
+#### DECK-01 The deck: how it came together (deliverable). `Proposed`
+(Keerthi, 30 December 2026: "along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor.. first everything is emptied and then positions of products are changed.. how the decor came together..") The mockup uses Keerthi's own photo, so it is kept in the project's files, not on GitHub.
+- DECK-01.1 **make a deck** in the room's side panel opens the steps of that room: the empty room first, then paint, products going in, products moving, and the finished room.
+- DECK-01.2 From this version on, plop. notes the steps while a room is designed: a product added, moved, turned or taken away, and new paint, wallpaper, tiles, curtains or lights. The notes are a small text file, never pictures (APP-09). Something undone isn't a step, and small nudges of one product count as one move.
+- DECK-01.3 A room designed before this has no notes. plop. says so and offers a starting order, never presented as what really happened. The steps can be put in order, and **add an earlier spot** shows where a product stood before, by dragging it on the plan.
+- DECK-01.4 Any step can be left out, and every title and line on a slide can be reworded. Product names stay as typed.
+- DECK-01.5 Every slide's picture is taken from the same spot, so the room changes in front of you. A move also shows where the product was, and the plan shows it with an arrow. The last slide puts before and after side by side.
+- DECK-01.6 **real photo** puts each step into a room photo that has been matched (PHOTO-01) and emptied where needed; **cartoon** uses the 3D view. Without a matched photo, the realistic pictures are made from the 3D view (REND-04).
+- DECK-01.7 The pictures are made in the background, with progress, cancel and carry on designing. The deck is saved as a PowerPoint file (.pptx) in the project's `deliverables/` folder; a new one never replaces an earlier file. Pictures are kept only inside the deck.
+
 ---
 
 ## 7a. Build order
