@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
+**Spec version:** 1.76 (30 December 2026: the cost sheet and design options written out in full, COST-01 to COST-05 and OPT-01, new details `Proposed` until Keerthi OKs the mockup; 1.73 to 1.75 are in the reveal!, product list and hints work, not yet merged)
+**Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
 **Earlier:** 1.70 (29 December 2026: everything plop. writes is lowercase, with playful punctuation APP-12, from Keerthi)
 **Earlier:** 1.69 (29 December 2026: drag the sides of doors and windows in 3D to resize them OPEN-06, and Create room now asks first ROOM-00.6, both from Keerthi; the lowercase style APP-12 is written down for 0.37.0)
@@ -858,25 +859,35 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 
 ### Phase 5: Costs and design options
 
+Mockup for this phase: `design/mockups/phase5-cost-sheet-options-mockup.html` (30 December 2026, waiting for Keerthi's OK). Lines marked `Proposed` are Claude's details, shown in that mockup.
+
 #### COST-01 Cost sheet. `Planned`
 - COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
-- COST-01.2 Missing prices are shown clearly as "No price yet", not as zero.
+- COST-01.2 Missing prices are shown clearly as "no price yet", not as zero. The total says how many things have no price yet.
+- COST-01.3 `Proposed` It opens as a box over the room, from the running total, or from **cost sheet** on the project screen. A switch picks **this room** or **whole project** (grouped by room).
+- COST-01.4 `Proposed` A price can be typed right in the sheet. It is saved to the product in the library, so every room shows it.
+- COST-01.5 `Proposed` Paint is bought by the tin: type the tin's size and price, and plop. rounds the litres needed (FIN-02.2) up to whole tins. They are saved with the project for that colour and finish.
+- COST-01.6 `Proposed` Wallpaper, tiles, wood, curtain fabric, rods and rod ends are counted as in FIN-03.4, FIN-04.5 and FIN-09.12, in the project's currency (APP-05.3). Each room is counted on its own, so the rooms add up exactly to the project.
 
 #### COST-02 Budget, kept simple. `Planned`
-- COST-02.1 Set a budget for the project and see how much is used and what's left.
-- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "Delivery, installation and labour are not included. Include delivery in a product's price if it applies."
+- COST-02.1 Set a budget for the project and see how much is used and what's left. `Proposed`: it is typed at the top of the cost sheet, with a striped bar beside it; leaving it empty means no budget.
+- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "delivery, installation and labour are not included. include delivery in a product's price if it applies."
 
 #### COST-05 Running total. `Building` (0.11.0: room and project totals at the top of the room screen; budget % comes with COST-02)
 **Still to come:** how much of the budget is used, and opening the cost sheet (05.1 to 05.3, come with `COST-01` and `COST-02`). Everything else here is in the app.
-- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
+- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (`Proposed` wording: "82% of budget").
 - COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
 - COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.
+- COST-05.4 (Keerthi was told this comes with the cost sheet) Paint, wallpaper, tiles, wood and curtains count in the running total.
 
 #### COST-03 Excel export. `Planned`
 - COST-03.1 Exports a formatted `.xlsx` into the project's `deliverables/` folder with a summary sheet (totals per room) and a detail sheet (every product listed one by one, then added up); totals in Excel match PLOP's exactly.
+- COST-03.2 `Proposed` The detail sheet has each product's picture and its link, when "where it's from" holds a web address. Totals are Excel sums, so they follow if a price is changed in Excel.
+- COST-03.3 `Proposed` A new export never replaces an earlier file; it gets a number after its name.
 
 #### COST-04 Compare options. `Planned`
 - COST-04.1 Costs of two design options shown side by side with the difference.
+- COST-04.2 `Proposed` Under the pictures, a list shows only what differs, with one line for everything that is the same in each.
 
 #### PHOTO-02 Use room photos to make the 3D room more real (no AI, no internet). `Planned`
 Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo shows which wall, floor area and window, using plain geometry. That makes these possible:
@@ -887,6 +898,9 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 #### OPT-01 Design options. `Planned`
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
+- OPT-01.3 `Proposed` **design options** sits at the top of the room's list: each option with its total, then **try another option**, **compare**, **rename** and **remove** (with undo). A room with one option shows only its total, try another option and rename.
+- OPT-01.4 `Proposed` A new option starts as a copy of the open one. Products, paint, wallpaper, tiles, wood, curtains and lights belong to the option. The room's shape, doors, windows, fixed features, sockets, photos and direction are shared.
+- OPT-01.5 `Proposed` Only the option that is open counts in the room and project totals and in the Excel file.
 
 #### HARM-01 Feng shui and Vastu hints. `Planned`
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
