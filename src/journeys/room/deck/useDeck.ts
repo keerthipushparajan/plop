@@ -3,7 +3,7 @@ import { deckSteps, type DeckStep } from '../../../core/deck/steps';
 import type { DeckRoom } from '../../../core/deck/describe';
 import { designOf, emptyDesign, type DeckEdits, type OptionStory } from '../../../core/deck/story';
 import { deckWords } from '../../../core/deck/words';
-import { designProducts } from '../../../core/room/options';
+import { usedProducts } from '../../../core/room/usedProducts';
 import type { PlacedProduct, RoomDesign, RoomFile } from '../../../core/room/schema';
 import type { PlanThing } from '../../../plan2d/storyPlan';
 import { lookOnce } from '../../../view3d/productLook';
@@ -73,7 +73,7 @@ export function useDeck(o: Options) {
 
   /** Everything a picture depends on. */
   const keyOf = (what: string, s: DeckSpot, r: RoomFile, d: RoomDesign, hour: number) => {
-    const { byId } = latest.current.library, uses = designProducts(d);
+    const { byId } = latest.current.library, uses = usedProducts(d);
     const from = s.kind === 'photo' ? [s.photo.url, s.match] : [s.view, s.pane];
     return JSON.stringify([what, from, hour, r.shape, r.ceilingMm, r.openings, r.fixed, r.wallAFacesDeg, d, [...uses.productIds, ...uses.finishIds, ...uses.curtainIds].map((id) => byId.get(id))]);
   };
@@ -88,7 +88,7 @@ export function useDeck(o: Options) {
   };
 
   // Photos of things that have left the room since are wanted too.
-  const ids = useMemo(() => [...new Set([...steps.map((s) => s.after), ...(room ? [room] : [])].flatMap((d) => { const u = designProducts(d); return [...u.productIds, ...u.finishIds, ...u.curtainIds]; }))], [steps, room]);
+  const ids = useMemo(() => [...new Set([...steps.map((s) => s.after), ...(room ? [room] : [])].flatMap((d) => { const u = usedProducts(d); return [...u.productIds, ...u.finishIds, ...u.curtainIds]; }))], [steps, room]);
   const { wantPictures, picturesReady, shown: shownOf } = library;
   useEffect(() => { if (open) wantPictures(ids.map((productId) => ({ productId }))); }, [open, ids, wantPictures]);
   const ready = picturesReady(ids);

@@ -1,4 +1,5 @@
-import type { RoomDesign, RoomFile, RoomOption, RoomSummary } from './schema';
+import type { RoomDesign, RoomFile, RoomOption } from './schema';
+import { usedProducts } from './usedProducts';
 
 // OPT-01: design options, versions of one room that share its walls, doors, windows, fixed
 // features, sockets and photos. The open option's design is the room's own (see roomOptionSchema).
@@ -60,20 +61,8 @@ export function removeOption(room: RoomFile, id: string): RoomFile {
   return { ...opened, options: { openId: next, favouriteId: favouriteId === id ? next : favouriteId, list: opened.options.list.filter((o) => o.id !== id) } };
 }
 
-/** Every library product a design uses: placed ones, samples on its surfaces, and its curtains' parts. */
-export function designProducts(d: RoomDesign): Required<Pick<RoomSummary, 'productIds' | 'finishIds' | 'curtainIds'>> {
-  return {
-    productIds: d.products.map((p) => p.productId),
-    // FIN-03: wallpaper, tiles and wood on its surfaces are library products it uses too.
-    finishIds: [...Object.values(d.finishes.walls), d.finishes.floor, d.finishes.ceiling, ...d.finishes.areas.map((a) => a.finish)]
-      .flatMap((f) => (f ? [f.productId, ...(f.second ? [f.second.productId] : [])] : [])),
-    // APP-05.3: fabrics, rods and rod ends have prices too.
-    curtainIds: Object.values(d.curtains).flatMap((c) => [c.fabricId, c.backFabricId, c.rodId, c.endsId].filter((x): x is string => !!x)),
-  };
-}
-
-/** The same for the whole room, every design option included ("used in", and currencies to convert). */
-export function usedIn(room: RoomFile): ReturnType<typeof designProducts> {
-  const all = [designProducts(room), ...room.options.list.flatMap((o) => (o.design ? [designProducts(o.design)] : []))];
+/** Every library product a room uses, every design option included ("used in", and currencies to convert). */
+export function usedIn(room: RoomFile): ReturnType<typeof usedProducts> {
+  const all = [usedProducts(room), ...room.options.list.flatMap((o) => (o.design ? [usedProducts(o.design)] : []))];
   return { productIds: all.flatMap((u) => u.productIds), finishIds: all.flatMap((u) => u.finishIds), curtainIds: all.flatMap((u) => u.curtainIds) };
 }

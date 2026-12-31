@@ -33,6 +33,16 @@ describe('PROD-03 the shared library', () => {
     expect(chairAdded.sample).toBeNull();
   });
 
+  it('PROD-06.4 a link changes only "where it\'s from", keeps the shop name, and a bad or too long one changes nothing', async () => {
+    const added = await library.add({ ...chair, from: 'West Elm', photos: { front: photo } });
+    const linked = await library.setLink(added.id, 'www.shop.example/chair');
+    expect(linked).toEqual({ ...added, from: 'West Elm https://www.shop.example/chair', updatedAt: linked.updatedAt });
+    await expect(library.setLink(added.id, 'not a link')).rejects.toThrow();
+    await expect(library.setLink(added.id, `https://shop.example/${'x'.repeat(500)}`)).rejects.toThrow();
+    expect(await library.list()).toEqual([linked]);
+    expect((await library.setLink(added.id, '')).from).toBe('West Elm');
+  });
+
   it('FIN-01.2 favourite paint colours: newest first, the same colour once, forgotten on request, kept across projects', async () => {
     expect(await library.paintFavourites()).toEqual([]);
     await library.addPaintFavourite({ hex: '#F2E6D3', name: 'Oat milk' });

@@ -18,6 +18,12 @@
 .plan__wall.is-selected .plan__dimension text { fill: var(--cobalt); }
 /* ROOM-09.3: the north arrow. */
 .plan__north { pointer-events: none; }
+/* HARM-01.1: it can be turned by hand on the room screen. */
+.plan__north--turns { outline: none; pointer-events: auto; cursor: grab; touch-action: none; }
+.plan__north--turns:active { cursor: grabbing; }
+.plan__north circle { fill: transparent; stroke: none; }
+.plan__north--turns:hover circle { fill: var(--butter); }
+.plan__north--turns:focus-visible circle { stroke: var(--cobalt); stroke-width: 30; }
 .plan__north path { fill: var(--tomato); }
 .plan__north text { font-family: var(--font-mono); font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .plan__tag { pointer-events: none; }

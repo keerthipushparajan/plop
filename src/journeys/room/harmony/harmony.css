@@ -1,0 +1,14 @@
+/* HARM-01: feng shui and vastu suggestions, under the fit checks. */
+.harmony { flex: none; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0 var(--space-4); border-top: 1px solid var(--hairline); background: var(--paper); }
+.harmony h3 { margin: 0; font: 650 var(--size-title) / 26px var(--font-display); }
+.harmony p { margin: 0; }
+.harmony__hint { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--oat); font-size: var(--size-small); overflow-wrap: anywhere; }
+.harmony__why { color: var(--ink-muted); }
+.harmony__tags, .harmony__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.harmony__tag { padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--sage-light); font: 600 var(--size-label) / 16px var(--font-mono); }
+.harmony__tag--feng { background: var(--violet-light); }
+.harmony__actions button { min-height: 34px; padding: 4px var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); font: inherit; cursor: pointer; }
+.harmony__actions button:hover { background: var(--butter); }
+.harmony > .button { justify-content: center; }
+/* With the hints on, the fit summary still sticks to the bottom until you scroll past it to them (FIT-06.2). */
+.room-screen__details > .fit-hints:has(+ .harmony) { margin: 0; padding-bottom: var(--space-3); }

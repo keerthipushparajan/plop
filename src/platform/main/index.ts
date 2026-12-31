@@ -214,6 +214,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('library:addMany', (_e, inputs: unknown) => library.addMany(inputs));
   ipcMain.handle('library:update', (_e, id: unknown, input: unknown) => library.update(text(id), input));
   ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
+  ipcMain.handle('library:setLink', (_e, id: unknown, link: unknown) => library.setLink(text(id), text(link)));
   ipcMain.handle('library:setColours', (_e, id: unknown, colours: unknown) => library.setColours(text(id), colours));
   ipcMain.handle('library:setPrice', (_e, id: unknown, price: unknown) => library.setPrice(text(id), price));
   ipcMain.handle('library:paintFavourites', () => library.paintFavourites());

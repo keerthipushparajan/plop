@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. feng shui and vastu mockup</title>
+<meta name="claude:search" content="Clickable mockup of feng shui and vastu hints in plop., a room design app. Turn the hints on or off in settings, pick vastu, feng shui or both, then drag the bed, wardrobe, mirror and chair on a bedroom floor plan and watch the suggestions in the side panel change.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--muted:#6B5442;--line:#D9CBB8;--edge:#8F7660;--tomato:#C8361C;--tomato-dark:#8E2512;--sage:#C9D5C3;--butter:#FFEDAB;--cobalt:#2F6FDB;--pick:#E3EBF9;
+--word:"Shrikhand",Georgia,serif;--display:"Fraunces",Georgia,serif;--sans:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E2D6C8;color:var(--ink);font:15px/22px var(--sans)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lead{max-width:1440px;margin:0 auto;padding:16px 20px 12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lead p{margin:0;flex:1 1 420px;font-size:16px;line-height:24px}
+#fit{margin:0 auto;padding:0 12px}
+.win{background:var(--oat);border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(40,20,0,.28);display:grid;grid-template-rows:auto minmax(0,1fr);position:relative}
+/* buttons: main, outlined, option */
+.b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;white-space:nowrap}
+.b:hover:not(:disabled){background:var(--butter)}.b:disabled{opacity:.42;cursor:default}
+.b.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 var(--tomato-dark)}.b.main:hover{background:#B12F17}
+.b.wide{width:100%}
+.head{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.wm{font:28px/1 var(--word);color:var(--tomato);margin-right:8px}.wm i{color:var(--cobalt);font-style:normal}
+.head .here{font:650 20px/1.2 var(--display);margin:0 4px;white-space:nowrap}
+.gap{flex:1}
+.total{font-size:13px;border:1.5px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--paper);white-space:nowrap}
+.room{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.tools{display:flex;gap:6px;padding:8px 16px;background:var(--paper);border-bottom:1px solid var(--line);align-items:stretch}
+.tool{flex:1 1 auto;max-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 7px;border:1.5px solid var(--edge);border-radius:10px;background:var(--paper);font-weight:600;font-size:14px;line-height:17px;white-space:nowrap}
+.tool svg.i{width:24px;height:24px}
+.tool:hover{background:var(--butter)}
+.tool[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tool.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 var(--tomato-dark)}
+.bar{width:1px;background:var(--line);margin:4px 3px}
+.body{display:grid;grid-template-columns:210px minmax(0,1fr) 330px;min-height:0}
+.left{background:var(--paper);border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+.left h3,.cap{font:600 11px/14px var(--mono);letter-spacing:.04em;color:var(--muted);margin:14px 10px 4px}
+.left h2{font:650 18px/1.2 var(--display);margin:2px 10px 6px}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:6px 10px;border:0;border-radius:6px;background:none;text-align:left}
+.row:hover{background:var(--canvas)}.row[aria-current=true]{background:var(--pick);font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--edge);flex:none;background-size:cover}
+.view{position:relative;background:var(--canvas);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;container-type:inline-size}
+.vbar{display:flex;gap:8px;padding:10px 12px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:2px}
+.seg button{border:0;border-radius:99px;background:none;min-height:38px;padding:0 14px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+.stage{min-height:0;padding:0 14px;display:grid;place-items:center}
+.stage svg{width:100%;height:100%;max-height:560px}
+.s{cursor:pointer;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.sel{fill:none;stroke:var(--cobalt);stroke-width:4;pointer-events:none;stroke-linejoin:round}
+.low{display:flex;gap:8px;padding:10px 12px 12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.time{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;width:286px;font-size:13px}
+.time input{width:100%;accent-color:var(--cobalt)}
+.time div{display:flex;gap:4px}.time button{border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:3px 9px}.time button[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.turn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.turn .b{padding:6px 10px}.fw{font:600 13px var(--mono)}.head{container-type:inline-size}@container (max-width:1200px){.pj{display:none}}
+.right{background:var(--paper);border-left:1px solid var(--line);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.right>*{flex:none}
+.right h2{font:650 30px/1.1 var(--display);margin:0}
+.right p{margin:0}.muted{color:var(--muted);font-size:14px;line-height:20px}
+.step{display:flex;flex-direction:column;gap:8px}
+.step>b{display:flex;align-items:center;gap:8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:4px 11px;font-weight:500}
+.chip:hover{background:var(--butter)}.chip[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff;font-weight:600}
+.now{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--oat)}
+.now .sw{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--edge);flex:none;background-size:cover}
+.now div{flex:1;line-height:19px}.now small{display:block;color:var(--muted);font-size:13px}.now .b{padding:6px 10px}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sws button{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--edge);padding:0}
+.sws button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--cobalt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}.f input{min-height:42px;border:1.5px solid var(--edge);border-radius:4px;padding:4px 10px;background:#fff;font:500 15px var(--mono);width:100%}
+.any{position:relative;overflow:hidden}.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.any:focus-within{outline:3px solid var(--cobalt)}
+details{border:1.5px solid var(--line);border-radius:10px;padding:0 12px}summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}summary::before{content:"+";font:600 18px var(--mono)}details[open] summary::before{content:"\2212"}details>div{padding-bottom:12px;display:grid;gap:8px}summary span{margin-left:auto;font:600 13px var(--mono)}
+.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mat{border:1.5px solid var(--edge);border-radius:10px;background:var(--paper);padding:6px;text-align:left;font-size:13px;font-weight:600;line-height:16px}.mat:hover{background:var(--butter)}.mat i{display:block;height:52px;border-radius:6px;margin-bottom:5px;border:1px solid var(--line);background-size:auto 34px}.mat[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 1.5px var(--cobalt);background:var(--pick)}.mat.add{display:grid;place-items:center;text-align:center;border-style:dashed;border-color:var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}.cmp>div{padding:10px;display:flex;flex-direction:column;gap:8px}.cmp>div+div{border-left:1.5px solid var(--ink)}.cmp i{height:92px;border-radius:6px;border:1.5px solid var(--edge);display:block}.cmp b{line-height:18px}.cmp small{color:var(--muted);font:500 12px var(--mono);display:block}.cmp .b{justify-content:center;padding:6px 4px;font-size:14px}
+.sw-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.good{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px;align-items:center;font-weight:600}.good i{width:10px;height:10px;border-radius:50%;background:#4F6815}
+.menu{position:absolute;z-index:5;left:16px;top:142px;width:340px;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:8px;box-shadow:0 16px 40px rgba(58,35,10,.3);display:grid;gap:4px}.menu input{min-height:42px;border:1.5px solid var(--edge);border-radius:99px;padding:4px 14px;background:#fff}.menu .row{min-height:46px}
+.toast{position:absolute;left:18px;bottom:18px;z-index:9;background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:8px}
+.home{padding:26px 32px;overflow:auto}.home h1{font:700 48px/1.1 var(--display);margin:0}.top{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.wave{display:block;width:100%;height:14px;margin:14px 0 24px;color:#E8452C}
+.card{width:300px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}.card .art{height:150px;background:var(--canvas);display:grid;place-items:center}.card .art i{width:150px;height:104px;border:5px solid var(--ink);background:var(--paper)}.card .in{padding:14px;display:grid;gap:10px}.card h2{font:650 22px/1.1 var(--display);margin:0}
+#old{position:absolute;inset:0;z-index:20;background:var(--oat)}#old img{width:100%;height:100%;object-fit:contain;object-position:top}
+.list{max-width:1100px;margin:0 auto;padding:36px 20px 60px}.list h2{font:700 32px/1.1 var(--display);margin:0 0 14px}.list ul{margin:0 0 30px;padding-left:22px;columns:2 420px;column-gap:44px}.list li{margin:0 0 10px;font-size:16px;line-height:24px;break-inside:avoid}
+[hidden]{display:none!important}
+@container (max-width:560px){.time{width:100%}}
+body{color-scheme:light}
+.lead .b[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.stage svg{max-height:none;touch-action:none}
+.it{cursor:grab}.it:active{cursor:grabbing}
+.har{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.har h3{font:650 20px/1.2 var(--display);margin:0}
+.hint{background:var(--oat);border-radius:10px;padding:12px;display:grid;gap:8px;justify-items:start}
+.hint p{line-height:21px}
+.tag{font:600 12px/16px var(--mono);border-radius:99px;padding:3px 9px;background:var(--sage)}
+.tag.f{background:#E3D9EA}
+.tags,.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .chip{min-height:38px;font-weight:600}
+.right .good{margin-top:0}
+.set{padding:26px 32px;overflow:auto;max-width:900px;display:grid;gap:22px;align-content:start}
+.set h1{font:700 44px/1.1 var(--display);margin:0}
+.set section{border-bottom:1px solid var(--line);padding-bottom:22px;display:grid;gap:14px;justify-items:start}
+.set h2{font:650 22px/26px var(--display);margin:0;display:flex;gap:14px;align-items:baseline}
+.set h2 span{font:600 15px/1 var(--mono);color:var(--tomato)}
+.swr{display:flex;gap:20px;align-items:center;justify-content:space-between;width:100%;max-width:620px}
+.swr small,.set small{display:block;color:var(--muted);font-size:14px;line-height:20px}
+.tog{flex:none;width:80px;min-height:40px;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;font-weight:600;font-size:14px}
+.tog::after{content:"";width:28px;height:28px;border-radius:50%;background:var(--ink);flex:none}
+.tog[aria-checked=false]{flex-direction:row-reverse;padding:4px 12px 4px 6px}
+.tog[aria-checked=true]{background:#8AA58C}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 44px}
+.rules ul{columns:1!important}
+</style>
+</head>
+<body>
+<div class="lead">
+<p><b>clickable mockup, made-up bedroom.</b> drag the bed, wardrobe, mirror or chair and watch the hints on the right. then open settings and switch them off.</p>
+<button class="b" id="calm">put everything in a happy spot</button>
+<button class="b" id="mess">start again</button>
+<button class="b" id="lost">see it with no direction set</button>
+</div>
+<div id="fit"><div class="win" id="win"></div></div>
+<div class="list">
+<h2>what the hints look for.</h2>
+<div class="rules">
+<ul>
+<li><b>vastu</b> (needs to know which way the room faces)</li>
+<li>the head of the bed points south or east, not north</li>
+<li>beds, sofas and storage stay out of the north-east corner</li>
+<li>wardrobes stand on the south or west side</li>
+<li>you face north or east at a desk</li>
+<li>a stove goes in the south-east</li>
+<li>the middle of the room stays open (rugs and beds don't count)</li>
+</ul>
+<ul>
+<li><b>feng shui</b> (only needs the door)</li>
+<li>you can see the door from the bed, but your feet don't point straight out of it</li>
+<li>the bed has a solid wall behind its head, not a window</li>
+<li>you don't sit with your back to the door, at a desk or on a sofa or chair</li>
+<li><b>both of them</b></li>
+<li>no mirror facing the bed</li>
+<li>no bed under a beam</li>
+</ul>
+</div>
+<h2>good to know.</h2>
+<ul>
+<li><b>off means off.</b> it starts off, and then the room never mentions feng shui or vastu at all.</li>
+<li><b>only suggestions.</b> they sit under the fit checks, never over the room, and never change "this layout works. nice."</li>
+<li><b>at most three at a time</b>, so a new room doesn't fill up with advice. the rest wait behind a "more" button.</li>
+<li><b>teachers don't all agree.</b> these are the points most guides share. where they differ (which wall a mirror goes on, for example), plop. stays quiet.</li>
+<li><b>still to come here:</b> this mockup shows the plan only and turns things a quarter at a time. in the app the hints work in 3d too, with the turning you have today.</li>
+</ul>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),win=$('#win');
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',back:'M15 5l-7 7 7 7',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',lib:'M4 4h5v16H4zM9 4h5v16H9zM15 5l4-1 3 15-4 1z',set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',plus:'M12 5v14M5 12h14',paint:'M4 4h13v6H4zM17 7h3v5h-8v3M10.5 15h3v6h-3z',paper:'M6 3h12v18H6zM6 9c3-3 3 3 6 0s3 3 6 0M6 15c3-3 3 3 6 0s3 3 6 0',tiles:'M4 4h16v16H4zM12 4v16M4 12h16',curtain:'M3 4h18M5 4c0 7 0 11-1 16h5c1-5 1-9 0-16M19 4c0 7 0 11 1 16h-5c-1-5-1-9 0-16',light:'M12 3v4M6 14a6 6 0 0112 0zM10 17a2 2 0 004 0',door:'M6 21V3h12v18M3 21h18M14.5 12v1',photo:'M4 7h4l2-3h4l2 3h4v12H4zM12 16a3.3 3.3 0 100-6.6 3.3 3.3 0 000 6.6',x:'M6 6l12 12M18 6L6 18',cmp:'M4 5h16v14H4zM12 3v18',all:'M3 8l9-5 9 5-9 5zM3 13l9 5 9-5',star:'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',drop:'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z',ceil:'M3 6h18M6 6l-2 13M18 6l2 13',l:'M4 12a8 8 0 118 8M4 12l-2-3M4 12l3-2',r:'M20 12a8 8 0 10-8 8M20 12l2-3M20 12l-3-2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+/* millimetres, 0,0 in the middle, y up. turn is anticlockwise; at 0 a thing's back is towards wall a. */
+const RX=2100,RY=1800,DOOR={x:-1300,w:800},WINDOW={x:1350,w:1000};
+const T={bed:{n:'bed',w:1600,d:2000},wardrobe:{n:'wardrobe',w:1800,d:600},mirror:{n:'mirror',w:600,d:60},chair:{n:'armchair',w:800,d:800}};
+const MESS={bed:[-800,800,0],wardrobe:[1800,850,-90],mirror:[-2070,300,90],chair:[1400,-1250,-135]};
+const CALM={bed:[1100,50,-90],wardrobe:[-1800,600,90],mirror:[-900,1770,0],chair:[1400,-1300,-135]};
+const C=['n','ne','e','se','s','sw','w','nw'],CN=['north','north-east','east','south-east','south','south-west','west','north-west'];
+let st={it:structuredClone(MESS),a:0,gone:[]},set={on:true,v:true,f:true},ui={screen:'room',sel:null,tool:null,all:false,why:null},past=[],next=[],timer;
+const rad=d=>d*Math.PI/180,back=k=>{const t=rad(st.it[k][2]);return[-Math.sin(t),Math.cos(t)]},front=k=>back(k).map(v=>-v),dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const point=([x,y])=>Math.round((((Math.atan2(x,y)*180/Math.PI+(st.a??0))%360)+360)%360/45)%8;
+const comp=([x,y])=>{const t=rad(st.a??0);return[x*Math.cos(t)+y*Math.sin(t),-x*Math.sin(t)+y*Math.cos(t)]};
+const corners=k=>{const[x,y]=st.it[k],b=back(k),s=[b[1],-b[0]],{w,d}=T[k];return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>[x+s[0]*i*w/2+b[0]*j*d/2,y+s[1]*i*w/2+b[1]*j*d/2])};
+const box=k=>{const c=corners(k),xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+function hints(){
+ const h=[],V=set.v&&st.a!==null,F=set.f,add=(id,k,who,text,why)=>h.push({id,k,who,text,why}),D=[DOOR.x,-RY];
+ const b=back('bed'),f=front('bed'),[bx,by]=st.it.bed,head=[bx+b[0]*900,by+b[1]*900],bb=box('bed');
+ if(V&&point(b)===0)add('head','bed','v','the head of the bed points north. vastu likes south best, then east.','in vastu, north is the one direction to keep your head away from when you sleep.');
+ if(F){
+  const wall=[RX-bb[1]<150&&b[0]>.7,bb[0]+RX<150&&b[0]<-.7,RY-bb[3]<150&&b[1]>.7,bb[2]+RY<150&&b[1]<-.7];
+  if(f[1]<-.9&&bb[0]<DOOR.x+DOOR.w/2&&bb[1]>DOOR.x-DOOR.w/2){const mm=Math.ceil((DOOR.x+DOOR.w/2-bb[0])/50)*50;add('feet','bed','f',`your feet point straight out of the door. slide the bed ${mm} mm to the right.`,'feng shui calls the good spot the command position: you can see the door, but you aren\'t in line with it.')}
+  else if(dot([D[0]-head[0],D[1]-head[1]],f)<0)add('see','bed','f','you can\'t see the door from the bed. try the head on another wall.','feng shui calls the good spot the command position: you rest better when you can see who comes in.');
+  if(!wall.some(Boolean))add('wall','bed','f','the bed has no wall behind its head. push it back against one.','a solid wall behind your head is said to feel steady and safe.');
+  else if(wall[2]&&bb[0]<WINDOW.x+WINDOW.w/2&&bb[1]>WINDOW.x-WINDOW.w/2)add('win','bed','f','the bed\'s head is under the window. a solid wall is better.','a solid wall behind your head is said to feel steadier than a window.');
+ }
+ if(set.v||F){const m=front('mirror'),s=[m[1],-m[0]],[mx,my]=st.it.mirror,u=corners('bed').map(p=>dot([p[0]-mx,p[1]-my],s));
+  if(Math.min(...u)<300&&Math.max(...u)>-300)add('mir','mirror',set.v&&F?'vf':F?'f':'v','the mirror faces the bed. slide it along until it doesn\'t show you sleeping.','feng shui and vastu both say a mirror facing the bed makes for restless sleep.')}
+ if(V){const ne=k=>{const[e,n]=comp(st.it[k]);const lim=(Math.abs(Math.sin(rad(2*st.a)))>.5?650:0);return e>(lim||700)&&n>(lim||600)};
+  if(ne('wardrobe'))add('ne','wardrobe','v','the wardrobe is in the north-east corner. vastu keeps that corner light and open. try the south or west side.','the north-east is where vastu lets the morning light in, so heavy things go opposite.');
+  else if([0,1,2].includes(point(back('wardrobe'))))add('ward','wardrobe','v',`the wardrobe stands on the ${CN[point(back('wardrobe'))]} side. vastu likes heavy storage on the south or west.`,'heavy things on the south and west are said to keep a room grounded.');
+  if(ne('bed'))add('bne','bed','v','the bed is in the north-east corner. vastu keeps that corner light and open.','the north-east is where vastu lets the morning light in, so heavy things go opposite.');
+  for(const k of['wardrobe','chair']){const c=box(k);if(c[0]<0&&c[1]>0&&c[2]<0&&c[3]>0)add('mid'+k,k,'v',`the ${T[k].n} is in the middle of the room. vastu likes the middle left open.`,'the middle of a room is called the brahmasthan, and it\'s meant to breathe.')}}
+ if(F){const[x,y]=st.it.chair,v=[D[0]-x,D[1]-y];if(dot(v,front('chair'))/Math.hypot(...v)<-.35)add('chair','chair','f','the armchair has its back to the door. turn it so you can see who comes in.','sitting with your back to the door is said to keep you a little on edge.')}
+ return h.filter(x=>!st.gone.includes(x.id));
+}
+const act=(f,m)=>{past.push(JSON.stringify(st));next=[];f();draw();if(m)toast(m)};
+const toast=m=>{$('.toast',win)?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;win.append(d);clearTimeout(timer);timer=setTimeout(()=>d.remove(),2800)};
+const chip=(a,v,t,on)=>`<button class="chip" data-${a}="${v}" aria-pressed="${!!on}">${t}</button>`;
+const ART={
+ bed:'<rect x="-800" y="-1000" width="1600" height="2000" rx="60" fill="#FAF5EE"/><rect x="-800" y="-1000" width="1600" height="110" rx="40" fill="#8A4A22"/><rect x="-690" y="-830" width="640" height="380" rx="90" fill="#fff"/><rect x="50" y="-830" width="640" height="380" rx="90" fill="#fff"/><path d="M-800-330H800V940a60 60 0 01-60 60H-740a60 60 0 01-60-60z" fill="#D98B5F"/>',
+ wardrobe:'<rect x="-900" y="-300" width="1800" height="600" rx="20" fill="#C39A6B"/><path d="M0-300V300M-60 250v-90M60 250v-90"/>',
+ mirror:'<rect x="-300" y="-30" width="600" height="60" fill="#A9C6DC"/><path d="M-200 100l90 90M0 100l90 90M200 100l90 90" stroke-width="12"/>',
+ chair:'<rect x="-400" y="-400" width="800" height="800" rx="150" fill="#7FA878"/><rect x="-250" y="-200" width="500" height="560" rx="90" fill="#9CC095"/>'};
+function plan(shown){
+ const lit=new Set(shown.map(h=>h.k));let o=`<svg id="plan" viewBox="-2900 -2500 5800 5000" role="group" aria-label="floor plan"><g stroke="#3A230A" stroke-width="18" stroke-linejoin="round" fill="none">
+ <rect x="${-RX}" y="${-RY}" width="${2*RX}" height="${2*RY}" fill="#FAF5EE" stroke="none"/>
+ <path d="M${-RX-60} ${-RY-60}H${RX+60}V${RY+60}H${-RX-60}z" stroke-width="120" stroke-linejoin="miter"/>
+ <rect x="${WINDOW.x-WINDOW.w/2}" y="${-RY-120}" width="${WINDOW.w}" height="120" fill="#CFE0F7"/><path d="M${WINDOW.x-WINDOW.w/2} ${-RY-60}h${WINDOW.w}"/>
+ <path d="M${DOOR.x-400} ${RY+60}h800" stroke="#FAF5EE" stroke-width="124"/><path d="M${DOOR.x-400} ${RY}v-800a800 800 0 01800 800" stroke-dasharray="50 36"/><path d="M${DOOR.x-400} ${RY}v-800" stroke-width="34"/></g>
+ <g font-family="JetBrains Mono,monospace" font-size="120" fill="#6B5442" text-anchor="middle"><text x="0" y="${-RY-190}">wall a</text><text x="${DOOR.x}" y="${RY+270}">door</text><text x="${RX+470}" y="40">wall b</text><text x="400" y="${RY+270}">wall c</text><text x="${-RX-470}" y="40">wall d</text></g>`;
+ for(const k of['wardrobe','bed','chair','mirror']){const[x,y,t]=st.it[k],{w,d,n}=T[k],p=k==='mirror'?150:0;
+  o+=`<g class="it" data-it="${k}" tabindex="0" role="button" aria-label="${n}" transform="translate(${x} ${-y}) rotate(${-t})" stroke="#3A230A" stroke-width="18" stroke-linejoin="round" fill="none">${p?`<rect x="${-w/2-60}" y="${-d/2-60}" width="${w+120}" height="${d+320}" fill="transparent" stroke="none"/>`:''}${ART[k]}${ui.sel===k?`<rect x="${-w/2-45}" y="${-d/2-45}" width="${w+90}" height="${d+90}" rx="50" stroke="#2F6FDB" stroke-width="36"/>`:''}</g>`}
+ if(st.a!==null)o+=`<g id="north" class="it" tabindex="0" role="button" aria-label="north arrow, drag to turn" transform="translate(2520 -2120) rotate(${-st.a})"><circle r="280" fill="#FAF5EE" stroke="#8F7660" stroke-width="14"/><path d="M0-215L85 110L0 50L-85 110z" fill="#C8361C"/><text y="230" font-family="JetBrains Mono,monospace" font-weight="600" font-size="130" text-anchor="middle" fill="#3A230A">n</text></g>`;
+ return o+'</svg>'}
+function harmony(hs){
+ if(!set.on)return'';
+ let o='<section class="har" aria-label="feng shui and vastu"><h3>feng shui and vastu.</h3>'.replace('feng shui and vastu.</h3>',(set.v&&set.f?'feng shui and vastu.':set.v?'vastu.':'feng shui.')+'</h3>');
+ if(set.v&&st.a===null)o+=`<div class="hint"><p>which way does this room face? vastu needs to know before it can help.</p><button class="chip" data-do="dir">set the direction</button></div>`;
+ if(!hs.length&&!(set.v&&st.a===null))o+='<p>all in harmony. lovely.</p>';
+ for(const h of ui.all?hs:hs.slice(0,3))o+=`<div class="hint"><div class="tags">${h.who.includes('v')?'<span class="tag">vastu</span>':''}${h.who.includes('f')?'<span class="tag f">feng shui</span>':''}</div><p>${h.text}</p>${ui.why===h.id?`<p class="muted">${h.why}</p>`:''}<div class="acts"><button class="chip" data-show="${h.k}">show me</button><button class="chip" data-why="${h.id}" aria-expanded="${ui.why===h.id}">why?</button><button class="chip" data-gone="${h.id}">not for me</button></div></div>`;
+ if(hs.length>3)o+=`<button class="b wide" data-do="all">${ui.all?'show fewer':`${hs.length-3} more`}</button>`;
+ return o+'</section>'}
+function panel(){
+ if(ui.tool==='light')return `<h2>lights.</h2><div class="step"><b>which way does it face?</b><p class="muted">stand inside, look at wall a, and read the compass on your phone. or drag the north arrow on the plan.</p><div class="chips">${C.map((c,i)=>chip('dir',i*45,c,st.a===i*45)).join('')}</div><p class="muted">${st.a===null?'not set yet.':`so wall a faces ${CN[st.a/45]}.`}</p></div>`;
+ if(ui.sel)return `<h2>${T[ui.sel].n}</h2><p class="muted">${T[ui.sel].w} mm × ${T[ui.sel].d} mm</p>${ui.sel==='mirror'?'<p>it slides along the walls.</p>':'<div class="two"><button class="b" data-turn="90">'+ic('undo')+'turn left</button><button class="b" data-turn="-90">'+ic('redo')+'turn right</button></div>'}`;
+ return '<h2>bedroom.</h2><p>pick a tool above, or click a wall, the floor or anything in the room.</p>'}
+const TOOLS=[['paint','paint'],['paper','wallpaper'],['tiles','tiles and wood'],['curtain','curtains'],0,['light','lights'],['door','doors and sockets'],['photo','photos']];
+const later='not part of this mockup. it works as it does today.';
+function room(){const hs=set.on?hints():[];return `<div class="room"><div class="tools" role="toolbar" aria-label="tools"><button class="tool main" data-say="${later}">${ic('plus')}add a product</button><span class="bar"></span>${TOOLS.map(t=>t?`<button class="tool" ${t[0]==='light'?'data-do="dir"':`data-say="${later}"`} aria-pressed="${ui.tool===t[0]}">${ic(t[0])}${t[1]}</button>`:'<span class="bar"></span>').join('')}</div>
+ <div class="body"><nav class="left" aria-label="what's in the room"><h2>in this room.</h2><h3>doors and windows</h3><button class="row" data-say="${later}">door</button><button class="row" data-say="${later}">window</button><h3>products</h3>${Object.keys(T).map(k=>`<button class="row" data-show="${k}" aria-current="${ui.sel===k}">${T[k].n}</button>`).join('')}</nav>
+ <section class="view"><div class="vbar"><span class="gap"></span><div class="seg" role="group" aria-label="view"><button aria-pressed="true">2d plan</button><button data-say="this mockup shows the plan only.">3d</button><button data-say="this mockup shows the plan only.">side by side</button></div></div><div class="stage">${plan(hs)}</div><div></div></section>
+ <aside class="right" aria-label="details">${panel()}<div class="good"><i></i>this layout works. nice.</div>${harmony(hs)}</aside></div></div>`}
+function settings(){return `<main class="set"><button class="b" data-do="room" style="justify-self:start">${ic('back')}back to the room</button><h1>settings.</h1>
+ <section><h2><span>05</span>look and sound</h2><div class="swr"><div><b>sounds</b><small>playful little sounds when plop. opens and when you press buttons.</small></div><button class="tog" role="switch" aria-checked="true" aria-label="sounds" data-say="${later}">on</button></div></section>
+ <section><h2><span>06</span>feng shui and vastu</h2><div class="swr"><div><b>feng shui and vastu hints</b><small>gentle suggestions beside the room about where things go. off means you'll never see them.</small></div><button class="tog" id="tog" role="switch" aria-checked="${set.on}" aria-label="feng shui and vastu hints" data-do="tog">${set.on?'on':'off'}</button></div>
+ ${set.on?`<div class="step"><b>which ones?</b><div class="chips">${chip('who','vf','both',set.v&&set.f)}${chip('who','v','vastu',set.v&&!set.f)}${chip('who','f','feng shui',set.f&&!set.v)}</div><small>they sometimes disagree. every hint says which one it comes from.</small></div>`:''}</section></main>`}
+function draw(){
+ const keep=$('.right',win)?.scrollTop||0,a=document.activeElement,fk=a&&win.contains(a)?[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!=='data-say').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`)[0]:null,old=$('.toast',win);
+ win.innerHTML=`<header class="head"><span class="wm">plop<i>.</i></span>${ui.screen==='room'?`<button class="b" data-say="${later}">${ic('home')}home</button><button class="b" data-say="${later}">${ic('back')}all rooms</button><span class="here">bedroom</span>`:''}<span class="gap"></span>${ui.screen==='room'?`<button class="b" data-do="undo" ${past.length?'':'disabled'}>${ic('undo')}undo</button><button class="b" data-do="redo" ${next.length?'':'disabled'}>${ic('redo')}redo</button><button class="b" data-say="${later}">${ic('lib')}library</button><button class="b" data-do="set">${ic('set')}settings</button>`:''}</header>`+(ui.screen==='room'?room():settings());
+ if(old)win.append(old);if($('.right',win))$('.right',win).scrollTop=keep;if(fk)$(fk,win)?.focus({preventScroll:true})}
+const DO={undo(){next.push(JSON.stringify(st));st=JSON.parse(past.pop());draw()},redo(){past.push(JSON.stringify(st));st=JSON.parse(next.pop());draw()},set(){$(".toast",win)?.remove();ui.screen='settings';draw()},room(){ui.screen='room';draw()},all(){ui.all=!ui.all;draw()},dir(){ui.tool='light';ui.sel=null;draw();$('.right',win).scrollTop=0},tog(){set.on=!set.on;draw();toast(set.on?'hints are on.':'hints are off. not a word.')}};
+win.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.do)DO[d.do]();else if(d.say)toast(d.say);else if(d.show){ui.sel=d.show;ui.tool=null;draw()}
+ else if(d.why){ui.why=ui.why===d.why?null:d.why;draw()}else if(d.gone)act(()=>st.gone.push(d.gone),'okay, hidden. undo brings it back.')
+ else if(d.dir)act(()=>{st.a=+d.dir});else if(d.who){set.v=d.who.includes('v');set.f=d.who.includes('f');draw()}
+ else if(d.turn)act(()=>{const i=st.it[ui.sel];i[2]=((i[2]+ +d.turn+540)%360)-180;fitIn(ui.sel)})});
+const stick=(x,y)=>{const g=[[RX-x,0],[x+RX,1],[RY-y,2],[y+RY,3]].sort((a,b)=>a[0]-b[0])[0][1],c=(v,m)=>Math.max(-m+300,Math.min(m-300,v));return g===0?[2070,c(y,RY),-90]:g===1?[-2070,c(y,RY),90]:g===2?[c(x,RX),1770,0]:[c(x,RX),-1770,180]};
+function fitIn(k){const i=st.it[k];if(k==='mirror'){st.it[k]=stick(i[0],i[1]);return}const b=box(k),s=(lo,hi,m)=>{let v=0;if(lo<-m+60)v=-m-lo;if(hi>m-60)v=m-hi;return v};i[0]=Math.round(i[0]+s(b[0],b[1],RX));i[1]=Math.round(i[1]+s(b[2],b[3],RY))}
+const mm=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('#plan').getScreenCTM().inverse());return[p.x,-p.y]};
+win.addEventListener('pointerdown',e=>{const g=e.target.closest('.it');if(!g)return;e.preventDefault();const k=g.dataset.it,was=JSON.stringify(st),p0=mm(e),i0=k&&[...st.it[k]];let moved=false;
+ if(k){ui.sel=k;ui.tool=null}
+ const mv=v=>{const p=mm(v);if(!moved&&Math.hypot(p[0]-p0[0],p[1]-p0[1])<40)return;moved=true;
+  if(k){st.it[k]=[i0[0]+p[0]-p0[0],i0[1]+p[1]-p0[1],i0[2]];if(k==='mirror')st.it[k]=stick(p[0],p[1]);else fitIn(k)}
+  else{const a=Math.atan2(p[0]-2520,p[1]-2120)*180/Math.PI;st.a=((Math.round(-a/45)*45)%360+360)%360}draw()};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved){past.push(was);next=[]}else if(!k){DO.dir();return}draw()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+win.addEventListener('keydown',e=>{const g=e.target.closest?.('.it');if(!g)return;const k=g.dataset.it,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+ if(k&&m){e.preventDefault();ui.sel=k;act(()=>{st.it[k][0]+=m[0]*100;st.it[k][1]+=m[1]*100;fitIn(k)})}else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(k){ui.sel=k;ui.tool=null;draw()}else DO.dir()}});
+const put=(it,a,m)=>{ui={screen:'room',sel:null,tool:null,all:false,why:null};act(()=>{st={it:structuredClone(it),a,gone:[]}},m)};
+$('#calm').onclick=()=>put(CALM,0,'everything in its happy place.');$('#mess').onclick=()=>{set={on:true,v:true,f:true};put(MESS,0)};$('#lost').onclick=()=>{set={on:true,v:true,f:true};put(MESS,null)};
+const fit=()=>{const a=Math.min(1440,innerWidth-24),w=Math.max(1024,a),z=a/w;$('#fit').style.width=a+24+'px';win.style.width=w+'px';win.style.zoom=z;win.style.height=Math.max(700,Math.min(900,(innerHeight-90)/z))+'px'};
+addEventListener('resize',fit);fit();draw();
+}
+</script>
+</body>
+</html>

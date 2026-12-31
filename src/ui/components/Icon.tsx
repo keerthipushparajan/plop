@@ -8,6 +8,7 @@ const PATHS = {
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',
   library: 'M4 4h5v16H4zM9 4h5v16H9zM15 5l4-1 3 15-4 1z',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   plus: 'M12 5v14M5 12h14',
   paint: 'M4 4h13v6H4zM17 7h3v5h-8v3M10.5 15h3v6h-3z',
   wallpaper: 'M6 3h12v18H6zM6 9c3-3 3 3 6 0s3 3 6 0M6 15c3-3 3 3 6 0s3 3 6 0',

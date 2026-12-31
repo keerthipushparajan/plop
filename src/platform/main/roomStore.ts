@@ -6,9 +6,10 @@ import { PROJECT_FILE, PROJECT_SCHEMA_VERSION, projectFileSchema, type ProjectFi
 import { isOlderProject, upgradeProject } from '../../core/projectMigrations';
 import { areaMm2 } from '../../core/room/geometry';
 import { z } from 'zod';
-import { usedIn } from '../../core/room/options';
+import { favouriteRoom, usedIn } from '../../core/room/options';
 import { roomVersion, upgradeRoom } from '../../core/room/migrations';
 import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
+import { usedProducts } from '../../core/room/usedProducts';
 import type { NewRoom } from '../../core/bridge';
 import { lensOf } from '../../core/photo/exif';
 import { checkPhotoPaths, copyPhotosInto, photoPath, photoType } from './photoStore';
@@ -88,7 +89,7 @@ export class RoomStore {
   }
 
   private summary(folder: string, room: RoomFile): RoomSummary {
-    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), ...usedIn(room) };
+    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), ...usedIn(room), favourite: usedProducts(favouriteRoom(room)) };
   }
 
   /** PROJ-06.1: the project's rooms in order. A room whose folder has gone is skipped. */

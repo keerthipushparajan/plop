@@ -4,7 +4,9 @@
 **Earlier:** 1.79 (30 December 2026: 0.44.0 clears the things out of a room photo, PHOTO-03, from Keerthi, after their OK on the mockup)
 **Earlier:** 1.78 (30 December 2026: 0.43.0 builds a before and after for every room photo, PHOTO-01 and REND-03, after Keerthi's OK on the mockup)
 **Earlier:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
-**Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full; 1.73 to 1.75 are in the reveal!, product list and hints work)
+**Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full)
+**Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
+**Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
 **Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
@@ -21,7 +23,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.38.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, and prices that follow the project's currency. 0.39.1 (the reveal! button, REND-04) is in it too. Built and waiting to be merged, in this order: 0.40.0 (feng shui and Vastu hints), 0.41.0 (product list), 0.42.0 (cost sheet and design options), 0.43.0 (a before and after for every room photo) and 0.44.0 (clearing things out of a room photo). Pack project comes later.
+**Status:** Up to 0.42.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), feng shui and vastu hints (HARM-01), the product list with links (PROD-06), and the cost sheet, budget, Excel file and design options (COST and OPT-01). Built and waiting to be merged, in this order: 0.43.0 (a before and after for every room photo, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a room photo, PHOTO-03). Then 0.45.0 (the deck of how a room came together, DECK-01). Pack project comes later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -650,6 +652,16 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 - PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
+#### PROD-06 Product list with links, ready to copy. `Done` (0.41.0; Keerthi, 30 December 2026: "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube"; mockup `design/mockups/phase5-product-list-mockup.html` approved the same day)
+- PROD-06.1 A **list with links** button, above the products in a room's list and at the top of the project screen, opens the list. Inside a room, a switch picks **this room** or **whole project** (grouped by room); from the project screen it is always the whole project. With nothing from the library in use yet, the button doesn't show.
+- PROD-06.2 Each product shows once per room, with how many there are, "(x2)". Wallpaper, tiles, wood and curtain samples used in the room are listed too. Paint isn't, as it has no product.
+- PROD-06.3 The link is the web address in the product's "where it's from" box (PROD-01). A shop name typed there is not a link and stays untouched when a link is added.
+- PROD-06.4 A link can be pasted or changed right in the list. It is saved to the product in the library, so it is there for every room. Links are kept exactly as pasted (shop and partner codes matter); only a missing "https://" is added. Something that isn't a web address, or a link too long to keep ("where it's from" holds 500 characters), says so and isn't saved.
+- PROD-06.5 A product without a link is pointed out, and is copied by name only. Any product can be unticked to leave it out; everything is ticked again the next time the list opens.
+- PROD-06.6 **Copy list** copies plain text: the room's name, then each product's name with its link on the next line. What will be copied shows beside the list, with its length against YouTube's 5,000 characters.
+- PROD-06.7 plop. never opens or checks a link (section 4 stays as it is: no internet).
+- PROD-06.8 With design options (OPT-01), **this room** lists the option that is open, and **whole project** lists each room's favourite, like the cost sheet.
+
 #### PROD-04 Quick add while designing. `Done` (0.11.0)
 - PROD-04.1 In the design phase, **Add a product** starts the tool row (`VIEW-06`; until 0.34.0 it was a search box in the 3D view's corner). Press it, or `/`, and a list opens under it with a search box that finds library products as you type; drag a result straight into the room, or click it to put it in the middle.
 - PROD-04.2 Recently used products appear first.
@@ -869,7 +881,7 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 
 Mockup for this phase: `design/mockups/phase5-cost-sheet-options-mockup.html` (30 December 2026, waiting for Keerthi's OK). Lines marked `Proposed` are Claude's details, shown in that mockup.
 
-#### COST-01 Cost sheet. `Building` (0.42.0)
+#### COST-01 Cost sheet. `Done` (0.42.0)
 Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-cost-sheet-options-mockup.html`.
 - COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
 - COST-01.2 Missing prices are shown clearly as "no price yet", not as zero. The total says how many things have no price yet.
@@ -878,22 +890,22 @@ Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-
 - COST-01.5 Paint is bought by the tin: type the tin's size and price, and plop. rounds the litres needed (FIN-02.2) up to whole tins. A tin starts at 4 litres until its size is typed. Paint hidden under wallpaper, tiles or wood isn't counted. They are saved with the project for that colour and finish.
 - COST-01.6 Wallpaper, tiles, wood, curtain fabric, rods and rod ends are counted as in FIN-03.4, FIN-04.5 and FIN-09.12, in the project's currency (APP-05.3). Each room is counted on its own, so the rooms add up exactly to the project.
 
-#### COST-02 Budget, kept simple. `Building` (0.42.0)
+#### COST-02 Budget, kept simple. `Done` (0.42.0)
 - COST-02.1 Set a budget for the project and see how much is used and what's left. It is typed at the top of the cost sheet, with a striped bar beside it; leaving it empty means no budget.
 - COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "delivery, installation and labour are not included. include delivery in a product's price if it applies."
 
-#### COST-05 Running total. `Building` (0.11.0; all of it since 0.42.0)
+#### COST-05 Running total. `Done` (0.11.0; all of it since 0.42.0)
 - COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used ("82% of budget"). In a smaller window it stands on two lines.
 - COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
 - COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.
 - COST-05.4 Paint, wallpaper, tiles, wood and curtains count in the running total.
 
-#### COST-03 Excel export. `Building` (0.42.0)
+#### COST-03 Excel export. `Done` (0.42.0)
 - COST-03.1 Exports a formatted `.xlsx` into the project's `deliverables/` folder with a summary sheet (totals per room) and a detail sheet (every product listed one by one, then added up); totals in Excel match PLOP's exactly.
 - COST-03.2 The detail sheet has each product's picture and its link, when "where it's from" holds a web address. Totals are Excel sums, so they follow if a price is changed in Excel.
 - COST-03.3 A new export never replaces an earlier file; it gets a number after its name.
 
-#### COST-04 Compare options. `Building` (0.42.0)
+#### COST-04 Compare options. `Done` (0.42.0)
 - COST-04.1 Costs of two design options shown side by side with the difference.
 - COST-04.2 Under the pictures, a list shows only what differs, with one line for everything that is the same in each.
 - COST-04.3 Each picture is drawn from the view open in the room, with the same light. From the 2D plan, the room shows 3D while you compare and goes back to the plan afterwards. The pictures are never saved to disk (APP-09).
@@ -904,19 +916,29 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - PHOTO-02.2 **Colour picker from photos:** pick a colour straight off your photo (for example, the current wall paint or the floor) to use as a finish.
 - PHOTO-02.3 **Measurement check:** with the photo see-through over the 3D view, any wall, door or window that doesn't line up shows clearly, so you can fix a mistyped measurement.
 
-#### OPT-01 Design options. `Building` (0.42.0)
+#### OPT-01 Design options. `Done` (0.42.0)
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 - OPT-01.3 **design options** sits at the top of the room's list: each option with its total, then **try another option**, **compare**, **rename** and **remove** (with undo). A room with one option shows only its total, try another option and rename.
 - OPT-01.4 A new option starts as a copy of the open one. Products, paint, wallpaper, tiles, wood, curtains and lights belong to the option. The room's shape, doors, windows, fixed features, sockets, photos and direction are shared.
 - OPT-01.5 (Keerthi, 30 December 2026: "Yes, but let me mark a favourite") A star marks one option as **your favourite**; the first option is it until you choose another. Only the favourite counts in the project total, the budget and the whole-project Excel file, so looking at another option never changes them. The room total, and the cost sheet and Excel file of "this room", are for the option that is open; when that isn't the favourite, the cost sheet says so. Removing the favourite makes the option then open the favourite.
 
-#### HARM-01 Feng shui and Vastu hints. `Planned`
+#### HARM-01 Feng shui and Vastu hints. `Done` (0.40.0)
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
-- HARM-01.1 Each room can have a "Which way is north?" dial on the plan. (0.31.0: the direction and a north arrow, ROOM-09; turning the arrow by hand comes with the hints.)
-- HARM-01.2 A "Feng shui / Vastu hints" switch in Settings, off by default, with a choice of Vastu, feng shui or both.
-- HARM-01.3 When the switch is on, gentle suggestions show in the side panel only (never over the room view). Examples: head of the bed to the south or east, stove in the south-east, heavy furniture along the south-west (Vastu); bed and desk in "command position", no mirror facing the bed (feng shui).
-- HARM-01.4 Worded as suggestions, never warnings; dismissible like fit warnings. Built offline from written rules (no AI).
+(Keerthi, 30 December 2026: "lets add feng shui and vastu in the next version.. it should be a toggle on/off.. only if its on should it give any vastu/feng shui related hints". Mockup: `design/mockups/phase5-harmony-hints-mockup.html`. Approved by Keerthi the same day.)
+- HARM-01.1 Vastu uses the direction already set for the room (`ROOM-09`). The north arrow on the plan can also be turned by hand, in steps of 45 degrees, as one undo step. Clicking it opens Lights, where the direction is set.
+- HARM-01.2 Settings has one switch, **feng shui and vastu hints**, off by default and remembered. When it is on, a choice shows under it: both, vastu or feng shui.
+- HARM-01.3 When the switch is off, the room never mentions feng shui or vastu. When it is on, hints show in the side panel only, under the fit checks and never over the room view.
+- HARM-01.4 Worded as suggestions, never warnings. They don't count in "things to check" and don't change "this layout works. nice." (`FIT-06.2`). Each says whether it comes from vastu, feng shui or both, and has **show me** and **not for me** (hides that hint for that product; saved with the room and undoable). Built offline from written rules (no AI).
+- HARM-01.5 Each hint has **why?**, which opens one line on the idea behind it.
+- HARM-01.6 At most three hints show at a time; the rest wait behind a "more" button. With none, the panel says "all in harmony. lovely."
+- HARM-01.7 With vastu on and no direction set, the panel asks for the direction once, with a button to set it, and gives no vastu hints that need a compass. It never guesses. Feng shui hints work without it.
+- HARM-01.8 Vastu looks for: the head of a bed pointing north (south is best, then east); beds, sofas and storage in the north-east ninth of the room; wardrobes standing on the north, north-east or east side; a desk where you don't face north, north-east or east; a stove outside the south-east; anything but a rug or a bed over the middle of the room.
+- HARM-01.9 Feng shui looks for: a bed you can't see the door from, or whose foot points straight out of the door; a bed with no wall, or a window, behind its head; a desk, sofa or chair with its back to the door.
+- HARM-01.10 Both look for: a mirror facing the bed; a bed under a beam.
+- HARM-01.11 Only points that most guides share are included. Where guides differ (such as which wall a mirror goes on), plop. says nothing.
+- HARM-01.12 What a product counts as (a bed, a desk, a wardrobe, a stove) comes from the shape it is drawn as, then the words in its name. Several of the same product with the same hint, like dining chairs, share one.
+- HARM-01.13 Hints read the same geometry as the plan and the fit checks, and change as a product is moved or turned.
 
 ### Phase 6: Photo match and before-and-after
 

@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import {
-  cartoonColoursSchema, moneySchema, categoryNameSchema, favouritePaintSchema, MAX_FAVOURITE_PAINTS, type FavouritePaint, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema,
+  cartoonColoursSchema, moneySchema, categoryNameSchema, favouritePaintSchema, MAX_FAVOURITE_PAINTS, type FavouritePaint, emptyLibrary, PRODUCT_CATEGORIES, LIBRARY_FILE, libraryFileSchema, PHOTO_ANGLES, productInputSchema, productSchema,
   type LibraryFile, type PhotoAngle, type Product,
 } from '../../core/product/schema';
+import { readLink, withLink } from '../../core/product/link';
 import { upgradeLibrary } from '../../core/product/migrations';
 import { writeFileAtomic } from './atomicWrite';
 import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
@@ -140,6 +141,23 @@ export class LibraryStore {
       const file = await this.read();
       if (!file.products.some((p) => p.id === id)) throw new Error('No such product');
       await this.write({ ...file, products: file.products.map((p) => (p.id === id ? { ...p, deleted } : p)) });
+    });
+  }
+
+  /** PROD-06.4: changes only the link in "where it's from", on the product as it is now. */
+  setLink(id: string, typed: string): Promise<Product> {
+    return this.serial(async () => {
+      const link = readLink(typed);
+      if (link === null) throw new Error('Not a link');
+      const file = await this.read();
+      const old = file.products.find((p) => p.id === id);
+      if (!old) throw new Error('No such product');
+      const from = withLink(old.from, link);
+      if (from === old.from) return old;
+      // Too long for the library is refused when the file is checked, before anything is written.
+      const product = productSchema.parse({ ...old, from, updatedAt: this.now().toISOString() });
+      await this.write({ ...file, products: file.products.map((p) => (p.id === id ? product : p)) });
+      return product;
     });
   }
 

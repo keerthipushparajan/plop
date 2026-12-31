@@ -110,6 +110,15 @@ test('OPT-01 / COST-04 another option starts as a copy; the favourite is what th
   await total(page).click();
   await expect(page.getByText('you\'re looking at “No sofa”. the project counts “option a”, your favourite.')).toBeVisible();
   await page.getByRole('button', { name: 'close' }).click();
+  // PROD-06.8: the product list follows the same rule.
+  await inList(page, 'list with links').click();
+  const rows = page.getByTestId('product-list-rows');
+  await expect(rows).toContainText('Oak coffee table');
+  await expect(rows).not.toContainText('Olive velvet sofa');
+  await page.getByText('whole project', { exact: true }).click();
+  await expect(rows).toContainText('Olive velvet sofa');
+  await expect(rows).toContainText('Blue bed');
+  await page.getByRole('dialog').getByRole('button', { name: 'close' }).click();
   await options.getByRole('button', { name: 'make “No sofa” your favourite' }).click();
   await expect(total(page)).toContainText('project ₹54,290.00');
   await page.getByRole('button', { name: 'undo', exact: true }).click();

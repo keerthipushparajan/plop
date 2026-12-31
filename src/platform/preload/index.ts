@@ -65,6 +65,7 @@ const bridge: PlopBridge = {
     update: (id, input) => call('library:update', id, input),
     duplicate: (id) => call('library:duplicate', id),
     setDeleted: (id, deleted) => call('library:setDeleted', id, deleted),
+    setLink: (id, link) => call('library:setLink', id, link),
     setColours: (id, colours) => call('library:setColours', id, colours),
     setPrice: (id, price) => call('library:setPrice', id, price),
     paintFavourites: () => call('library:paintFavourites'),
