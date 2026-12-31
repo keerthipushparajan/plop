@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.84 (31 December 2026: 0.47.2 makes the opening bounce on every computer, whatever its animation setting, APP-08.3, from Keerthi)
+**Spec version:** 1.85 (31 December 2026: 0.47.2 makes the opening bounce on every computer, whatever its animation setting, APP-08.3, from Keerthi)
 **Earlier:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
 **Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full)
 **Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)

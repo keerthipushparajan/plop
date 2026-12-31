@@ -7,7 +7,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 ### 0.47.2 (The opening always bounces)
 - **The opening letters now bounce in on every computer** (you asked on 31 December). They already did on most, but if "animation effects" was switched off in Windows, they only faded in, with no striped ring and just one soft plop. Now you get the bounce, the ring and all the notes there too.
 - A click or any key still skips it. Nothing else changes: every other animation still follows the Windows setting.
-- Spec 1.84.
+- Spec 1.85.
 
 ### 0.42.0 (What it all costs, and design options)
 Built from the mockup you OK'd on 30 December, with the favourite you asked for.
