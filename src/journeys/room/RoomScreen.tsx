@@ -15,6 +15,9 @@ import { isCurtainName } from '../../core/product/words';
 import { FindProduct } from './products/FindProduct';
 import { BrowseProducts } from './products/BrowseProducts';
 import { FitHints } from './products/FitHints';
+import type { HarmonyHint, Tradition } from '../../core/room/harmony';
+import { HarmonyHints } from './harmony/HarmonyHints';
+import { harmonyStrings } from './harmony/strings';
 import { ProductDetails } from './products/ProductDetails';
 import { fitStrings, roomProductStrings as pt } from './products/strings';
 import { markUsed, useLibrary } from './products/useLibrary';
@@ -81,6 +84,8 @@ import { finishStrings } from './finish/strings';
 interface RoomScreenProps {
   project: ProjectSummary;
   roomFolder: string;
+  /** HARM-01.2: feng shui and vastu hints, when they're switched on in Settings. */
+  harmony: Tradition | null;
   onBackToProject: () => void;
   onHome: () => void;
   /** APP-11.3: Library and Settings open over the room, and Back returns to it. */
@@ -102,7 +107,7 @@ const same = (a: RoomFile, b: RoomFile) => JSON.stringify(a) === JSON.stringify(
 
 // The room screen: what's in the room | 2D plan | details. Every edit is a command, so it
 // can be undone (APP-02) and is saved automatically (APP-03). The 3D view joins in step 7.
-export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLibrary, onSettings, kept }: RoomScreenProps) {
+export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHome, onLibrary, onSettings, kept }: RoomScreenProps) {
   const [history, setHistory] = useState<History<RoomFile> | null>(null);
   const [selection, setSelection] = useState<PlanSelection>(null);
   // VIEW-06: the tool in use, whose options show on the right.
@@ -641,6 +646,15 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     label: fitStrings.dismissLabel(productName(problem.placedId)),
     apply: (r) => ({ ...r, products: r.products.map((p) => (p.id === problem.placedId ? { ...p, dismissed: [...p.dismissed, problem.key] } : p)) }),
   });
+  // HARM-01.4: "not for me" is kept with the room, like a fit check that's fine.
+  const dismissHarmony = (hint: HarmonyHint) => {
+    const about = new Set(hint.placedIds);
+    doCommand({
+      label: harmonyStrings.dismissLabel(hint.name),
+      apply: (r) => ({ ...r, products: r.products.map((p) => (about.has(p.id) ? { ...p, dismissed: [...p.dismissed, hint.key] } : p)) }),
+    });
+    say(harmonyStrings.dismissed);
+  };
   const selectedPlaced = selection?.kind === 'product' ? shown.products.find((p) => p.id === selection.id) : undefined;
 
   // LIGHT-01: the room's lights and their bulbs.
@@ -655,6 +669,11 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
     apply: (r) => ({ ...r, products: r.products.map((p) => { const bulb = bulbOf(p); return bulb ? { ...p, light: { ...bulb, on } } : p; }) }),
   });
   const setFacing = (deg: number) => doCommand({ label: lt.facingLabel(lt.compass[compassPoint(deg)]), apply: (r) => ({ ...r, wallAFacesDeg: deg }) });
+
+  // HARM-01.1: the north arrow turned by hand; one undo step however far it goes.
+  const turnNorth = (deg: number, phase: DragPhase) => {
+    if (phase === 'end') { setDragged(null); if (deg !== room.wallAFacesDeg) setFacing(deg); } else setDragged({ ...room, wallAFacesDeg: deg });
+  };
 
   const looks = { byId: library.byId, thumbs: library.thumbs };
   const whatOf = (s: SurfaceTarget) => (s.kind === 'walls' ? toolStrings.allTheWalls : s.kind === 'wall' ? `wall ${wallLetter(s.index)}` : `the ${(s.kind === 'floor' ? t.floor : t.ceiling).toLowerCase()}`);
@@ -696,7 +715,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
           <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} onResizeOpening={resizeSide} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
-            hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
+            onTurnNorth={turnNorth} onNorth={() => openTool('lights')} hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />}
             reveal={{ button: <RevealButton reveal={reveal} />, over: <RevealStage reveal={reveal} play={playSlide} />, source: revealSource }} />
         </section>
 
@@ -755,6 +774,7 @@ export function RoomScreen({ project, roomFolder, onBackToProject, onHome, onLib
               onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
           )}
           {room.products.length > 0 && <FitHints problems={problems} onShow={(id) => select({ kind: 'product', id })} onDismiss={dismissProblem} />}
+          {harmony && room.products.length > 0 && <HarmonyHints room={shown} byId={library.byId} from={harmony} unitSystem={units} onShow={(id) => select({ kind: 'product', id })} onDismiss={dismissHarmony} onDirection={() => openTool('lights')} />}
           </>)}
         </aside>
       </div>

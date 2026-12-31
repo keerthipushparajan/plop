@@ -83,7 +83,7 @@ export function App() {
       />
     );
   } else if (settings && project && room) {
-    screen = <RoomScreen key={room} project={project} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} onSettings={() => setShowSettings(true)} kept={keptRoom} />;
+    screen = <RoomScreen key={room} project={project} harmony={settings.harmonyHints ? settings.harmonyFrom : null} roomFolder={room} onBackToProject={() => setRoom(null)} onHome={() => { setRoom(null); setProject(null); }} onLibrary={() => setShowLibrary(true)} onSettings={() => setShowSettings(true)} kept={keptRoom} />;
   } else if (settings && project) {
     screen = (
       <ProjectScreen
