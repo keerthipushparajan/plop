@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { findLink, MAX_FROM_LENGTH, readLink, withLink } from '../../core/product/link';
-import { listText, productList, YOUTUBE_LIMIT, type UsedInRoom } from '../../core/product/productList';
+import { listText, productList, roomsToList, YOUTUBE_LIMIT, type RoomToList } from '../../core/product/productList';
 import { PHOTO_ANGLES, type Product } from '../../core/product/schema';
 import { Button } from '../../ui/components/Button';
 import { Choice } from '../../ui/components/Choice';
@@ -14,7 +14,7 @@ interface ProductListDialogProps {
   /** The project's folder. */
   project: string;
   /** Opened inside a room: that room as it is now, which may be newer than on disk. */
-  here?: UsedInRoom;
+  here?: RoomToList;
   /** `linksChanged`: the library now has new links, so a screen that keeps products should read it again. */
   onClose: (linksChanged: boolean) => void;
 }
@@ -25,7 +25,7 @@ const photoOf = (p: Product) => PHOTO_ANGLES.map((a) => p.photos[a]).find((f) =>
 
 // PROD-06: every product with its link, ready to copy into a video's description.
 export function ProductListDialog({ project, here, onClose }: ProductListDialogProps) {
-  const [rooms, setRooms] = useState<UsedInRoom[] | null>(null);
+  const [rooms, setRooms] = useState<RoomToList[] | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
   const [failed, setFailed] = useState(false);
@@ -43,10 +43,10 @@ export function ProductListDialog({ project, here, onClose }: ProductListDialogP
     void Promise.all([window.plop.rooms.list(project), window.plop.library.list()]).then(async ([list, all]) => {
       if (!live) return;
       const now = opened.current;
-      const used: UsedInRoom[] = list.map((r) => (r.folder === now?.folder ? now : r));
+      const used: RoomToList[] = list.map((r) => (r.folder === now?.folder ? now : r));
       setRooms(used);
       setProducts(all);
-      const files = [...new Set(productList(used, all).flatMap((r) => r.rows.flatMap((x) => photoOf(x.product) ?? [])))];
+      const files = [...new Set([...productList(used, all), ...productList(roomsToList(used, null), all)].flatMap((r) => r.rows.flatMap((x) => photoOf(x.product) ?? [])))];
       const got = await window.plop.library.thumbs(files).catch(() => ({}));
       if (live) setThumbs(got);
     }).catch(() => { if (live) setFailed(true); });
@@ -94,7 +94,7 @@ export function ProductListDialog({ project, here, onClose }: ProductListDialogP
     return unsaved.has(p.id) ? t.notSaved : null;
   };
 
-  const shown = useMemo(() => productList((rooms ?? []).filter((r) => scope === 'all' || r.folder === here?.folder), products), [rooms, products, scope, here?.folder]);
+  const shown = useMemo(() => productList(roomsToList(rooms ?? [], scope === 'all' ? null : here?.folder ?? null), products), [rooms, products, scope, here?.folder]);
   const text = listText(shown, leftOut, linkOf);
   const without = new Set(shown.flatMap((r) => r.rows.filter((x) => !leftOut.has(x.key) && !linkOf(x.product)).map((x) => x.product.id))).size;
   const over = text.length > YOUTUBE_LIMIT;

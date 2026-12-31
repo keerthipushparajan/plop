@@ -19,7 +19,11 @@ function asLink(text: string): string | null {
 function written(words: string): string | null {
   const found = words.match(ADDRESS)?.[0];
   if (!found) return null;
-  return found === words.trim() ? found : found.replace(/[),.;:!\]]+$/, '');
+  if (found === words.trim()) return found;
+  let link = found.replace(/[,.;:!\]]+$/, '');
+  // "(www.shop.com/lamp)" ends before the bracket; "/lamp_(small)" keeps it.
+  while (link.endsWith(')') && link.split('(').length < link.split(')').length) link = link.slice(0, -1).replace(/[,.;:!\]]+$/, '');
+  return link;
 }
 
 /** The link in "where it's from", ready to click ("https://" added when it was left off), or null. */

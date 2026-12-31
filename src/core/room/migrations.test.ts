@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { roomVersion, upgradeRoom } from './migrations';
-import { ROOM_SCHEMA_VERSION, roomFileSchema } from './schema';
+import { firstOption, ROOM_SCHEMA_VERSION, roomFileSchema } from './schema';
 
 /** Doors from before schema 12 open as solid ones (OPEN-01.3). */
 const solidDoors = (old: { openings: object[] }) => old.openings.map((o) => ({ ...o, glass: false }));
@@ -105,7 +105,7 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v10.json'), 'utf8'));
     expect(roomVersion(old)).toBe(10);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, openings: old.openings.map((o: object) => ({ ...o, glass: false })) });
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, openings: old.openings.map((o: object) => ({ ...o, glass: false })), options: firstOption() });
     expect(room.products.every((p) => p.flowers === undefined)).toBe(true);
   });
 
@@ -113,8 +113,16 @@ describe('room file migrations (CLAUDE.md 7)', () => {
     const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v11.json'), 'utf8'));
     expect(roomVersion(old)).toBe(11);
     const room = roomFileSchema.parse(upgradeRoom(old));
-    expect(room).toEqual({ ...old, schemaVersion: 12, fixed: [{ ...old.fixed[0], outMm: 0 }], openings: [{ ...old.openings[0], glass: false }] });
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, fixed: [{ ...old.fixed[0], outMm: 0 }], openings: [{ ...old.openings[0], glass: false }], options: firstOption() });
     expect(room.products[0]!.flowers?.kind).toBe('tulips');
+  });
+
+  it('OPT-01.4 a room saved by 0.31.0 to 0.41.0 (schema 12) opens with one design option holding everything it had', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/rooms/room-v12.json'), 'utf8'));
+    expect(roomVersion(old)).toBe(12);
+    const room = roomFileSchema.parse(upgradeRoom(old));
+    expect(room).toEqual({ ...old, schemaVersion: ROOM_SCHEMA_VERSION, options: firstOption() });
+    expect(room.options).toEqual({ openId: 'first', favouriteId: 'first', list: [{ id: 'first', name: 'option a', design: null }] });
   });
 
   it('PROJ-05.3 a room from a newer plop. is left alone (and fails to parse, so it is never overwritten)', () => {

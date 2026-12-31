@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
-import { newProjectFile, PROJECT_FILE, PROJECT_SCHEMA_VERSION, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectDetails, type ProjectFile, type ProjectSummary } from '../../core/project';
+import { newProjectFile, PROJECT_FILE, PROJECT_SCHEMA_VERSION, PROJECT_SUBFOLDERS, projectFileSchema, type ProjectCosts, type ProjectDetails, type ProjectFile, type ProjectSummary } from '../../core/project';
 import { isOlderProject, upgradeProject } from '../../core/projectMigrations';
 import type { UnitSystem } from '../../core/settings';
 import { writeFileAtomic } from './atomicWrite';
@@ -160,9 +160,9 @@ export class ProjectStore {
     const base = { folder: entry.folder, lastOpenedAt: entry.lastOpenedAt };
     if (!file) {
       const tooNew = await this.isTooNew(entry.folder);
-      return { ...base, name: basename(entry.folder), rooms: 0, cardColour: 0, missing: !tooNew, tooNew, unitSystem: 'metric', currency: 'USD', rates: {} };
+      return { ...base, name: basename(entry.folder), rooms: 0, cardColour: 0, missing: !tooNew, tooNew, unitSystem: 'metric', currency: 'USD', rates: {}, budget: null, paintPrices: {} };
     }
-    return { ...base, name: file.name, rooms: file.rooms.length, cardColour: file.cardColour, missing: false, tooNew: false, unitSystem: file.unitSystem, currency: file.currency, rates: file.rates };
+    return { ...base, name: file.name, rooms: file.rooms.length, cardColour: file.cardColour, missing: false, tooNew: false, unitSystem: file.unitSystem, currency: file.currency, rates: file.rates, budget: file.budget, paintPrices: file.paintPrices };
   }
 
   list(): Promise<ProjectSummary[]> {
@@ -242,9 +242,9 @@ export class ProjectStore {
 
   /**
    * APP-05.1 / APP-05.3: a project's own unit and currency, with the exchange rates typed for
-   * prices in other currencies. The prices themselves stay as they are in the library.
+   * prices in other currencies; or (COST-01.5, COST-02.1) its budget and paint prices. The prices themselves stay as they are in the library.
    */
-  updateDetails(folder: string, details: ProjectDetails): Promise<ProjectSummary> {
+  updateDetails(folder: string, details: ProjectDetails | ProjectCosts): Promise<ProjectSummary> {
     return this.serial(async () => {
       const file = await this.readProject(folder);
       if (!file) throw new Error('Project not found');

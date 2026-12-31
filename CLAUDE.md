@@ -33,7 +33,7 @@ This file is read at the start of every Claude session that works on PLOP. Every
 ## 4. The non-negotiables
 
 1. **Free and offline.** PLOP runs entirely on the user's computer. No accounts, no cloud, no telemetry, no analytics, no AI services, no paid APIs, no fonts or scripts from the internet. PLOP makes no network requests at all.
-2. **Open licences only.** Every dependency must be MIT, Apache-2.0, BSD, ISC or similarly permissive, and free for commercial use. Check the licence before adding a package, and record new major dependencies in `docs/DECISIONS.md`. No GPL in the shipped app.
+2. **Open licences only.** Every dependency must be MIT, Apache-2.0, BSD, ISC or similarly permissive, and free for commercial use. Check the licence before adding a package, **and the licences of the packages it brings along** (one of ExcelJS's had none, 30 December 2026), and record new major dependencies in `docs/DECISIONS.md`. No GPL in the shipped app.
 3. **Never lose the user's work.** Saving is atomic (write to a temporary file, then rename over the old one), automatic, and backed up. Opening an old project must always work (see section 7).
 4. **Geometry is exact.** All lengths are stored in **millimetres**. The room model is the only truth. The 2D plan, the 3D view, renders and cost quantities are all *computed from* the model and never edited directly.
 5. **Windows first, Mac ready.** Nothing may assume Windows. See section 6.

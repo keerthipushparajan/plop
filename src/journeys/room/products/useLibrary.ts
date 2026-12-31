@@ -3,8 +3,10 @@ import { shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
 import { priceIn, type Rates } from '../../../core/rates';
 import { isLight, lightOf } from '../../../core/room/light';
+import type { Money } from '../../../core/money';
 import type { ShownProduct } from '../../../core/room/products';
 import type { Curtain, PlacedProduct, RoomFinishes, SurfaceFinish } from '../../../core/room/schema';
+import { saveSoon } from '../../lateSaves';
 import type { PreviewProduct } from '../../../view3d/CartoonPreview';
 import type { Curtain3D } from '../../../view3d/curtain3D';
 import type { Finish3D, Finishes3D } from '../../../view3d/finishTexture';
@@ -29,6 +31,7 @@ const UNKNOWN = { name: '?', widthMm: 600, depthMm: 600, heightMm: 600, shape: '
 // product as it is in the library, for editing it and for the price as it was typed.
 export function useLibrary(currency: string, rates: Rates) {
   const [saved, setProducts] = useState<Product[]>([]);
+  const [ready, setReady] = useState(false);
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
   const [pictures, setPictures] = useState<Record<string, string | null>>({});
   const requested = useRef(new Set<string>());
@@ -36,6 +39,7 @@ export function useLibrary(currency: string, rates: Rates) {
   const refresh = useCallback(async () => {
     const list = await window.plop.library.list().catch(() => [] as Product[]);
     setProducts(list);
+    setReady(true);
     const fronts = [...new Set(list.map((p) => p.photos.front).filter((f): f is string => !!f))];
     setThumbs(await window.plop.library.thumbs(fronts).catch(() => ({})));
   }, []);
@@ -120,5 +124,11 @@ export function useLibrary(currency: string, rates: Rates) {
     saving.current.set(id, setTimeout(() => { saving.current.delete(id); void window.plop.library.setColours(id, colours).catch(() => undefined); }, SAVE_COLOURS_MS));
   }, []);
 
-  return { products, byId, raw, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
+  /** COST-01.4: a price typed in the cost sheet is the product's own price, everywhere it is used. */
+  const setPrice = useCallback((id: string, price: Money | null) => {
+    setProducts((now) => now.map((p) => (p.id === id ? { ...p, price } : p)));
+    saveSoon(`price ${id}`, () => window.plop.library.setPrice(id, price).then(() => undefined, () => refresh()));
+  }, [refresh]);
+
+  return { ready, setPrice, products, byId, raw, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

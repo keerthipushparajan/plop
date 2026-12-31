@@ -8,11 +8,17 @@ export const YOUTUBE_LIMIT = 5000;
 
 /** What a room uses from the library: things placed in it, then its finishes and curtains. */
 export interface UsedInRoom { name: string; folder: string; productIds: string[]; finishIds?: string[]; curtainIds?: string[] }
+/** The favourite design option's things (OPT-01.5): what a whole-project list shows for a room. */
+export interface RoomToList extends UsedInRoom { favourite?: Omit<UsedInRoom, 'name' | 'folder'> }
 /** `count` is only for things you can count; a wallpaper on three walls is still one wallpaper. */
 export interface ListRow { key: string; product: Product; count: number }
 export interface ListRoom { folder: string; name: string; rows: ListRow[] }
 
 export const usesAnything = (r: Omit<UsedInRoom, 'name' | 'folder'>): boolean => r.productIds.length + (r.finishIds?.length ?? 0) + (r.curtainIds?.length ?? 0) > 0;
+
+/** PROD-06.8: this room lists the design option that's open; the whole project lists each room's favourite. */
+export const roomsToList = (rooms: readonly RoomToList[], only: string | null): UsedInRoom[] =>
+  (only === null ? rooms.map((r) => ({ ...r, ...r.favourite })) : rooms.filter((r) => r.folder === only));
 
 /** PROD-06.2: each product once per room, in the order it was put in. Rooms with nothing are left out. */
 export function productList(rooms: readonly UsedInRoom[], products: readonly Product[]): ListRoom[] {

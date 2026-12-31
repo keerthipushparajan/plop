@@ -1,6 +1,8 @@
 # PLOP product spec
 
-**Spec version:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
+**Spec version:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
+**Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full)
+**Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
 **Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
 **Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
@@ -18,7 +20,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.40.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), and feng shui and vastu hints (HARM-01). 0.41.0 (the product list with links, PROD-06) is built and waiting to be merged. Next is a before and after for every room photo (PHOTO-01), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
+**Status:** Up to 0.41.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), feng shui and vastu hints (HARM-01), and the product list with links (PROD-06). 0.42.0 (the cost sheet, budget, Excel file and design options, COST and OPT-01) is built and waiting to be merged. A before and after for every room photo (PHOTO-01) comes next, then the deck of how a room came together. Pack project comes later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -645,7 +647,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 - PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
-#### PROD-06 Product list with links, ready to copy. `Building` (0.41.0; Keerthi, 30 December 2026: "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube"; mockup `design/mockups/phase5-product-list-mockup.html` approved the same day)
+#### PROD-06 Product list with links, ready to copy. `Done` (0.41.0; Keerthi, 30 December 2026: "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube"; mockup `design/mockups/phase5-product-list-mockup.html` approved the same day)
 - PROD-06.1 A **list with links** button, above the products in a room's list and at the top of the project screen, opens the list. Inside a room, a switch picks **this room** or **whole project** (grouped by room); from the project screen it is always the whole project. With nothing from the library in use yet, the button doesn't show.
 - PROD-06.2 Each product shows once per room, with how many there are, "(x2)". Wallpaper, tiles, wood and curtain samples used in the room are listed too. Paint isn't, as it has no product.
 - PROD-06.3 The link is the web address in the product's "where it's from" box (PROD-01). A shop name typed there is not a link and stays untouched when a link is added.
@@ -653,6 +655,7 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-06.5 A product without a link is pointed out, and is copied by name only. Any product can be unticked to leave it out; everything is ticked again the next time the list opens.
 - PROD-06.6 **Copy list** copies plain text: the room's name, then each product's name with its link on the next line. What will be copied shows beside the list, with its length against YouTube's 5,000 characters.
 - PROD-06.7 plop. never opens or checks a link (section 4 stays as it is: no internet).
+- PROD-06.8 With design options (OPT-01), **this room** lists the option that is open, and **whole project** lists each room's favourite, like the cost sheet.
 
 #### PROD-04 Quick add while designing. `Done` (0.11.0)
 - PROD-04.1 In the design phase, **Add a product** starts the tool row (`VIEW-06`; until 0.34.0 it was a search box in the 3D view's corner). Press it, or `/`, and a list opens under it with a search box that finds library products as you type; drag a result straight into the room, or click it to put it in the middle.
@@ -871,25 +874,36 @@ Ceiling, pendant, wall, floor lamp, table lamp, spots, strip. Brightness (lumens
 
 ### Phase 5: Costs and design options
 
-#### COST-01 Cost sheet. `Planned`
+Mockup for this phase: `design/mockups/phase5-cost-sheet-options-mockup.html` (30 December 2026, waiting for Keerthi's OK). Lines marked `Proposed` are Claude's details, shown in that mockup.
+
+#### COST-01 Cost sheet. `Building` (0.42.0)
+Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-cost-sheet-options-mockup.html`.
 - COST-01.1 Lists every placed product one by one (photo, name, room, quantity, unit price, line total), then subtotals per room and a grand total for the project. Finish quantities (paint, wallpaper, flooring) are listed too.
-- COST-01.2 Missing prices are shown clearly as "No price yet", not as zero.
+- COST-01.2 Missing prices are shown clearly as "no price yet", not as zero. The total says how many things have no price yet.
+- COST-01.3 It opens as a box over the room, from the running total, or from **cost sheet** on the project screen. A switch picks **this room** or **whole project** (grouped by room).
+- COST-01.4 A price can be typed right in the sheet, and every total follows while you type. It is saved to the product in the library, so every room and project shows it. Clearing it means "no price yet".
+- COST-01.5 Paint is bought by the tin: type the tin's size and price, and plop. rounds the litres needed (FIN-02.2) up to whole tins. A tin starts at 4 litres until its size is typed. Paint hidden under wallpaper, tiles or wood isn't counted. They are saved with the project for that colour and finish.
+- COST-01.6 Wallpaper, tiles, wood, curtain fabric, rods and rod ends are counted as in FIN-03.4, FIN-04.5 and FIN-09.12, in the project's currency (APP-05.3). Each room is counted on its own, so the rooms add up exactly to the project.
 
-#### COST-02 Budget, kept simple. `Planned`
-- COST-02.1 Set a budget for the project and see how much is used and what's left.
-- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "Delivery, installation and labour are not included. Include delivery in a product's price if it applies."
+#### COST-02 Budget, kept simple. `Building` (0.42.0)
+- COST-02.1 Set a budget for the project and see how much is used and what's left. It is typed at the top of the cost sheet, with a striped bar beside it; leaving it empty means no budget.
+- COST-02.2 No extra cost lines. The cost sheet and the Excel file carry one note: "delivery, installation and labour are not included. include delivery in a product's price if it applies."
 
-#### COST-05 Running total. `Building` (0.11.0: room and project totals at the top of the room screen; budget % comes with COST-02)
-**Still to come:** how much of the budget is used, and opening the cost sheet (05.1 to 05.3, come with `COST-01` and `COST-02`). Everything else here is in the app.
-- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used (for example "₹1,84,000 of ₹2,50,000 · 74%").
+#### COST-05 Running total. `Building` (0.11.0; all of it since 0.42.0)
+- COST-05.1 A small, quiet indicator in the design phase shows the room total, the project total and, if a budget is set, how much of it is used ("82% of budget"). In a smaller window it stands on two lines.
 - COST-05.2 It updates instantly when a product is added, removed or repriced. Clicking it opens the cost sheet.
 - COST-05.3 Going over budget changes it to a gentle warning colour, never a pop-up.
+- COST-05.4 Paint, wallpaper, tiles, wood and curtains count in the running total.
 
-#### COST-03 Excel export. `Planned`
+#### COST-03 Excel export. `Building` (0.42.0)
 - COST-03.1 Exports a formatted `.xlsx` into the project's `deliverables/` folder with a summary sheet (totals per room) and a detail sheet (every product listed one by one, then added up); totals in Excel match PLOP's exactly.
+- COST-03.2 The detail sheet has each product's picture and its link, when "where it's from" holds a web address. Totals are Excel sums, so they follow if a price is changed in Excel.
+- COST-03.3 A new export never replaces an earlier file; it gets a number after its name.
 
-#### COST-04 Compare options. `Planned`
+#### COST-04 Compare options. `Building` (0.42.0)
 - COST-04.1 Costs of two design options shown side by side with the difference.
+- COST-04.2 Under the pictures, a list shows only what differs, with one line for everything that is the same in each.
+- COST-04.3 Each picture is drawn from the view open in the room, with the same light. From the 2D plan, the room shows 3D while you compare and goes back to the plan afterwards. The pictures are never saved to disk (APP-09).
 
 #### PHOTO-02 Use room photos to make the 3D room more real (no AI, no internet). `Planned`
 Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo shows which wall, floor area and window, using plain geometry. That makes these possible:
@@ -897,9 +911,12 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - PHOTO-02.2 **Colour picker from photos:** pick a colour straight off your photo (for example, the current wall paint or the floor) to use as a finish.
 - PHOTO-02.3 **Measurement check:** with the photo see-through over the 3D view, any wall, door or window that doesn't line up shows clearly, so you can fix a mistyped measurement.
 
-#### OPT-01 Design options. `Planned`
+#### OPT-01 Design options. `Building` (0.42.0)
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
+- OPT-01.3 **design options** sits at the top of the room's list: each option with its total, then **try another option**, **compare**, **rename** and **remove** (with undo). A room with one option shows only its total, try another option and rename.
+- OPT-01.4 A new option starts as a copy of the open one. Products, paint, wallpaper, tiles, wood, curtains and lights belong to the option. The room's shape, doors, windows, fixed features, sockets, photos and direction are shared.
+- OPT-01.5 (Keerthi, 30 December 2026: "Yes, but let me mark a favourite") A star marks one option as **your favourite**; the first option is it until you choose another. Only the favourite counts in the project total, the budget and the whole-project Excel file, so looking at another option never changes them. The room total, and the cost sheet and Excel file of "this room", are for the option that is open; when that isn't the favourite, the cost sheet says so. Removing the favourite makes the option then open the favourite.
 
 #### HARM-01 Feng shui and Vastu hints. `Done` (0.40.0)
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)

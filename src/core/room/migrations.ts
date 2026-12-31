@@ -41,6 +41,8 @@ const steps: Record<number, (old: Raw) => Raw> = {
     fixed: (Array.isArray(old.fixed) ? old.fixed : []).map((f: Raw) => ({ ...f, outMm: 0 })),
     openings: (Array.isArray(old.openings) ? old.openings : []).map((o: Raw) => ({ ...o, glass: false })),
   }),
+  // 12 -> 13: a room can have several design options (OPT-01). An old room's design is its only one.
+  12: (old) => ({ ...old, schemaVersion: 13, options: { openId: 'first', favouriteId: 'first', list: [{ id: 'first', name: 'option a', design: null }] } }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

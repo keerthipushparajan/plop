@@ -1,4 +1,4 @@
-import type { ProjectDetails } from '../../core/project';
+import type { ProjectCosts, ProjectDetails } from '../../core/project';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
 import { promises as fs } from 'node:fs';
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
@@ -11,12 +11,22 @@ import { RoomStore, type NewRoom } from './roomStore';
 import { SessionStore } from './sessionStore';
 import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
+import { DELIVERABLES, saveCostFile } from './costFile';
 
 /** A small preview of a photo as a data: URL, made in memory and never written to disk (APP-09). */
 function thumbnail(path: string, width = 360): string | null {
   const image = nativeImage.createFromPath(path);
   if (image.isEmpty()) return null;
   return (image.getSize().width > width ? image.resize({ width, quality: 'good' }) : image).toDataURL();
+}
+
+/** COST-03.2: a small picture for the Excel file, twice the size it is shown at so it stays sharp. */
+function smallPicture(path: string): { png: Uint8Array; width: number; height: number } | null {
+  const image = nativeImage.createFromPath(path);
+  if (image.isEmpty()) return null;
+  const { width, height } = image.getSize();
+  const small = Math.max(width, height) > 96 ? image.resize({ ...(width >= height ? { width: 96 } : { height: 96 }), quality: 'good' }) : image;
+  return { png: small.toPNG(), ...small.getSize() };
 }
 
 /** PROD-03: Documents/PLOP Library. PLOP_LIBRARY_DIR lets journey tests use a throwaway one. */
@@ -200,6 +210,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
   ipcMain.handle('library:setLink', (_e, id: unknown, link: unknown) => library.setLink(text(id), text(link)));
   ipcMain.handle('library:setColours', (_e, id: unknown, colours: unknown) => library.setColours(text(id), colours));
+  ipcMain.handle('library:setPrice', (_e, id: unknown, price: unknown) => library.setPrice(text(id), price));
   ipcMain.handle('library:paintFavourites', () => library.paintFavourites());
   ipcMain.handle('library:addPaintFavourite', (_e, fav: unknown) => library.addPaintFavourite(fav));
   ipcMain.handle('library:removePaintFavourite', (_e, hex: unknown) => library.removePaintFavourite(hex));
@@ -277,6 +288,22 @@ void app.whenReady().then(() => {
   ipcMain.handle('projects:rename', (_e, folder: unknown, name: unknown) => store.rename(text(folder), text(name)));
   ipcMain.handle('projects:updateDetails', (_e, folder: unknown, details: ProjectDetails) =>
     store.updateDetails(text(folder), { unitSystem: details?.unitSystem, currency: text(details?.currency), rates: details?.rates ?? {} }));
+  ipcMain.handle('projects:setCosts', (_e, folder: unknown, costs: ProjectCosts) =>
+    store.updateDetails(text(folder), { budget: costs?.budget ?? null, paintPrices: costs?.paintPrices ?? {} }));
+  ipcMain.handle('projects:saveExcel', async (_e, folder: unknown, room: unknown) => {
+    const project = (await store.list()).find((p) => p.folder === folder && !p.missing && !p.tooNew);
+    if (!project) throw new Error('Project not found');
+    const picture = (photo: string) => { try { return smallPicture(library.photoPath(photo)); } catch { return null; } };
+    return saveCostFile({ project, rooms, library, picture, now: new Date() }, room === null ? null : text(room));
+  });
+  ipcMain.handle('projects:showDeliverables', async (_e, folder: unknown) => {
+    const project = (await store.list()).find((p) => p.folder === folder);
+    if (!project) return;
+    const dir = join(project.folder, DELIVERABLES);
+    await fs.mkdir(dir, { recursive: true });
+    // Journey tests have no file manager to open.
+    if (!process.env.PLOP_USER_DATA) await shell.openPath(dir);
+  });
   ipcMain.handle('projects:duplicate', (_e, folder: unknown) => store.duplicate(text(folder)));
   ipcMain.handle('projects:moveToBin', (_e, folder: unknown) => store.scheduleTrash(text(folder)));
   ipcMain.handle('projects:undoMoveToBin', (_e, folder: unknown) => store.cancelTrash(text(folder)));
