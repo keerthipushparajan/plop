@@ -236,6 +236,61 @@ test('PROD-02.6 a Mirror shape; PROD-02.7 a new category made in Add product, sh
   await app.close();
 });
 
+test('PROD-05.8 in add many, click a photo of a row to choose where the next photo is pasted', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add many' }).click();
+  const copy = (colour: number) => app.evaluate(({ clipboard, ClipboardItem }, data) => clipboard.write([new ClipboardItem({ 'image/png': new Blob([Buffer.from(data, 'base64')], { type: 'image/png' }) })]), png(40, 40, () => [colour, 60, 50]).toString('base64'));
+  const paste = () => page.keyboard.press('ControlOrMeta+v');
+  const rows = page.getByTestId('bulk-row');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+
+  // With nothing picked, each pasted photo is a new product, as before.
+  await copy(10);
+  await paste();
+  await expect(rows).toHaveCount(1);
+  await copy(20);
+  await paste();
+  await expect(rows).toHaveCount(2);
+
+  // Picking a row's back photo sends the next one there, and opens nothing.
+  await button('add a back photo of product 1').click();
+  await expect(button('add a back photo of product 1')).toHaveAttribute('aria-pressed', 'true');
+  await copy(30);
+  await paste();
+  await expect(button('replace the back photo of product 1')).toHaveAttribute('aria-pressed', 'false');
+  await expect(button('add a side photo of product 1')).toBeVisible();
+  await expect(button('add a back photo of product 2')).toBeVisible();
+  await expect(rows).toHaveCount(2);
+
+  // A photo that's there is swapped, the main one too.
+  const front = () => rows.nth(1).getByRole('img', { name: 'photo of product 2' }).getAttribute('src');
+  const before = await front();
+  await button('replace the front photo of product 2').click();
+  await copy(200);
+  await paste();
+  await expect.poll(front).not.toBe(before);
+  await expect(rows).toHaveCount(2);
+
+  // It can be taken out again, and clicking a picked one lets go of it.
+  await button('replace the back photo of product 1').click();
+  await button('remove the back photo of product 1').click();
+  await button('add a back photo of product 1').click();
+  await button('add a back photo of product 1').click();
+  await copy(90);
+  await paste();
+  await expect(rows).toHaveCount(3);
+  await expect(button('add a back photo of product 1')).toBeVisible();
+  if (process.env.SHOT) {
+    await button('add a side photo of product 1').click();
+    await button('replace the front photo of product 2').click();
+    await page.screenshot({ path: process.env.SHOT });
+  }
+  await app.close();
+});
+
 test('PROD-05 Add many products: 22 photos become 22 rows on one page, more photos per row, names from files, one button adds them all', async () => {
   const box = freshSandbox({ welcomeDone: true });
   const names = ['arched-brass-mirror', 'leopard_side_table', 'Linen sofa', 'IMG_2041', ...Array.from({ length: 18 }, (_, i) => `chair-${i + 1}`)];
@@ -264,7 +319,8 @@ test('PROD-05 Add many products: 22 photos become 22 rows on one page, more phot
 
   // PROD-05.3: more photos for a product, right in its row.
   await row(1).getByRole('button', { name: 'add a side photo of product 1' }).click();
-  await expect(row(1).getByRole('button', { name: 'remove the side photo of product 1' })).toBeVisible();
+  await row(1).getByRole('button', { name: 'browse for the side photo of product 1' }).click();
+  await expect(row(1).getByRole('button', { name: 'replace the side photo of product 1' })).toBeVisible();
 
   // PROD-05.4: rows still missing something are pointed out; nothing is lost.
   await page.getByRole('button', { name: 'add all 22 to library' }).click();

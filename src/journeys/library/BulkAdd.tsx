@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney, parsePrice } from '../../core/money';
 import { nameFromFile } from '../../core/product/fileNames';
-import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, TIDY_ANGLES, type Cutouts, type PhotoAngle, type ProductInput, type TidyAngle } from '../../core/product/schema';
+import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PHOTO_ANGLES, PRODUCT_CATEGORIES, TIDY_ANGLES, type Cutouts, type PhotoAngle, type ProductInput, type TidyAngle } from '../../core/product/schema';
 import { kindFromWords } from '../../core/product/words';
 import type { UnitSystem } from '../../core/settings';
 import { formatLength, parseLength } from '../../core/units';
@@ -10,7 +10,7 @@ import { Button } from '../../ui/components/Button';
 import { Wordmark } from '../../ui/components/Wordmark';
 import type { PreviewProduct } from '../../view3d/CartoonPreview';
 import { BulkRow, type BulkItem, type RowProblems, type SizeKey } from './BulkRow';
-import { bulkAddStrings as t } from './strings';
+import { addProductStrings, bulkAddStrings as t } from './strings';
 import { TidyCutout } from './TidyCutout';
 import './library.css';
 
@@ -24,6 +24,9 @@ interface BulkAddProps {
   onCancel: () => void;
   onAdded: (count: number) => void;
 }
+
+/** One photo of one row. */
+interface PickedAngle { key: number; angle: PhotoAngle }
 
 let nextKey = 1;
 const SIZES: SizeKey[] = ['width', 'depth', 'height'];
@@ -54,6 +57,8 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [tidying, setTidying] = useState<{ key: number; large: Partial<Record<TidyAngle, string>> } | null>(null);
+  const isTidying = !!tidying;
   useEffect(() => { void window.plop.library.categories().then(setOwn).catch(() => undefined); }, []);
   const categories = [...PRODUCT_CATEGORIES, ...own];
 
@@ -63,27 +68,55 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
     const kind = item.categoryPicked ? null : kindFromWords(name);
     change(item.key, { name, ...(kind ? { category: kind.category } : {}) });
   };
-  const addAngle = async (item: BulkItem, angle: PhotoAngle) => {
-    const [photo] = await window.plop.photos.pick('product');
-    if (photo) change(item.key, { photos: { ...item.photos, [angle]: { value: photo.path, thumb: photo.thumb } }, cutouts: withoutCutout(item.cutouts, angle) });
+  // PROD-05.8: the row's photo clicked by hand, where the next pasted photo goes. With none, each photo is a new row.
+  const [picked, setPicked] = useState<PickedAngle | null>(null);
+  const [pasteFailed, setPasteFailed] = useState(false);
+  const pickAngle = (key: number, angle: PhotoAngle) => {
+    setPasteFailed(false);
+    setPicked((now) => (now?.key === key && now.angle === angle ? null : { key, angle }));
+  };
+  /** The first photo goes in the picked place, any more in the row's empty ones; what's left over becomes new rows. */
+  const placeInRow = ({ key, angle }: PickedAngle, got: PickedPhoto[]) => setItems((now) => {
+    const row = now.find((it) => it.key === key);
+    if (!row) return [...now, ...got.map(rowFor)];
+    const places = [angle, ...PHOTO_ANGLES.filter((a) => a !== angle && !row.photos[a])];
+    const photos = { ...row.photos };
+    let cutouts = row.cutouts;
+    got.slice(0, places.length).forEach((p, i) => { photos[places[i]!] = { value: p.path, thumb: p.thumb }; cutouts = withoutCutout(cutouts, places[i]!); });
+    return [...now.map((it) => (it === row ? { ...row, photos, cutouts } : it)), ...got.slice(places.length).map(rowFor)];
+  });
+  const browseAngle = async (place: PickedAngle) => {
+    const got = await window.plop.photos.pick('product');
+    if (!got.length) return;
+    placeInRow(place, got.slice(0, 1));
+    setPicked(null);
+    setPasteFailed(false);
   };
   const removeAngle = (item: BulkItem, angle: PhotoAngle) => {
     const photos = { ...item.photos };
     delete photos[angle];
     change(item.key, { photos, cutouts: withoutCutout(item.cutouts, angle) });
+    setPicked(null);
   };
 
-  // Pasted pictures become new rows too (PROD-05.1); typing in a box is left alone.
+  // Pasted pictures become new rows too (PROD-05.1), unless a row's photo is picked (PROD-05.8). Typing in a box is left alone.
   useEffect(() => {
+    if (isTidying) return;
     const onPaste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
       if (!files.length) return;
       e.preventDefault();
-      void window.plop.photos.fromPaste(files).then(addPhotos);
+      setPicked(null);
+      void window.plop.photos.fromPaste(files).then((got) => {
+        setPasteFailed(got.length === 0);
+        if (!got.length) setPicked(picked);
+        else if (picked) placeInRow(picked, got);
+        else addPhotos(got);
+      });
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, []);
+  }, [picked, isTidying]);
 
   const checked = useMemo(() => items.map((it) => {
     const sizes = Object.fromEntries(SIZES.map((k) => {
@@ -98,7 +131,6 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
   const needing = checked.filter((c) => !c.ok).length;
 
   // PROD-02.9.1: Tidy the cut-out for one row, with the larger photos the room uses.
-  const [tidying, setTidying] = useState<{ key: number; large: Partial<Record<TidyAngle, string>> } | null>(null);
   const openTidy = async (item: BulkItem) => {
     const got = await Promise.all(TIDY_ANGLES.map(async (a) => [a, item.photos[a] ? await window.plop.photos.large(item.photos[a]!.value).catch(() => null) : null] as const));
     const large = Object.fromEntries(got.filter(([, url]) => url)) as Partial<Record<TidyAngle, string>>;
@@ -194,7 +226,7 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
             <BulkRow key={it.key} item={it} index={i} categories={categories.includes(it.category) ? categories : [...categories, it.category]} problems={problems} showProblems={tried}
               sizePlaceholder={sizePlaceholder} tidySize={(typed) => { const read = parseLength(typed, unitSystem); return read.ok ? formatLength(read.mm, unitSystem) : typed; }} pricePlaceholder={pricePlaceholder}
               onChange={(c) => change(it.key, c)} onName={(name) => rename(it, name)}
-              onAddPhoto={(a) => void addAngle(it, a)} onRemovePhoto={(a) => removeAngle(it, a)}
+              picked={picked?.key === it.key ? picked.angle : null} onPickPhoto={(a) => pickAngle(it.key, a)} onBrowsePhoto={(a) => void browseAngle({ key: it.key, angle: a })} onRemovePhoto={(a) => removeAngle(it, a)}
               onRemove={() => setItems((now) => now.filter((x) => x.key !== it.key))}
               onDuplicate={() => setItems((now) => now.flatMap((x) => (x.key === it.key ? [x, { ...x, key: nextKey++ }] : [x])))}
               onTidy={() => void openTidy(it)} />
@@ -204,6 +236,7 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
       <footer className="bulk__foot">
         <span className="bulk__sum">{items.length ? t.ready(items.length - needing) : t.none}</span>
         {needing > 0 && items.length > 0 && <span className="bulk__needs">{t.needs(needing)}</span>}
+        {pasteFailed && <span className="bulk__needs" role="alert">{addProductStrings.pasteFailed}</span>}
         {failed && <span className="bulk__needs" role="alert">{t.failed}</span>}
         <span className="library__spacer" />
         <Button variant="main" big onClick={() => void addAll()} disabled={busy || !items.length}>{busy ? t.adding : t.addAll(items.length)}</Button>

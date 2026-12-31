@@ -23,7 +23,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 31 Dec: 0.46.0 (choose which photo box a pasted photo goes in, PROD-01.10), branch claude/project-thread-jblks7, on top of 0.41.0. Its pull request waits its turn after 0.42.0 to 0.45.0. Add many still can't paste into a row's side, back or top photo; Keerthi has been asked.
+- 31 Dec: 0.46.0 and 0.46.1 (choose which photo box a pasted photo goes in, PROD-01.10, and the same in add many, PROD-05.8), branch claude/project-thread-jblks7, on top of 0.41.0. Its pull request waits its turn after 0.42.0 to 0.45.0.
 - 31 Dec: 0.41.0 (product list with links, PROD-06) has its own pull request, from branch claude/project-thread-0u7zpb. Keerthi gets a merge card once GitHub's Windows check passes.
 - 31 Dec: 0.40.0 (feng shui and vastu hints, HARM-01, PR 23) merged into main on Keerthi's go-ahead.
 - 30 Dec: main is 0.39.1 (reveal!, PR 22 merged).

@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.81 (31 December 2026: choose which photo box a pasted photo goes in PROD-01.10, from Keerthi, 0.46.0)
+**Spec version:** 1.83 (31 December 2026: add many pastes into a picked photo of a row too PROD-05.8, Keerthi's yes, 0.46.1)
+**Earlier:** 1.81 (31 December 2026: choose which photo box a pasted photo goes in PROD-01.10, from Keerthi, 0.46.0)
 **Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
 **Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
@@ -634,6 +635,7 @@ How a photo becomes a 3D object (no AI): PLOP builds a simple shape of exactly t
 - PROD-05.5 (0.18.0) Names come from file names ("arched-brass-mirror.jpg" is "arched brass mirror", capitals as in the file, APP-12.2); camera names (IMG_2041, WhatsApp Image…) are left blank to type. The name's words pick the category until one is picked by hand (VIEW-05.13). Each row can be left out with ×. Leaving the page with rows asks first.
 - PROD-05.6 (0.20.1, Keerthi asked 14 December 2026) Sizes can be typed in any unit (54", 54 inches, 4 ft 6, 137 cm, 1.37 m, 1372). Pressing Enter or leaving the box shows it straight away in the project's unit (1372 mm). Something that can't be read stays as typed and is pointed out when Add all is pressed.
 - PROD-05.7 (0.20.1, Keerthi asked 14 December 2026: "the same product maybe available in multiple sizes") Each row has a **Duplicate** button beside ×. The copy appears right below with the same photos, name, category, sizes and price, ready to change the sizes (and the name, if wanted). Library cards already have Duplicate in their menu (PROD-03.5).
+- PROD-05.8 (0.46.1; Keerthi, 31 December 2026: "yes let "add many" also have the same experience") Clicking a photo in a row (the main one, or side, back or top) **picks it**, in blue, and the next photo pasted goes there, as in Add product (PROD-01.10). Under the row's photos it says "paste side here" with a **browse** button, and **remove** for a side, back or top photo that is there. Clicking no longer opens the browse window or removes a photo. A photo that is there is swapped. Clicking the picked one again lets go of it. With nothing picked, which is how the page starts and how it is after each photo, a pasted photo is a new product (PROD-05.1). Several pasted at once fill the picked one, then the row's empty ones; any left over become new products.
 
 #### PROD-03 Product library, shared across all projects. `Building` (0.10.0: cards, search, categories, edit, duplicate, delete with Undo)
 **Still to come:** searching by colour or price (03.2), and asking before an edit changes rooms that already use the product (03.4). Today an edit shows in every room. Everything else here is in the app.

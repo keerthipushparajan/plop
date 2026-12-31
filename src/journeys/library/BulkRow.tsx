@@ -40,7 +40,10 @@ interface BulkRowProps {
   pricePlaceholder: string;
   onChange: (change: Partial<BulkItem>) => void;
   onName: (name: string) => void;
-  onAddPhoto: (angle: PhotoAngle) => void;
+  /** PROD-05.8: the photo of this row the next pasted photo goes to. */
+  picked: PhotoAngle | null;
+  onPickPhoto: (angle: PhotoAngle) => void;
+  onBrowsePhoto: (angle: PhotoAngle) => void;
   onRemovePhoto: (angle: PhotoAngle) => void;
   onRemove: () => void;
   /** PROD-05.7: the same product in another size. */
@@ -49,28 +52,27 @@ interface BulkRowProps {
   onTidy: () => void;
 }
 
-export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, onAddPhoto, onRemovePhoto, onRemove, onDuplicate, onTidy }: BulkRowProps) {
+export function BulkRow({ item, index, categories, problems, showProblems, sizePlaceholder, tidySize, pricePlaceholder, onChange, onName, picked, onPickPhoto, onBrowsePhoto, onRemovePhoto, onRemove, onDuplicate, onTidy }: BulkRowProps) {
   const n = index + 1;
   const id = (what: string) => `bulk-${item.key}-${what}`;
   const bad = showProblems && (problems.name || Object.values(problems.sizes).some(Boolean) || problems.price);
   const front = item.photos.front;
+  const pickWords = (a: PhotoAngle) => { const words = item.photos[a] ? t.replaceAngle(ANGLE_NAMES[a], n) : t.addAngle(ANGLE_NAMES[a], n); return { 'aria-label': words, title: words }; };
   const canTidy = !!(item.photos.front || item.photos.side);
   const tidied = Object.values(item.cutouts).some((steps) => steps?.length);
   return (
     <div className={`bulk-row${bad ? ' has-problem' : ''}`} role="group" aria-label={t.row(n)} data-testid="bulk-row">
       <div className="bulk-row__num" aria-hidden="true">{n}</div>
       <div className="bulk-row__pics">
-        <div className="bulk-row__photo">{front?.thumb ? <img src={front.thumb} alt={t.photoOf(n)} /> : <span className="bulk-row__nophoto" />}</div>
+        <button type="button" className={`bulk-row__photo${picked === 'front' ? ' is-picked' : ''}`} aria-pressed={picked === 'front'} {...pickWords('front')} onClick={() => onPickPhoto('front')}>
+          {front?.thumb ? <img src={front.thumb} alt={t.photoOf(n)} /> : <span className="bulk-row__nophoto" />}
+        </button>
         <div className="bulk-row__extra">
           {EXTRA.map((a) => {
             const slot = item.photos[a];
-            return slot ? (
-              <button key={a} type="button" className="bulk-row__angle is-full" aria-label={t.removeAngle(ANGLE_NAMES[a], n)} title={t.removeAngle(ANGLE_NAMES[a], n)} onClick={() => onRemovePhoto(a)}>
-                {slot.thumb ? <img src={slot.thumb} alt="" /> : '✓'}
-              </button>
-            ) : (
-              <button key={a} type="button" className="bulk-row__angle" aria-label={t.addAngle(ANGLE_NAMES[a], n)} title={t.addAngle(ANGLE_NAMES[a], n)} onClick={() => onAddPhoto(a)}>
-                +<span>{ANGLE_NAMES[a].charAt(0)}</span>
+            return (
+              <button key={a} type="button" className={`bulk-row__angle${slot ? ' is-full' : ''}${a === picked ? ' is-picked' : ''}`} aria-pressed={a === picked} {...pickWords(a)} onClick={() => onPickPhoto(a)}>
+                {slot ? (slot.thumb ? <img src={slot.thumb} alt="" /> : '✓') : <>+<span>{ANGLE_NAMES[a].charAt(0)}</span></>}
               </button>
             );
           })}
@@ -80,6 +82,13 @@ export function BulkRow({ item, index, categories, problems, showProblems, sizeP
             </button>
           )}
         </div>
+        {picked && (
+          <div className="bulk-row__bar">
+            <span>{item.photos[picked] ? t.swapAngle(ANGLE_NAMES[picked]) : t.pasteAngle(ANGLE_NAMES[picked])}</span>
+            <button type="button" aria-label={t.browseAngle(ANGLE_NAMES[picked], n)} onClick={() => onBrowsePhoto(picked)}>{t.browse}</button>
+            {picked !== 'front' && item.photos[picked] && <button type="button" aria-label={t.removeAngle(ANGLE_NAMES[picked], n)} onClick={() => onRemovePhoto(picked)}>{t.remove}</button>}
+          </div>
+        )}
       </div>
       <div className="field bulk-row__name">
         <label htmlFor={id('name')}>{t.name}</label>

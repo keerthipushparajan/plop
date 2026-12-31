@@ -4,6 +4,13 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.46.1 (The same in add many)
+- **In add many, click a row's photo to choose where the next photo is pasted (your yes on 31 December).** Click the sofa's "s" (side), press Ctrl+V, and the photo goes there. Back, top and the main photo work the same way.
+- Clicking those small boxes no longer opens the browse window. A **browse** button appears under them, and a **remove** button if there's a photo to take out (before, clicking a small photo removed it).
+- With nothing clicked, a pasted photo still becomes a new product. Click a blue box again to let go of it.
+- If something can't be pasted, the page now says so.
+- Your saved files don't change. Spec 1.83 (PROD-05.8).
+
 ### 0.46.0 (Choose where a photo is pasted)
 - **In add a product, click a photo box to choose where the next photo goes (you asked on 31 December).** Click front, side, back or top, press Ctrl+V, and the photo lands in that box, in any order. The picked box is blue and says "paste here".
 - If you don't click a box, photos still fill the empty ones in order, as before.
