@@ -119,6 +119,9 @@ describe('ROOM-00 everything from the add-a-room steps is saved', () => {
     expect(await readFile(join(project, 'rooms', made.folder, 'photos', 'IMG_1.jpg'), 'utf8')).toBe('a photo');
     expect(await rooms.importPhotos(project, made.folder, [photo])).toEqual([{ file: 'photos/IMG_1.jpg' }]);
     expect(() => rooms.photoPath(project, made.folder, 'photos/../../x.jpg')).toThrow();
+    // PHOTO-01: a photo's own bytes, only from the room's photos folder.
+    await expect(rooms.photo(project, made.folder, 'photos/../../x.jpg')).rejects.toThrow();
+    expect(await rooms.photo(project, made.folder, 'photos/gone.jpg')).toBeNull();
   });
 });
 

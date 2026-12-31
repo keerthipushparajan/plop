@@ -194,6 +194,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('rooms:undoMoveToBin', (_e, project: unknown, room: unknown) => rooms.cancelTrash(text(project), text(room)));
   ipcMain.handle('rooms:save', (_e, project: unknown, room: unknown, file: unknown) => rooms.save(text(project), text(room), file));
   ipcMain.handle('rooms:importPhotos', (_e, project: unknown, room: unknown, paths: unknown) => rooms.importPhotos(text(project), text(room), paths));
+  ipcMain.handle('rooms:saveBeforeAfter', (_e, project: unknown, name: unknown, png: unknown) => rooms.saveRender(text(project), text(name), png, DELIVERABLES));
   ipcMain.handle('rooms:saveRender', (_e, project: unknown, name: unknown, png: unknown) => rooms.saveRender(text(project), text(name), png));
   ipcMain.handle('rooms:photoThumbs', (_e, project: unknown, room: unknown, files: unknown) => {
     const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];
@@ -201,6 +202,7 @@ void app.whenReady().then(() => {
       try { return [f, thumbnail(rooms.photoPath(text(project), text(room), f))]; } catch { return [f, null]; }
     }));
   });
+  ipcMain.handle('rooms:photo', (_e, project: unknown, room: unknown, file: unknown) => rooms.photo(text(project), text(room), text(file)));
   // ROOM-06.1. PLOP_TEST_PHOTOS lets journey tests "choose" photos without the system dialog.
   const library = new LibraryStore(libraryRoot);
   ipcMain.handle('library:list', () => library.list());
@@ -244,7 +246,7 @@ void app.whenReady().then(() => {
     if (testPhotos) chosen = testPhotos.split(delimiter);
     else {
       const win = BrowserWindow.fromWebContents(event.sender);
-      const options = { title: purpose === 'product' ? 'add photos of the product' : 'add photos of the room', properties: ['openFile' as const, 'multiSelections' as const], filters: [{ name: 'photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
+      const options = { title: purpose === 'product' ? 'add photos of the product' : purpose === 'emptied' ? 'choose the emptied picture' : 'add photos of the room', properties: ['openFile' as const, ...(purpose === 'emptied' ? [] : ['multiSelections' as const])], filters: [{ name: 'photos', extensions: PHOTO_EXTENSIONS.map((e) => e.slice(1)) }] };
       const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
       if (picked.canceled) return [];
       chosen = picked.filePaths;

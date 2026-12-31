@@ -4,6 +4,39 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.44.0 (Clear the things out of a room photo)
+Built from the mockup you OK'd on 30 December.
+- **New step: "anything in the way?"** After you mark a photo's corners, plop. asks if there are things to clear before your design goes in. Your own photo always stays as the "before".
+- **clear it here:** paint over a lamp, a picture or something small and press **clear it**. plop. fills in the wall, floor, ceiling or door behind it. No AI, and nothing leaves your computer. Behind big furniture it can come out smudgy, and plop. says so.
+- **use an emptied copy:** for big furniture. **save the photo**, empty it in ChatGPT (**copy the words to ask with** gives you the request), then bring it back. plop. lines it up with your photo by itself, even if it comes back in another size or a little moved, and matches the colours. If it doesn't fit, plop. says so and doesn't use it.
+- If the copy lost a strip at the edge, both the before and the after are trimmed to match.
+- **Slide to compare** your photo with the emptied one before you go on.
+- Photos you already set up stay ready. Press **clear things out** to empty them.
+
+Different from the mockup:
+- **undo** sits beside the brushes, and Ctrl+Z works on paint strokes too.
+- If you press stop, or the copy doesn't fit, you go back to where you were.
+
+Not in it: a door that stands open in the photo is still painted over with its wall.
+- Spec 1.79. Room files go up to version 15. Older ones open as before; a backup is taken before the first change.
+
+### 0.43.0 (A before and after for every room photo)
+Built from the mockup you OK'd on 30 December.
+- **New: before and after**, a button at the top of **photos** in a room. All the photos of the room are listed, and each one gets its own before and after.
+- **Click the corners once per photo.** plop. asks for one spot at a time, with a little drawing of where to look and a magnifying glass. From those it works out exactly where you stood. The marks are saved, so when your design changes you only press reveal! again.
+- **It checks your measurements.** If your photo says a door is taller than you typed, plop. tells you and offers to fix it with one press.
+- **what's in front?** For a photo taken from outside the room, you show plop. where the room starts, and everything in front stays exactly as it is in your photo.
+- **reveal! puts your design into the photo.** What you didn't change (a bare floor, a door) stays as it is in the photo. Products are at their typed sizes, in the photo's own light.
+- **Slide or play** from before to after, then save them as two pictures or side by side. They go in the project's "deliverables" folder.
+- "carry on designing" works here too. plop. tells you when the picture is ready.
+
+Different from the mockup:
+- plop. first asks **which wall is straight ahead?** It can't tell left from right without it.
+- The pictures go in "deliverables", as the spec always said, not in "renders".
+
+Not in it: plop. can't take away things that are already in a photo, so photos of an empty room work best. A door that stands open in the photo is painted over.
+- Spec 1.78. Room files go up to version 14. Older ones open as before; a backup is taken before the first change.
+
 ### 0.42.0 (What it all costs, and design options)
 Built from the mockup you OK'd on 30 December, with the favourite you asked for.
 - **New: the cost sheet.** Press the total at the top of a room, or **cost sheet** on the project screen. It lists every product, tin of paint, roll of wallpaper, tile and metre of curtain with how many you need, the price for one and the total. Switch between **this room** and **whole project**.

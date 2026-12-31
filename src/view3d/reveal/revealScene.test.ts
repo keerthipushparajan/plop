@@ -5,6 +5,8 @@ import type { RoomColours, Room3D } from '../buildRoom';
 import { fromThree, toThree } from '../adapter';
 import { outlineFromMask } from '../../core/product/silhouette';
 import type { ProductLook } from '../cartoonProduct';
+import { onPhoto, viewOf } from '../../core/photo/match';
+import { aim } from './revealFrom';
 import { revealScene } from './revealScene';
 
 const colours = Object.fromEntries(['ink', 'cobalt', 'tomato', 'butter', 'paper', 'floor', 'floorSelected', 'wall', 'wallSide', 'ceiling', 'window', 'door', 'archway', 'fixed', 'warning'].map((k) => [k, '#888888'])) as unknown as RoomColours;
@@ -53,5 +55,29 @@ describe('the reveal scene', () => {
     expect(scene.windows).toHaveLength(1);
     expect(Math.hypot(...scene.windows[0]!.u)).toBeCloseTo(1200, 3);
     expect(scene.windows[0]!.v[1]).toBeCloseTo(1100, 3);
+  });
+});
+
+describe('the picture for a room photo', () => {
+  const size = { width: 900, height: 1600 }, taken = { at: [2000, -3300, 1500] as const, turnDeg: 78, pitchDeg: -6, rollDeg: 3, focalPx: 1100 };
+  const eye = new PerspectiveCamera(50, 1, 50, 400000), v = viewOf(taken, size);
+  aim(eye, v, size.width / size.height);
+  const input = { room: { ...room, paint: { walls: { '0': { hex: '#C08030', name: '', finish: 'matte' as const, coats: 2, coverageM2: 10 } } } }, products, look: () => null, photo: () => null, image: () => null, colours, camera: eye, showCeiling: true, hour: 13, forPhoto: true };
+
+  it('REND-03.1 the camera sees every spot exactly where the photo does, tilted hand included', () => {
+    for (const p of [[1000, 0, 900], [2200, 0, 2000], [3000, -500, 0], [1500, -900, 2400]] as const) {
+      const q = toThree([p[0], p[1]], p[2]).project(eye), mine = onPhoto(taken, size, p)!;
+      expect(((q.x + 1) / 2) * size.width).toBeCloseTo(mine[0], 2);
+      expect(((1 - q.y) / 2) * size.height).toBeCloseTo(mine[1], 2);
+    }
+  });
+  it('REND-03.4 marks what the design leaves alone: not the painted wall, not the products', () => {
+    const scene = revealScene(input);
+    expect([...scene.owner].every((o, i) => o < 0 || !scene.materials[scene.material[i]!]!.keep)).toBe(true);
+    const fresh = [...scene.owner].flatMap((o, i) => (o < 0 && !scene.materials[scene.material[i]!]!.keep ? [scene.positions[i * 9 + 2]!] : []));
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(fresh.every((z) => Math.abs(z) < 1), 'only wall a is new').toBe(true);
+    expect([...revealScene({ ...input, bare: true }).owner].every((o) => o < 0)).toBe(true);
+    expect(revealScene({ ...input, forPhoto: false }).materials.some((m) => m.keep)).toBe(false);
   });
 });

@@ -151,6 +151,11 @@ export function develop(t: Tally, w: number, h: number, background: Rgb, outside
   return out;
 }
 
+/** REND-03.4: how much of each dot is something new, and how much light falls there, for putting the picture into a photo. */
+export function forPhoto(t: Tally): { fresh: Float32Array; light: Float32Array } {
+  return { fresh: Float32Array.from(t.cover, (c, i) => Math.max(0, Math.min(1, c - t.kept[i]!))), light: Float32Array.from(t.cover, (c, i) => (c - t.glass[i]! > 0.5 ? lum(t.light, i * 3) : 0)) };
+}
+
 /** Turns sums into averages, in place. `light` is divided by how much of the dot is room, so edges stay clean. */
 export function average(t: Tally, samples: number): Tally {
   const n = t.cover.length;
@@ -163,6 +168,7 @@ export function average(t: Tally, samples: number): Tally {
     t.depth[i]! *= t.cover[i]! > 0 ? 1 / t.cover[i]! : 0;
     t.cover[i]! /= samples;
     t.glass[i]! /= samples;
+    t.kept[i]! /= samples;
   }
   return t;
 }

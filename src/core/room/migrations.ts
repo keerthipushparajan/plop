@@ -43,6 +43,10 @@ const steps: Record<number, (old: Raw) => Raw> = {
   }),
   // 12 -> 13: a room can have several design options (OPT-01). An old room's design is its only one.
   12: (old) => ({ ...old, schemaVersion: 13, options: { openId: 'first', favouriteId: 'first', list: [{ id: 'first', name: 'option a', design: null }] } }),
+  // 13 -> 14: a room photo can have its corners marked (PHOTO-01). Old photos have none marked.
+  13: (old) => ({ ...old, schemaVersion: 14 }),
+  // 14 -> 15: the things in a photo can be cleared out (PHOTO-03). Nothing is cleared in old ones.
+  14: (old) => ({ ...old, schemaVersion: 15, photos: (Array.isArray(old.photos) ? old.photos : []).map((p: Raw) => (p.match ? { ...p, match: { ...(p.match as Raw), empty: null } } : p)) }),
 };
 
 /** The room's saved version, or null if it isn't a room file plop. understands. */

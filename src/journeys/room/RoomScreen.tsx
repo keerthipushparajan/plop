@@ -74,6 +74,9 @@ import type { RevealSource } from '../../view3d/reveal/revealFrom';
 import { RevealPanel } from './reveal/RevealPanel';
 import { RevealButton, RevealStage } from './reveal/RevealStage';
 import { useReveal } from './reveal/useReveal';
+import { BeforeAfter } from './beforeAfter/BeforeAfter';
+import { beforeAfterStrings } from './beforeAfter/strings';
+import { useBeforeAfter } from './beforeAfter/useBeforeAfter';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
 import { isSample, type SampleKind } from '../../core/product/schema';
@@ -222,6 +225,11 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
   const revealSource = useRef<RevealSource | null>(null);
   const playSlide = useRef<(() => void) | null>(null);
   const reveal = useReveal({ source: revealSource, project: project.folder, roomName: room?.name ?? '', hour, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)) });
+  // PHOTO-01 / REND-03: the before and after of the room's photos, laid over the room.
+  const beforeAfter = useBeforeAfter({
+    source: revealSource, project: project.folder, roomFolder, room, hour, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)),
+    onFinished: (n) => setToast({ id: Date.now(), text: beforeAfterStrings.finished(n), stayMs: 10000 }),
+  });
   const { back: backFromReveal } = reveal;
   const revealed = !!reveal.shown;
   useEffect(() => { backFromReveal(); }, [selection, tool, room, backFromReveal]);
@@ -300,7 +308,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
     return true;
   };
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || sheet || revealed) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || sheet || revealed || beforeAfter.open) return;
     const onKey = (e: KeyboardEvent) => {
       // Words someone has marked on the screen copy as words.
       if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
@@ -785,7 +793,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
               extra={selection.ref.kind === 'opening' ? <Button icon={<Icon name="curtains" />} onClick={() => openCurtain(selection.ref.id)}>{room.curtains[selection.ref.id] ? toolStrings.itsCurtain : toolStrings.hangOne}</Button> : undefined} />
           )}
           {tool === 'photos' && (
-            <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos}
+            <RoomPhotos project={project.folder} roomFolder={roomFolder} photos={room.photos} onBeforeAfter={() => { setSelection(null); beforeAfter.show(); }}
               onAdd={(added, label) => doCommand({ label, apply: (r) => ({ ...r, photos: [...r.photos, ...added.filter((a) => !r.photos.some((p) => p.file === a.file))] }) })}
               onRemove={(file, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.filter((p) => p.file !== file) }) })} />
           )}
@@ -837,6 +845,12 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
         <AddSample kind="fabric" unitSystem={units} currency={project.currency} onCancel={() => setFabricFrom(null)}
           start={{ name: fabricFrom.name, photo: fabricFrom.photos.front ? { value: fabricFrom.photos.front, thumb: library.thumbs[fabricFrom.photos.front] ?? null } : null }}
           onSaved={(saved) => { setFabricFrom(null); void library.refresh(); fabricReady(saved); }} />
+      )}
+      {beforeAfter.open && (
+        <BeforeAfter state={beforeAfter} room={room} openingName={(id) => nameOf({ kind: 'opening', id })} length={units2} say={say}
+          onMatch={(file, match, label) => doCommand({ label, apply: (r) => ({ ...r, photos: r.photos.map((p) => (p.file === file ? { file, ...(match && { match }) } : p)) }) })}
+          onCeiling={(mm, label) => doCommand({ label, apply: (r) => ({ ...r, ceilingMm: mm }) })}
+          onOpeningHeight={(id, mm, label) => doCommand({ label, apply: (r) => ({ ...r, openings: r.openings.map((o) => (o.id === id ? { ...o, heightMm: mm } : o)) }) })} />
       )}
       {sheet === 'costs' && here && <CostSheet project={project} onProject={onProject} costs={costs} here={here} thumbs={library.thumbs} onPrice={library.setPrice} onToast={setToast} onClose={closeSheet} />}
       {sheet === 'compare' && (

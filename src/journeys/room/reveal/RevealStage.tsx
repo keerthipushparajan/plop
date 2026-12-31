@@ -13,12 +13,15 @@ const PLAY_MS = 2600, PEEK_MS = 700, PEEK_AT = 35;
 export function RevealButton({ reveal }: { reveal: Reveal }) {
   return (
     <button type="button" className="reveal-button" aria-label={t.button} disabled={!!reveal.making || !!reveal.shown} onClick={reveal.start}>
-      {t.button.slice(0, -1)}<i>{t.button.slice(-1)}</i>
+      <RevealWord />
     </button>
   );
 }
 
-function Bar({ share }: { share: number }) {
+/** The button's word, with its "!" apart so that it can hop. */
+export const RevealWord = () => <>{t.button.slice(0, -1)}<i>{t.button.slice(-1)}</i></>;
+
+export function RevealBar({ share }: { share: number }) {
   return (
     <div className="reveal-bar" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
       <i style={{ width: `${share * 100}%` }} />
@@ -39,14 +42,14 @@ export function RevealStage({ reveal, play }: { reveal: Reveal; play: PlaySlide 
         <div className="reveal-wait" role="group" aria-label={t.making}>
           <h3 role="status">{t.busy[Math.min(t.busy.length - 1, Math.floor(making.share * t.busy.length))]}</h3>
           <p>{t.wait}</p>
-          <Bar share={making.share} />
+          <RevealBar share={making.share} />
           <div className="reveal-wait__buttons"><Button onClick={reveal.carryOn}>{t.carryOn}</Button><Button onClick={reveal.cancel}>{t.cancel}</Button></div>
         </div>
       )}
       {making?.carryingOn && !shut && (
         <div className="reveal-pill">
           <span role="status">{making.ready ? t.ready : t.making}</span>
-          {making.ready ? <Button variant="main" compact onClick={reveal.showMe}>{t.showMe}</Button> : <><Bar share={making.share} /><Button compact onClick={reveal.cancel}>{t.cancel}</Button></>}
+          {making.ready ? <Button variant="main" compact onClick={reveal.showMe}>{t.showMe}</Button> : <><RevealBar share={making.share} /><Button compact onClick={reveal.cancel}>{t.cancel}</Button></>}
         </div>
       )}
     </div>
@@ -55,7 +58,7 @@ export function RevealStage({ reveal, play }: { reveal: Reveal; play: PlaySlide 
 
 // REND-04.7: the cartoon and the picture, with a line to drag across. The line moves without
 // going through React, so it stays smooth.
-function Compare({ shot, play }: { shot: Shot; play: PlaySlide }) {
+export function Compare({ shot, play, words = t }: { shot: Pick<Shot, 'before' | 'after' | 'width' | 'height'>; play: PlaySlide; words?: Pick<typeof t, 'before' | 'after' | 'beforeAlt' | 'afterAlt' | 'slider'> }) {
   const box = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const frame = useRef(0);
@@ -87,12 +90,12 @@ function Compare({ shot, play }: { shot: Shot; play: PlaySlide }) {
   return (
     <div className="reveal-compare">
       <div className="reveal-compare__box" ref={box} style={{ aspectRatio: `${shot.width} / ${shot.height}`, ['--shape' as string]: shot.width / shot.height }} data-testid="reveal-compare">
-        <img src={shot.before} alt={t.beforeAlt} />
-        <img src={shot.after} alt={t.afterAlt} className="reveal-compare__after" />
-        <input ref={slider} type="range" min={0} max={100} step="any" defaultValue={0} aria-label={t.slider} onPointerDown={stop} onKeyDown={stop} onChange={(e) => { stop(); put(Number(e.target.value)); }} />
+        <img src={shot.before} alt={words.beforeAlt} />
+        <img src={shot.after} alt={words.afterAlt} className="reveal-compare__after" />
+        <input ref={slider} type="range" min={0} max={100} step="any" defaultValue={0} aria-label={words.slider} onPointerDown={stop} onKeyDown={stop} onChange={(e) => { stop(); put(Number(e.target.value)); }} />
         <div className="reveal-compare__line" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></div>
-        <span className="reveal-compare__tag reveal-compare__tag--left">{t.before}</span>
-        <span className="reveal-compare__tag reveal-compare__tag--right">{t.after}</span>
+        <span className="reveal-compare__tag reveal-compare__tag--left">{words.before}</span>
+        <span className="reveal-compare__tag reveal-compare__tag--right">{words.after}</span>
       </div>
     </div>
   );
