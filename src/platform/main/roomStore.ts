@@ -15,6 +15,8 @@ import { checkPhotoPaths, copyPhotosInto, photoPath, photoType } from './photoSt
 import { writeFileAtomic } from './atomicWrite';
 import { RENDER_FOLDER, saveRenderInto } from './renderStore';
 import { takeBackup } from './backupStore';
+import { readStory, writeStory } from './storyStore';
+import type { RoomStory } from '../../core/deck/story';
 
 // Rooms inside a project (PROJ-06.1): each room is its own folder in the project's rooms/
 // folder, holding room.plop.json and photos/. The project file lists room folders in order.
@@ -178,6 +180,19 @@ export class RoomStore {
       await writeFileAtomic(join(project, 'rooms', safeRoomFolder(folder), ROOM_FILE), `${JSON.stringify(room, null, 2)}\n`);
       return room;
     });
+  }
+
+  /** DECK-01.2: the room's steps, in their own file beside it. */
+  story(project: string, folder: string): Promise<RoomStory | null> {
+    return this.options.serial(() => readStory(join(project, 'rooms', safeRoomFolder(folder))));
+  }
+  saveStory(project: string, folder: string, story: unknown): Promise<void> {
+    return this.options.serial(() => writeStory(join(project, 'rooms', safeRoomFolder(folder)), story));
+  }
+
+  /** DECK-01.7: runs `write` with a folder of a real plop. project. */
+  into<T>(project: string, folder: string, write: (dir: string) => Promise<T>): Promise<T> {
+    return this.options.serial(async () => { await this.readProject(project); return write(join(project, folder)); });
   }
 
   /** PROJ-06.5: the room's name and its folder change together. */

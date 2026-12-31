@@ -2,7 +2,7 @@
 
 This guide explains, without jargon, how PLOP is put together, why that makes it easy to change, and how we make sure a change never breaks what already works. It goes with the product spec. The spec says *what* PLOP does. This guide says *how* it is built.
 
-*Up to date with version 0.44.0 (30 December 2026). Claude checks it at every wrap up.*
+*Up to date with version 0.45.0 (31 December 2026). Claude checks it at every wrap up.*
 
 ---
 
@@ -16,6 +16,7 @@ This guide explains, without jargon, how PLOP is put together, why that makes it
 | **Three.js** | Draws the 3D room you can spin around, with your products as cartoons, the lights and the time of day. The realistic pictures (reveal!) start from the same 3D room, and plop.'s own picture maker then works out the light, in the background. For your room photos it also works out where you stood, from the corners you click, and fills in the wall or floor behind things you clear away. | Free. Mature, and runs well on your Surface's built-in graphics. |
 | **SVG** | Draws the 2D floor plan. | Lines stay crisp at any zoom and the measurements are exact. |
 | **ExcelJS** | Writes the cost sheet as a real Excel file, with pictures, links and sums that follow when you change a price. | Free, works offline. |
+| **PptxGenJS** (with JSZip) | Writes the deck of how a room came together as a real PowerPoint file, with words you can change. | Free, works offline. |
 | **zod** | Checks every file plop. opens, so a damaged file can't upset the app. | Free, small, works offline. |
 | **Vitest and Playwright** | Automatic testers. Vitest checks the maths. Playwright clicks through the app like a person would. | Free. They run on every change. |
 
@@ -33,7 +34,7 @@ Everything you see is **drawn from** that list:
    you drag ──► │ (the facts,  │ ──► 3D view
    you pick ──► │  in mm)      │ ──► realistic renders
                 └──────────────┘ ──► paint/wallpaper/floor quantities
-                                 ──► cost sheet and Excel file
+                                 ──► cost sheet and Excel file, and the PowerPoint deck
 ```
 
 Why this matters:
@@ -94,7 +95,7 @@ Changes are kept small (one idea at a time). That keeps each one quick to check 
 
 ## 6. How your work is kept safe
 
-- **Every project is a normal folder** on your computer, with a folder for each room holding its design file and photos. Your products live in one shared library folder, **PLOP Library**, so each picture is stored once. To move to another computer today, copy both folders; one-click **Pack project** comes later.
+- **Every project is a normal folder** on your computer, with a folder for each room holding its design file, photos and a small text file of the steps you took (for the deck). Your products live in one shared library folder, **PLOP Library**, so each picture is stored once. To move to another computer today, copy both folders; one-click **Pack project** comes later.
 - **Automatic saving** a moment after each change. Saving is done in a way that can't leave a half-written file, even if the power cuts out.
 - **Undo/redo** for every change.
 - **Rolling backups** of the small design files only (never pictures).

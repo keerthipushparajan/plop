@@ -4,6 +4,23 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.45.0 (A deck of how the room came together)
+Built from the mockup you OK'd on 31 December.
+- **New: make a deck**, in the side panel of a room when nothing is picked. It makes a PowerPoint file with a slide for each step: the empty room, the paint, each product going in, products moving, and before and after side by side at the end. It is saved in the project's "deliverables" folder, next to the cost sheet. A new deck never replaces an old one.
+- **plop. notes the steps from now on**, while you design. What you undo isn't a step, and small nudges count as one.
+- **Rooms you made before this** have no notes. plop. says so and gives you a starting order. Put it right with the arrows, and use **add an earlier spot** to show where something stood before.
+- **Leave out or reword** any slide. You can change the words in PowerPoint too.
+- **Every picture is from the same spot.** When something moves, the slide also shows where it was, and the little plan has an arrow.
+- **Three kinds of picture:** in your **real photo** (once you've marked its corners under photos, before and after), **realistic** from the 3D view, or **cartoon**. Real ones take a few minutes each. You can carry on designing in that room, or cancel.
+
+Small things added to the mockup:
+- **turn it**, when you add an earlier spot, and **take this spot away** if you change your mind.
+- Without a marked photo the choice says **realistic** instead of real photo.
+- If a room has more than one marked photo, you pick which one to use.
+- Little things that go in one after the other share a slide, up to four.
+
+- Spec 1.80. Room files stay at version 15. The steps are in a new small text file beside each room.
+
 ### 0.44.0 (Clear the things out of a room photo)
 Built from the mockup you OK'd on 30 December.
 - **New step: "anything in the way?"** After you mark a photo's corners, plop. asks if there are things to clear before your design goes in. Your own photo always stays as the "before".

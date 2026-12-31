@@ -1,4 +1,6 @@
 import type { CartoonColours, FavouritePaint, Product, ProductInput } from './product/schema';
+import type { DeckFile } from './deck/file';
+import type { RoomStory } from './deck/story';
 import type { Money } from './money';
 import type { ProjectCosts, ProjectDetails, ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
@@ -82,6 +84,11 @@ export interface PlopBridge {
     photoThumbs(project: string, room: string, files: string[]): Promise<Record<string, string | null>>;
     /** PHOTO-01: one of the room's photos as it is on disk, and its lens (35 mm equivalent) if it says; null if it can't be read. */
     photo(project: string, room: string, file: string): Promise<{ bytes: Uint8Array; type: string; lensMm: number | null } | null>;
+    /** DECK-01.2: the steps of how the room came together, or null when none were noted yet. */
+    story(project: string, room: string): Promise<RoomStory | null>;
+    saveStory(project: string, room: string, story: RoomStory): Promise<void>;
+    /** DECK-01.7: makes the PowerPoint file in the project's deliverables/ folder; gives its name. */
+    saveDeck(project: string, deck: DeckFile): Promise<string>;
     /** REND-04.7: saves a reveal picture (a PNG) in the project's renders/ folder; gives its file name. */
     saveRender(project: string, name: string, png: Uint8Array): Promise<string>;
     /** REND-03.3: the same for a before or after picture, in the project's deliverables/ folder. */

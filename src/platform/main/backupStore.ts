@@ -2,11 +2,12 @@ import { promises as fs } from 'node:fs';
 import { dirname, join, normalize, relative, sep } from 'node:path';
 import { z } from 'zod';
 import { backupFileName, backupsToRemove, backupTime } from '../../core/backups';
+import { STORY_FILE } from '../../core/deck/story';
 import { PROJECT_FILE } from '../../core/project';
 import { writeFileAtomic } from './atomicWrite';
 
 // APP-04: a backup is one small text file holding every design file of a project at one
-// moment (project.plop.json and each rooms/<room>/room.plop.json). Never pictures (APP-09).
+// moment (project.plop.json, and each room's room.plop.json and story.plop.json). Never pictures (APP-09).
 
 const bundleSchema = z.object({
   kind: z.literal('plop-backup'),
@@ -32,7 +33,11 @@ async function designFiles(folder: string): Promise<Record<string, string>> {
   for (const room of rooms) {
     const file = join(folder, 'rooms', room, 'room.plop.json');
     const text = await fs.readFile(file, 'utf8').catch(() => null);
-    if (text !== null) files[`rooms/${room}/room.plop.json`] = text;
+    if (text === null) continue;
+    files[`rooms/${room}/room.plop.json`] = text;
+    // DECK-01.2: the steps go with the room, so a restored room has its own story back.
+    const story = await fs.readFile(join(folder, 'rooms', room, STORY_FILE), 'utf8').catch(() => null);
+    if (story !== null) files[`rooms/${room}/${STORY_FILE}`] = story;
   }
   return files;
 }

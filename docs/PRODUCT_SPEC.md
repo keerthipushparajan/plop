@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.79 (30 December 2026: 0.44.0 clears the things out of a room photo, PHOTO-03, from Keerthi, after their OK on the mockup)
+**Spec version:** 1.80 (31 December 2026: 0.45.0 builds the deck of how a room came together, DECK-01, after Keerthi's OK on the mockup)
+**Earlier:** 1.79 (30 December 2026: 0.44.0 clears the things out of a room photo, PHOTO-03, from Keerthi, after their OK on the mockup)
 **Earlier:** 1.78 (30 December 2026: 0.43.0 builds a before and after for every room photo, PHOTO-01 and REND-03, after Keerthi's OK on the mockup)
 **Earlier:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
 **Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full; 1.73 to 1.75 are in the reveal!, product list and hints work)
@@ -969,15 +970,19 @@ Agreed with Keerthi on 30 December 2026, from the mockup `design/mockups/phase5-
 - REND-04.11 **play before to after** slides the line smoothly from the design to the picture. Taking hold of the line stops it.
 - REND-04.12 How fine the picture is follows "picture quality for renders" in settings.
 
-#### DECK-01 The deck: how it came together (deliverable). `Proposed`
-(Keerthi, 30 December 2026: "along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor.. first everything is emptied and then positions of products are changed.. how the decor came together..") The mockup uses Keerthi's own photo, so it is kept in the project's files, not on GitHub.
-- DECK-01.1 **make a deck** in the room's side panel opens the steps of that room: the empty room first, then paint, products going in, products moving, and the finished room.
-- DECK-01.2 From this version on, plop. notes the steps while a room is designed: a product added, moved, turned or taken away, and new paint, wallpaper, tiles, curtains or lights. The notes are a small text file, never pictures (APP-09). Something undone isn't a step, and small nudges of one product count as one move.
-- DECK-01.3 A room designed before this has no notes. plop. says so and offers a starting order, never presented as what really happened. The steps can be put in order, and **add an earlier spot** shows where a product stood before, by dragging it on the plan.
-- DECK-01.4 Any step can be left out, and every title and line on a slide can be reworded. Product names stay as typed.
+#### DECK-01 The deck: how it came together (deliverable). `Building`
+(Keerthi, 30 December 2026: "along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor.. first everything is emptied and then positions of products are changed.. how the decor came together.." Mockup OK'd 31 December 2026, built in 0.45.0.) The mockup uses Keerthi's own photo, so it is kept in the project's files, not on GitHub.
+- DECK-01.1 **make a deck**, in the room's side panel when nothing is picked, opens the steps of that room: the empty room first, then paint, products going in, products moving, and the finished room. Each step can be clicked to see its slide, exactly as it will be in the file.
+- DECK-01.2 From this version on, plop. notes the steps while a room is designed: a product added, moved, turned or taken away, and new paint, wallpaper, tiles, curtains or lights. The notes are a small text file beside the room, never pictures (APP-09), and are in the backups. Only looking at a room writes nothing.
+  - Something undone isn't a step, and neither is a product that was tried and taken away again.
+  - Putting a product in and finding its place within 2 minutes is one step. So is moving the same product again within 2 minutes, or trying paints within 10. A move of less than 150 mm without turning isn't a step by itself.
+  - Little things (up to 500 mm) that go in one after the other share a slide, up to four on one.
+  - Each design option has its own steps. A new option starts with the steps of the one it was copied from.
+- DECK-01.3 A room designed before this has no notes. plop. says so and offers a starting order (paint and finishes, curtains, products, then little things), never presented as what really happened. The arrows put the steps in order, and **add an earlier spot** shows where a product stood before, by dragging it on the plan, using the arrow keys, or **turn it**. **take this spot away** removes it again. Steps plop. noted itself keep their real order.
+- DECK-01.4 Any step can be left out, and every title and line on a slide can be reworded. Product names stay as typed. These changes are kept with the room.
 - DECK-01.5 Every slide's picture is taken from the same spot, so the room changes in front of you. A move also shows where the product was, and the plan shows it with an arrow. The last slide puts before and after side by side.
-- DECK-01.6 **real photo** puts each step into a room photo that has been matched (PHOTO-01) and emptied where needed; **cartoon** uses the 3D view. Without a matched photo, the realistic pictures are made from the 3D view (REND-04).
-- DECK-01.7 The pictures are made in the background, with progress, cancel and carry on designing. The deck is saved as a PowerPoint file (.pptx) in the project's `deliverables/` folder; a new one never replaces an earlier file. Pictures are kept only inside the deck.
+- DECK-01.6 **real photo** puts each step into a room photo that has been matched (PHOTO-01), emptied where it was cleared (PHOTO-03); with more than one matched photo, the person picks which. If it isn't emptied, plop. says that what is in it shows on every slide. Without a matched photo, **realistic** makes the pictures from the 3D view instead (REND-04). **cartoon** uses the 3D view as it looks while designing. Until a picture is made, a quick sketch stands in on the steps screen and says so.
+- DECK-01.7 The pictures are made in the background, with progress, **cancel** and **carry on designing**, while the person stays in that room. The deck is saved as a PowerPoint file (.pptx) in the project's `deliverables/` folder; a new one never replaces an earlier file. Its words are real text that can be changed in PowerPoint. Pictures are kept only inside the deck.
 
 ---
 

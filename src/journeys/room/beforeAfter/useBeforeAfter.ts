@@ -26,6 +26,8 @@ interface Options {
   /** The 3D view has to be there to make a picture from. */
   show3D: () => void;
   say: (text: string) => void;
+  /** DECK-01.6: the deck is open, which needs the photos too. */
+  deckOpen: boolean;
   onFinished: (n: number) => void;
 }
 
@@ -40,7 +42,7 @@ export function useBeforeAfter(o: Options) {
   const [shut, setShut] = useState(false);
   const job = useRef<PhotoPictureJob | null>(null), turn = useRef(0);
   const files = useMemo(() => o.room?.photos.map((p) => p.file) ?? [], [o.room?.photos]);
-  const photos = usePhotos(o.project, o.roomFolder, files, open);
+  const photos = usePhotos(o.project, o.roomFolder, files, open || o.deckOpen);
   const file = at && files.includes(at) ? at : files[0] ?? null;
   const emptied = useEmptied(o.project, o.roomFolder, o.room, photos);
   const looking = useRef<string | null>(null);

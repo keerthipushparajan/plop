@@ -12,6 +12,7 @@ import { SessionStore } from './sessionStore';
 import { storageReport } from './storageReport';
 import { SettingsStore } from './settingsStore';
 import { DELIVERABLES, saveCostFile } from './costFile';
+import { saveDeck } from './deckFile';
 
 /** A small preview of a photo as a data: URL, made in memory and never written to disk (APP-09). */
 function thumbnail(path: string, width = 360): string | null {
@@ -195,6 +196,9 @@ void app.whenReady().then(() => {
   ipcMain.handle('rooms:save', (_e, project: unknown, room: unknown, file: unknown) => rooms.save(text(project), text(room), file));
   ipcMain.handle('rooms:importPhotos', (_e, project: unknown, room: unknown, paths: unknown) => rooms.importPhotos(text(project), text(room), paths));
   ipcMain.handle('rooms:saveBeforeAfter', (_e, project: unknown, name: unknown, png: unknown) => rooms.saveRender(text(project), text(name), png, DELIVERABLES));
+  ipcMain.handle('rooms:story', (_e, project: unknown, room: unknown) => rooms.story(text(project), text(room)));
+  ipcMain.handle('rooms:saveStory', (_e, project: unknown, room: unknown, story: unknown) => rooms.saveStory(text(project), text(room), story));
+  ipcMain.handle('rooms:saveDeck', (_e, project: unknown, deck: unknown) => rooms.into(text(project), DELIVERABLES, (dir) => saveDeck(dir, deck)));
   ipcMain.handle('rooms:saveRender', (_e, project: unknown, name: unknown, png: unknown) => rooms.saveRender(text(project), text(name), png));
   ipcMain.handle('rooms:photoThumbs', (_e, project: unknown, room: unknown, files: unknown) => {
     const list = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : [];
