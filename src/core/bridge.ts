@@ -1,5 +1,6 @@
 import type { CartoonColours, FavouritePaint, Product, ProductInput } from './product/schema';
-import type { ProjectDetails, ProjectSummary } from './project';
+import type { Money } from './money';
+import type { ProjectCosts, ProjectDetails, ProjectSummary } from './project';
 import type { FixedFeature, Opening, RoomFile, RoomShape, RoomSummary, RoomType, Socket } from './room/schema';
 
 export interface BackupInfo {
@@ -49,6 +50,12 @@ export interface PlopBridge {
     backups(folder: string): Promise<BackupInfo[]>;
     restore(folder: string, backupFile: string): Promise<ProjectSummary>;
     updateDetails(folder: string, details: ProjectDetails): Promise<ProjectSummary>;
+    /** COST-01.5 / COST-02.1: the budget and the paint prices. */
+    setCosts(folder: string, costs: ProjectCosts): Promise<ProjectSummary>;
+    /** COST-03.1: writes the cost sheet of one room (as it is open) or, with null, of the whole project; returns the file's name. */
+    saveExcel(folder: string, room: string | null): Promise<string>;
+    /** Opens the project's deliverables folder. */
+    showDeliverables(folder: string): Promise<void>;
     /** Card disappears now; the folder goes to the Recycle Bin when Undo times out. */
     moveToBin(folder: string): Promise<void>;
     undoMoveToBin(folder: string): Promise<boolean>;
@@ -73,8 +80,12 @@ export interface PlopBridge {
     importPhotos(project: string, room: string, paths: string[]): Promise<{ file: string }[]>;
     /** Small previews of the room's own photos, by file. */
     photoThumbs(project: string, room: string, files: string[]): Promise<Record<string, string | null>>;
+    /** PHOTO-01: one of the room's photos as it is on disk, and its lens (35 mm equivalent) if it says; null if it can't be read. */
+    photo(project: string, room: string, file: string): Promise<{ bytes: Uint8Array; type: string; lensMm: number | null } | null>;
     /** REND-04.7: saves a reveal picture (a PNG) in the project's renders/ folder; gives its file name. */
     saveRender(project: string, name: string, png: Uint8Array): Promise<string>;
+    /** REND-03.3: the same for a before or after picture, in the project's deliverables/ folder. */
+    saveBeforeAfter(project: string, name: string, png: Uint8Array): Promise<string>;
   };
   /** PROD-03: the product library shared by every project. */
   library: {
@@ -90,6 +101,8 @@ export interface PlopBridge {
     setLink(id: string, link: string): Promise<Product>;
     /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
     setColours(id: string, colours: CartoonColours): Promise<Product>;
+    /** COST-01.4: a price typed in the cost sheet. */
+    setPrice(id: string, price: Money | null): Promise<Product>;
     /** FIN-01.2: favourite paint colours, newest first; each change returns the new list. */
     paintFavourites(): Promise<FavouritePaint[]>;
     addPaintFavourite(fav: FavouritePaint): Promise<FavouritePaint[]>;
@@ -108,7 +121,7 @@ export interface PlopBridge {
   };
   /** ROOM-06.1: choosing photos from the computer, or dropping them in. */
   photos: {
-    pick(purpose?: 'room' | 'product'): Promise<PickedPhoto[]>;
+    pick(purpose?: 'room' | 'product' | 'emptied'): Promise<PickedPhoto[]>;
     fromDrop(files: File[]): Promise<PickedPhoto[]>;
     /** PROD-01.9: pictures pasted with Ctrl+V (Cmd+V on Mac): copied files or copied pictures. */
     fromPaste(files: File[]): Promise<PickedPhoto[]>;

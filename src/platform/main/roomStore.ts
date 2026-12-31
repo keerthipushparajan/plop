@@ -6,11 +6,13 @@ import { PROJECT_FILE, PROJECT_SCHEMA_VERSION, projectFileSchema, type ProjectFi
 import { isOlderProject, upgradeProject } from '../../core/projectMigrations';
 import { areaMm2 } from '../../core/room/geometry';
 import { z } from 'zod';
+import { favouriteRoom, usedIn } from '../../core/room/options';
 import { roomVersion, upgradeRoom } from '../../core/room/migrations';
 import { ROOM_SCHEMA_VERSION, fixedFeatureSchema, newRoomFile, openingSchema, ROOM_FILE, ROOM_TYPES, roomShapeSchema, ROOM_SUBFOLDERS, roomFileSchema, socketSchema, type RoomFile, type RoomSummary } from '../../core/room/schema';
 import { usedProducts } from '../../core/room/usedProducts';
 import type { NewRoom } from '../../core/bridge';
-import { checkPhotoPaths, copyPhotosInto, photoPath } from './photoStore';
+import { lensOf } from '../../core/photo/exif';
+import { checkPhotoPaths, copyPhotosInto, photoPath, photoType } from './photoStore';
 import { writeFileAtomic } from './atomicWrite';
 import { RENDER_FOLDER, saveRenderInto } from './renderStore';
 import { takeBackup } from './backupStore';
@@ -85,7 +87,7 @@ export class RoomStore {
   }
 
   private summary(folder: string, room: RoomFile): RoomSummary {
-    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), ...usedProducts(room) };
+    return { folder, name: room.name, type: room.type, shape: room.shape, areaMm2: areaMm2(room.shape), ...usedIn(room), favourite: usedProducts(favouriteRoom(room)) };
   }
 
   /** PROJ-06.1: the project's rooms in order. A room whose folder has gone is skipped. */
@@ -138,17 +140,26 @@ export class RoomStore {
   }
 
   /** REND-04.7: a reveal picture, in the project's renders/ folder. Never writes over an older one. */
-  saveRender(project: string, name: string, png: unknown): Promise<string> {
+  saveRender(project: string, name: string, png: unknown, into: string = RENDER_FOLDER): Promise<string> {
     return this.options.serial(async () => {
       // Only into a real plop. project.
       await this.readProject(project);
-      return saveRenderInto(join(project, RENDER_FOLDER), name, png);
+      return saveRenderInto(join(project, into), name, png);
     });
   }
 
   /** Where one of a room's photos is on disk. Throws for anything outside the room's photos/. */
   photoPath(project: string, folder: string, file: string): string {
     return photoPath(join(project, 'rooms', safeRoomFolder(folder)), file);
+  }
+
+  /** PHOTO-01: a room photo's own bytes, read only. Null when it isn't there any more. */
+  async photo(project: string, folder: string, file: string): Promise<{ bytes: Uint8Array; type: string; lensMm: number | null } | null> {
+    const path = this.photoPath(project, folder, file);
+    try {
+      const bytes = new Uint8Array(await fs.readFile(path));
+      return { bytes, type: photoType(file), lensMm: lensOf(bytes) };
+    } catch { return null; }
   }
 
   load(project: string, folder: string): Promise<RoomFile> {

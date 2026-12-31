@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertMoney, formatMoney, parseRate } from './money';
+import { amountText, convertMoney, formatMoney, parsePrice, parseRate } from './money';
 
 const rate = (typed: string) => {
   const r = parseRate(typed);
@@ -30,5 +30,13 @@ describe('APP-05.3 converting a project to another currency', () => {
   it('spec 4.3 prices show with the right symbol and decimals', () => {
     expect(formatMoney({ minor: 125000, currency: 'GBP' }, 'en-GB')).toBe('£1,250.00');
     expect(formatMoney({ minor: 1500, currency: 'JPY' }, 'en-GB')).toBe('JP¥1,500');
+  });
+});
+
+describe('COST-01.4 an amount as it stands in a price box', () => {
+  it('COST-01.4 reads back as the same amount, whatever its size', () => {
+    for (const currency of ['INR', 'GBP', 'JPY']) for (const minor of [0, 5, 50, 100, 125050, 6850000, 1234567890]) expect(parsePrice(amountText({ minor, currency }), currency)).toEqual({ minor, currency });
+    expect(amountText({ minor: 125050, currency: 'GBP' })).toBe('1,250.50');
+    expect(amountText({ minor: 125000, currency: 'GBP' })).toBe('1,250');
   });
 });

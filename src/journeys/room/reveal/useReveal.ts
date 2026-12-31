@@ -12,13 +12,13 @@ export interface Shot { side: Side; hour: number; before: string; after: string;
 interface Making { side: Side; hour: number; share: number; carryingOn: boolean; ready: boolean }
 
 /** How long the curtain takes to close (--reveal-curtain in the tokens), and a moment more. */
-const CURTAIN_MS = 950;
+export const CURTAIN_MS = 950;
 const NIGHT_HOUR = 22, MIDDAY_HOUR = 13;
 export const otherTime = (hour: number) => (timeName(hour) === 'night' ? MIDDAY_HOUR : NIGHT_HOUR);
-const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+export const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /** Journey tests ask for a tiny, quick picture; the app never sets this. */
-const testSize = () => (window as { plopTestReveal?: { longest: number; samples: number } }).plopTestReveal;
+export const testSize = () => (window as { plopTestReveal?: { longest: number; samples: number } }).plopTestReveal;
 
 export function useReveal(o: { source: RefObject<RevealSource | null>; project: string; roomName: string; hour: number; show3D: () => void; say: (text: string) => void }) {
   const latest = useRef(o);

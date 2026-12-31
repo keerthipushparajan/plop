@@ -19,6 +19,57 @@ What changed in each version of PLOP, in plain words. Newest first.
 - When all four boxes are full, pasting asks you to click the one to replace.
 - Edit product works the same way. Your saved files don't change. Spec 1.81 (PROD-01.10).
 
+### 0.44.0 (Clear the things out of a room photo)
+Built from the mockup you OK'd on 30 December.
+- **New step: "anything in the way?"** After you mark a photo's corners, plop. asks if there are things to clear before your design goes in. Your own photo always stays as the "before".
+- **clear it here:** paint over a lamp, a picture or something small and press **clear it**. plop. fills in the wall, floor, ceiling or door behind it. No AI, and nothing leaves your computer. Behind big furniture it can come out smudgy, and plop. says so.
+- **use an emptied copy:** for big furniture. **save the photo**, empty it in ChatGPT (**copy the words to ask with** gives you the request), then bring it back. plop. lines it up with your photo by itself, even if it comes back in another size or a little moved, and matches the colours. If it doesn't fit, plop. says so and doesn't use it.
+- If the copy lost a strip at the edge, both the before and the after are trimmed to match.
+- **Slide to compare** your photo with the emptied one before you go on.
+- Photos you already set up stay ready. Press **clear things out** to empty them.
+
+Different from the mockup:
+- **undo** sits beside the brushes, and Ctrl+Z works on paint strokes too.
+- If you press stop, or the copy doesn't fit, you go back to where you were.
+
+Not in it: a door that stands open in the photo is still painted over with its wall.
+- Spec 1.79. Room files go up to version 15. Older ones open as before; a backup is taken before the first change.
+
+### 0.43.0 (A before and after for every room photo)
+Built from the mockup you OK'd on 30 December.
+- **New: before and after**, a button at the top of **photos** in a room. All the photos of the room are listed, and each one gets its own before and after.
+- **Click the corners once per photo.** plop. asks for one spot at a time, with a little drawing of where to look and a magnifying glass. From those it works out exactly where you stood. The marks are saved, so when your design changes you only press reveal! again.
+- **It checks your measurements.** If your photo says a door is taller than you typed, plop. tells you and offers to fix it with one press.
+- **what's in front?** For a photo taken from outside the room, you show plop. where the room starts, and everything in front stays exactly as it is in your photo.
+- **reveal! puts your design into the photo.** What you didn't change (a bare floor, a door) stays as it is in the photo. Products are at their typed sizes, in the photo's own light.
+- **Slide or play** from before to after, then save them as two pictures or side by side. They go in the project's "deliverables" folder.
+- "carry on designing" works here too. plop. tells you when the picture is ready.
+
+Different from the mockup:
+- plop. first asks **which wall is straight ahead?** It can't tell left from right without it.
+- The pictures go in "deliverables", as the spec always said, not in "renders".
+
+Not in it: plop. can't take away things that are already in a photo, so photos of an empty room work best. A door that stands open in the photo is painted over.
+- Spec 1.78. Room files go up to version 14. Older ones open as before; a backup is taken before the first change.
+
+### 0.42.0 (What it all costs, and design options)
+Built from the mockup you OK'd on 30 December, with the favourite you asked for.
+- **New: the cost sheet.** Press the total at the top of a room, or **cost sheet** on the project screen. It lists every product, tin of paint, roll of wallpaper, tile and metre of curtain with how many you need, the price for one and the total. Switch between **this room** and **whole project**.
+- **Type prices right there.** Totals follow while you type, and the price is saved to that product everywhere. For paint, type the size of the tin and its price, and plop. works out how many tins (a tin is 4 litres until you change it).
+- **New: a budget.** Type it at the top of the cost sheet. A striped bar shows how much is left, and the total at the top of the room says "82% of budget". Over budget, it turns orange with a "!".
+- **New: save as excel.** A summary of each room, and a list of everything with pictures and links. It goes in the project's "deliverables" folder, and saving again never replaces an earlier file.
+- **New: design options**, at the top of the list in a room. **try another option** makes a copy to play with. Products, paint, wallpaper, tiles, curtains and lights can differ in each; walls, doors, windows and sockets are shared. Every step can be undone.
+- **Mark your favourite with the star.** Only your favourite counts in the project total and the budget, so you can look at the others freely.
+- **compare** shows your options side by side: a picture of each from the view you have open, what each costs, the difference, and a list of only what's different.
+
+What looks or works differently from before:
+- **Your totals may go up:** wallpaper, tiles, wood, paint and curtains now count in them. Before, only placed products did.
+- The total at the top of a room is a button now, and in a smaller window it stands on two lines.
+- The list in a room starts with "design options", so the walls and products sit a little lower.
+- **list with links** follows your options too: this room lists the option you have open, whole project lists your favourites.
+- The project screen has a new **cost sheet** button. Project details also converts your budget and paint prices when you change currency.
+- Spec 1.77. Room files go up to version 13 and project files to version 3. Older ones open as before; a backup is taken before the first change.
+
 ### 0.41.0 (Your products with their links, ready to copy)
 - **A list of your products with their links, for your video descriptions (you asked on 30 December).** Press **list with links**, above the products in a room or at the top of a project, then **copy list**, and paste it into YouTube.
   - Each product's name is on one line with its link below. Two of the same lamp show once, as "(x2)". Wallpaper, tiles, wood and curtains are in the list too. Paint isn't.

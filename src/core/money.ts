@@ -67,3 +67,13 @@ export function parsePrice(typed: string, currency: string): Money | null | 'inv
   const minor = Number(match[1]) * 10 ** digits + Number(fraction.slice(0, digits) || '0');
   return Number.isSafeInteger(minor) ? { minor, currency } : 'invalid';
 }
+
+/** The same amount as someone would type it, for a price box: "68,500" or "1,250.50". parsePrice reads it back. */
+export function amountText({ minor, currency }: Money): string {
+  const digits = findCurrency(currency)?.minorUnits ?? 2;
+  const places = minor % 10 ** digits === 0 ? 0 : digits;
+  // Grouped like the totals beside it: 2,00,000 on a computer set to India, 200,000 elsewhere. Always
+  // with commas and a decimal point, which parsePrice reads the same way everywhere.
+  const lakhs = new Intl.NumberFormat().format(1234567) === '12,34,567';
+  return (minor / 10 ** digits).toLocaleString(lakhs ? 'en-IN' : 'en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
+}

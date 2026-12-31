@@ -28,6 +28,8 @@
   --warning: #964A0A;      /* Burnt orange, always with an icon and words */
   --clash: #75070C;        /* Cherry, always with an icon and words */
   --scrim: rgba(58, 35, 10, 0.32);
+  --stripe-tomato: #E98A74;  /* Decorative only: the lighter stripe of the budget bar */
+  --stripe-warning: #D9964F; /* The same when it is over budget */
   /* The 3D room (VIEW-01.3), as in the room builder mockup Keerthi approved */
   --room-floor: #DCC3A1;
   --room-floor-selected: #C9D6EE;

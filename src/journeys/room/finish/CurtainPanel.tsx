@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Product, SampleKind } from '../../../core/product/schema';
+import { lineTotal } from '../../../core/costs/costs';
 import { formatMoney } from '../../../core/money';
 import { curtainLengthMm, fabricMetres, newCurtain, quickLength, ROD_EXTRA_MM, rodWidthMm } from '../../../core/room/curtain';
 import type { Curtain, Opening } from '../../../core/room/schema';
@@ -69,8 +70,8 @@ export function CurtainPanel({ opening, ceilingMm, curtain, what, byId, samples,
   // A rough total, in the fabric's currency, when every part with a price shares it.
   const currency = front?.price?.currency;
   const parts = [
-    front?.price && frontM !== null ? Math.ceil(front.price.minor * frontM) : 0,
-    back?.price && backM !== null && back.price.currency === currency ? Math.ceil(back.price.minor * backM) : 0,
+    front?.price && frontM !== null ? lineTotal(Math.round(frontM * 10), front.price.minor) : 0,
+    back?.price && backM !== null && back.price.currency === currency ? lineTotal(Math.round(backM * 10), back.price.minor) : 0,
     rod?.price && rod.price.currency === currency ? rod.price.minor * (back ? 2 : 1) : 0,
     ends?.price && ends.price.currency === currency ? ends.price.minor : 0,
   ];

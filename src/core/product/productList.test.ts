@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newRoomFile } from '../room/schema';
 import { usedProducts } from '../room/usedProducts';
 import { findLink, readLink, withLink } from './link';
-import { listText, productList, usesAnything } from './productList';
+import { listText, productList, roomsToList, usesAnything } from './productList';
 import { productSchema, type Product } from './schema';
 
 const product = (id: string, name: string, from = ''): Product => productSchema.parse({
@@ -64,5 +64,13 @@ describe('PROD-06 product list with links', () => {
     expect(listText(list, new Set())).toBe('Living room\n\nVelvet Sofa\nhttps://shop.example/sofa?tag=me-21\n\nlamp (x2)\n\nLeafy\nhttps://www.walls.example/leafy\n\n\nStudy\n\nlamp');
     expect(listText(list, new Set(['c/lamp', 'a/paper', 'a/sofa']))).toBe('Living room\n\nlamp (x2)');
     expect(listText(list, new Set(['a/sofa', 'a/lamp', 'a/paper', 'c/lamp']))).toBe('');
+  });
+});
+
+describe('PROD-06.8 design options', () => {
+  const rooms = [{ folder: 'living', name: 'living', productIds: ['grey sofa'], favourite: { productIds: ['green sofa'], finishIds: [], curtainIds: [] } }, { folder: 'bed', name: 'bed', productIds: ['bed'] }];
+  it("PROD-06.8 this room lists the open option, the whole project each room's favourite", () => {
+    expect(roomsToList(rooms, 'living').map((r) => r.productIds)).toEqual([['grey sofa']]);
+    expect(roomsToList(rooms, null).map((r) => r.productIds)).toEqual([['green sofa'], ['bed']]);
   });
 });

@@ -11,7 +11,7 @@ import { z } from 'zod';
 // "From the corner" is measured from a wall's own start corner, which is the left-hand
 // corner when you stand inside the room facing that wall.
 
-export const ROOM_SCHEMA_VERSION = 12;
+export const ROOM_SCHEMA_VERSION = 15;
 export const ROOM_FILE = 'room.plop.json';
 export const ROOM_SUBFOLDERS = ['photos'] as const;
 
@@ -228,6 +228,72 @@ export const curtainSchema = z.object({
 });
 export type Curtain = z.infer<typeof curtainSchema>;
 
+const share = z.number().min(0).max(1);
+/**
+ * PHOTO-01 (schema 14): where a room photo was taken from, as the corners marked on it. Places on
+ * the photo are shares of its width and height. The camera itself is worked out from these and the
+ * room's measurements every time, so correcting a wall never leaves an old one behind.
+ */
+/** PHOTO-03: how the things in a photo are cleared out: painted over, or with a copy emptied in another app. */
+export const emptyingSchema = z.discriminatedUnion('way', [
+  z.object({
+    way: z.literal('clear'),
+    /** What was painted, in order; `size` is the brush's width, against the photo's width. */
+    strokes: z.array(z.object({ rub: z.boolean(), size: share, points: z.array(z.tuple([share, share])).min(1) })),
+  }),
+  z.object({
+    way: z.literal('copy'),
+    /** The emptied picture, in the room's photos/ folder. */
+    file: z.string().min(1),
+    /** Where each dot of the photo is in the copy (core/photo/lineUp.ts). */
+    by: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]),
+  }),
+]);
+export type Emptying = z.infer<typeof emptyingSchema>;
+export type Stroke = Extract<Emptying, { way: 'clear' }>['strokes'][number];
+
+export const photoMatchSchema = z.object({
+  /** The wall straight ahead in the photo. */
+  facing: wallIndex,
+  /** `spot` names a corner of the room or of an opening (core/photo/spots.ts). */
+  marks: z.array(z.object({ spot: z.string().min(1), x: share, y: share })).default([]),
+  /** Spots that can't be seen in this photo. */
+  skipped: z.array(z.string()).default([]),
+  /** How far the person has got: marking corners, saying what is in front, clearing things out, or done. */
+  step: z.enum(['marking', 'framing', 'clearing', 'ready']).default('marking'),
+  /** PHOTO-01.6: the part of the photo that shows the room, when something is in front of it. */
+  frame: z.array(z.tuple([share, share])).min(3).nullable().default(null),
+  /** PHOTO-03 (schema 15): how it is emptied, or null when nothing is. */
+  empty: emptyingSchema.nullable().default(null),
+});
+export type PhotoMatch = z.infer<typeof photoMatchSchema>;
+
+/** OPT-01.4: everything that can differ between the design options of one room. */
+export const roomDesignSchema = z.object({
+  products: z.array(placedProductSchema).default([]),
+  paint: roomPaintSchema.default({ walls: {} }),
+  finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
+  curtains: z.record(z.string(), curtainSchema).default({}),
+});
+export type RoomDesign = z.infer<typeof roomDesignSchema>;
+
+/**
+ * OPT-01 (schema 13): one design option. The option that is open has no design of its own here:
+ * its products, paint, finishes and curtains are the room's (so everything that reads a room
+ * reads the open option), and are put away in `design` when another one is opened.
+ */
+export const roomOptionSchema = z.object({ id, name: z.string().min(1).max(60), design: roomDesignSchema.nullable() });
+export type RoomOption = z.infer<typeof roomOptionSchema>;
+export const roomOptionsSchema = z.object({
+  openId: id,
+  /** COST-05.4 / OPT-01.5: the only option that counts in the project's total. */
+  favouriteId: id,
+  list: z.array(roomOptionSchema).min(1),
+});
+export type RoomOptions = z.infer<typeof roomOptionsSchema>;
+/** Every room starts with one option, which is open and the favourite. */
+export const firstOption = (): RoomOptions => ({ openId: 'first', favouriteId: 'first', list: [{ id: 'first', name: 'option a', design: null }] });
+
 export const roomFileSchema = z.object({
   schemaVersion: z.literal(ROOM_SCHEMA_VERSION),
   id,
@@ -241,7 +307,7 @@ export const roomFileSchema = z.object({
   fixed: z.array(fixedFeatureSchema).default([]),
   sockets: z.array(socketSchema).default([]),
   /** ROOM-06: paths relative to the room folder, always with "/". */
-  photos: z.array(z.object({ file: z.string().min(1) })).default([]),
+  photos: z.array(z.object({ file: z.string().min(1), match: photoMatchSchema.optional() })).default([]),
   /** PLACE-01 (schema 2): products from the library placed in this room. */
   products: z.array(placedProductSchema).default([]),
   /** FIN-01 (schema 6): paint on the walls, floor and ceiling. */
@@ -252,6 +318,8 @@ export const roomFileSchema = z.object({
   finishes: roomFinishesSchema.default({ walls: {}, areas: [] }),
   /** FIN-09 (schema 9): curtains, by the id of the window, door or archway they hang on. */
   curtains: z.record(z.string(), curtainSchema).default({}),
+  /** OPT-01 (schema 13): the room's design options. */
+  options: roomOptionsSchema.default(firstOption),
   createdAt: z.string(),
 });
 export type RoomFile = z.infer<typeof roomFileSchema>;
@@ -266,14 +334,16 @@ export interface RoomSummary {
   type: RoomType;
   shape: RoomShape;
   areaMm2: number;
-  /** Library products placed in the room (PLACE-01), for running totals and "used in". */
+  /** Library products placed in the room (PLACE-01), for "used in". Every design option counts. */
   productIds: string[];
   /** FIN-03: library samples (wallpaper, tiles, wood) on its walls, floor and ceiling, for "used in". */
   finishIds?: string[];
   /** FIN-09: the fabrics, rods and rod ends of its curtains. */
   curtainIds?: string[];
+  /** OPT-01.5: only what the favourite design option uses, for whole-project lists (PROD-06.8). */
+  favourite?: Required<Pick<RoomSummary, 'productIds' | 'finishIds' | 'curtainIds'>>;
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {
-  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, ...input };
+  return { schemaVersion: ROOM_SCHEMA_VERSION, openings: [], fixed: [], sockets: [], photos: [], products: [], paint: { walls: {} }, wallAFacesDeg: null, finishes: { walls: {}, areas: [] }, curtains: {}, options: firstOption(), ...input };
 }

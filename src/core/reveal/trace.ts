@@ -26,11 +26,13 @@ export interface Tally {
   glass: Float32Array;
   /** Sum of the brightness squared (one number), to know how grainy it still is. */
   square: Float32Array;
+  /** REND-03.4: how much of the dot is something the design doesn't change (one), seen straight, not in a mirror. */
+  kept: Float32Array;
 }
 
 export function newTally(dots: number): Tally {
   const three = () => new Float32Array(dots * 3), one = () => new Float32Array(dots);
-  return { light: three(), shine: three(), colour: three(), glow: three(), normal: three(), depth: one(), cover: one(), glass: one(), square: one() };
+  return { light: three(), shine: three(), colour: three(), glow: three(), normal: three(), depth: one(), cover: one(), glass: one(), square: one(), kept: one() };
 }
 
 const BOUNCES = 4;
@@ -254,6 +256,7 @@ export function makeTracer(scene: RevealScene, bvh: Bvh) {
           if (glass && mirrors < 3) { const n = m.mirrorNormal!; reflect(n[0], n[1], n[2], 0); tint *= 0.92; eye = false; ox += n[0] * 45; oy += n[1] * 45; oz += n[2] * 45; continue; }
           tally.cover[i]!++;
           tally.depth[i]! += far;
+          if (m.keep && eye) tally.kept[i]!++;
           if (m.window) { tally.glass[i]!++; break; }
           tally.normal[i3]! += nx; tally.normal[i3 + 1]! += ny; tally.normal[i3 + 2]! += nz;
           tally.glow[i3]! += tint * m.emit[0] * cr; tally.glow[i3 + 1]! += tint * m.emit[1] * cg; tally.glow[i3 + 2]! += tint * m.emit[2] * cb;
