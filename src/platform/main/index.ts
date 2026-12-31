@@ -1,5 +1,5 @@
 import type { ProjectDetails } from '../../core/project';
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, session, shell, systemPreferences } from 'electron';
 import { promises as fs } from 'node:fs';
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path';
 import { cleanFolderName, uniqueFolderName } from '../../core/folderName';
@@ -161,6 +161,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('session:reopenProject', () => sessionStore.reopen);
   ipcMain.handle('session:setOpenProject', (_e, folder: unknown) => sessionStore.setOpenProject(folder === null ? null : text(folder)));
   ipcMain.handle('app:saveNow', () => store.idle());
+  ipcMain.handle('app:copyText', (_e, words: unknown) => { clipboard.writeText(text(words)); });
   // APP-09.2: PLOP's own cache lives in app data, never in projects.
   const ownCache = join(app.getPath('userData'), 'plop-cache');
   const cacheFolders = () => ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'].map((n) => join(app.getPath('userData'), n)).concat(ownCache);
@@ -197,6 +198,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('library:addMany', (_e, inputs: unknown) => library.addMany(inputs));
   ipcMain.handle('library:update', (_e, id: unknown, input: unknown) => library.update(text(id), input));
   ipcMain.handle('library:duplicate', (_e, id: unknown) => library.duplicate(text(id)));
+  ipcMain.handle('library:setLink', (_e, id: unknown, link: unknown) => library.setLink(text(id), text(link)));
   ipcMain.handle('library:setColours', (_e, id: unknown, colours: unknown) => library.setColours(text(id), colours));
   ipcMain.handle('library:paintFavourites', () => library.paintFavourites());
   ipcMain.handle('library:addPaintFavourite', (_e, fav: unknown) => library.addPaintFavourite(fav));

@@ -10,6 +10,9 @@ import { EmptySquiggle, SquiggleDivider } from '../../ui/components/Squiggle';
 import { Toast, type ToastMessage } from '../../ui/components/Toast';
 import { Wordmark } from '../../ui/components/Wordmark';
 import { BackupsDialog } from './BackupsDialog';
+import { usesAnything } from '../../core/product/productList';
+import { ProductListDialog } from '../productlist/ProductListDialog';
+import { productListStrings } from '../productlist/strings';
 import { DetailsDialog } from './DetailsDialog';
 import { projectStrings as t } from './strings';
 import '../home/home.css';
@@ -69,6 +72,9 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
   };
   const [editing, setEditing] = useState(false);
   const [showBackups, setShowBackups] = useState(false);
+  // PROD-06: every product in the project, with its link.
+  const [listing, setListing] = useState(false);
+  const stopListing = useCallback(() => setListing(false), []);
   const dismiss = useCallback(() => setToast(null), []);
   const currency = findCurrency(project.currency);
 
@@ -90,6 +96,7 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
             </div>
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+            {rooms?.some(usesAnything) && <Button icon={<Icon name="list" />} onClick={() => { setToast(null); setListing(true); }}>{productListStrings.open}</Button>}
             <Button onClick={() => setEditing(true)}>{t.details}</Button>
             <Button onClick={() => setShowBackups(true)}>{t.backups}</Button>
             <Button variant="main" big icon={<PlusIcon />} onClick={onAddRoom}>{t.addRoom}</Button>
@@ -116,6 +123,7 @@ export function ProjectScreen({ project, onChange, onHome, onSettings, onLibrary
           onSave={(details) => { setEditing(false); void saveDetails(details, true); }}
         />
       )}
+      {listing && <ProductListDialog project={project.folder} onClose={stopListing} />}
       {showBackups && (
         <BackupsDialog
           project={project}

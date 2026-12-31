@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0. 1.74 is the product list, on its own branch)
+**Spec version:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
+**Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
 **Earlier:** 1.72 (30 December 2026: changing a project's currency asks for the exchange rate and converts its prices APP-05.3, Keerthi's yes)
 **Earlier:** 1.71 (30 December 2026: feature statuses checked one by one against the app; finished ones are `Done`, and the rest say what is still to come. No rule changed)
@@ -17,7 +18,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.38.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, and prices that follow the project's currency. 0.39.0 (the reveal! button, REND-04) is built and waiting to be merged. Next is a before and after for every room photo (PHOTO-01), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
+**Status:** Up to 0.40.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), and feng shui and vastu hints (HARM-01). 0.41.0 (the product list with links, PROD-06) is built and waiting to be merged. Next is a before and after for every room photo (PHOTO-01), starting with a clickable mockup. The cost sheet, design options and Pack project come later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -644,6 +645,15 @@ The library lives once on the computer (`Documents/PLOP Library/` by default) an
 - PROD-03.5 Products can be duplicated (for example to make a "same sofa, other colour" variant), edited and deleted (deleting from the library never removes it from existing projects).
 - PROD-03.8 (Keerthi, 13 December 2026; 0.16.2) A product selected in a room has an **Edit product** button in its details. It opens the same Edit product steps as the Library (photos, shape and size, price and details, notes) over the room; saving changes the product in the library, and every room that uses it shows the change. The cartoon is rebuilt from the product's current photos automatically (VIEW-05.16), so adding a side photo later improves its shape with no extra button.
 
+#### PROD-06 Product list with links, ready to copy. `Building` (0.41.0; Keerthi, 30 December 2026: "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube"; mockup `design/mockups/phase5-product-list-mockup.html` approved the same day)
+- PROD-06.1 A **list with links** button, above the products in a room's list and at the top of the project screen, opens the list. Inside a room, a switch picks **this room** or **whole project** (grouped by room); from the project screen it is always the whole project. With nothing from the library in use yet, the button doesn't show.
+- PROD-06.2 Each product shows once per room, with how many there are, "(x2)". Wallpaper, tiles, wood and curtain samples used in the room are listed too. Paint isn't, as it has no product.
+- PROD-06.3 The link is the web address in the product's "where it's from" box (PROD-01). A shop name typed there is not a link and stays untouched when a link is added.
+- PROD-06.4 A link can be pasted or changed right in the list. It is saved to the product in the library, so it is there for every room. Links are kept exactly as pasted (shop and partner codes matter); only a missing "https://" is added. Something that isn't a web address, or a link too long to keep ("where it's from" holds 500 characters), says so and isn't saved.
+- PROD-06.5 A product without a link is pointed out, and is copied by name only. Any product can be unticked to leave it out; everything is ticked again the next time the list opens.
+- PROD-06.6 **Copy list** copies plain text: the room's name, then each product's name with its link on the next line. What will be copied shows beside the list, with its length against YouTube's 5,000 characters.
+- PROD-06.7 plop. never opens or checks a link (section 4 stays as it is: no internet).
+
 #### PROD-04 Quick add while designing. `Done` (0.11.0)
 - PROD-04.1 In the design phase, **Add a product** starts the tool row (`VIEW-06`; until 0.34.0 it was a search box in the 3D view's corner). Press it, or `/`, and a list opens under it with a search box that finds library products as you type; drag a result straight into the room, or click it to put it in the middle.
 - PROD-04.2 Recently used products appear first.
@@ -891,7 +901,7 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 - OPT-01.1 Duplicate a room's design as a new option ("Option A: green sofa", "Option B: grey sofa"); switch between options; the room shape is shared, the furniture and finishes are per option.
 - OPT-01.2 Compare two or more options side by side: how they look (same camera view) and what they cost (totals and differences).
 
-#### HARM-01 Feng shui and Vastu hints. `Building` (0.40.0)
+#### HARM-01 Feng shui and Vastu hints. `Done` (0.40.0)
 (Keerthi asked and agreed, 14 December 2026. Built after paint/lighting and Reveal.)
 (Keerthi, 30 December 2026: "lets add feng shui and vastu in the next version.. it should be a toggle on/off.. only if its on should it give any vastu/feng shui related hints". Mockup: `design/mockups/phase5-harmony-hints-mockup.html`. Approved by Keerthi the same day.)
 - HARM-01.1 Vastu uses the direction already set for the room (`ROOM-09`). The north arrow on the plan can also be turned by hand, in steps of 45 degrees, as one undo step. Clicking it opens Lights, where the direction is set.

@@ -79,6 +79,8 @@ import { paintStrings } from './paint/strings';
 import { isSample, type SampleKind } from '../../core/product/schema';
 import { AddSample } from './finish/AddSample';
 import { newCurtain } from '../../core/room/curtain';
+import { usedProducts } from '../../core/room/usedProducts';
+import { ProductListDialog } from '../productlist/ProductListDialog';
 import { finishStrings } from './finish/strings';
 
 interface RoomScreenProps {
@@ -229,6 +231,10 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
   // PROD-04.4: Browse your products, over the room.
   const [browsing, setBrowsing] = useState(false);
   const stopBrowsing = useCallback(() => setBrowsing(false), []);
+  // PROD-06: the room's products with their links, over the room.
+  const [listing, setListing] = useState(false);
+  const { refresh: refreshLibrary } = library;
+  const stopListing = useCallback((linksChanged: boolean) => { setListing(false); if (linksChanged) void refreshLibrary(); }, [refreshLibrary]);
   // FIN-09.15: a curtain fabric being made from an older curtain product.
   const [fabricFrom, setFabricFrom] = useState<Product | null>(null);
   // PROD-03.8: Edit product from the room, over the room like Add product.
@@ -236,7 +242,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
 
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom) return;
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
       const p = window.plop.platform;
@@ -245,7 +251,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, fabricFrom]);
+  }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, listing, fabricFrom]);
 
   // OPEN-05: Ctrl+C and Ctrl+V (Cmd on Mac) for doors, windows and archways.
   const copied = useRef<CopiedOpening | null>(null);
@@ -275,7 +281,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
     return true;
   };
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || fabricFrom || compare || removing || revealed) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || revealed) return;
     const onKey = (e: KeyboardEvent) => {
       // Words someone has marked on the screen copy as words.
       if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
@@ -289,7 +295,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
   useEffect(() => {
-    if (!selectedProduct || browsing || fabricFrom || revealed) return;
+    if (!selectedProduct || browsing || listing || fabricFrom || revealed) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
@@ -709,7 +715,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
           onBrowse={() => setBrowsing(true)} openings={room.openings.map((o) => ({ id: o.id, name: nameOf({ kind: 'opening', id: o.id }) }))} onCurtain={openCurtain} />} />
 
       <div className="room-screen__body">
-        <RoomContents room={shown} selection={selection} onPick={pick} nameOf={nameOf} productName={productName} warned={warned} looks={looks} />
+        <RoomContents room={shown} selection={selection} onPick={pick} nameOf={nameOf} productName={productName} warned={warned} looks={looks} onList={() => { setToast(null); setListing(true); }} />
 
         <section className="room-screen__view">
           <RoomViews room={viewRoom} views={views} unitSystem={units} lengths="selected" selection={selection} onSelect={pickFromView}
@@ -816,6 +822,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
         <BrowseProducts products={library.products} thumbs={library.thumbs} unitSystem={units} preview={library.preview} onLook={(p) => library.wantPictures([{ productId: p.id }])}
           onAdd={(p) => { setBrowsing(false); placeProduct(p); }} onClose={stopBrowsing} />
       )}
+      {listing && <ProductListDialog project={project.folder} here={{ folder: roomFolder, name: room.name, ...usedProducts(room) }} onClose={stopListing} />}
       {fabricFrom && (
         <AddSample kind="fabric" unitSystem={units} currency={project.currency} onCancel={() => setFabricFrom(null)}
           start={{ name: fabricFrom.name, photo: fabricFrom.photos.front ? { value: fabricFrom.photos.front, thumb: library.thumbs[fabricFrom.photos.front] ?? null } : null }}

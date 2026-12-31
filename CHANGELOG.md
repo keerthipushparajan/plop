@@ -4,6 +4,17 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.41.0 (Your products with their links, ready to copy)
+- **A list of your products with their links, for your video descriptions (you asked on 30 December).** Press **list with links**, above the products in a room or at the top of a project, then **copy list**, and paste it into YouTube.
+  - Each product's name is on one line with its link below. Two of the same lamp show once, as "(x2)". Wallpaper, tiles, wood and curtains are in the list too. Paint isn't.
+  - Inside a room, switch between **this room** and **whole project**, which puts each room's products under its name.
+  - Links come from "where it's from" on each product. If one is missing, paste it right into the list, and it's kept with that product for every room. A shop name you typed there stays.
+  - A product with no link is pointed out and copied by name only. Untick anything to leave it out. Ticks start fresh each time you open the list.
+  - Very long links (over 500 characters) can't be kept. plop. says so; a shop's share button often gives a shorter one.
+- plop. never opens a link or goes online to check it.
+- **What changes on screens you've already approved:** the new button, in both places. It only shows once a room uses something from your library.
+- Room and library files don't change. Spec 1.74 (PROD-06).
+
 ### 0.40.0 (Feng shui and vastu hints, if you want them)
 - **Settings has a new switch: feng shui and vastu hints (you asked on 30 December).** It starts off, and while it's off the room never mentions either. When it's on, choose both, vastu or feng shui.
 - **The hints show beside the room, under the fit checks**, and change as you move things. For example: "the head of the Oak bed points north. vastu likes south best, then east." or "your feet point straight out of the door. slide the Oak bed 700 mm towards wall b."
