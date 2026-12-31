@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { shapeFor } from '../../../core/product/cartoon';
+import { cornerFor, shapeFor } from '../../../core/product/cartoon';
 import { PHOTO_ANGLES, type CartoonColours, type Product } from '../../../core/product/schema';
 import { priceIn, type Rates } from '../../../core/rates';
 import { isLight, lightOf } from '../../../core/room/light';
@@ -69,7 +69,7 @@ export function useLibrary(currency: string, rates: Rates) {
     return {
       id: pl.id, name: look.name, xMm: pl.xMm, yMm: pl.yMm, fromFloorMm: pl.fromFloorMm, turnDeg: pl.turnDeg, mount: pl.mount,
       widthMm: look.widthMm, depthMm: look.depthMm, heightMm: look.heightMm,
-      shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {},
+      shape: look.shape, category: look.category, colours: p?.colours ?? {}, notes: p?.notes ?? '', cutouts: p?.cutouts ?? {}, ...(p ? { corner: cornerFor(p) } : {}),
       round: drawn === 'round' || drawn === 'lamp', flat: drawn === 'rug' || look.heightMm <= 30, pictures: pics,
       ...(isLight(look, drawn) ? { light: lightOf(pl, look.heightMm) } : {}),
       ...(pl.flowers ? { flowers: pl.flowers } : {}),
@@ -80,7 +80,7 @@ export function useLibrary(currency: string, rates: Rates) {
   const preview = useCallback((p: Product): PreviewProduct => {
     const pics: PreviewProduct['pictures'] = {};
     for (const a of PHOTO_ANGLES) { const f = p.photos[a]; const url = f ? pictures[f] : null; if (url) pics[a] = url; }
-    return { name: p.name, notes: p.notes, shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, pictures: pics, colours: p.colours, cutouts: p.cutouts };
+    return { name: p.name, notes: p.notes, shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, pictures: pics, colours: p.colours, cutouts: p.cutouts, corner: cornerFor(p) };
   }, [pictures]);
 
   /** FIN-03.1: the room's wallpaper, tiles and wood with their sample photos, once those are read. */

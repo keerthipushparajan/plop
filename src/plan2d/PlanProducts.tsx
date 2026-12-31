@@ -1,4 +1,5 @@
 import type { PointerEvent } from 'react';
+import { cornerOutline } from '../core/product/corner';
 import type { ShownProduct } from '../core/room/products';
 
 interface PlanProductsProps {
@@ -37,12 +38,14 @@ export function PlanProducts({ products, selected, onPointerDown, onKeySelect }:
           >
             {p.round
               ? <ellipse rx={w / 2} ry={d / 2} className="plan__product-shape" />
+              // VIEW-05.19e: an L-shaped sofa covers only its L. Its own z (towards the front) is down the screen here.
+              : p.corner ? <polygon points={cornerOutline(p, p.corner).map((c) => c.join(',')).join(' ')} className="plan__product-shape" />
               : <rect x={-w / 2} y={-d / 2} width={w} height={d} rx={Math.min(40, w / 10)} className="plan__product-shape" />}
             {p.pictures.top && <image href={p.pictures.top} x={-w / 2} y={-d / 2} width={w} height={d} preserveAspectRatio="xMidYMid slice" opacity={0.9} />}
-            {!p.round && <line x1={-w / 2 + 20} y1={d / 2 - 25} x2={w / 2 - 20} y2={d / 2 - 25} className="plan__product-front" />}
+            {!p.round && !p.corner && <line x1={-w / 2 + 20} y1={d / 2 - 25} x2={w / 2 - 20} y2={d / 2 - 25} className="plan__product-front" />}
             {p.flowers && <PlanFlower hex={p.flowers.hex} acrossMm={Math.min(w, d)} />}
             {!p.pictures.top && w > font * 3 && d > font * 1.4 && (
-              <text className="plan__product-name" fontSize={font} textAnchor="middle" dominantBaseline="middle">{shortName(p.name, w / (font * 0.6))}</text>
+              <text className="plan__product-name" y={p.corner ? (p.corner.seatDepthMm - d) / 2 : undefined} fontSize={font} textAnchor="middle" dominantBaseline="middle">{shortName(p.name, w / (font * 0.6))}</text>
             )}
           </g>
         );

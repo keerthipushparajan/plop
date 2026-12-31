@@ -52,7 +52,7 @@ export function harmonyRole(p: { name: string; category: ProductCategory; height
   if (drawn === 'rug' || p.heightMm <= 30) return 'flat';
   if (drawn === 'bed') return 'bed';
   if (drawn === 'mirror') return 'mirror';
-  if (drawn === 'sofa' || drawn === 'chair') return 'seat';
+  if (drawn === 'sofa' || drawn === 'lsofa' || drawn === 'chair') return 'seat';
   if (drawn === 'box' || drawn === 'table' || drawn === 'shelf') {
     if (STOVE.test(name)) return 'stove';
     if (DESK.test(name)) return 'desk';

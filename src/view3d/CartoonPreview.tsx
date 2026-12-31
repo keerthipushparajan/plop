@@ -8,7 +8,7 @@ import { lookOf } from './productLook';
 // colours can be checked before saving. The same cartoon the room draws (cartoonProduct), from
 // the photos chosen so far. Three.js is Y-up; the product's own x right, y up, z front.
 
-export type PreviewProduct = Pick<ShownProduct, 'name' | 'notes' | 'shape' | 'category' | 'widthMm' | 'depthMm' | 'heightMm' | 'pictures' | 'colours' | 'cutouts'>;
+export type PreviewProduct = Pick<ShownProduct, 'name' | 'notes' | 'shape' | 'category' | 'widthMm' | 'depthMm' | 'heightMm' | 'pictures' | 'colours' | 'cutouts' | 'corner'>;
 
 const TURN_PER_SECOND = 0.5;
 const INK = '#3A230A';

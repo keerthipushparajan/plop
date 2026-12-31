@@ -15,7 +15,7 @@ export interface StackLook extends Footprint {
 }
 
 /** PLACE-09.1: these never carry anything on top. */
-const NOT_SURFACES: readonly ProductShape[] = ['sofa', 'chair', 'lamp', 'plant', 'curtain', 'cushion', 'rug', 'mirror', 'art'];
+const NOT_SURFACES: readonly ProductShape[] = ['sofa', 'lsofa', 'chair', 'lamp', 'plant', 'curtain', 'cushion', 'rug', 'mirror', 'art'];
 export const isSurface = (shape: ProductShape) => !NOT_SURFACES.includes(shape);
 
 /** Within this height an item counts as standing on the top below it. */

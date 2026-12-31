@@ -19,6 +19,7 @@ const products: Record<string, FitProduct> = {
   shelf: { name: 'Tall shelf', widthMm: 800, depthMm: 350, heightMm: 1900, round: false, flat: false, needsFront: false },
   wardrobe: { name: 'Wardrobe', widthMm: 1000, depthMm: 600, heightMm: 2000, round: false, flat: false, needsFront: true },
   curtain: { name: 'Linen curtains', widthMm: 1400, depthMm: 120, heightMm: 2300, round: false, flat: false, needsFront: false, curtain: true },
+  corner: { name: 'Corner sofa', widthMm: 2560, depthMm: 1520, heightMm: 840, round: false, flat: false, needsFront: false, corner: { longSide: 'left', longWidthMm: 740, seatDepthMm: 860, seatHeightMm: 430 } },
   lamp: { name: 'Lamp', widthMm: 400, depthMm: 400, heightMm: 1500, round: true, flat: false, needsFront: false },
 };
 const look = (id: string) => products[id]!;
@@ -42,6 +43,27 @@ describe('FIT warnings', () => {
 
   it('FIT-01.1 a product raised above another does not clash with it', () => {
     expect(kinds(room([put('t', 'table', 2100, -1400), put('s', 'shelf', 2100, -1400, { fromFloorMm: 500 })]))).toEqual([]);
+  });
+
+  it('VIEW-05.19e a coffee table fits in the corner of an L-shaped sofa, but not on its long part, whichever way it is turned', () => {
+    // The sofa stands against wall A; its long part comes down the plan on the left (x 820..1560, to y -1520).
+    const sofa = put('s', 'corner', 2100, -760);
+    expect(kinds(room([sofa, put('t', 'table', 2300, -1300)]))).toEqual([]);
+    expect(kinds(room([sofa, put('t', 'table', 1700, -1300)]))).toEqual(['t:overlap']);
+    expect(kinds(room([sofa, put('t', 'table', 2300, -900)]))).toEqual(['t:overlap']);
+    // Turned to stand against wall D (the left one), facing right: the long part is now at the bottom.
+    const turned = put('s', 'corner', 760, -1800, { turnDeg: 90 });
+    expect(kinds(room([turned, put('t', 'table', 1400, -1700, { turnDeg: 90 })]))).toEqual([]);
+    expect(kinds(room([turned, put('t', 'table', 1400, -2700, { turnDeg: 90 })]))).toEqual(['t:overlap']);
+  });
+
+  it('VIEW-05.19e only the tall part of an L-shaped sofa can block a window', () => {
+    const win = { id: 'w', kind: 'window' as const, wall: 3, fromCornerMm: 0, widthMm: 600, heightMm: 1200, sillMm: 600, hinge: 'left' as const, swing: 'in' as const, glass: false, hidden: false, locked: false };
+    // Wall D runs up x = 0; the window is beside the long part's low end.
+    const at = put('s', 'corner', 1280, -2840);
+    expect(kinds(room([at], { openings: [win] }))).toEqual([]);
+    expect(kinds(room([at], { openings: [{ ...win, sillMm: 400 }] }))).toEqual(['s:window']);
+    expect(kinds(room([at], { openings: [{ ...win, fromCornerMm: 700 }] }))).toEqual(['s:window']);
   });
 
   it('FIT-04.1 through a wall or above the ceiling, with how far to move it', () => {

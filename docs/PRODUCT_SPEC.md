@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.81 (31 December 2026: choose which photo box a pasted photo goes in PROD-01.10, from Keerthi, 0.46.0)
+**Spec version:** 1.82 (31 December 2026: L-shaped sofas get their own cartoon, plan outline and fit checks VIEW-05.19, from Keerthi's sofa that came out as a lump, 0.47.0)
+**Earlier:** 1.81 (31 December 2026: choose which photo box a pasted photo goes in PROD-01.10, from Keerthi, 0.46.0)
 **Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
 **Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
 **Earlier:** 1.73 (30 December 2026: 0.39.0 builds the **reveal!** button, REND-04.1 to REND-04.12, after Keerthi's OK on the mockup; a before and after for every room photo is written down as PHOTO-01.4 and comes next. 0.39.1: the button is on the right in the logo look, REND-04.5)
@@ -560,6 +561,13 @@ Radiators, columns, beams (drop from ceiling), chimney breasts, built-in cupboar
 - VIEW-05.18 `Done` (0.23.0; known issue fixed, found 14 December 2026) **No dark specks on cartoons.** The ink outline shows only round the cartoon's edge. Seen from any side, a photo-shaped cartoon has no dark dots or ticks on it (there was a faint dotted line down the middle of round products, where the front and back of the shape meet, and small dark ticks near the edge). The cartoon's front and back are smoothed in depth as well as round the edge, with the shape still never deeper than the product.
   - VIEW-05.17a A mirror's frame always holds its glass, so a mirror's outline has no holes.
   - VIEW-05.17b The cartoon's flat colours are learnt from the cut-out only, so a plant or wall behind the product doesn't tint it.
+- VIEW-05.19 `Building` (0.47.0; Keerthi, 31 December 2026: "i just put in a L shaped sofa and its not creating a passable cartoon version") **L-shaped sofas.** The long part of an L-shaped sofa comes towards you, so growing the photo's flat outline (`VIEW-05.16`) turned it into a lump, even with the right shape and size. It now has its own shape, **l-shaped sofa**, built from its measurements and coloured from its photos.
+  - VIEW-05.19a The cartoon has a base, back, two arms, a long seat cushion, side by side cushions along the rest, back cushions, two small cushions and legs. It is exactly the typed width, depth and height, and the end of the long part is no higher than the seat.
+  - VIEW-05.19b The photos fill in what they show. Front: which end is long, and how wide. Side: how deep the other end is, the height of the seat, arms and legs. The main colour and the legs' colour come from the photos, and a patterned fabric comes from the biggest clean patch of the sofa, at its real size. A photo with the shop's arrows and numbers on it works, as those are left out with the background.
+  - VIEW-05.19c **Shape and size** shows four more choices for this shape only: which end is the long part (left or right, as you look at the sofa), the long part's width, the other end's depth, and the seat height. They start from the photos, and typing over them wins.
+  - VIEW-05.19d The shape is chosen by its button, by the name ("L-shaped sofa", "corner sofa", "sectional", "sofa with chaise"), or by plop. when a new product's front **and** side photos both show an L and no other shape or kind of furniture has been picked. Until a size is typed, it starts at 2500 × 1500 × 850 mm instead of 800 × 800 × 800.
+  - VIEW-05.19e The plan draws the L, not a full rectangle, and the fit checks use the same L: a coffee table can stand in the corner without a warning, and the low end doesn't block a window above it. Walls still stop the whole rectangle it fits in.
+  - VIEW-05.19f The measurements are kept with the product (library file version 7). Older products have none and get them the next time they are opened in Edit product and saved.
 - VIEW-05.9 Products have soft shading and an ink outline; the outline turns blue when selected and orange when it has something to check (`FIT-06`). The room itself keeps its current drawn look for now; it gets real paint and floors with finishes (Phase 4).
 
 #### VIEW-02 Turn to face a wall. `Building`

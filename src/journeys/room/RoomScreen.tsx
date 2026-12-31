@@ -63,7 +63,7 @@ import { inColour } from './paint/PaintPanel';
 import { areaOn, dragEdges, withArea, type AreaEdges } from '../../core/room/finishArea';
 import type { Curtain } from '../../core/room/schema';
 import { compassPoint, isLight, lightOf, OPENING_HOUR } from '../../core/room/light';
-import { shapeFor } from '../../core/product/cartoon';
+import { cornerFor, shapeFor } from '../../core/product/cartoon';
 import type { PlacedLight } from '../../core/room/schema';
 import { takesFlowers } from '../../core/room/flowers';
 import { FlowerFields } from './flowers/FlowerFields';
@@ -642,7 +642,7 @@ export function RoomScreen({ project, roomFolder, harmony, onBackToProject, onHo
   const problems = fitProblems(shown, (id) => {
     const p = library.byId.get(id);
     return { name: p?.name ?? '?', widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, heightMm: p?.heightMm ?? 600,
-      round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear'), curtain: p?.shape === 'curtain' };
+      round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant', flat: p?.shape === 'rug' || (p?.heightMm ?? 600) <= 30, needsFront: !!p?.settings.includes('clear'), curtain: p?.shape === 'curtain', ...(p ? { corner: cornerFor(p) } : {}) };
   }, {
     ...fw, wallFix: (mm) => fw.wallFix(len0(mm)), ceilingFix: (mm) => fw.ceilingFix(len0(mm)), doorFix: (mm, w) => fw.doorFix(len0(mm), w), windowFix: (mm) => fw.windowFix(len0(mm)),
   }, (id) => nameOf({ kind: 'fixed', id }));

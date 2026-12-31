@@ -1,3 +1,4 @@
+import { cornerDims, type Corner, type CornerReading } from './corner';
 import { kindFromWords } from './words';
 import { CARTOON_COLOUR_ROLES, isBuiltInCategory, type BuiltInCategory, type CartoonColourRole, type ProductCategory, type ProductShape } from './schema';
 
@@ -37,6 +38,9 @@ export interface CartoonInput {
   /** VIEW-05.13: the product's name and notes, whose words can choose a Box product's shape. */
   name?: string;
   notes?: string;
+  /** VIEW-05.19: an L-shaped sofa's own measurements, and what its photos show. */
+  corner?: Corner | null;
+  reading?: CornerReading | null;
 }
 
 const box = (at: [number, number, number], rawSize: [number, number, number], role: PartRole, roundMm = 0, patterned = false): CartoonPart => {
@@ -76,6 +80,44 @@ function sofa(w: number, d: number, h: number): CartoonPart[] {
   if (inner > 500 && pillowH > 120 && seatD > 200) parts.push(box([-inner / 2 + Math.min(220, cw / 2), seatTop + pillowH / 2, -d / 2 + back + 70], [Math.min(380, cw * 0.7), pillowH, 120], 'accent', 50));
   if (legH > 0) parts.push(...legs(w, d, legH, clamp(w * 0.03, 25, 50)));
   return parts;
+}
+
+/**
+ * VIEW-05.19: an L-shaped sofa. The sofa runs along the back, its long part comes forward at one
+ * end, lower than the arms. Built with the long part on the left, then mirrored for the right.
+ */
+function cornerSofa(w: number, d: number, h: number, c: Corner, read?: CornerReading | null): CartoonPart[] {
+  const seatTop = c.seatHeightMm, long = c.longWidthMm, deep = c.seatDepthMm;
+  const legH = clamp(h * (read?.legHeight ?? 0.14), 0, seatTop * 0.45);
+  const armTop = clamp(h * (read?.armHeight ?? 0.85), seatTop + (h - seatTop) * 0.3, h);
+  const arm = Math.min(clamp(w * 0.05, 60, 160), long * 0.4), back = Math.min(clamp(deep * 0.15, 50, 150), deep * 0.3);
+  const baseTop = legH + (seatTop - legH) * 0.5, z0 = -d / 2;
+  const at = (x0: number, x1: number, y0: number, y1: number, za: number, zb: number, round: number, role: PartRole = 'main') =>
+    box([(x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2], [x1 - x0, y1 - y0, zb - za], role, round, role === 'main');
+  const l = -w / 2, r = w / 2, inner = l + long;
+  const seats = clamp(Math.round((r - arm - inner) / 620), 1, 8), sw = (r - arm - inner) / seats;
+  const soft = Math.min(clamp(deep * 0.2, 60, 200), (deep - back) * 0.4);
+  const parts: CartoonPart[] = [
+    // The base, the back and the two arms.
+    at(l, inner, legH, baseTop, z0, d / 2, 40), at(inner, r, legH, baseTop, z0, z0 + deep, 40),
+    at(l, r, legH, armTop, z0, z0 + back, 40),
+    at(l, l + arm, legH, armTop, z0, z0 + deep, 40), at(r - arm, r, legH, armTop, z0, z0 + deep, 40),
+    // The seats: one long cushion, then the rest side by side, each with its back cushion.
+    at(l + 5, inner - 5, baseTop, seatTop, z0 + back, d / 2 - 5, 50),
+    at(l + arm, inner - 5, seatTop, h, z0 + back * 0.6, z0 + back + soft, 60),
+  ];
+  for (let i = 0; i < seats; i++) {
+    const x = inner + sw * i;
+    parts.push(at(x + 5, x + sw - 5, baseTop, seatTop, z0 + back, z0 + deep - 5, 50), at(x + 5, x + sw - 5, seatTop, h, z0 + back * 0.6, z0 + back + soft, 60));
+  }
+  // A small cushion at each end.
+  const pillow = Math.min(340, (h - seatTop) * 0.85, long * 0.5);
+  if (pillow > 120 && deep - back - soft > 150) for (const x of [l + arm + 10, r - arm - 10 - pillow]) parts.push(at(x, x + pillow, seatTop, seatTop + pillow, z0 + back + soft - 20, z0 + back + soft + 90, 45, 'accent'));
+  if (legH > 0) {
+    const t = clamp(w * 0.018, 25, 50), leg = (x: number, z: number) => cylinder([x, legH / 2, z], [t, legH, t], 'trim');
+    parts.push(leg(l + 2 * t, d / 2 - 2 * t), leg(inner - 2 * t, d / 2 - 2 * t), leg(inner + 2 * t, z0 + deep - 2 * t), leg(r - 2 * t, z0 + deep - 2 * t), leg(l + 2 * t, z0 + 2 * t), leg(r - 2 * t, z0 + 2 * t));
+  }
+  return c.longSide === 'left' ? parts : parts.map((p) => ({ ...p, at: [-p.at[0], p.at[1], p.at[2]] as CartoonPart['at'] }));
 }
 
 function diningChair(w: number, d: number, h: number): CartoonPart[] {
@@ -224,6 +266,11 @@ export function shapeFor({ shape, category, widthMm: w, heightMm: h, name = '', 
   }
 }
 
+/** VIEW-05.19: a product's L-shape when it is an L-shaped sofa: the floor it really covers, for the plan and the fit checks. */
+export function cornerFor(p: Omit<CartoonInput, 'reading'>): Corner | undefined {
+  return shapeFor(p) === 'lsofa' ? cornerDims(p, p.corner) : undefined;
+}
+
 /** The cartoon parts of a product, together exactly its size. */
 export function cartoonParts(input: CartoonInput): CartoonPart[] {
   const { category, widthMm: w, depthMm: d, heightMm: rawH } = input;
@@ -235,6 +282,7 @@ export function cartoonParts(input: CartoonInput): CartoonPart[] {
   // ever: that crashed plop. while a small size was being typed (PROD-02.11).
   switch (detailed && (h < 150 || w < 150 || d < 100) ? 'box' : shape) {
     case 'sofa': return sofa(w, d, h);
+    case 'lsofa': return cornerSofa(w, d, h, cornerDims({ widthMm: w, depthMm: d, heightMm: h }, input.corner, input.reading), input.reading);
     case 'chair': return d > 650 && h < 1000 ? sofa(w, d, h) : diningChair(w, d, h);
     case 'table': return table(w, d, h);
     case 'bed': return bed(w, d, h);

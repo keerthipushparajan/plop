@@ -461,3 +461,86 @@ test('PROD-02.9.1 Tidy the cut-out from an Add many row: a box is kept with that
   expect(saved.products.find((p: { name: string }) => p.name === 'Paper lamp').cutouts).toEqual({});
   await app.close();
 });
+
+/** Made-up photos of a red L-shaped sofa: from the front with its long part on the left (and a shop's arrow under it), and from the side. */
+function writeCornerPhotos(dir: string): { front: string; side: string } {
+  const plain: [number, number, number] = [241, 241, 241], red: [number, number, number] = [150, 60, 60], gold: [number, number, number] = [214, 180, 100];
+  const near = (u: number, ...at: number[]) => at.some((a) => Math.abs(u - a) < 0.012);
+  const front = join(dir, 'corner front.png'), side = join(dir, 'corner side.png');
+  writeFileSync(front, png(400, 240, (x, y) => {
+    const u = (x / 400 - 0.1) / 0.8, v = (y / 240 - 0.1) / 0.6;
+    if (u < 0 || u > 1 || v < 0) return plain;
+    if (v < (u < 0.3 ? 0.85 : 0.6) && v > (u < 0.06 ? 0.2 : 0)) return red;
+    if ((v < 1 && near(u, 0.03, 0.27)) || (v < 0.75 && near(u, 0.36, 0.97))) return gold;
+    return v > 1.2 && v < 1.22 ? [40, 40, 40] : plain;
+  }));
+  writeFileSync(side, png(400, 240, (x, y) => {
+    const u = (x / 400 - 0.1) / 0.8, v = (y / 240 - 0.15) / 0.7;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return plain;
+    if (v < 0.8) return v > (u < 0.56 ? 0 : 0.45) ? red : plain;
+    return near(u, 0.04, 0.96) ? gold : plain;
+  }));
+  return { front, side };
+}
+
+test('VIEW-05.19 an L-shaped sofa is recognised from its photos, its measurements can be changed, and they are saved and drawn on the plan', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const photos = writeCornerPhotos(join(box.appData, '..'));
+  const { app, page } = await launchPlop({ ...box, photos: [photos.front, photos.side] });
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  await page.getByRole('button', { name: 'choose photos from the computer' }).click();
+  await expect(page.getByRole('button', { name: 'remove the side photo' })).toBeVisible();
+  await page.getByRole('button', { name: 'next' }).click();
+
+  // VIEW-05.19d: both photos show an L, so the shape is picked, at a usual size.
+  const shape = page.getByRole('button', { name: 'l-shaped sofa', exact: true });
+  await expect(shape).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('width', { exact: true })).toHaveValue('2500 mm');
+  await expect(page.getByRole('button', { name: 'left', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // VIEW-05.19c: another shape hides its own measurements, and coming back keeps them.
+  await page.getByRole('button', { name: 'sofa', exact: true }).click();
+  await expect(page.getByLabel('seat height')).toHaveCount(0);
+  await shape.click();
+  const type = async (label: string, value: string) => { const f = page.getByLabel(label, { exact: true }); await f.clear(); await f.pressSequentially(value); await f.press('Tab'); };
+  await type('width', '256 cm');
+  await type('depth', '152 cm');
+  await type('height', '84 cm');
+  await type('long part, width', '29 in');
+  await type('seat height', '43 cm');
+  await expect(page.getByLabel('seat height')).toHaveValue('430 mm');
+  await page.getByRole('button', { name: 'right', exact: true }).click();
+  await page.getByRole('button', { name: 'next' }).click();
+  await page.getByLabel('name').pressSequentially('Rust corner sofa');
+  await page.getByRole('button', { name: 'next' }).click();
+  await page.getByRole('button', { name: 'save to library' }).click();
+  await expect(page.getByTestId('product-card')).toContainText('Rust corner sofa');
+  const saved = JSON.parse(readFileSync(join(box.projects, '..', 'PLOP Library', 'library.plop.json'), 'utf8')).products[0];
+  expect(saved).toMatchObject({ shape: 'lsofa', widthMm: 2560, corner: { longSide: 'right', seatHeightMm: 430 } });
+  expect(saved.corner.longWidthMm).toBeCloseTo(736.6, 0);
+  // VIEW-05.19b: the other end's depth came from the side photo (56% of the sofa's depth).
+  expect(saved.corner.seatDepthMm / 1520).toBeCloseTo(0.56, 1);
+  await app.close();
+});
+
+test('VIEW-05.19d a plain sofa name, or a photo from the front only, never turns a new product into an L-shape', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const photos = writeCornerPhotos(join(box.appData, '..'));
+  const { app, page } = await launchPlop({ ...box, photos: [photos.front] });
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  await page.getByRole('button', { name: 'choose photos from the computer' }).click();
+  await expect(page.getByRole('button', { name: 'remove the front photo' })).toBeVisible();
+  await page.getByRole('button', { name: 'next' }).click();
+  await expect(page.getByLabel('width', { exact: true })).toHaveValue('800 mm');
+  await expect(page.getByRole('button', { name: 'box', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // VIEW-05.19d: the name picks it.
+  await page.getByRole('button', { name: 'price and details' }).click();
+  await page.getByLabel('name').pressSequentially('L-shaped sofa');
+  await page.getByRole('button', { name: 'shape and size' }).click();
+  await expect(page.getByLabel('seat height')).toBeVisible();
+  await expect(page.getByLabel('width', { exact: true })).toHaveValue('2500 mm');
+  await app.close();
+});

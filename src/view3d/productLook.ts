@@ -1,11 +1,13 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import { shapeFor } from '../core/product/cartoon';
 import { backgroundOf, isPatterned, paletteFromPixels } from '../core/product/palette';
+import { readCorner, type CornerReading } from '../core/product/corner';
 import { flatColours, outlineFromMask, outlineOf, type Holes, type Outline } from '../core/product/silhouette';
 import { cutOut, middleOf } from '../core/product/cutout';
 import { resampleMask } from '../core/product/tidy';
 import { tidiedOf } from './photoPieces';
 import type { ShownProduct } from '../core/room/products';
+import { fabricOf, legColour, type PhotoOutline } from './cornerLook';
 import { asPattern, type ProductLook } from './cartoonProduct';
 
 // VIEW-05.5 / 05.6: reads a product's photo once and works out its cartoon colours, whether its
@@ -116,6 +118,18 @@ export async function lookOf(p: LookInput): Promise<ProductLook | null> {
       c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
       photo = texture(c);
     }
+    // VIEW-05.19: an L-shaped sofa is built from its measurements; its photos give its proportions,
+    // the colour of its legs and a clean patch of its fabric.
+    if (shapeFor(p) === 'lsofa') {
+      const seen = await cornerPhotos(p);
+      const legs = legColour(seen.side) ?? legColour(seen.front);
+      const patch = fabricOf(seen.side, 'depthMm', background) ?? fabricOf(seen.front, 'widthMm', background);
+      return {
+        palette: { ...colours, patterned: !!patch, ...(legs ? { trim: legs } : {}) }, photo: null, shape: null,
+        pattern: patch ? asPattern(texture(patch.canvas)) : null,
+        corner: { reading: readCorner(seen.front?.outline ?? null, seen.side?.outline ?? null), fabric: patch },
+      };
+    }
     // VIEW-05.16: the shape from the front photo's outline (and the side photo's, when there is one).
     let shape: ProductLook['shape'] = null;
     if (!rug && !art && p.pictures.front) {
@@ -132,6 +146,26 @@ export async function lookOf(p: LookInput): Promise<ProductLook | null> {
   } catch {
     return null;
   }
+}
+
+/** VIEW-05.19: the outlines of the front and side photos, each with its photo. */
+async function cornerPhotos(p: Pick<LookInput, 'pictures' | 'cutouts'>): Promise<Record<'front' | 'side', PhotoOutline | null>> {
+  const one = async (angle: 'front' | 'side'): Promise<PhotoOutline | null> => {
+    const url = p.pictures[angle];
+    if (!url) return null;
+    try {
+      const img = await load(url);
+      const outline = outlineOfImage(img, await tidiedOf(url, p.cutouts?.[angle]), 'small');
+      return outline && { img, outline };
+    } catch { return null; }
+  };
+  return { front: await one('front'), side: await one('side') };
+}
+
+/** VIEW-05.19b: what the photos say about an L-shaped sofa (for filling in its measurements, and for telling that it is one). */
+export async function cornerReadingOf(p: Pick<LookInput, 'pictures' | 'cutouts'>): Promise<CornerReading> {
+  const { front, side } = await cornerPhotos(p);
+  return readCorner(front?.outline ?? null, side?.outline ?? null);
 }
 
 /** A key that changes when the pictures that decide the look change. */

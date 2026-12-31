@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { cornerSchema } from './corner';
 import { tidyStepsSchema } from './tidy';
 
 // PROD-01 to PROD-03: a product in the shared library. Lengths in millimetres (CLAUDE.md 9.1),
 // money in whole minor units with its currency (CLAUDE.md 9.4). Photo paths are relative to
 // the library folder and always use "/" (CLAUDE.md 6.4).
 
-export const LIBRARY_SCHEMA_VERSION = 6;
+export const LIBRARY_SCHEMA_VERSION = 7;
 export const LIBRARY_FILE = 'library.plop.json';
 
 /** PROD-01.7: the categories every library starts with. */
@@ -19,7 +20,8 @@ export const isBuiltInCategory = (c: string): c is BuiltInCategory => (PRODUCT_C
 
 /** PROD-02: the simple shape the photos are wrapped onto. */
 /** PROD-02.6 (0.17.0): mirror, art, plant, curtain and cushion. */
-export const PRODUCT_SHAPES = ['box', 'sofa', 'chair', 'table', 'bed', 'rug', 'shelf', 'lamp', 'round', 'mirror', 'art', 'plant', 'curtain', 'cushion'] as const;
+/** VIEW-05.19 (0.47.0): lsofa, an L-shaped sofa. */
+export const PRODUCT_SHAPES = ['box', 'sofa', 'lsofa', 'chair', 'table', 'bed', 'rug', 'shelf', 'lamp', 'round', 'mirror', 'art', 'plant', 'curtain', 'cushion'] as const;
 export type ProductShape = (typeof PRODUCT_SHAPES)[number];
 
 export const PHOTO_ANGLES = ['front', 'side', 'back', 'top'] as const;
@@ -97,6 +99,8 @@ export const productSchema = z.object({
   deleted: z.boolean().default(false),
   /** FIN-03 (library schema 6): a finish or curtain sample; null for furniture and decor. */
   sample: sampleSchema.nullable().default(null),
+  /** VIEW-05.19 (library schema 7): an L-shaped sofa's own measurements; null for everything else. */
+  corner: cornerSchema.nullable().default(null),
 });
 export type Product = z.infer<typeof productSchema>;
 
@@ -118,7 +122,7 @@ export type LibraryFile = z.infer<typeof libraryFileSchema>;
 
 /** What the Add product steps send. Photos are either already in the library ("photos/…") or absolute paths to copy in. */
 export const productInputSchema = productSchema.pick({
-  name: true, category: true, shape: true, widthMm: true, depthMm: true, heightMm: true, price: true, from: true, notes: true, settings: true, cutouts: true,
+  name: true, category: true, shape: true, widthMm: true, depthMm: true, heightMm: true, price: true, from: true, notes: true, settings: true, cutouts: true, corner: true,
 }).extend({
   photos: z.partialRecord(z.enum(PHOTO_ANGLES), z.string()).default({}),
   /** FIN-03.5: left out when editing keeps the product's own sample (Edit product never changes it). */

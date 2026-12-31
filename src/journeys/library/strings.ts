@@ -71,6 +71,16 @@ export const tidyStrings = {
   failed: "this photo couldn't be opened.",
 };
 
+/** VIEW-05.19: the measurements only an L-shaped sofa has. */
+export const cornerStrings = {
+  side: 'which end is the long part?',
+  sides: { left: 'left', right: 'right' },
+  longWidthMm: 'long part, width',
+  seatDepthMm: 'other end, depth',
+  seatHeightMm: 'seat height',
+  hint: 'left and right as you look at the sofa. plop. starts with a guess from your photos. type over it if you know better.',
+};
+
 export const addProductStrings = {
   title: 'add a product.',
   editTitle: 'edit product.',
@@ -141,7 +151,7 @@ const BUILT_IN_NAMES: Record<BuiltInCategory, string> = {
 export const categoryName = (c: ProductCategory): string => (isBuiltInCategory(c) ? BUILT_IN_NAMES[c] : c);
 
 export const SHAPE_NAMES: Record<ProductShape, string> = {
-  box: 'box', sofa: 'sofa', chair: 'chair', table: 'table', bed: 'bed', rug: 'rug', shelf: 'shelf', lamp: 'lamp', round: 'round',
+  box: 'box', sofa: 'sofa', lsofa: 'l-shaped sofa', chair: 'chair', table: 'table', bed: 'bed', rug: 'rug', shelf: 'shelf', lamp: 'lamp', round: 'round',
   mirror: 'mirror', art: 'wall art', plant: 'plant', curtain: 'curtain', cushion: 'cushion',
 };
 

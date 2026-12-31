@@ -1,3 +1,4 @@
+import { cornerBlocks, type Corner } from '../product/corner';
 import { floorOutline, onWall, wallLetter, walls, type Point } from './geometry';
 import { fixedHeights } from './items';
 import { footprintCorners, reach, wallGaps } from './products';
@@ -19,6 +20,8 @@ export interface FitProduct {
   needsFront: boolean;
   /** PLACE-05: curtains are soft and drape behind furniture, so they don't clash with what stands on the floor. */
   curtain?: boolean;
+  /** VIEW-05.19: an L-shaped sofa covers only its L, not the whole rectangle it fits in. */
+  corner?: Corner;
 }
 
 export type FitKind = 'wall' | 'ceiling' | 'overlap' | 'door' | 'window' | 'fixed' | 'front';
@@ -73,6 +76,14 @@ function shapeOf(p: PlacedProduct, f: FitProduct): Poly {
     const v = (Math.sin(a) * f.depthMm) / 2;
     return [p.xMm + u * c - v * s, p.yMm + u * s + v * c] as Point;
   });
+}
+
+/** The floor a product really covers, as one or more blocks, each with its own height above the product's foot. */
+function blocksOf(p: PlacedProduct, f: FitProduct): { shape: Poly; topMm: number }[] {
+  if (!f.corner) return [{ shape: shapeOf(p, f), topMm: f.heightMm }];
+  const c = Math.cos((p.turnDeg * Math.PI) / 180), s = Math.sin((p.turnDeg * Math.PI) / 180);
+  // The product's front (z) is down the plan at turn 0, so v is -z.
+  return cornerBlocks(f, f.corner).map((b) => ({ topMm: b.topMm, shape: footprintCorners([p.xMm + b.x * c + b.z * s, p.yMm + b.x * s - b.z * c], p.turnDeg, { ...b, round: false }) }));
 }
 
 /** A strip in front of a wall: from `t0` to `t1` along it, `depth` into the room, starting `from` out from the wall. */
@@ -144,7 +155,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
   const placed = room.products.filter((p) => !p.hidden);
   for (const p of placed) {
     const f = look(p.productId);
-    const shape = shapeOf(p, f);
+    const blocks = blocksOf(p, f);
     const top = p.fromFloorMm + f.heightMm;
     const add = (kind: FitKind, cause: string, text: string, fix: string) => {
       const key = `${kind}:${cause}`;
@@ -161,9 +172,10 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
     for (const o of placed) {
       if (o === p) break;
       const g = look(o.productId);
-      if (g.flat || !heightsOverlap(p.fromFloorMm, top, o.fromFloorMm, o.fromFloorMm + g.heightMm)) continue;
+      if (g.flat) continue;
       if ((f.curtain && o.mount === 'floor') || (g.curtain && p.mount === 'floor')) continue;
-      if (overlaps(shape, shapeOf(o, g))) add('overlap', o.id, words.overlap(f.name, g.name), words.overlapFix);
+      const others = blocksOf(o, g);
+      if (blocks.some((a) => others.some((b) => heightsOverlap(p.fromFloorMm, p.fromFloorMm + a.topMm, o.fromFloorMm, o.fromFloorMm + b.topMm) && overlaps(a.shape, b.shape)))) add('overlap', o.id, words.overlap(f.name, g.name), words.overlapFix);
     }
 
     // FIT-03: in the way of a door swing; taller than the sill in front of a window.
@@ -172,11 +184,12 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       const wall = wallLetter(o.wall);
       if (o.kind === 'door' && o.swing === 'in') {
         const zone = doorSweep(room, o.wall, o.fromCornerMm, o.widthMm, o.hinge);
-        if (zone && overlaps(shape, zone)) add('door', o.id, words.door(f.name, wall), words.doorFix(roundUp(slideToClear(room, o.wall, shape, o.fromCornerMm, o.fromCornerMm + o.widthMm)), wall));
+        const hit = zone ? blocks.filter((b) => overlaps(b.shape, zone)).flatMap((b) => b.shape) : [];
+        if (hit.length) add('door', o.id, words.door(f.name, wall), words.doorFix(roundUp(slideToClear(room, o.wall, hit, o.fromCornerMm, o.fromCornerMm + o.widthMm)), wall));
       }
       if (o.kind === 'window' && top > o.sillMm + TOUCH_MM) {
         const zone = strip(room, o.wall, o.fromCornerMm, o.fromCornerMm + o.widthMm, WINDOW_DEPTH_MM);
-        if (zone && overlaps(shape, zone)) add('window', o.id, words.window(f.name, wall), words.windowFix(o.sillMm));
+        if (zone && blocks.some((b) => p.fromFloorMm + b.topMm > o.sillMm + TOUCH_MM && overlaps(b.shape, zone))) add('window', o.id, words.window(f.name, wall), words.windowFix(o.sillMm));
       }
     }
 
@@ -184,10 +197,9 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
     for (const x of room.fixed) {
       if (x.hidden) continue;
       const [z0, z1] = fixedHeights(x, room.ceilingMm);
-      if (!heightsOverlap(p.fromFloorMm, top, z0, z1)) continue;
       const radiator = x.kind === 'radiator';
       const zone = strip(room, x.wall, x.fromCornerMm, x.fromCornerMm + x.widthMm, x.depthMm + (radiator ? RADIATOR_CLEAR_MM : 0), x.outMm);
-      if (zone && overlaps(shape, zone)) add('fixed', x.id, words.fixed(f.name, featureName(x.id)), words.fixedFix(featureName(x.id), radiator));
+      if (zone && blocks.some((b) => heightsOverlap(p.fromFloorMm, p.fromFloorMm + b.topMm, z0, z1) && overlaps(b.shape, zone))) add('fixed', x.id, words.fixed(f.name, featureName(x.id)), words.fixedFix(featureName(x.id), radiator));
     }
 
     // FIT-03: products with doors or drawers need free space in front.
@@ -200,7 +212,7 @@ export function fitProblems(room: FitRoom, look: (productId: string) => FitProdu
       const hw = f.widthMm / 2;
       const zone: Poly = [corner(-hw, -reachFront), corner(hw, -reachFront), corner(hw, -reachFront - FRONT_CLEAR_MM), corner(-hw, -reachFront - FRONT_CLEAR_MM)];
       const blockedByWall = zone.some((pt) => !insideRoom(room, pt));
-      const blockedByProduct = placed.some((o) => o !== p && !look(o.productId).flat && overlaps(zone, shapeOf(o, look(o.productId))));
+      const blockedByProduct = placed.some((o) => o !== p && !look(o.productId).flat && blocksOf(o, look(o.productId)).some((b) => overlaps(zone, b.shape)));
       if (blockedByWall || blockedByProduct) add('front', 'front', words.front(f.name), words.frontFix);
     }
   }

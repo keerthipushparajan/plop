@@ -1,5 +1,6 @@
 import { bounds, floorOutline, wallLetter, walls, type Point } from './geometry';
 import type { Flowers, PlacedLight, PlacedProduct, RoomShape } from './schema';
+import type { Corner } from '../product/corner';
 import type { CartoonColours, Cutouts, ProductCategory, ProductShape } from '../product/schema';
 
 // PLACE-01 to PLACE-04: placing library products in a room. Plan coordinates (CLAUDE.md 9.3):
@@ -156,6 +157,8 @@ export interface ShownProduct {
   flowers?: Flowers;
   /** PROD-02.9: Tidy the cut-out steps for the front and side photos. */
   cutouts?: Cutouts;
+  /** VIEW-05.19: the floor an L-shaped sofa really covers. */
+  corner?: Corner;
   /** FIT-06.0: has something to check, so the views give it a warning outline. */
   warned?: boolean;
 }

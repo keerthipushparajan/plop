@@ -1,6 +1,7 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DataTexture, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RepeatWrapping, RGBAFormat, type Texture, Vector3 } from 'three';
 import type { CartoonColourRole } from '../core/product/schema';
 import { categoryColour, cartoonParts, shapeFor, type CartoonPart } from '../core/product/cartoon';
+import type { CornerReading } from '../core/product/corner';
 import { inkHull } from '../core/product/inkHull';
 import { retroGrade, type Palette } from '../core/product/palette';
 import { BOXY_SECTION, ROUND_SECTION, shapeFromOutline, sideOutlineOfParts, type Outline } from '../core/product/silhouette';
@@ -22,6 +23,8 @@ export interface ProductLook {
   photo: Texture | null;
   /** VIEW-05.16: the product's outline from its front (and side) photo, and the photo in cartoon colours. */
   shape?: { front: Outline; side: Outline | null; texture: Texture } | null;
+  /** VIEW-05.19: what the photos of an L-shaped sofa show, and how much of its width or depth one repeat of its fabric is. */
+  corner?: { reading: CornerReading; fabric: { across: 'widthMm' | 'depthMm'; share: number } | null } | null;
 }
 
 const OUTLINE_MM = 10;
@@ -129,7 +132,7 @@ export function openingOf(p: ShownProduct, look: ProductLook | null): VaseOpenin
       if (hi[0]! - lo[0]! >= p.widthMm * SLIVER_SHARE) break;
     }
   } else {
-    const parts = cartoonParts(partsInput(p));
+    const parts = cartoonParts(partsInput(p, look));
     const top = Math.max(...parts.map((part) => part.at[1] + part.size[1] / 2));
     for (const { at, size } of parts) if (at[1] + size[1] / 2 >= top - 1) { reach(at[0] - size[0] / 2, at[2] - size[2] / 2); reach(at[0] + size[0] / 2, at[2] + size[2] / 2); }
   }
@@ -138,17 +141,19 @@ export function openingOf(p: ShownProduct, look: ProductLook | null): VaseOpenin
   return { xMm: (lo[0]! + hi[0]!) / 2, zMm: (lo[1]! + hi[1]!) / 2, rimMm: p.heightMm, acrossMm: photo ? across : across * MOUTH_SHARE };
 }
 
-const partsInput = (p: ShownProduct) => ({ shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
+const partsInput = (p: ShownProduct, look: ProductLook | null = null) => ({ corner: p.corner, reading: look?.corner?.reading, shape: p.shape, category: p.category, widthMm: p.widthMm, depthMm: p.depthMm, heightMm: p.heightMm, name: p.name, notes: p.notes });
 
 function plainProduct(p: ShownProduct, look: ProductLook | null, outline: string, pick: unknown): Group {
   if (look?.shape && usesPhotoShape(p)) return photoShapedProduct(p, look, outline, pick);
   const g = new Group();
   const colours = coloursFor(p, look);
-  const parts = cartoonParts(partsInput(p));
+  const parts = cartoonParts(partsInput(p, look));
+  // VIEW-05.19: an L-shaped sofa's fabric repeats at its real size.
+  const fabric = look?.corner?.fabric, tile = fabric ? Math.max(50, p[fabric.across] * fabric.share) : PATTERN_TILE_MM;
   for (const part of parts) {
     const geometry = part.form === 'cylinder'
       ? new CylinderGeometry(0.5, 0.5, 1, 32).scale(part.size[0], part.size[1], part.size[2])
-      : roundedBox(part.size, part.roundMm, PATTERN_TILE_MM, part.role === 'photo' ? (part.photoOnFront ? 'front' : 'top') : false);
+      : roundedBox(part.size, part.roundMm, tile, part.role === 'photo' ? (part.photoOnFront ? 'front' : 'top') : false);
     // A main colour picked by hand replaces the photo's pattern (and a rug's photo) with that colour.
     const pickedMain = !!p.colours?.main;
     const photo = part.role === 'photo' && !pickedMain ? look?.photo ?? null : null;
@@ -171,9 +176,9 @@ export function asPattern(t: Texture): Texture {
 }
 
 /** VIEW-05.16: products shaped from their photo; rugs and very flat things keep their flat shape. */
-// Wall art shows its picture flat in its frame instead (PROD-02.6).
+// An L-shaped sofa can't be grown from a flat outline (VIEW-05.19). Wall art shows its picture flat in its frame instead (PROD-02.6).
 export const usesPhotoShape = (p: Pick<ShownProduct, 'shape' | 'category' | 'widthMm' | 'heightMm' | 'name' | 'notes'>) =>
-  shapeFor(p) !== 'rug' && shapeFor(p) !== 'art' && p.heightMm > 30;
+  shapeFor(p) !== 'rug' && shapeFor(p) !== 'art' && shapeFor(p) !== 'lsofa' && p.heightMm > 30;
 
 // Built shapes are kept per look and size, so dragging a product doesn't rebuild its mesh. They
 // are marked `kept`, so disposeRoom leaves them for the next drawing.

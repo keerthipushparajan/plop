@@ -1,5 +1,7 @@
 import { isCurtainName, kindFromWords } from '../../core/product/words';
 import { useEffect, useMemo, useState } from 'react';
+import { shapeFor } from '../../core/product/cartoon';
+import { cornerDims, looksLikeCorner, USUAL_CORNER_SIZE, type Corner, type CornerReading } from '../../core/product/corner';
 import { findCurrency } from '../../core/currencies';
 import { formatMoney, parsePrice } from '../../core/money';
 import { settingsFromNotes, updatePicks } from '../../core/product/notes';
@@ -16,6 +18,8 @@ import { ProductPreview } from './ProductPreview';
 import { TidyCutout } from './TidyCutout';
 import { CurtainNote } from './CurtainNote';
 import { AddSample } from '../room/finish/AddSample';
+import { cornerReadingOf } from '../../view3d/productLook';
+import { CornerFields } from './CornerFields';
 import { CartoonPreview, type PreviewProduct } from '../../view3d/CartoonPreview';
 import {
   addProductStrings as t, tidyStrings, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
@@ -34,6 +38,8 @@ interface AddProductProps {
 }
 
 const LAST_STEP = 3;
+/** The size of a product until one is typed. */
+const START_SIZE = { widthMm: 800, depthMm: 800, heightMm: 800 };
 /** The select's value for "+ New category" (PROD-02.7); can't clash with a real name, which is trimmed. */
 const NEW_CATEGORY = ' new';
 
@@ -48,10 +54,10 @@ function priceText(product?: Product): string {
 export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }: AddProductProps) {
   const [step, setStep] = useState(0);
   const [photos, setPhotos] = useState<Partial<Record<PhotoAngle, Slot>>>({});
-  const [shape, setShape] = useState<ProductShape>(editing?.shape ?? 'box');
-  const [widthMm, setWidth] = useState(editing?.widthMm ?? 800);
-  const [depthMm, setDepth] = useState(editing?.depthMm ?? 800);
-  const [heightMm, setHeight] = useState(editing?.heightMm ?? 800);
+  // Null until it is picked or typed, so plop.'s own guess can fill it in (VIEW-05.19d).
+  const [pickedShape, setShape] = useState<ProductShape | null>(editing?.shape ?? null);
+  const [typedSize, setTypedSize] = useState<Partial<typeof START_SIZE>>(editing ? { widthMm: editing.widthMm, depthMm: editing.depthMm, heightMm: editing.heightMm } : {});
+  const [typedCorner, setTypedCorner] = useState<Partial<Corner>>(editing?.corner ?? {});
   const [name, setName] = useState(editing?.name ?? '');
   const [category, setCategory] = useState<ProductCategory>(editing?.category ?? 'Seating');
   // VIEW-05.13: until a category is picked by hand, the name's words choose it ("side table" is Tables).
@@ -115,6 +121,21 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     return next;
   });
 
+  // VIEW-05.19: what the front and side photos say about an L-shaped sofa.
+  const [reading, setReading] = useState<CornerReading>({});
+  useEffect(() => {
+    let live = true;
+    void cornerReadingOf({ pictures: { front: large.front, side: large.side }, cutouts }).then((r) => { if (live) setReading(r); });
+    return () => { live = false; };
+  }, [large, cutouts]);
+  // VIEW-05.19d: until a shape is picked, two photos that both show an L choose it (never for something named otherwise).
+  const words = kindFromWords(name, notes);
+  const guessed = !pickedShape && category === 'Seating' && (!words || words.shape === 'sofa') && looksLikeCorner(reading);
+  const shape: ProductShape = pickedShape ?? (guessed ? 'lsofa' : 'box');
+  const isCorner = shapeFor({ shape, category, name, notes, widthMm: typedSize.widthMm ?? START_SIZE.widthMm, heightMm: typedSize.heightMm ?? START_SIZE.heightMm }) === 'lsofa';
+  const { widthMm, depthMm, heightMm } = { ...(isCorner ? USUAL_CORNER_SIZE : START_SIZE), ...typedSize };
+  const corner = useMemo(() => (isCorner ? cornerDims({ widthMm, depthMm, heightMm }, typedCorner, reading) : null), [isCorner, widthMm, depthMm, heightMm, typedCorner, reading]);
+
   // Editing: show the product's own photos.
   useEffect(() => {
     if (!editing) return;
@@ -130,9 +151,9 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   // PROD-02.9: the larger photos, as the room uses, so a tidied cut-out looks the same in both.
   const frontThumb = large.front ?? photos.front?.thumb ?? undefined, sideThumb = large.side ?? photos.side?.thumb ?? undefined, topThumb = photos.top?.thumb ?? undefined;
   const preview = useMemo<PreviewProduct>(() => ({
-    name, notes, shape, category, widthMm, depthMm, heightMm, colours: editing?.colours, cutouts,
+    name, notes, shape, category, widthMm, depthMm, heightMm, colours: editing?.colours, cutouts, corner: corner ?? undefined,
     pictures: { front: frontThumb, side: sideThumb, top: topThumb },
-  }), [name, notes, shape, category, widthMm, depthMm, heightMm, editing?.colours, cutouts, frontThumb, sideThumb, topThumb]);
+  }), [name, notes, shape, category, widthMm, depthMm, heightMm, editing?.colours, cutouts, corner, frontThumb, sideThumb, topThumb]);
 
   const parsedPrice = useMemo(() => parsePrice(price, priceCurrency), [price, priceCurrency]);
   const named = name.trim().length > 0;
@@ -200,7 +221,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     setFailed(false);
     const input = {
       name: name.trim(), category, shape, widthMm, depthMm, heightMm,
-      price: parsedPrice, from: from.trim(), notes: notes.trim(),
+      price: parsedPrice, from: from.trim(), notes: notes.trim(), corner,
       // Light settings only make sense for lights; furniture settings for everything.
       settings: settings.filter((k) => isLight || !LIGHT_SETTINGS.includes(k)),
       photos: Object.fromEntries(PHOTO_ANGLES.filter((a) => photos[a]).map((a) => [a, photos[a]!.value])),
@@ -271,10 +292,11 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
               </div>
             </fieldset>
             <div className="add-product__dims">
-              <LengthField label={t.width} mm={widthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setWidth} live />
-              <LengthField label={t.depth} mm={depthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setDepth} live />
-              <LengthField label={t.height} mm={heightMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={setHeight} live />
+              <LengthField label={t.width} mm={widthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={(mm) => setTypedSize((s) => ({ ...s, widthMm: mm }))} live />
+              <LengthField label={t.depth} mm={depthMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={(mm) => setTypedSize((s) => ({ ...s, depthMm: mm }))} live />
+              <LengthField label={t.height} mm={heightMm} unitSystem={unitSystem} min={1} max={MAX_PRODUCT_MM} onChange={(mm) => setTypedSize((s) => ({ ...s, heightMm: mm }))} live />
             </div>
+            {corner && <CornerFields corner={corner} size={{ widthMm, depthMm, heightMm }} unitSystem={unitSystem} onChange={(c) => setTypedCorner((now) => ({ ...now, ...c }))} />}
           </>
         )}
         {step === 2 && (

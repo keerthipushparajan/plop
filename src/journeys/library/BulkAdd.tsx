@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney, parsePrice } from '../../core/money';
+import { shapeFor } from '../../core/product/cartoon';
+import { cornerDims } from '../../core/product/corner';
 import { nameFromFile } from '../../core/product/fileNames';
 import { MAX_PRODUCT_MM, MIN_PRODUCT_MM, PRODUCT_CATEGORIES, TIDY_ANGLES, type Cutouts, type PhotoAngle, type ProductInput, type TidyAngle } from '../../core/product/schema';
 import { kindFromWords } from '../../core/product/words';
@@ -8,6 +10,7 @@ import { formatLength, parseLength } from '../../core/units';
 import type { PickedPhoto } from '../../core/bridge';
 import { Button } from '../../ui/components/Button';
 import { Wordmark } from '../../ui/components/Wordmark';
+import { cornerReadingOf } from '../../view3d/productLook';
 import type { PreviewProduct } from '../../view3d/CartoonPreview';
 import { BulkRow, type BulkItem, type RowProblems, type SizeKey } from './BulkRow';
 import { bulkAddStrings as t } from './strings';
@@ -37,6 +40,13 @@ function rowFor(photo: PickedPhoto): BulkItem {
     key: nextKey++, photos: { front: { value: photo.path, thumb: photo.thumb } }, name,
     category: kindFromWords(name)?.category ?? 'Other', categoryPicked: false, width: '', depth: '', height: '', price: '', cutouts: {},
   };
+}
+
+/** VIEW-05.19: a row named as an L-shaped sofa gets its measurements from its photos (changed later in Edit product). */
+async function cornerOf(it: BulkItem, size: { widthMm: number; depthMm: number; heightMm: number }) {
+  if (shapeFor({ shape: 'box', category: it.category, name: it.name, ...size }) !== 'lsofa') return null;
+  const [front, side] = await Promise.all(TIDY_ANGLES.map((a) => (it.photos[a] ? window.plop.photos.large(it.photos[a]!.value).catch(() => null) : null)));
+  return cornerDims(size, null, await cornerReadingOf({ pictures: { front: front ?? undefined, side: side ?? undefined }, cutouts: it.cutouts }));
 }
 
 /** A new or removed photo starts with plop.'s own guess again (PROD-02.9.1). */
@@ -133,7 +143,7 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
       return;
     }
     setBusy(true); setFailed(false);
-    const inputs: ProductInput[] = checked.map(({ it, sizes, price }) => {
+    const inputs: ProductInput[] = await Promise.all(checked.map(async ({ it, sizes, price }) => {
       const kind = kindFromWords(it.name);
       return {
         name: it.name.trim(), category: it.category, shape: 'box', widthMm: sizes.width!, depthMm: sizes.depth!, heightMm: sizes.height!,
@@ -142,8 +152,9 @@ export function BulkAdd({ unitSystem, currency, onCancel, onAdded }: BulkAddProp
         settings: kind?.category === 'Lighting' ? ['power'] : [],
         photos: Object.fromEntries(Object.entries(it.photos).map(([a, s]) => [a, s!.value])),
         cutouts: Object.fromEntries(TIDY_ANGLES.filter((a) => it.photos[a] && it.cutouts[a]?.length).map((a) => [a, it.cutouts[a]!])),
+        corner: await cornerOf(it, { widthMm: sizes.width!, depthMm: sizes.depth!, heightMm: sizes.height! }),
       };
-    });
+    }));
     try {
       const added = await window.plop.library.addMany(inputs);
       onAdded(added.length);

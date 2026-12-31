@@ -55,4 +55,11 @@ describe('library migrations (CLAUDE.md 7)', () => {
     expect(file.paintFavourites).toEqual(old.paintFavourites);
     expect(file.products[0]!.cutouts).toEqual(old.products[0].cutouts);
   });
+  it('VIEW-05.19f a version 6 library opens with no L-shaped measurements, everything else kept', () => {
+    const old = JSON.parse(readFileSync(join(__dirname, '../../../tests/fixtures/library/library-v6.json'), 'utf8'));
+    const file = libraryFileSchema.parse(upgradeLibrary(old));
+    expect(file.schemaVersion).toBe(LIBRARY_SCHEMA_VERSION);
+    expect(file.products[0]).toEqual({ ...old.products[0], corner: null });
+    expect(file.paintFavourites).toEqual(old.paintFavourites);
+  });
 });

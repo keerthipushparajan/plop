@@ -74,3 +74,29 @@ test('FIT-06.2 summary; FIT-01.1 overlap warning; FIT-06.3 contents dot; FIT-06.
   await expect(hints).toContainText('1 thing to check');
   await app.close();
 });
+
+test('VIEW-05.19e the plan draws an L-shaped sofa as an L', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  const lib = join(box.projects, '..', 'PLOP Library');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(join(lib, 'library.plop.json'), JSON.stringify({ schemaVersion: 1, products: [product('corner', 'L-shaped sofa', 2560, 1520, 840)] }));
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'new project' }).click();
+  await page.getByLabel("what's this place called?").fill('Flat');
+  await page.getByRole('button', { name: 'create project' }).click();
+  await page.getByRole('button', { name: 'add a room' }).click();
+  await page.getByLabel('room name').fill('Living room');
+  await page.getByRole('button', { name: 'next', exact: true }).click();
+  await page.getByLabel('length (walls a and c)').fill('4200');
+  await page.getByLabel('width (walls b and d)').fill('3600');
+  await createNow(page);
+  await page.getByRole('group', { name: 'view', exact: true }).getByRole('button', { name: 'side by side' }).click();
+  await openFind(page);
+  await page.getByRole('option', { name: /L-shaped sofa/ }).click();
+  const outline = page.locator('.plan__product polygon.plan__product-shape');
+  await expect(outline).toHaveCount(1);
+  expect((await outline.getAttribute('points'))!.split(' ')).toHaveLength(6);
+  await expect(page.getByTestId('fit-hints')).toContainText('this layout works');
+  await app.close();
+});

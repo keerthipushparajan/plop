@@ -17,9 +17,11 @@ const RULES: [RegExp, Kind][] = [
   [/\b(rugs?|carpets?|dhurries?|dhurrie|durries?|kilims?|runners?|mats?)\b/, { shape: 'rug', category: 'Rugs' }],
   [/\b(cushions?|pillows?|throws?|bolsters?)\b/, { shape: 'cushion', category: 'Decor' }],
   [/\b(plants?|planters?|monsteras?|ferns?|palms?|succulents?|bonsais?)\b/, { shape: 'plant', category: 'Decor' }],
+  // VIEW-05.19: "L-shaped sofa", "corner sofa", "sectional" (but an L-shaped desk, or a table for one, isn't).
+  [/^(?!.*\b(tables?|desks?|console|covers?|slipcovers?)\b).*(\bl[- ]?(shaped?|type)?[- ]?(sofas?|couch(es)?|settees?)\b|\b(sofas?|couch(es)?|settees?)\b.*\bl[- ]?shaped?\b|\bl[- ]?shaped?\b.*\b(sofas?|couch(es)?|settees?)\b|\bcorner (sofas?|couch(es)?|settees?)\b|\bsectionals?\b|\b(sofas?|couch(es)?) with (a )?chaise\b|\bchaise (sofas?|couch(es)?)\b)/s, { shape: 'lsofa', category: 'Seating' }],
   [/\b(sofa ?beds?|day ?beds?|beds?|cots?|bunks?|mattress(es)?)\b/, { shape: 'bed', category: 'Beds' }],
   [/\b(tables?|desks?|nightstands?|night stands?|bedside|console|teapoy|plinths?)\b/, { shape: 'table', category: 'Tables' }],
-  [/\b(sofas?|couch(es)?|settees?|love ?seats?|sectionals?|chaise|diwan|divan)\b/, { shape: 'sofa', category: 'Seating' }],
+  [/\b(sofas?|couch(es)?|settees?|love ?seats?|chaise|diwan|divan)\b/, { shape: 'sofa', category: 'Seating' }],
   [/\b(arm ?chairs?|chairs?|recliners?|rockers?|seats?)\b/, { shape: 'chair', category: 'Seating' }],
   [/\b(pou(f|ff|ffe)s?|ottomans?|stools?|beanbags?|bean bags?)\b/, { shape: 'round', category: 'Seating' }],
   [/\b(book ?cases?|book ?shelf|book ?shelves|shelf|shelves|shelving|etageres?)\b/, { shape: 'shelf', category: 'Storage' }],

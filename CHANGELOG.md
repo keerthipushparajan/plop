@@ -4,6 +4,14 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.47.0 (L-shaped sofas look like L-shaped sofas)
+- **L-shaped sofas get a proper cartoon (you showed us yours on 31 December).** It has the long part, arms, separate cushions and legs, in your photo's colours and at exactly the size you type. Before, plop. pulled the photo's flat outline forward, which made a lump of any sofa with a part that comes towards you.
+- **A new shape, "l-shaped sofa".** plop. picks it from a name like "L-shaped sofa", "corner sofa" or "sectional", or by itself when the front and side photos both show an L. You can always pick another.
+- **Four extra choices for this shape:** which end is long (left or right), the long part's width, the other end's depth, and the seat height. They start as a guess from your photos.
+- **The plan draws the L**, and the fit checks use it, so a coffee table can stand in the corner without a warning.
+- **What changes for products you already have:** a sofa with one of those names now shows as an L. Other products look the same.
+- Library file version 7. Your library is upgraded the next time something in it is saved, with a backup first. Spec 1.82 (VIEW-05.19).
+
 ### 0.46.0 (Choose where a photo is pasted)
 - **In add a product, click a photo box to choose where the next photo goes (you asked on 31 December).** Click front, side, back or top, press Ctrl+V, and the photo lands in that box, in any order. The picked box is blue and says "paste here".
 - If you don't click a box, photos still fill the empty ones in order, as before.
