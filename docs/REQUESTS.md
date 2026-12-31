@@ -9,6 +9,8 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## Handled
 
+- **Choose where a product photo is pasted** (Keerthi, 31 Dec 2026): "i can only paste in the order front, side, back top.. i cant paste out of order.. there should be a way for me to select where i want to paste.. currently if i click on one, it opens the browse page". → Spec PROD-01.10, built in 0.46.0.
+
 - **List of products with links** (Keerthi, 30 Dec 2026): "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube". → Spec PROD-06, mockup approved the same day, built in 0.41.0.
 - **Feng shui and vastu, with an on/off switch** (Keerthi, 30 Dec 2026): "it should be a toggle on/off.. only if its on should it give any vastu/feng shui related hints". → Spec HARM-01, mockup approved the same day, built in 0.40.0.
 - **Everything in lowercase** (Keerthi, 29 Dec 2026): "i want the app to have an aesthetic where we use only lower case.. ... its "plop." with a vibey period. so we use punctuation in a vibey way for subtle fun and keep it all lowercase." Samples agreed the same evening. → Spec APP-12, built in 0.37.0.

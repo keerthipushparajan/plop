@@ -12,13 +12,20 @@
 .product-card__used { display: block; margin-top: 2px; font-size: var(--size-small); color: var(--ink-muted); }
 
 .add-product__slots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.add-product__slot { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; padding: var(--space-2); overflow: hidden; border: 2px dashed var(--ink-muted); border-radius: var(--radius-md); background: transparent; font: inherit; cursor: pointer; }
-.add-product__slot:hover { border-color: var(--tomato); }
+.add-product__slot { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 2px dashed var(--ink-muted); border-radius: var(--radius-md); }
+.add-product__slot:hover { border-color: var(--cobalt); }
 .add-product__slot.is-full { border-style: solid; border-color: var(--hairline); background: var(--paper); }
-.add-product__slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.add-product__slot-name { position: absolute; left: var(--space-2); top: 6px; padding: 0 6px; border-radius: var(--radius-sm); background: var(--paper); font-size: var(--size-small); font-weight: 600; }
+.add-product__slot.is-picked { border-style: solid; border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); }
+.add-product__slot-pick { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-2); border: 0; border-radius: inherit; background: transparent; font: inherit; cursor: pointer; }
+.add-product__slot-pick:focus-visible { outline-offset: -4px; }
+.add-product__slot img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.add-product__slot-name { position: absolute; left: var(--space-2); top: 6px; padding: 0 6px; border-radius: var(--radius-sm); background: var(--paper); font-size: var(--size-small); font-weight: 600; pointer-events: none; }
 .add-product__slot-need { font: var(--size-label) / 1.3 var(--font-mono); color: var(--ink-muted); text-align: center; }
-.add-product__slot-remove { position: absolute; right: 6px; top: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); font-weight: 700; }
+.add-product__slot-remove { position: absolute; right: 6px; top: 4px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--paper); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.add-product__slot-remove:hover { background: var(--oat); }
+.add-product__slot-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--cobalt); color: var(--on-pick); font-size: var(--size-small); font-weight: 600; pointer-events: none; }
+.add-product__slot-bar button { padding: 2px var(--space-2); border: 0; border-radius: var(--radius-sm); background: var(--paper); font: inherit; color: var(--ink); cursor: pointer; pointer-events: auto; }
+.add-product__slot-bar button:hover { background: var(--butter); }
 .add-product__dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .add-product__dims .field__input { max-width: 100%; width: 100%; box-sizing: border-box; }
 .add-product__notes { min-height: 110px; resize: vertical; font: inherit; }

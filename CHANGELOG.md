@@ -4,6 +4,14 @@ What changed in each version of PLOP, in plain words. Newest first.
 
 ## Unreleased
 
+### 0.46.0 (Choose where a photo is pasted)
+- **In add a product, click a photo box to choose where the next photo goes (you asked on 31 December).** Click front, side, back or top, press Ctrl+V, and the photo lands in that box, in any order. The picked box is blue and says "ctrl+v to paste here".
+- If you don't click a box, photos still fill the empty ones in order, as before.
+- **Clicking a box no longer opens the browse window.** The picked box has its own small "browse" button for that. "choose photos from the computer" is still there and starts with the picked box.
+- **To swap a photo, click it and paste.** Photos are now removed with the × in the corner only; before, clicking anywhere on the photo removed it.
+- When all four boxes are full, pasting asks you to click the one to replace.
+- Edit product works the same way. Your saved files don't change. Spec 1.81 (PROD-01.10).
+
 ### 0.41.0 (Your products with their links, ready to copy)
 - **A list of your products with their links, for your video descriptions (you asked on 30 December).** Press **list with links**, above the products in a room or at the top of a project, then **copy list**, and paste it into YouTube.
   - Each product's name is on one line with its link below. Two of the same lamp show once, as "(x2)". Wallpaper, tiles, wood and curtains are in the list too. Paint isn't.

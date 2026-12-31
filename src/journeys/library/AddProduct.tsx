@@ -11,13 +11,14 @@ import type { UnitSystem } from '../../core/settings';
 import { Button } from '../../ui/components/Button';
 import { CropMarks } from '../../ui/components/CropMarks';
 import { LengthField } from '../../ui/components/LengthField';
+import { PhotoSlots, type Slot } from './PhotoSlots';
 import { ProductPreview } from './ProductPreview';
 import { TidyCutout } from './TidyCutout';
 import { CurtainNote } from './CurtainNote';
 import { AddSample } from '../room/finish/AddSample';
 import { CartoonPreview, type PreviewProduct } from '../../view3d/CartoonPreview';
 import {
-  addProductStrings as t, tidyStrings, ANGLE_NAMES, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
+  addProductStrings as t, tidyStrings, categoryName, FURNITURE_SETTINGS, LIGHT_SETTINGS, SETTING_NAMES, SHAPE_NAMES,
 } from './strings';
 import '../room/add-room.css';
 import './library.css';
@@ -31,9 +32,6 @@ interface AddProductProps {
   /** The saved product, or the curtain fabric made instead of it (it has a `sample`, FIN-09.14). */
   onSaved: (product: Product) => void;
 }
-
-/** A photo in a slot: a library file ("photos/…") or a file just chosen (absolute path), with its preview. */
-type Slot = { value: string; thumb: string | null };
 
 const LAST_STEP = 3;
 /** The select's value for "+ New category" (PROD-02.7); can't clash with a real name, which is trimmed. */
@@ -92,7 +90,10 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const [settings, setSettings] = useState<ProductSetting[]>(editing?.settings ?? []);
   const [pickedBefore, setPickedBefore] = useState<ProductSetting[]>(() => settingsFromNotes(editing?.notes ?? ''));
   const [busy, setBusy] = useState(false);
-  const [pasteFailed, setPasteFailed] = useState(false);
+  const [pasteProblem, setPasteProblem] = useState<string | null>(null);
+  // PROD-01.10: the photo box clicked by hand; until one is, the first empty box is the picked one.
+  const [clicked, setClicked] = useState<PhotoAngle | null>(null);
+  const target = clicked ?? PHOTO_ANGLES.find((a) => !photos[a]) ?? null;
   const [failed, setFailed] = useState(false);
   // PROD-02.9: Tidy the cut-out choices, and the larger photos it (and the cartoon) are read from.
   const [cutouts, setCutouts] = useState<Cutouts>(editing?.cutouts ?? {});
@@ -141,30 +142,49 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
   const [fabric, setFabric] = useState(false);
   const shapes = PRODUCT_SHAPES.filter((k) => k !== 'curtain' || editing?.shape === 'curtain');
 
-  const place = (chosen: { path: string; thumb: string | null }[], angle?: PhotoAngle) => {
+  /** The first photo goes in `angle` (replacing what's there), the rest in the empty boxes, front first. */
+  const place = (chosen: { path: string; thumb: string | null }[], angle: PhotoAngle | null) => {
     if (chosen.length === 0) return;
     setPhotos((now) => {
       const next = { ...now };
-      const free = angle ? [angle] : PHOTO_ANGLES.filter((a) => !next[a]);
+      const empty = PHOTO_ANGLES.filter((a) => a !== angle && !next[a]);
+      const free = angle ? [angle, ...empty] : empty;
       chosen.slice(0, free.length).forEach((p, i) => { next[free[i]!] = { value: p.path, thumb: p.thumb }; forgetCutout(free[i]!); });
       return next;
     });
   };
-  const pick = async (angle?: PhotoAngle) => place(await window.plop.photos.pick('product'), angle);
+  const pick = async (angle: PhotoAngle | null) => {
+    const got = await window.plop.photos.pick('product');
+    if (!got.length) return;
+    place(got, angle);
+    setClicked(null);
+    setPasteProblem(null);
+  };
+  const removePhoto = (angle: PhotoAngle) => {
+    setPhotos((now) => { const next = { ...now }; delete next[angle]; return next; });
+    forgetCutout(angle);
+  };
 
-  // PROD-01.9: on the photos step, Ctrl+V (Cmd+V) pastes copied pictures into the empty slots,
-  // front first. Pasting text into a box is left alone.
+  // PROD-01.9: on the photos step, Ctrl+V (Cmd+V) pastes copied pictures, the first into the
+  // picked box (PROD-01.10) and any more into the empty ones. Pasting text is left alone.
   useEffect(() => {
-    if (step !== 0) return;
+    if (step !== 0 || tidying) return;
     const onPaste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
       if (!files.length) return;
       e.preventDefault();
-      void window.plop.photos.fromPaste(files).then((got) => { setPasteFailed(got.length === 0); place(got); });
+      if (!target) { setPasteProblem(t.pasteFull); return; }
+      // Let go of the box at once, so a quick second paste moves on instead of landing on the first.
+      setClicked(null);
+      void window.plop.photos.fromPaste(files).then((got) => {
+        setPasteProblem(got.length ? null : t.pasteFailed);
+        if (got.length) place(got, clicked);
+        else setClicked(clicked);
+      });
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, [step]);
+  }, [step, tidying, target, clicked]);
 
   const typeNotes = (text: string) => {
     setNotes(text);
@@ -194,6 +214,7 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     }
   };
 
+  const pasteKeys = window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v';
   const shown = settingsFromNotes(notes).filter((k) => isLight || !LIGHT_SETTINGS.includes(k));
 
   if (tidying) {
@@ -224,23 +245,11 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
           <>
             <h2>{t.photosTitle}</h2>
             <p className="add-room__lede">{t.photosLede}</p>
-            <p className="add-product__paste">{t.pasteHint(window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v')}</p>
-            {pasteFailed && <p className="field__problem" role="alert">{t.pasteFailed}</p>}
-            <div className="add-product__slots">
-              {PHOTO_ANGLES.map((a) => {
-                const slot = photos[a];
-                return (
-                  <button key={a} type="button" className={`add-product__slot${slot ? ' is-full' : ''}`}
-                    aria-label={slot ? t.removePhoto(ANGLE_NAMES[a]) : t.addPhoto(ANGLE_NAMES[a])}
-                    onClick={() => { if (slot) { setPhotos((now) => { const next = { ...now }; delete next[a]; return next; }); forgetCutout(a); } else void pick(a); }}>
-                    <span className="add-product__slot-name">{ANGLE_NAMES[a]}</span>
-                    {slot ? (slot.thumb ? <img src={slot.thumb} alt="" /> : <span className="add-product__slot-need">✓</span>) : <span className="add-product__slot-need">{t.slotEmpty[a]}</span>}
-                    {slot && <span className="add-product__slot-remove" aria-hidden="true">×</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <div><Button onClick={() => void pick()}>{t.choosePhotos}</Button></div>
+            <p className="add-product__paste">{t.pasteHint(pasteKeys)}</p>
+            {pasteProblem && <p className="field__problem" role="alert">{pasteProblem}</p>}
+            <PhotoSlots photos={photos} picked={target} pasteKeys={pasteKeys}
+              onPick={(a) => { setClicked(a); setPasteProblem(null); }} onBrowse={(a) => void pick(a)} onRemove={removePhoto} />
+            <div><Button onClick={() => void pick(clicked)}>{t.choosePhotos}</Button></div>
             {/* PROD-02.9.1: tidy what the cartoon is cut out from. */}
             {(large.front || large.side) && (
               <div className="add-product__tidy">

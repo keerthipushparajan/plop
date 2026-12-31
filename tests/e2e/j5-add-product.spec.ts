@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { freshSandbox, launchPlop, skipToHome } from './launch';
-import { BUSY, writeBusyPhoto } from './testPhoto';
+import { BUSY, png, writeBusyPhoto } from './testPhoto';
 
 // A tiny real PNG (2 × 2 pixels), so the photo preview has something to read.
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==';
@@ -20,7 +20,7 @@ test('J5 add a product from a photo; PROD-01.2 the photo is copied; PROD-01.4 no
   await page.getByRole('button', { name: 'add product' }).click();
 
   // Step 1: photos
-  await page.getByRole('button', { name: 'add a front photo' }).click();
+  await page.getByRole('button', { name: 'browse for the front photo' }).click();
   await expect(page.getByRole('button', { name: 'remove the front photo' })).toBeVisible();
   await page.getByRole('button', { name: 'next' }).click();
 
@@ -117,7 +117,7 @@ test('PROD-01.9 a picture copied from a web page or app can be pasted into the p
   await skipToHome(page);
   await page.getByRole('button', { name: 'library' }).click();
   await page.getByRole('button', { name: 'add product' }).click();
-  await expect(page.getByText(/press (ctrl\+v|⌘v) to paste it in/)).toBeVisible();
+  await expect(page.getByText(/then press (ctrl\+v|⌘v) to paste it in/)).toBeVisible();
   // A copied picture arrives as a file with no path on the computer.
   const paste = (type: string) => page.evaluate(async ({ png, type }) => {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
@@ -130,6 +130,61 @@ test('PROD-01.9 a picture copied from a web page or app can be pasted into the p
   // The next paste fills the next empty slot.
   await paste('image/png');
   await expect(page.getByRole('button', { name: 'remove the side photo' })).toBeVisible();
+  await app.close();
+});
+
+test('PROD-01.10 click a photo box to choose where the next photo is pasted, in any order', async () => {
+  const box = freshSandbox({ welcomeDone: true });
+  box.photos = [join(box.appData, 'chosen.png')];
+  writeFileSync(box.photos[0]!, Buffer.from(PNG, 'base64'));
+  const { app, page } = await launchPlop(box);
+  await skipToHome(page);
+  await page.getByRole('button', { name: 'library' }).click();
+  await page.getByRole('button', { name: 'add product' }).click();
+  const slot = (name: string) => page.getByRole('button', { name, exact: true });
+  const remove = (angle: string) => slot(`remove the ${angle} photo`);
+  // The real clipboard and the real keys, as Keerthi does it.
+  const copy = (picture: string) => app.evaluate(({ clipboard, ClipboardItem }, data) => clipboard.write([new ClipboardItem({ 'image/png': new Blob([Buffer.from(data, 'base64')], { type: 'image/png' }) })]), picture);
+  await copy(PNG);
+  const paste = () => page.keyboard.press('ControlOrMeta+v');
+
+  // The front box is ready to start with. Clicking another picks it, and opens nothing.
+  await expect(slot('paste the front photo here')).toHaveAttribute('aria-pressed', 'true');
+  await slot('paste the back photo here').click();
+  await expect(slot('paste the back photo here')).toHaveAttribute('aria-pressed', 'true');
+  await expect(slot('paste the front photo here')).toHaveAttribute('aria-pressed', 'false');
+  await expect(remove('back')).toHaveCount(0);
+  await paste();
+  await expect(remove('back')).toBeVisible();
+  await expect(remove('front')).toHaveCount(0);
+
+  // Then the first empty box is ready again; top can go before side.
+  await expect(slot('paste the front photo here')).toHaveAttribute('aria-pressed', 'true');
+  await slot('paste the top photo here').click();
+  await paste();
+  await expect(remove('top')).toBeVisible();
+  await paste();
+  await expect(remove('front')).toBeVisible();
+  await expect(remove('side')).toHaveCount(0);
+
+  // Browsing is a button in the picked box.
+  await slot('browse for the side photo').click();
+  await expect(remove('side')).toBeVisible();
+
+  // All full: a paste changes nothing and says what to do; a clicked box is replaced.
+  await paste();
+  await expect(page.getByText('all four boxes are full.')).toBeVisible();
+  const picture = () => slot('replace the side photo').locator('img').getAttribute('src');
+  const before = await picture();
+  await copy(png(40, 40, () => [200, 60, 50]).toString('base64'));
+  await slot('replace the side photo').click();
+  await expect(page.getByText('all four boxes are full.')).toHaveCount(0);
+  await paste();
+  await expect.poll(picture).not.toBe(before);
+
+  // × still takes a photo out, and that box is then the ready one.
+  await remove('back').click();
+  await expect(slot('paste the back photo here')).toHaveAttribute('aria-pressed', 'true');
   await app.close();
 });
 
@@ -266,7 +321,7 @@ test('PROD-02.9 Tidy the cut-out: click, box, undo and start again, saved as ste
   await page.getByRole('button', { name: 'library' }).click();
   await page.getByRole('button', { name: 'add product' }).click();
   await expect(page.getByRole('button', { name: /tidy the cut-out/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'add a front photo' }).click();
+  await page.getByRole('button', { name: 'browse for the front photo' }).click();
 
   // PROD-02.9.1: the button opens the photo split into pieces.
   await page.getByRole('button', { name: /tidy the cut-out/ }).click();
