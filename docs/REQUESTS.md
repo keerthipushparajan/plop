@@ -9,6 +9,8 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## Handled
 
+- **L-shaped sofa cartoon** (Keerthi, 31 Dec 2026): "i just put in a L shaped sofa and its not creating a passable cartoon version". → Spec VIEW-05.19, look approved the same day, built in 0.47.0 (0.47.1 on main, after 0.46.1).
+
 - **Choose where a product photo is pasted** (Keerthi, 31 Dec 2026): "i can only paste in the order front, side, back top.. i cant paste out of order.. there should be a way for me to select where i want to paste.. currently if i click on one, it opens the browse page". → Spec PROD-01.10, built in 0.46.0.
 
 - **List of products with links** (Keerthi, 30 Dec 2026): "we should be able to output a list of all products along with their link in a copy-able format .. so i can add the link in the description of my video when i post about plop to youtube". → Spec PROD-06, mockup approved the same day, built in 0.41.0.
