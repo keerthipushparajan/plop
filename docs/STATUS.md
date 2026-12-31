@@ -23,7 +23,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 31 Dec: 0.43.0 (before and after for room photos, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a photo, PHOTO-03) share one pull request, from branch claude/project-thread-rm18wj, now joined with 0.40.0 to 0.42.0. Keerthi gets a merge card once GitHub's Windows check passes. 0.45.0 (the deck) follows it.
+- 31 Dec: 0.45.0 (a deck of how the room came together, DECK-01) has its pull request open, from branch claude/project-thread-5xib0y. Keerthi gets a merge card once GitHub's Windows check passes.
+- 31 Dec: 0.43.0 (before and after for room photos, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a photo, PHOTO-03) merged into main (PR 26) on Keerthi's go-ahead; green on Windows and Mac.
 - 31 Dec: 0.42.0 (cost sheet, budget, Excel file, design options with a favourite; PR 25) merged into main on Keerthi's go-ahead; green on Windows and Mac.
 - 31 Dec: 0.41.0 (product list with links, PROD-06, PR 24) merged into main on Keerthi's go-ahead; green on Windows and Mac.
 - 31 Dec: 0.40.0 (feng shui and vastu hints, HARM-01, PR 23) merged into main on Keerthi's go-ahead.
@@ -31,6 +32,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
+- 31 Dec: 0.45.0 (a deck of how the room came together, DECK-01), on branch claude/project-thread-5xib0y, built on 0.44.0. The branch holds everything from 0.40.0 on, and all 559 unit and 99 journey tests pass on Linux. The zip shared at 06:40Z is older and lacks 0.40.0 and 0.41.0; a fresh one follows. Tried on a Linux test machine; not opened on a real Windows computer, and the file was opened with LibreOffice, not PowerPoint itself. A real photo picture took about 40 seconds there; not timed on the Surface. Known: the pictures stop if you leave the room.
 - 30 Dec: 0.44.0 (clear things out of a room photo). Tried with Keerthi's entry zone and the copy ChatGPT emptied, on a Linux test machine; not opened or timed on a real Windows computer yet. Known: floors and doors behind big furniture come out smudgy when cleared inside plop.; an open door in a photo is still painted over.
 - 30 Dec: 0.43.0 (before and after for room photos). Tried on a copy of Keerthi's three entry zone photos on a Linux test machine. Not timed or opened on a real Windows computer yet. Known: an open door in a photo is painted over with its wall; things already in the photo are cleared in 0.44.0. The photos made one door look taller than typed, and plop. offers to change it; Keerthi confirmed on 31 Dec that the typed height is right, so keep it.
 - 30 Dec: 0.41.0 (product list with links, PROD-06). The zip shared at 03:25Z includes 0.39.1 (reveal!) but not 0.40.0. Not opened on a real Windows computer yet.

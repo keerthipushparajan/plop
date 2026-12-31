@@ -77,6 +77,11 @@ import { useReveal } from './reveal/useReveal';
 import { BeforeAfter } from './beforeAfter/BeforeAfter';
 import { beforeAfterStrings } from './beforeAfter/strings';
 import { useBeforeAfter } from './beforeAfter/useBeforeAfter';
+import { DeckEntry, DeckPill, DeckProgress } from './deck/DeckProgress';
+import { DeckScreen } from './deck/DeckScreen';
+import { useDeck } from './deck/useDeck';
+import { useStory } from './deck/useStory';
+import type { DeckRoom } from '../../core/deck/describe';
 import { lightStrings as lt } from './lights/strings';
 import { paintStrings } from './paint/strings';
 import { isSample, type SampleKind } from '../../core/product/schema';
@@ -226,10 +231,20 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
   const playSlide = useRef<(() => void) | null>(null);
   const reveal = useReveal({ source: revealSource, project: project.folder, roomName: room?.name ?? '', hour, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)) });
   // PHOTO-01 / REND-03: the before and after of the room's photos, laid over the room.
+  // DECK-01: the steps noted while designing, and the deck made from them.
+  const [deckOpen, setDeckOpen] = useState(false);
   const beforeAfter = useBeforeAfter({
+    deckOpen,
     source: revealSource, project: project.folder, roomFolder, room, hour, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)),
     onFinished: (n) => setToast({ id: Date.now(), text: beforeAfterStrings.finished(n), stayMs: 10000 }),
   });
+  const { mine: story, setDeck } = useStory(project.folder, roomFolder, history);
+  const { byId: productsById } = library, roomShape = room?.shape, roomName = room?.name;
+  const deckRoom = useMemo<DeckRoom | null>(() => (roomShape && roomName !== undefined ? {
+    name: roomName, shape: roomShape, length: (mm) => formatLength(mm, project.unitSystem),
+    look: (id) => { const p = productsById.get(id); return { name: p?.name ?? '?', widthMm: p?.widthMm ?? 600, depthMm: p?.depthMm ?? 600, heightMm: p?.heightMm ?? 600, shape: p?.shape ?? 'box', round: p?.shape === 'round' || p?.shape === 'lamp' || p?.shape === 'plant' }; },
+  } : null), [roomShape, roomName, productsById, project.unitSystem]);
+  const deck = useDeck({ open: deckOpen, setOpen: setDeckOpen, project: project.folder, room, story, setDeck, library, source: revealSource, beforeAfter, hour, deckRoom, say, show3D: () => views.setView((v) => (v === '2d' ? '3d' : v)) });
   const { back: backFromReveal } = reveal;
   const revealed = !!reveal.shown;
   useEffect(() => { backFromReveal(); }, [selection, tool, room, backFromReveal]);
@@ -269,7 +284,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
 
   // APP-02 shortcuts: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on Mac). Typing in a box keeps its own undo.
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || sheet) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || sheet || deckOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
       const p = window.plop.platform;
@@ -278,7 +293,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, listing, fabricFrom, sheet]);
+  }, [doUndo, doRedo, adding, editingProduct, addingSample, addingCurtainPart, browsing, listing, fabricFrom, sheet, deckOpen]);
 
   // OPEN-05: Ctrl+C and Ctrl+V (Cmd on Mac) for doors, windows and archways.
   const copied = useRef<CopiedOpening | null>(null);
@@ -308,7 +323,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
     return true;
   };
   useEffect(() => {
-    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || sheet || revealed || beforeAfter.open) return;
+    if (adding || editingProduct || addingSample || addingCurtainPart || browsing || listing || fabricFrom || compare || removing || revealed || beforeAfter.open || deckOpen || sheet) return;
     const onKey = (e: KeyboardEvent) => {
       // Words someone has marked on the screen copy as words.
       if (isTyping(e.target) || e.repeat || !(window.getSelection()?.isCollapsed ?? true)) return;
@@ -322,7 +337,7 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
   // PLACE-02.3: arrow keys nudge the selected product 10 mm (Shift: 100 mm); Delete removes it.
   const selectedProduct = selection?.kind === 'product' ? selection.id : null;
   useEffect(() => {
-    if (!selectedProduct || browsing || listing || fabricFrom || sheet || revealed) return;
+    if (!selectedProduct || browsing || listing || fabricFrom || revealed || sheet || deckOpen) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
@@ -740,13 +755,13 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
             label={t.planLabel(room.name)} itemName={nameOf} onDrag2D={dragItem} onDrag3D={dragItem3D} onDragArea={dragArea} onResizeOpening={resizeSide} readout={areaReadout ?? productReadout ?? (dragging ? dragReadout(shown, dragging, units) : null)}
             products={shownProducts} onDragProduct={dragProduct} onDropProduct={dropProduct} onDropProduct3D={dropProduct3D} planReadout={productReadout}
             onTurnNorth={turnNorth} onNorth={() => openTool('lights')} hour={hour} timeBox={<TimeOfDay hour={hour} onChange={setHour} />} takePicture={takePicture}
-            reveal={{ button: <RevealButton reveal={reveal} />, over: <RevealStage reveal={reveal} play={playSlide} />, source: revealSource }} />
+            reveal={{ button: <RevealButton reveal={reveal} />, over: <><RevealStage reveal={reveal} play={playSlide} /><DeckPill deck={deck} lower={!!reveal.making} /></>, source: revealSource }} />
         </section>
 
         <aside className="room-screen__details" aria-label="details" data-testid="details">
           {reveal.shown ? <RevealPanel reveal={reveal} shot={reveal.shown} play={playSlide} /> : (<>
           <ShapeProblemNote shape={room.shape} unitSystem={units} onChange={(shape) => doCommand({ label: t.closedGap, apply: (r) => ({ ...r, shape }) })} />
-          {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p></>}
+          {tool === null && selection === null && <><h2>{room.name}</h2><p className="room-screen__note">{t.nothingSelected}</p><DeckEntry onOpen={deck.show} /></>}
           {compare ? (
             <ComparePanel key={compare.wall} wall={t.wall(wallLetter(compare.wall))} paint={paintOf(room.paint, { kind: 'wall', index: compare.wall })} ownHex={bareColour('wall')} right={compare.hex}
               onRight={(hex) => setCompare({ ...compare, hex })} onKeepLeft={() => { setCompare(null); say(paintStrings.keptLeft); }}
@@ -852,6 +867,8 @@ export function RoomScreen({ project, onProject, roomFolder, harmony, onBackToPr
           onCeiling={(mm, label) => doCommand({ label, apply: (r) => ({ ...r, ceilingMm: mm }) })}
           onOpeningHeight={(id, mm, label) => doCommand({ label, apply: (r) => ({ ...r, openings: r.openings.map((o) => (o.id === id ? { ...o, heightMm: mm } : o)) }) })} />
       )}
+      {deckOpen && story && deckRoom && <DeckScreen deck={deck} room={room} story={story} deckRoom={deckRoom} unitSystem={units} library={library} />}
+      <DeckProgress deck={deck} />
       {sheet === 'costs' && here && <CostSheet project={project} onProject={onProject} costs={costs} here={here} thumbs={library.thumbs} onPrice={library.setPrice} onToast={setToast} onClose={closeSheet} />}
       {sheet === 'compare' && (
         <CompareOptions room={room} costs={costs.options} currency={project.currency} library={library} take={takePicture} onClose={closeSheet}

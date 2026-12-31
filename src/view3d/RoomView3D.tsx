@@ -544,17 +544,17 @@ export function RoomView3D({ room, selection, face, onFace, onSelect, onDragItem
     reveal.current = revealSource(
       () => { const s = stage.current; return s && { renderer: s.renderer, camera: s.camera, target: s.controls.target, colours: s.colours }; },
       () => ({ room: latest.current.room, products: latest.current.products ?? [], showCeiling: latest.current.showCeiling }),
-      (group, at) => {
-        const s = stage.current!, own = s.group, hourNow = latest.current.hour;
+      (group, at, other) => {
+        const s = stage.current!, own = s.group, was = latest.current;
         if (own) s.scene.remove(own);
         s.group = group;
         s.scene.add(group);
-        latest.current.hour = at;
+        latest.current = { ...was, hour: at, room: other };
         try { s.render(); } finally {
           s.scene.remove(group);
           s.group = own;
           if (own) s.scene.add(own);
-          latest.current.hour = hourNow;
+          latest.current = was;
           // Back to the view on screen once the camera is back in its place.
           queueMicrotask(() => stage.current?.render());
         }

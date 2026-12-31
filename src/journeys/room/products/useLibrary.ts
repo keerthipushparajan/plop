@@ -63,6 +63,9 @@ export function useLibrary(currency: string, rates: Rates) {
       .then((got) => setPictures((now) => ({ ...now, ...Object.fromEntries(got) })));
   }, [byId]);
 
+  /** Whether every photo of these products has been read (one that can't be read counts as read). */
+  const picturesReady = useCallback((ids: Iterable<string>) => ready && [...ids].every((id) => { const p = byId.get(id); return !p || PHOTO_ANGLES.every((a) => !p.photos[a] || p.photos[a]! in pictures); }), [ready, byId, pictures]);
+
   const shown = useCallback((placed: readonly PlacedProduct[]): ShownProduct[] => placed.filter((pl) => !pl.hidden).map((pl) => {
     const p = byId.get(pl.productId);
     const look = p ?? UNKNOWN;
@@ -130,5 +133,5 @@ export function useLibrary(currency: string, rates: Rates) {
     saveSoon(`price ${id}`, () => window.plop.library.setPrice(id, price).then(() => undefined, () => refresh()));
   }, [refresh]);
 
-  return { ready, setPrice, products, byId, raw, thumbs, refresh, wantPictures, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
+  return { ready, setPrice, products, byId, raw, thumbs, refresh, wantPictures, picturesReady, shown, preview, finishes3D, curtains3D, setColours, recent: recentlyUsed };
 }

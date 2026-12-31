@@ -60,7 +60,7 @@ src/
 tests/e2e/     Playwright journey tests, one file per journey in the spec.
 ```
 
-As built (0.36.0): each part's rules live in `core/room` or `core/product` and its panel in `journeys/room/<part>` (tools, items, paint, finish, lights, products, flowers, photos). `features/` holds only the self-contained extras, the opening and the sounds. Follow that pattern for new parts.
+As built (0.36.0): each part's rules live in `core/room` or `core/product` and its panel in `journeys/room/<part>` (tools, items, paint, finish, lights, products, flowers, photos, deck). `features/` holds only the self-contained extras, the opening and the sounds. Follow that pattern for new parts.
 
 Rules that keep this healthy:
 

@@ -4,6 +4,8 @@ Write anything here: ideas, annoyances, things you love in other apps, screensho
 
 ## New
 
+- **A deck of how the decor came together** (Keerthi, 30 Dec 2026): "along with the cost sheet in excel, i will also need a deck with images showing the progression of the decor". → Spec DECK-01, OK'd 31 Dec, built in 0.45.0
+
 
 
 
