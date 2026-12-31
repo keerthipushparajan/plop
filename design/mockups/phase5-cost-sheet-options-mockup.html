@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. cost sheet and design options mockup</title>
+<meta name="claude:search" content="Clickable mockup of two parts of plop., a room design app: a cost sheet with every product, tin and roll added up against a budget, and design options, which are versions of one room compared side by side by picture and by cost. Uses made-up sample products.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--muted:#6B5442;--line:#D9CBB8;--edge:#8F7660;--tomato:#C8361C;--tomato-dark:#8E2512;--butter:#FFEDAB;--cobalt:#2F6FDB;--warn:#964A0A;--olive:#4F6815;
+--word:"Shrikhand",Georgia,serif;--display:"Fraunces",Georgia,serif;--sans:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E2D6C8;color:var(--ink);font:15px/22px var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lead{max-width:1312px;margin:0 auto;padding:16px;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.lead p{margin:0;flex:1 1 420px;font-size:16px;line-height:24px}
+.win{max-width:1280px;height:800px;margin:0 auto 24px;background:var(--oat);border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(40,20,0,.28);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;white-space:nowrap}
+.b:hover:not(:disabled){background:var(--butter)}.b:disabled{opacity:.42;cursor:default}
+.b.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 var(--tomato-dark)}.b.main:hover:not(:disabled){background:#B12F17}
+.b.new{width:100%;margin:8px 0;padding:8px 10px}
+.head{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.wm{font:28px/1 var(--word);color:var(--tomato);margin-right:8px}.wm i{color:var(--cobalt);font-style:normal}
+.here{font:650 20px/1.2 var(--display);margin:0 4px;white-space:nowrap}
+.gap{flex:1}
+.scr{display:none;min-height:0}.scr.on{display:grid}
+#room{grid-template-columns:236px minmax(0,1fr) 220px}
+.left{background:var(--paper);border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+.left h2{font:650 20px/1.2 var(--display);margin:2px 8px 8px}
+.cap{font:600 11px/14px var(--mono);color:var(--muted);margin:12px 8px 4px}
+.it{padding:7px 8px;min-height:36px}
+.view{background:var(--canvas);display:grid;place-items:center;padding:16px}
+.view svg{width:100%;height:100%}
+#project{align-content:start;padding:24px;gap:20px;overflow:auto}
+.ph{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ph h1{font:650 40px/1.1 var(--display);margin:0;flex:1 1 200px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--paper);border-radius:10px;box-shadow:0 0 0 1px var(--line);padding:16px}.card b{font:650 20px/1.2 var(--display);display:block}.card small{color:var(--muted);font-size:13px}
+
+.lead .try{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%}
+.right{background:var(--paper);border-left:1px solid var(--line);padding:16px;color:var(--muted)}.right b{color:var(--ink);display:block;margin-top:14px}
+.money{font:600 13px/18px var(--mono);font-variant-numeric:tabular-nums}
+.pill{gap:14px;font-weight:500;min-height:44px}.pill b{font-weight:700}.over{color:var(--warn);font-weight:700}
+.op{display:block;width:100%;text-align:left;border:1.5px solid var(--edge);border-radius:10px;background:var(--paper);padding:7px 10px;margin:6px 0}
+.op:hover{border-color:var(--ink)}.op b{display:block;font-weight:600;overflow-wrap:anywhere}.op[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.two{display:flex;gap:6px}.two .b{flex:1;min-height:40px;padding:4px 8px;font-size:14px}
+.nameit{width:100%;min-height:44px;border:2px solid var(--cobalt);border-radius:6px;padding:4px 10px;background:#fff}
+.scrim{position:absolute;inset:0;z-index:5;background:rgba(58,35,10,.32);display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:16px}.scrim[hidden],.b[hidden],.toast[hidden]{display:none}
+.dlg{width:min(1060px,100%);max-height:100%;background:var(--paper);border-radius:10px;padding:22px 24px;box-shadow:0 24px 60px rgba(58,35,10,.3);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top h2{font:650 32px/1.1 var(--display);margin:0;flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:40px;border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:4px 16px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff;font-weight:600}
+.bud{display:grid;grid-template-columns:auto 150px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--oat);border-radius:8px;padding:10px 14px}
+.bar{height:16px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--tomato) 0 8px,#E98A74 8px 16px)}
+.bar.o i{background:repeating-linear-gradient(115deg,#964A0A 0 8px,#D9964F 8px 16px)}
+input.f{width:100%;min-height:40px;border:1.5px solid var(--edge);border-radius:4px;background:#fff;padding:4px 10px;font:500 14px var(--mono);text-align:right}
+input.f:focus{outline:none;border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt)}
+.body{overflow:auto;padding-right:6px}
+table{width:100%;border-collapse:collapse}th{font:600 12px/16px var(--mono);color:var(--muted);text-align:right;padding:6px 8px;position:sticky;top:0;background:var(--paper);z-index:1}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:middle}
+tr.g td{font:650 20px/1.2 var(--display);padding-top:16px;border-bottom:1.5px solid var(--ink)}tr.g small{font:500 14px var(--sans);color:var(--muted)}
+.w{display:flex;gap:10px;align-items:center}.th{width:40px;height:40px;flex:none;border-radius:6px;background:var(--canvas);border:1px solid var(--line);display:grid;place-items:center}.th svg{width:30px;height:30px}
+.w b{font-weight:600;display:block}.w small,td small{color:var(--muted);font-size:13px}.no{color:var(--warn);font-size:13px;font-weight:600}
+.pr{width:130px;display:inline-block}.tin{display:inline-flex;gap:6px;align-items:center}.tin input{width:62px}
+.sum+.foot{margin-top:8px}.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.foot span{flex:1 1 260px;color:var(--muted);font-size:14px;line-height:20px}
+.sum{display:flex;justify-content:flex-end;gap:20px;align-items:baseline;font-weight:600}.sum .money{font-size:22px;line-height:28px}
+.cmp{display:grid;gap:14px}.cmp article{border:1.5px solid var(--line);border-radius:10px;padding:10px}.cmp article.now{border-color:var(--cobalt);border-width:2.5px}
+.cmp svg.sc{width:100%;height:auto;display:block;border-radius:6px;background:var(--canvas)}.cmp h3{font:650 20px/1.2 var(--display);margin:10px 0 2px}.cmp .b{width:100%;margin-top:10px}
+.toast{position:absolute;left:24px;bottom:24px;z-index:9;background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;max-width:90%}.toast button{background:none;border:1.5px solid var(--paper);color:var(--paper);border-radius:8px;min-height:36px;padding:2px 12px;font-weight:600}
+.notes{max-width:1280px;margin:0 auto;padding:0 16px 40px}.notes h2{font:650 24px/1.2 var(--display);margin:0 0 8px}.notes li{margin:6px 0;max-width:80ch}
+@media(max-width:900px){.win{height:auto;min-height:760px;border-radius:0}.wide,.right{display:none!important}#room{grid-template-columns:1fr}.view{height:280px}.head{flex-wrap:wrap}.scrim{position:fixed;padding:8px}.dlg{padding:14px;display:block;overflow:auto;max-height:96vh}.dlg>*{margin-bottom:12px}.bud{grid-template-columns:auto 1fr}.bar{grid-column:1/-1}.body{overflow-x:auto}#cbody table{min-width:560px}.cmp{grid-template-columns:1fr!important}.toast{position:fixed}}
+</style>
+</head>
+<body>
+<div class="lead"><p><b>try it:</b> press the total at the top to open the cost sheet. then use design options on the left to try another version of the room and compare. everything here is made up.</p>
+<div class="try"><b>pretend you changed the room:</b><button class="b" id="sw">swap the sofa</button><button class="b" id="ot">add a pouffe</button><button class="b" id="wp">wallpaper on or off</button></div></div>
+
+<div class="win">
+  <header class="head"><span class="wm">plop<i>.</i></span><span class="b wide">home</span><button class="b" id="home">all rooms</button><span class="here" id="here">Living room</span><span class="gap"></span><button class="b pill" id="pill" aria-label="open the cost sheet"></button><span class="b wide">undo</span><span class="b wide">redo</span><span class="b wide">library</span><span class="b wide">settings</span></header>
+  <section class="scr on" id="room">
+    <div class="left"><h2>in this room.</h2><div class="cap">design options</div><div id="ops"></div><div class="cap">products</div><div id="items"></div></div>
+    <div class="view" id="view"></div>
+    <div class="right">click anything in the room to see its details.<b>this layout works. nice.</b></div>
+  </section>
+  <section class="scr" id="project"><div class="ph"><h1>Our flat</h1><button class="b" id="pcost">cost sheet</button><span class="b">project details</span><span class="b main">add a room</span></div><div class="cards"><button class="card" style="text-align:left;border:0" id="open"><b>Living room</b><small id="lcard"></small></button><div class="card"><b>Bedroom</b><small id="bcard"></small></div></div></section>
+
+  <div class="scrim" id="costs" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ct">
+    <div class="top"><h2 id="ct">what it all costs.</h2><div class="chips" role="group" aria-label="which rooms"><button class="chip" data-s="room">this room</button><button class="chip" data-s="all">whole project</button></div></div>
+    <div class="bud"><label for="budget"><b>project budget</b></label><input class="f" id="budget" inputmode="decimal" placeholder="no budget yet"><div class="bar" id="bar"><i></i></div><span id="left" role="status"></span></div>
+    <div class="body" id="cbody"></div>
+    <div><div class="sum"><span id="sumw"></span><span class="money" id="sumv"></span></div>
+    <div class="foot"><span>delivery, installation and labour are not included. include delivery in a product's price if it applies.</span><button class="b" data-shut>close</button><button class="b main" id="xl">save as excel</button></div></div>
+  </div></div>
+
+  <div class="scrim" id="compare" hidden><div class="dlg" style="grid-template-rows:auto minmax(0,1fr) auto" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="top"><h2 id="mt">this one, or that one?</h2></div>
+    <div class="body" id="mbody"></div>
+    <div class="foot"><span>every picture is from the view you had open in the room.</span><button class="b" data-shut>close</button></div>
+  </div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<div class="notes"><h2>how it works</h2><ul>
+<li>a price you type in the cost sheet is saved to that product, so it shows everywhere. for paint, type the size of the tin and its price, and plop. works out how many tins.</li>
+<li>something with no price says "no price yet". it is never counted as free without telling you.</li>
+<li>tiles, wood, wallpaper, paint and curtains join the total. each room is counted on its own, so the rooms add up exactly to the project.</li>
+<li>a new option starts as a copy. products, paint, wallpaper, tiles, curtains and lights can differ in each. walls, doors, windows and sockets are shared.</li>
+<li>only the option you have open counts in the room and project totals.</li>
+<li>the excel file has a summary of each room and a list of everything, with pictures and links.</li>
+</ul></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rs=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2}).format(n/100);
+const num=s=>{const n=parseFloat(String(s).replace(/[^\d.]/g,''));return n>0?Math.round(n*100):null};
+const art={sofa:c=>`<path d="M4 13h22v9H4zM7 7h16v6H7z" fill="${c}"/>`,lamp:()=>'<path d="M9 4h12l3 9H6z" fill="#FFEDAB"/><path d="M15 13v12M10 26h10"/>',table:()=>'<ellipse cx="15" cy="11" rx="11" ry="4" fill="#B98F63"/><path d="M9 14v11M21 14v11"/>',rug:()=>'<path d="M4 8h22v14H4z" fill="#C8361C"/><path d="M8 12h14v6H8z" fill="#F0E6DA"/>',plant:()=>'<path d="M10 19h10l-2 8h-6z" fill="#E8452C"/><path d="M15 19C6 15 6 8 8 4c5 2 7 8 7 15 0-7 3-12 8-13 1 6-2 11-8 13z" fill="#4F6815"/>',pouffe:()=>'<path d="M5 12h20v11H5z" fill="#D9A62E"/><ellipse cx="15" cy="12" rx="10" ry="4" fill="#E9BE55"/>',paper:()=>'<path d="M6 4h18v22H6z" fill="#C9D5C3"/><path d="M6 11q4-4 9 0t9 0M6 19q4-4 9 0t9 0" fill="none"/>',curtain:()=>'<path d="M3 5h24" /><path d="M6 6h7q-1 10 0 20H5zM17 6h7l1 20h-8q1-10 0-20z" fill="#EAD9B8"/>',paint:c=>`<path d="M7 9h16v16H7z" fill="${c}"/><path d="M7 9q8-9 16 0" fill="none"/>`,bed:()=>'<path d="M4 8h22v15H4z" fill="#6E8FC2"/><path d="M7 5h16v6H7z" fill="#F0E6DA"/>',chair:()=>'<path d="M8 4h14v14H8zM6 16h18v6H6z" fill="#A48AC0"/><path d="M8 22v4M22 22v4"/>'};
+const pic=(a,c)=>`<span class="th"><svg viewBox="0 0 30 30" stroke="#3A230A" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">${art[a](c)}</svg></span>`;
+// the library: one price each, shared by every room and option
+const L={green:{n:'Olive velvet sofa',a:'sofa',c:'#5F7B1D',p:6850000},grey:{n:'Grey linen sofa',a:'sofa',c:'#A9A49C',p:4290000},table:{n:'Round oak coffee table',a:'table',p:1450000},lamp:{n:'Pleated floor lamp',a:'lamp',p:620000},rug:{n:'Red border rug',a:'rug',p:1800000},plant:{n:'Fiddle leaf plant',a:'plant',p:null},pouffe:{n:'Mustard pouffe',a:'pouffe',p:550000},paper:{n:'Sage wave wallpaper',a:'paper',p:280000},linen:{n:'Oat linen curtains',a:'curtain',p:65000},rod:{n:'Brass curtain rod',a:'curtain',p:190000},bed:{n:'Blue linen bed',a:'bed',p:3900000},chair:{n:'Lilac reading chair',a:'chair',p:1250000}};
+const T={oat:{n:'Oat milk, matte',c:'#F0E6DA',tin:4,p:240000},sage:{n:'Sage, matte',c:'#B4C2A6',tin:4,p:null},sky:{n:'Sky, eggshell',c:'#BCD3E3',tin:4,p:260000}};
+let uid=3,cur=1,scope='room',budget=25000000,naming=0,where='room';
+let O=[{id:1,n:'Green sofa',it:{green:1,table:1,lamp:2,rug:1,plant:1},paper:true,paint:'oat'},{id:2,n:'Grey sofa',it:{grey:1,table:1,lamp:1,rug:1,plant:1},paper:false,paint:'sage'}];
+const now=()=>O.find(o=>o.id===cur);
+const prod=(k,q,unit,sub)=>({k,t:'p',n:L[k].n,a:L[k].a,c:L[k].c,q,unit,sub,p:L[k].p});
+const paint=(k,l,sub)=>({k:'t-'+k,t:'t',id:k,n:T[k].n,a:'paint',c:T[k].c,q:Math.ceil(l/T[k].tin-1e-9),l,sub:`needs ${l} litres, ${sub}`,p:T[k].p});
+const lines=o=>[...Object.entries(o.it).map(([k,q])=>prod(k,q)),...(o.paper?[prod('paper',3,'rolls','wall a')]:[]),o.paper?paint(o.paint,5.4,'walls b, c and d'):paint(o.paint,7.6,'every wall'),prod('linen',11.2,'metres','the window'),prod('rod',1,'','the window')];
+const bed=()=>[prod('bed',1),prod('lamp',2),prod('chair',1),paint('sky',6.9,'every wall')];
+const tot=l=>l.p===null?0:Math.round(l.q*l.p),add=a=>a.reduce((s,l)=>s+tot(l),0);
+const scene=(o,u)=>{const wall=T[o.paint].c;return `<svg class="sc" viewBox="0 0 800 520" role="img" aria-label="${esc(o.n)}, drawn" stroke="#3A230A" stroke-width="2" stroke-linejoin="round"><defs><pattern id="pp${u}" width="40" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h40v28H0z" fill="#C9D5C3" stroke="none"/><path d="M0 14q10-12 20 0t20 0" fill="none" stroke="#7F9A76" stroke-width="3"/></pattern></defs>
+<path d="M40 40h720v440H40z" fill="${wall}"/><path d="M170 110h460v250H170z" fill="${o.paper?`url(#pp${u})`:wall}"/><path d="M40 480l130-120h460l130 120z" fill="#DCC3A1"/><path d="M40 40l130 70h460L760 40z" fill="#FDFAF5"/><path d="M170 110v250M630 110v250" fill="none"/>
+<path d="M470 150h110v120H470z" fill="#DCEBF5"/><path d="M525 150v120M470 210h110" fill="none"/><path d="M448 140h154" stroke-width="5" stroke="#B08B2E"/><path d="M452 142h34q-6 100 2 212h-38zM564 142h34l4 212h-38q8-110 0-212z" fill="#EAD9B8"/>
+${o.it.rug?'<path d="M230 455l45-65h260l45 65z" fill="#C8361C"/><path d="M262 446l28-47h230l28 47z" fill="#F0E6DA"/>':''}
+${o.it.green||o.it.grey?`<g fill="${L[o.it.green?'green':'grey'].c}"><path d="M280 300q0-24 24-24h140q24 0 24 24v72H280z"/><path d="M265 318q22-8 26 14v14h166v-14q4-22 26-14v66H265z"/></g>`:''}
+${o.it.table?'<path d="M362 432v26M418 432v26"/><ellipse cx="390" cy="430" rx="40" ry="14" fill="#B98F63"/>':''}${o.it.pouffe?'<path d="M480 420h64v32h-64z" fill="#D9A62E"/><ellipse cx="512" cy="420" rx="32" ry="11" fill="#E9BE55"/>':''}
+<path d="M205 262h44l10-42h-64z" fill="#FFEDAB"/><path d="M227 262v118M210 382h34" fill="none"/>${o.it.lamp>1?'<path d="M660 300h44l10-42h-64z" fill="#FFEDAB"/><path d="M682 300v128M664 430h36" fill="none"/>':''}
+${o.it.plant?'<path d="M100 430h48l8-50H92z" fill="#E8452C"/><path d="M124 380c-34-22-44-70-32-100 22 16 32 46 32 74 2-34 10-66 36-90 12 46-6 92-36 116z" fill="#4F6815"/>':''}</svg>`};
+const cntNo=a=>a.filter(l=>l.p===null).length;
+const all=()=>[...lines(now()),...bed()];
+const main=()=>{const o=now(),r=add(lines(o)),t=add(all()),pc=budget?Math.round(t/budget*100):0;
+ $('pill').innerHTML=(where==='room'?`<span>room <b class="money">${rs(r)}</b></span>`:'')+`<span>project <b class="money">${rs(t)}</b></span>`+(budget?`<span class="${t>budget?'over':''}">${pc}% of budget</span>`:'');
+ $('ops').innerHTML=O.map(x=>naming===x.id?`<input class="nameit" id="nm" aria-label="name this option" value="${esc(x.n)}" maxlength="40">`:`<button class="op" data-op="${x.id}" aria-pressed="${x.id===cur}"><b>${esc(x.n)}</b><span class="money">${rs(add(lines(x)))}</span></button>`).join('')+`<button class="b new" id="newop">try another option</button><div class="two">${O.length>1?'<button class="b" id="cmpb">compare</button>':''}<button class="b" id="ren">rename</button>${O.length>1?'<button class="b" id="del">remove</button>':''}</div>`;
+ $('items').innerHTML=Object.entries(o.it).flatMap(([k,q])=>Array(q).fill(L[k].n)).map(n=>`<div class="it">${n}</div>`).join('');
+ $('view').innerHTML=scene(o,'m');$('sw').textContent=o.it.green?'swap to the grey sofa':'swap to the green sofa';$('ot').textContent=o.it.pouffe?'take out the pouffe':'add a pouffe';
+ $('lcard').textContent=`${O.length} design options. ${o.n} is open: ${rs(r)}`;$('bcard').textContent=rs(add(bed()));};
+const sums=()=>{const A=scope==='all'?all():lines(now()),t=add(all()),no=cntNo(A);
+ $('sumw').textContent=(scope==='all'?'the whole project':'this room')+(no?`, without ${no===1?'the 1 thing that has':`the ${no} things that have`} no price yet`:'');$('sumv').textContent=rs(add(A));
+ $('bar').firstChild.style.width=budget?Math.min(100,t/budget*100)+'%':0;$('bar').classList.toggle('o',budget&&t>budget);
+ $('left').innerHTML=!budget?'type one to see how much is left':t>budget?`<span class="over">! ${rs(t-budget)} over</span>`:`<b>${rs(budget-t)}</b> left`;
+ document.querySelectorAll('[data-t]').forEach(e=>{const s=e.dataset.r==='b'?bed():lines(now()),m=s.find(x=>x.k===e.dataset.t);e.innerHTML=m.p===null?'<span class="no">no price yet</span>':rs(tot(m));const q=e.parentNode.querySelector('.qn');if(q)q.textContent=m.q});
+ document.querySelectorAll('[data-sub]').forEach(e=>e.textContent=rs(add(e.dataset.sub==='b'?bed():lines(now()))));main()};
+const row=(l,r)=>`<tr><td><span class="w">${pic(l.a,l.c)}<span><b>${l.n}</b>${l.sub?`<small>${l.sub}</small>`:''}</span></span></td><td>${l.t==='t'?`<span class="tin"><span class="qn">${l.q}</span> ${'x'} <input class="f" inputmode="decimal" id="z${r}${l.id}" data-tin="${l.id}" aria-label="litres in a tin of ${l.n}" value="${T[l.id].tin}"> litre tins</span>`:`${l.q} ${l.unit||''}`}</td><td><span class="pr"><input class="f" inputmode="decimal" id="p${r}${l.k}" data-price="${l.k}" aria-label="price for one: ${l.n}" placeholder="type a price" value="${l.p===null?'':(l.p/100).toLocaleString('en-IN')}"></span></td><td class="money" data-t="${l.k}" data-r="${r}"></td></tr>`;
+const grp=(name,o,A,r)=>`<tr class="g"><td colspan="3">${name} ${o?`<small>${esc(o)}</small>`:''}</td><td class="money" data-sub="${r}"></td></tr>`+A.map(l=>row(l,r)).join('');
+const cost=()=>{document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scope));
+ $('budget').value=budget?(budget/100).toLocaleString('en-IN'):'';
+ $('cbody').innerHTML=`<table><thead><tr><th>what</th><th>how many</th><th>price for one</th><th>total</th></tr></thead><tbody>${grp('Living room',O.length>1?now().n:'',lines(now()),'l')}${scope==='all'?grp('Bedroom','',bed(),'b'):''}</tbody></table>`;sums()};
+$('cbody').addEventListener('input',e=>{const d=e.target.dataset;if(d.price){const v=num(e.target.value);if(d.price.startsWith('t-'))T[d.price.slice(2)].p=v;else L[d.price].p=v;document.querySelectorAll(`[data-price="${d.price}"]`).forEach(x=>{if(x!==e.target)x.value=e.target.value})}else if(d.tin){const v=num(e.target.value);if(v)T[d.tin].tin=v/100}sums()});
+$('budget').oninput=e=>{budget=num(e.target.value)||0;sums()};
+const comp=()=>{const N=O.map(lines),keys=[...new Set(N.flatMap(a=>a.map(l=>l.k)))],at=(a,k)=>a.find(l=>l.k===k),same=k=>N.every(a=>at(a,k)&&at(a,k).q===at(N[0],k)?.q),base=add(lines(now())),S=keys.filter(same),D=keys.filter(k=>!same(k));
+ $('mbody').innerHTML=`<div class="cmp" style="grid-template-columns:repeat(${Math.max(2,O.length)},minmax(${O.length>3?'280px':0},1fr))">${O.map((o,i)=>{const t=add(N[i]),d=t-base,no=cntNo(N[i]);return `<article class="${o.id===cur?'now':''}">${scene(o,'c'+i)}<h3>${esc(o.n)}</h3><div class="money" style="font-size:18px;line-height:26px">${rs(t)}</div><small>${o.id===cur?'open now':d===0?'costs the same':`${rs(Math.abs(d))} ${d>0?'more':'less'} than ${esc(now().n)}`}${no?`<br><span class="no">${no} ${no===1?'thing has':'things have'} no price yet</span>`:''}</small><button class="b" data-use="${o.id}" ${o.id===cur?'disabled':''}>${o.id===cur?'this one is open':'use this one'}</button></article>`}).join('')}</div>
+ <table style="margin-top:14px"><thead><tr><th>what's different</th>${O.map(o=>`<th>${esc(o.n)}</th>`).join('')}</tr></thead><tbody>${D.map(k=>{const f=N.map(a=>at(a,k)).find(Boolean);return `<tr><td><span class="w">${pic(f.a,f.c)}<b>${f.n}</b></span></td>${N.map(a=>{const l=at(a,k);return `<td>${!l?'<small>not in it</small>':l.p===null?`<span class="no">no price yet</span>`:`<span class="money">${rs(tot(l))}</span>${l.q>1?`<br><small>${l.q} ${l.t==='t'?'tins':l.unit||'of them'}</small>`:''}`}</td>`}).join('')}</tr>`}).join('')||`<tr><td colspan="${O.length+1}">nothing... yet.</td></tr>`}<tr><td><b>the same in each</b> <small>${S.length} things</small></td>${N.map(a=>`<td class="money">${rs(S.reduce((s,k)=>s+tot(at(a,k)),0))}</td>`).join('')}</tr></tbody></table>`};
+let tm;const say=(t,b,f)=>{$('toast').innerHTML=`<span>${esc(t)}</span>${b?`<button>${b}</button>`:''}`;if(b)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;f&&f()};$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)};
+const shut=()=>{$('costs').hidden=$('compare').hidden=true;main()};
+const openCost=s=>{scope=s;$('costs').hidden=false;cost()};
+$('pill').onclick=()=>openCost(where==='room'?'room':'all');$('pcost').onclick=()=>openCost('all');
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{scope=b.dataset.s;cost()});
+document.querySelectorAll('[data-shut]').forEach(b=>b.onclick=shut);
+addEventListener('keydown',e=>e.key==='Escape'&&shut());
+for(const s of ['costs','compare'])$(s).onmousedown=e=>e.target===$(s)&&shut();
+$('xl').onclick=()=>say('saved in Our flat, in deliverables. (this mockup only pretends, but there is a sample file in the chat.)','show in folder');
+const keep=()=>{const x=O.find(o=>o.id===naming),f=$('nm');if(x&&f&&f.value.trim())x.n=f.value.trim();naming=0;main()};
+$('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.op){cur=+b.dataset.op;naming=0;main()}
+ else if(b.id==='newop'){const c=JSON.parse(JSON.stringify(now())),from=c.n;c.id=uid++;c.n='Option '+'abcdefghijklmnopqrstuvwxyz'[O.length%26];O.push(c);cur=naming=c.id;main();$('nm').focus();$('nm').select();say(`a copy of ${from}. change anything, the first one stays put.`)}
+ else if(b.id==='ren'){naming=cur;main();$('nm').focus();$('nm').select()}
+ else if(b.id==='cmpb'){comp();$('compare').hidden=false}
+ else if(b.id==='del'){const i=O.findIndex(o=>o.id===cur),x=O[i];O.splice(i,1);cur=O[Math.max(0,i-1)].id;main();say(`${x.n} is gone.`,'undo',()=>{O.splice(i,0,x);cur=x.id;main()})}});
+$('ops').addEventListener('keydown',e=>{if(e.target.id==='nm'&&(e.key==='Enter'||e.key==='Escape')){e.stopPropagation();keep()}});
+$('ops').addEventListener('focusout',e=>{if(e.target.id==='nm'&&naming)setTimeout(()=>naming&&keep(),150)});
+$('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(b){cur=+b.dataset.use;shut();say(`${now().n} it is.`)}});
+const go=s=>{shut();where=s;$('room').classList.toggle('on',s==='room');$('project').classList.toggle('on',s!=='room');$('home').hidden=s!=='room';$('here').textContent=s==='room'?'Living room':'';main()};
+$('home').onclick=()=>go('project');$('open').onclick=()=>go('room');
+const edit=f=>()=>{f(now().it,now());if(where!=='room')go('room');main()};
+$('sw').onclick=edit(i=>{const g=i.green;delete i.green;delete i.grey;i[g?'grey':'green']=1});
+$('ot').onclick=edit(i=>i.pouffe?delete i.pouffe:i.pouffe=1);
+$('wp').onclick=edit((i,o)=>o.paper=!o.paper);
+main();
+}
+</script>
+</body>
+</html>

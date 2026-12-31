@@ -2,7 +2,7 @@
 
 This guide explains, without jargon, how PLOP is put together, why that makes it easy to change, and how we make sure a change never breaks what already works. It goes with the product spec. The spec says *what* PLOP does. This guide says *how* it is built.
 
-*Up to date with version 0.39.1 (30 December 2026). Claude checks it at every wrap up.*
+*Up to date with version 0.44.0 (30 December 2026). Claude checks it at every wrap up.*
 
 ---
 
@@ -13,9 +13,9 @@ This guide explains, without jargon, how PLOP is put together, why that makes it
 | **Electron** | Turns PLOP into a normal desktop app with its own window and icon, able to read and save files on your computer. | Free. The same app runs on Windows and Mac, so moving to a MacBook later is a re-package, not a rewrite. VS Code, Slack and Figma's desktop app use it. |
 | **React** | Builds the screens: buttons, panels, lists, forms. | Free. It's the most widely used way to build screens, so it's well tested and there's lots of help available. |
 | **TypeScript** | The programming language. | It catches many mistakes before the app even runs, which matters a lot for accurate geometry. |
-| **Three.js** | Draws the 3D room you can spin around, with your products as cartoons, the lights and the time of day. The realistic pictures (reveal!) start from the same 3D room, and plop.'s own picture maker then works out the light, in the background. | Free. Mature, and runs well on your Surface's built-in graphics. |
+| **Three.js** | Draws the 3D room you can spin around, with your products as cartoons, the lights and the time of day. The realistic pictures (reveal!) start from the same 3D room, and plop.'s own picture maker then works out the light, in the background. For your room photos it also works out where you stood, from the corners you click, and fills in the wall or floor behind things you clear away. | Free. Mature, and runs well on your Surface's built-in graphics. |
 | **SVG** | Draws the 2D floor plan. | Lines stay crisp at any zoom and the measurements are exact. |
-| **ExcelJS** | Will write the cost sheet as a real Excel file. Not added yet: it comes with the cost sheet. | Free, works offline. |
+| **ExcelJS** | Writes the cost sheet as a real Excel file, with pictures, links and sums that follow when you change a price. | Free, works offline. |
 | **zod** | Checks every file plop. opens, so a damaged file can't upset the app. | Free, small, works offline. |
 | **Vitest and Playwright** | Automatic testers. Vitest checks the maths. Playwright clicks through the app like a person would. | Free. They run on every change. |
 

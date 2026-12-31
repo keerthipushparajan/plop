@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECT_FILE } from '../../core/project';
+import { PROJECT_FILE, PROJECT_SCHEMA_VERSION } from '../../core/project';
 import { ROOM_FILE, ROOM_SCHEMA_VERSION } from '../../core/room/schema';
 import { ProjectStore } from './projectStore';
 import { RoomStore } from './roomStore';
@@ -44,7 +44,7 @@ describe('PROJ-06 rooms inside a project', () => {
     delete old.rates;
     await writeFile(file, JSON.stringify(old));
     await rooms.create(project, living);
-    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ schemaVersion: 2, rates: {}, rooms: ['Living room'] });
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ schemaVersion: PROJECT_SCHEMA_VERSION, rates: {}, rooms: ['Living room'] });
     const [name] = await readdir(join(project, 'backups'));
     const kept = JSON.parse(await readFile(join(project, 'backups', name!), 'utf8'));
     expect(JSON.parse(kept.files[PROJECT_FILE])).toEqual(old);
@@ -119,6 +119,9 @@ describe('ROOM-00 everything from the add-a-room steps is saved', () => {
     expect(await readFile(join(project, 'rooms', made.folder, 'photos', 'IMG_1.jpg'), 'utf8')).toBe('a photo');
     expect(await rooms.importPhotos(project, made.folder, [photo])).toEqual([{ file: 'photos/IMG_1.jpg' }]);
     expect(() => rooms.photoPath(project, made.folder, 'photos/../../x.jpg')).toThrow();
+    // PHOTO-01: a photo's own bytes, only from the room's photos folder.
+    await expect(rooms.photo(project, made.folder, 'photos/../../x.jpg')).rejects.toThrow();
+    expect(await rooms.photo(project, made.folder, 'photos/gone.jpg')).toBeNull();
   });
 });
 

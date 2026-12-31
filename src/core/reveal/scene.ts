@@ -23,6 +23,8 @@ export interface RevealMaterial {
   /** How strongly it reflects like varnish (0 none, 1 glazed), and how blurred that is (0 sharp, 1 flat). */
   coat: number;
   rough: number;
+  /** REND-03.4: something the design doesn't change, so a room photo keeps showing its own. */
+  keep?: boolean;
   /** Mirror glass faces this way, however its cartoon shape is rounded. */
   mirrorNormal: Rgb | null;
 }

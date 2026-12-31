@@ -1,0 +1,41 @@
+/* OPT-01: design options at the top of the list, and the box that compares them (COST-04). */
+.design-options { display: flex; flex-direction: column; gap: 6px; padding: 0 var(--space-1) var(--space-2); }
+.room-screen__contents .design-options h3 { margin: var(--space-2) var(--space-1) 0; }
+.design-options__one { display: flex; border: 1.5px solid var(--edge); border-radius: var(--radius-md); background: var(--paper); overflow: hidden; }
+.design-options__one:hover { border-color: var(--ink); }
+.design-options__one[data-open] { border-color: var(--cobalt); background: var(--cobalt); color: var(--on-pick); }
+.design-options__one:has(:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.design-options__open { flex: 1; min-width: 0; padding: 7px 0 7px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.design-options__open b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.design-options__open small { display: block; font-size: var(--size-small); }
+.design-options__star { flex: none; display: grid; place-items: center; width: 40px; border: 0; background: none; color: inherit; cursor: pointer; }
+.design-options__star[aria-pressed="true"] svg { fill: currentColor; }
+.design-options__open:focus-visible, .design-options__star:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.design-options__name { max-width: none; width: 100%; }
+.design-options__two { display: flex; gap: 6px; }
+.design-options__two > .button { flex: 1; }
+.design-options .button, .compare-options__cards .button { justify-content: center; }
+
+.dialog.compare-options { width: min(1060px, 100%); padding: var(--space-6); overflow: hidden; }
+.compare-options > h2, .compare-options__foot { flex: none; }
+.compare-options__scroll { flex: 0 1 auto; min-height: 0; overflow: auto; padding-right: var(--space-2); display: grid; gap: var(--space-4); align-content: start; }
+.compare-options__cards { display: grid; gap: var(--space-4); }
+.compare-options__cards article { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 1.5px solid var(--hairline); border-radius: var(--radius-md); }
+.compare-options__cards article[data-open] { border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); }
+.compare-options__cards img, .compare-options__wait { width: 100%; height: clamp(150px, 34vh, 300px); border-radius: var(--radius-sm); background: var(--canvas); object-fit: cover; }
+.compare-options__wait { display: grid; place-items: center; color: var(--ink-muted); }
+.compare-options__cards h3 { margin: var(--space-2) 0 0; font: 650 var(--size-title) / 1.2 var(--font-display); overflow-wrap: anywhere; }
+.compare-options__cards .money { font-size: 18px; line-height: 26px; }
+.compare-options__cards .button { margin-top: auto; }
+.compare-options__cards small:last-of-type { margin-bottom: var(--space-2); }
+.compare-options__favourite { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--size-small); }
+.compare-options__favourite svg { width: 16px; height: 16px; fill: currentColor; }
+.compare-options small { color: var(--ink-muted); font-size: var(--size-small); }
+.compare-options small.cost-sheet__missing { color: var(--warning); }
+.compare-options table { width: 100%; border-collapse: collapse; }
+.compare-options th { padding: 6px var(--space-2); color: var(--ink-muted); font: 600 12px / 16px var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+.compare-options td { padding: var(--space-2); border-bottom: 1px solid var(--hairline); text-align: right; }
+.compare-options td > small { display: block; }
+.compare-options th:first-child, .compare-options td:first-child { padding-left: 0; text-align: left; }
+.compare-options__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+.compare-options__foot p { color: var(--ink-muted); font-size: var(--size-small); }

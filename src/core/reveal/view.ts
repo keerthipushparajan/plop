@@ -6,7 +6,8 @@ import type { FixedFeature, RoomShape } from '../room/schema';
 // REND-04.9: where the reveal's camera stands. Plan coordinates with heights: [x, y, up], in mm.
 
 export type Spot = readonly [number, number, number];
-export interface RevealView { at: Spot; to: Spot; fov: number }
+/** `fov` is up and down; `rollDeg` tilts the camera anticlockwise, as a hand-held photo is. */
+export interface RevealView { at: Spot; to: Spot; fov: number; rollDeg?: number }
 export type Side = 'inside' | 'outside';
 
 /** Kept clear between the camera and the walls, and between it and anything tall. */

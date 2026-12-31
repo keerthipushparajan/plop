@@ -31,8 +31,6 @@
 .room-screen__hidden { color: var(--ink-muted); font-size: var(--size-small); }
 /* APP-11.4: on a smaller window the bar keeps its words and the project's total steps aside. */
 @media (max-width: 1200px) {
-  .running-total__project, .running-total .running-total__words { display: none; }
-  .running-total .running-total__short { display: inline; }
   .room-bar__where { margin-left: 0; }
   .room-screen__body { grid-template-columns: 190px minmax(0, 1fr) 300px; }
 }

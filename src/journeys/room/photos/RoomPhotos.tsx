@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { PickedPhoto } from '../../../core/bridge';
+import { Button } from '../../../ui/components/Button';
+import { Icon } from '../../../ui/components/Icon';
+import { beforeAfterStrings } from '../beforeAfter/strings';
 import { PhotoDrop, PhotoThumbs, PhotoTips } from './PhotoDrop';
 import { photoStrings as t } from './strings';
 
@@ -9,10 +12,12 @@ interface RoomPhotosProps {
   photos: { file: string }[];
   onAdd: (added: { file: string }[], label: string) => void;
   onRemove: (file: string, label: string) => void;
+  /** REND-03: the before and after of these photos. */
+  onBeforeAfter: () => void;
 }
 
 // The room's photos on the room screen (ROOM-06.1): a strip of previews, and more can be added.
-export function RoomPhotos({ project, roomFolder, photos, onAdd, onRemove }: RoomPhotosProps) {
+export function RoomPhotos({ project, roomFolder, photos, onAdd, onRemove, onBeforeAfter }: RoomPhotosProps) {
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
   const files = photos.map((p) => p.file);
   const key = files.join('\n');
@@ -34,6 +39,7 @@ export function RoomPhotos({ project, roomFolder, photos, onAdd, onRemove }: Roo
     <>
       <h2>{t.title}</h2>
       {files.length === 0 && <p className="room-screen__note">{t.none}</p>}
+      {files.length > 0 && <div className="room-photos__before-after"><Button variant="main" icon={<Icon name="compare" />} onClick={onBeforeAfter}>{beforeAfterStrings.open}</Button><p className="room-screen__note">{beforeAfterStrings.openNote}</p></div>}
       <PhotoThumbs photos={files.map((f) => ({ key: f, src: thumbs[f] ?? null, name: f.slice(f.indexOf('/') + 1) }))} onRemove={(f) => onRemove(f, t.removed)} />
       {files.length > 0 && <p className="room-screen__note">{t.removeNote}</p>}
       <PhotoDrop onPicked={(p) => void add(p)} />
