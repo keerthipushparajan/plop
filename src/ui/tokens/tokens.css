@@ -24,6 +24,7 @@
   --cobalt: #2F6FDB;       /* Wordmark full stop, selection, live measurements, focus */
   --cobalt-pressed: #1F4FA3; /* Under the reveal! button */
   --violet: #8B729C;
+  --violet-light: #E3D9EA;
   --warning: #964A0A;      /* Burnt orange, always with an icon and words */
   --clash: #75070C;        /* Cherry, always with an icon and words */
   --scrim: rgba(58, 35, 10, 0.32);

@@ -300,6 +300,8 @@ export interface RoomSummary {
   finishIds?: string[];
   /** FIN-09: the fabrics, rods and rod ends of its curtains. */
   curtainIds?: string[];
+  /** OPT-01.5: only what the favourite design option uses, for whole-project lists (PROD-06.8). */
+  favourite?: Required<Pick<RoomSummary, 'productIds' | 'finishIds' | 'curtainIds'>>;
 }
 
 export function newRoomFile(input: { id: string; name: string; type: RoomType; shape: RoomShape; ceilingMm: number; wallThicknessMm: number; createdAt: string; wallAFacesDeg?: number | null }): RoomFile {

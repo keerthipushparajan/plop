@@ -21,6 +21,7 @@
 .room-screen__item > span:nth-last-child(1) { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; column-gap: 4px; overflow-wrap: anywhere; }
 .room-screen__group:hover, .room-screen__item:hover { background: var(--canvas); }
 .room-screen__item.is-selected { background: color-mix(in srgb, var(--cobalt) 14%, transparent); font-weight: 600; }
+.room-screen__list { width: 100%; justify-content: center; margin: var(--space-1) 0 var(--space-2); }
 .room-screen__view { background: var(--canvas); min-height: 0; }
 .room-screen__details { background: var(--paper); border-left: 1px solid var(--hairline); padding: var(--space-4); overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .room-screen__details h2 { font: 650 var(--size-display-l) / 1.1 var(--font-display); margin: 0; }

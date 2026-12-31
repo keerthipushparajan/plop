@@ -1,14 +1,47 @@
-// PROD-04 has no link box: "where it's from" is free text, and often holds a web address.
+// PROD-06: a product's shop link lives inside its "where it's from" words (PROD-01), so nothing
+// new is saved. These find it, read one that was pasted, and put one in. plop. never opens it.
 
-/** The first web address in some typed text, ready to click, or null. Nothing is ever opened or fetched. */
-export function linkIn(typed: string): string | null {
-  const found = /\b(?:https?:\/\/|www\.)[^\s<>"']+/i.exec(typed)?.[0];
-  if (!found) return null;
-  // "see www.shop.com/lamp)." is not part of the address; "/lamp_(small)" is.
-  let text = found.replace(/[.,;:!?…]+$/, '');
-  while (text.endsWith(')') && text.split('(').length < text.split(')').length) text = text.slice(0, -1).replace(/[.,;:!?…]+$/, '');
+/** The most "where it's from" can hold (see productSchema). */
+export const MAX_FROM_LENGTH = 500;
+
+// Among other words, only something that is clearly an address counts: "Made.com" may be a shop's name.
+const ADDRESS = /(?:https?:\/\/|www\.)[^\s<>"]+|(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<>"]*/i;
+
+function asLink(text: string): string | null {
+  const link = /^https?:\/\//i.test(text) ? text : `https://${text}`;
   try {
-    const url = new URL(/^https?:/i.test(text) ? text : `https://${text}`);
-    return url.hostname.includes('.') ? url.href : null;
+    const { hostname, username } = new URL(link);
+    return !username && /^[^.]+(\.[^.]+)+$/.test(hostname) ? link : null;
   } catch { return null; }
+}
+
+/** The address as it is written in the words, or null. Marks that end a sentence are not part of it. */
+function written(words: string): string | null {
+  const found = words.match(ADDRESS)?.[0];
+  if (!found) return null;
+  if (found === words.trim()) return found;
+  let link = found.replace(/[,.;:!\]]+$/, '');
+  // "(www.shop.com/lamp)" ends before the bracket; "/lamp_(small)" keeps it.
+  while (link.endsWith(')') && link.split('(').length < link.split(')').length) link = link.slice(0, -1).replace(/[,.;:!\]]+$/, '');
+  return link;
+}
+
+/** The link in "where it's from", ready to click ("https://" added when it was left off), or null. */
+export function findLink(from: string): string | null {
+  const found = written(from);
+  return found ? asLink(found) : null;
+}
+
+/** What was typed or pasted as a link: '' for nothing, null when it isn't a web address. */
+export function readLink(typed: string): string | null {
+  const text = typed.trim();
+  if (!text) return '';
+  return findLink(text) ?? (/\s/.test(text) ? null : asLink(text));
+}
+
+/** "Where it's from" with this link in it. Other words, like the shop's name, stay. */
+export function withLink(from: string, link: string): string {
+  const old = written(from);
+  if (old) return from.replace(old, () => link).trim();
+  return [from.trim(), link].filter(Boolean).join(' ');
 }

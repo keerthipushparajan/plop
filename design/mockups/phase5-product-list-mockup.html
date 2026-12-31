@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plop. product list mockup</title>
+<meta name="claude:search" content="Clickable mockup of plop.'s product list: a box that opens over a room, lists every product with its shop link, takes a pasted link for any product missing one, and copies the whole list as plain text for a video description. Works for one room or a whole project. Uses made-up sample products.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--oat:#F0E6DA;--paper:#FAF5EE;--canvas:#F4F2EF;--ink:#3A230A;--muted:#6B5442;--line:#D9CBB8;--edge:#8F7660;--tomato:#C8361C;--tomato-dark:#8E2512;--butter:#FFEDAB;--cobalt:#2F6FDB;--warn:#964A0A;--olive:#4F6815;
+--word:"Shrikhand",Georgia,serif;--display:"Fraunces",Georgia,serif;--sans:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E2D6C8;color:var(--ink);font:15px/22px var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lead{max-width:1312px;margin:0 auto;padding:16px;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.lead p{margin:0;flex:1 1 420px;font-size:16px;line-height:24px}
+.win{max-width:1280px;height:800px;margin:0 auto 24px;background:var(--oat);border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(40,20,0,.28);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:600;white-space:nowrap}
+.b:hover:not(:disabled){background:var(--butter)}.b:disabled{opacity:.42;cursor:default}
+.b.main{background:var(--tomato);border-color:var(--tomato);color:var(--paper);box-shadow:0 3px 0 var(--tomato-dark)}.b.main:hover:not(:disabled){background:#B12F17}
+.b.new{width:100%;margin:8px 0;padding:8px 10px}
+.head{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.wm{font:28px/1 var(--word);color:var(--tomato);margin-right:8px}.wm i{color:var(--cobalt);font-style:normal}
+.here{font:650 20px/1.2 var(--display);margin:0 4px;white-space:nowrap}
+.gap{flex:1}
+.scr{display:none;min-height:0}.scr.on{display:grid}
+#room{grid-template-columns:220px minmax(0,1fr)}
+.left{background:var(--paper);border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+.left h2{font:650 20px/1.2 var(--display);margin:2px 8px 8px}
+.cap{font:600 11px/14px var(--mono);color:var(--muted);margin:12px 8px 4px}
+.it{padding:7px 8px;min-height:36px}
+.view{background:var(--canvas);display:grid;place-items:center;padding:16px}
+.view svg{width:100%;height:100%}
+#project{align-content:start;padding:24px;gap:20px;overflow:auto}
+.ph{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ph h1{font:650 40px/1.1 var(--display);margin:0;flex:1 1 200px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--paper);border-radius:10px;box-shadow:0 0 0 1px var(--line);padding:16px}.card b{font:650 20px/1.2 var(--display);display:block}.card small{color:var(--muted);font-size:13px}
+/* the box */
+.scrim{position:absolute;inset:0;z-index:5;background:rgba(58,35,10,.32);display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:16px}.scrim[hidden],.b[hidden]{display:none}
+.dlg{width:min(1000px,100%);max-height:100%;background:var(--paper);border-radius:10px;padding:24px;box-shadow:0 24px 60px rgba(58,35,10,.3);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top h2{font:650 32px/1.1 var(--display);margin:0;flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;border:1.5px solid var(--edge);border-radius:99px;background:var(--paper);padding:4px 16px;font-weight:500}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;min-height:0}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.col h3{font:600 15px/20px var(--sans);margin:0}
+.rows{overflow:auto;flex:1;padding:0 6px 4px 3px}
+.grp{font:600 12px/16px var(--mono);color:var(--muted);padding:12px 0 2px}
+.r{display:grid;grid-template-columns:24px 40px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.r input[type=checkbox]{width:20px;height:20px;accent-color:var(--cobalt);margin:0}
+.th{width:40px;height:40px;border-radius:6px;background:var(--canvas);border:1px solid var(--line);display:grid;place-items:center}.th svg{width:30px;height:30px}
+.nm{font-weight:600;overflow-wrap:anywhere}.nm small{font-weight:500;color:var(--muted);font-size:13px}
+.lk{grid-column:3}.lk input{width:100%;min-height:40px;border:1.5px solid var(--edge);border-radius:4px;background:#fff;padding:4px 10px;font:500 13px var(--mono);text-overflow:ellipsis}
+.lk input:focus{outline:none;border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt)}
+.no{color:var(--warn);font-size:13px;font-weight:600;margin-top:2px;display:block}
+.off .nm,.off .th,.off .lk{opacity:.45}
+pre{margin:0;flex:1;min-height:120px;overflow:auto;background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:14px;font:500 13px/21px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.foot span{flex:1 1 220px;color:var(--muted);font-size:14px;line-height:20px}
+.toast{position:absolute;left:24px;bottom:24px;z-index:9;background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 16px}.toast[hidden]{display:none}
+.notes{max-width:1280px;margin:0 auto;padding:0 16px 40px}.notes h2{font:650 24px/1.2 var(--display);margin:0 0 8px}.notes li{margin:6px 0;max-width:80ch}
+@media(max-width:760px){.win{height:auto;min-height:760px;border-radius:0}.wide{display:none!important}#room{grid-template-columns:1fr}.view{height:260px}.head{flex-wrap:wrap}.scrim{position:fixed;padding:8px}.dlg{padding:16px;overflow:auto;display:block;max-height:96vh}.dlg>*{margin-bottom:14px}.cols{grid-template-columns:1fr}.rows{max-height:none}.toast{position:fixed}}
+</style>
+</head>
+<body>
+<div class="lead"><p><b>try it:</b> paste a link for the plant, untick something you don't want to share, then press copy list and paste it anywhere. the products here are made up.</p>
+<button class="b" id="see">see the button in the room</button></div>
+
+<div class="win">
+  <header class="head"><span class="wm">plop<i>.</i></span><button class="b" id="home">all rooms</button><span class="here" id="here">Living room</span><span class="gap"></span><span class="b wide">library</span><span class="b wide">settings</span></header>
+  <section class="scr on" id="room">
+    <div class="left"><h2>in this room.</h2><div class="cap">products</div><button class="b new" data-open="room"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>list with links</button><div id="items"></div></div>
+    <div class="view"><svg viewBox="0 0 800 520" role="img" aria-label="a simple drawing of a living room" stroke="#3A230A" stroke-width="2" stroke-linejoin="round">
+      <path d="M40 40h720v440H40z" fill="#EFE4D6"/><path d="M170 110h460v250H170z" fill="#C9D5C3"/><path d="M40 480l130-120h460l130 120z" fill="#DCC3A1"/><path d="M40 40l130 70h460L760 40z" fill="#FDFAF5"/><path d="M170 110v250M630 110v250" fill="none"/>
+      <path d="M230 455l45-65h260l45 65z" fill="#C8361C"/><path d="M262 446l28-47h230l28 47z" fill="#F0E6DA"/>
+      <path d="M290 300q0-24 24-24h170q24 0 24 24v72H290z" fill="#4F6815"/><path d="M275 318q22-8 26 14v14h196v-14q4-22 26-14v66H275z" fill="#5F7B1D"/>
+      <circle cx="400" cy="418" r="34" fill="#B98F63" transform="matrix(1 0 0 .42 0 243)"/><path d="M380 422v26M420 422v26"/>
+      <path d="M205 262h44l10-42h-64z" fill="#FFEDAB"/><path d="M227 262v118M210 382h34" fill="none"/>
+      <path d="M565 380h42l6-44h-54z" fill="#E8452C"/><path d="M586 336c-30-20-40-60-30-84 20 14 28 40 30 60 0-30 8-60 32-78 10 40-6 80-32 102z" fill="#4F6815"/>
+    </svg></div>
+  </section>
+  <section class="scr" id="project"><div class="ph"><h1>Flat</h1><button class="b" data-open="all"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>list with links</button><span class="b main">add a room</span></div><div class="cards"><button class="card" style="text-align:left;border:0" id="open"><b>Living room</b><small>6 products</small></button><div class="card"><b>Bedroom</b><small>3 products</small></div></div></section>
+
+  <div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="t">
+    <div class="top"><h2 id="t">everything, with links.</h2><div class="chips" role="group" aria-label="which products"><button class="chip" data-s="room">this room</button><button class="chip" data-s="all">whole project</button></div></div>
+    <div class="cols">
+      <div class="col"><h3 id="sum"></h3><div class="rows" id="rows"></div></div>
+      <div class="col"><h3>what you'll paste</h3><pre id="out" tabindex="0" aria-label="the list as text"></pre></div>
+    </div>
+    <div class="foot"><span id="len" role="status"></span><button class="b" id="close">close</button><button class="b main" id="copy">copy list</button></div>
+  </div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<div class="notes"><h2>how it works</h2><ul>
+<li>links come from the "where it's from" box you already have when adding a product. a link you paste here is saved to that product, so you only do it once.</li>
+<li>four of the same chair show once, with (x4). wallpaper, tiles and curtains in the room are listed too. paint isn't, as it has no product.</li>
+<li>a product with no link still shows by name. untick it to leave it out.</li>
+<li>plop. never opens a link or checks it online. it only keeps the words.</li>
+</ul></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S='https://www.example.com/';
+const art={sofa:'<path d="M4 13h22v9H4zM7 7h16v6H7z" fill="#4F6815"/>',lamp:'<path d="M9 4h12l3 9H6z" fill="#FFEDAB"/><path d="M15 13v12M10 26h10"/>',table:'<ellipse cx="15" cy="11" rx="11" ry="4" fill="#B98F63"/><path d="M9 14v11M21 14v11"/>',rug:'<path d="M4 8h22v14H4z" fill="#C8361C"/><path d="M8 12h14v6H8z" fill="#F0E6DA"/>',plant:'<path d="M10 19h10l-2 8h-6z" fill="#E8452C"/><path d="M15 19C6 15 6 8 8 4c5 2 7 8 7 15 0-7 3-12 8-13 1 6-2 11-8 13z" fill="#4F6815"/>',paper:'<path d="M6 4h18v22H6z" fill="#C9D5C3"/><path d="M6 11q4-4 9 0t9 0M6 19q4-4 9 0t9 0" fill="none"/>',chair:'<path d="M8 4h14v12H8zM8 16h14v4H8z" fill="#8B729C"/><path d="M9 20v7M21 20v7"/>',bed:'<path d="M4 14h22v8H4zM4 6h4v8H4z" fill="#2F6FDB"/><path d="M5 22v4M25 22v4"/>'};
+const P=[
+{r:'Living room',n:'Olive velvet sofa',q:1,a:'sofa',l:S+'olive-velvet-sofa'},
+{r:'Living room',n:'Round oak coffee table',q:1,a:'table',l:S+'round-oak-table'},
+{r:'Living room',n:'Pleated floor lamp',q:2,a:'lamp',l:S+'pleated-floor-lamp'},
+{r:'Living room',n:'Red border rug',q:1,a:'rug',l:S+'red-border-rug'},
+{r:'Living room',n:'Fiddle leaf plant',q:1,a:'plant',l:''},
+{r:'Living room',n:'Sage wave wallpaper',q:1,a:'paper',l:S+'sage-wave-wallpaper'},
+{r:'Bedroom',n:'Blue linen bed',q:1,a:'bed',l:S+'blue-linen-bed'},
+{r:'Bedroom',n:'Pleated floor lamp',q:1,a:'lamp',same:2},
+{r:'Bedroom',n:'Lilac reading chair',q:1,a:'chair',l:''}];
+P.forEach(p=>p.on=true);
+let scope='room';
+const src=p=>p.same===undefined?p:P[p.same];
+// a web address, with https:// added when it was left off
+const link=s=>{s=s.trim();if(!s)return '';if(/^https?:\/\/[^\s]+\.[^\s]+$/i.test(s))return s;return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)?'https://'+s:null};
+const shown=()=>P.filter(p=>scope==='all'||p.r==='Living room');
+const text=()=>['Living room','Bedroom'].map(r=>{const L=shown().filter(p=>p.r===r&&p.on);return L.length?r+'\n\n'+L.map(p=>{const u=link(src(p).l);return p.n+(p.q>1?` (x${p.q})`:'')+(u?'\n'+u:'')}).join('\n\n'):''}).filter(Boolean).join('\n\n\n');
+const after=()=>{const t=text(),L=shown().filter(p=>p.on),no=L.filter(p=>!link(src(p).l)).length;
+ $('out').textContent=t||'nothing ticked... yet.';$('copy').disabled=!t;
+ $('sum').textContent=no?`${no} still ${no>1?'need':'needs'} a link`:'every one has a link. nice.';
+ $('len').textContent=`${t.length.toLocaleString()} characters. youtube takes up to 5,000.`;
+ shown().forEach(p=>{const i=P.indexOf(p),u=link(src(p).l),e=$('no'+i);e.textContent=u===null?"that doesn't look like a link. try copying it again.":u?'':p.on?'no link yet':'';$('row'+i).classList.toggle('off',!p.on);const f=$('l'+i);if(document.activeElement!==f)f.value=src(p).l})};
+const draw=()=>{document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scope));
+ let last='';$('rows').innerHTML=shown().map(p=>{const i=P.indexOf(p),g=scope==='all'&&p.r!==last?`<div class="grp">${last=p.r}</div>`:'';return g+`<div class="r" id="row${i}"><input type="checkbox" id="c${i}" ${p.on?'checked':''} aria-label="include ${p.n}"><span class="th"><svg viewBox="0 0 30 30" stroke="#3A230A" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">${art[p.a]}</svg></span><label class="nm" for="c${i}">${p.n} ${p.q>1?`<small>x${p.q}</small>`:''}</label><div class="lk"><input id="l${i}" aria-label="link for ${p.n}" placeholder="paste a link" value="${esc(src(p).l)}" spellcheck="false"><span class="no" id="no${i}"></span></div></div>`}).join('');after()};
+$('rows').addEventListener('input',e=>{const p=P[+e.target.id.slice(1)];if(e.target.type==='checkbox')p.on=e.target.checked;else src(p).l=e.target.value;after()});
+const open=s=>{scope=s;$('scrim').hidden=false;draw()},shut=()=>$('scrim').hidden=true;
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{scope=b.dataset.s;draw()});
+$('close').onclick=shut;addEventListener('keydown',e=>e.key==='Escape'&&shut());$('scrim').onmousedown=e=>e.target===$('scrim')&&shut();
+const go=s=>{shut();$('room').classList.toggle('on',s==='room');$('project').classList.toggle('on',s!=='room');$('home').hidden=s!=='room';$('here').textContent=s==='room'?'Living room':'Flat'};
+$('see').onclick=()=>go('room');$('home').onclick=()=>go('project');$('open').onclick=()=>go('room');
+let tm;const say=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,3500)};
+$('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);say('copied. go paste it somewhere good!')}catch{const s=getSelection();s.selectAllChildren($('out'));say("couldn't copy here. the list is selected, so press ctrl+c.")}};
+$('items').innerHTML=P.filter(p=>p.r==='Living room'&&p.a!=='paper').flatMap(p=>Array(p.q).fill(p.n)).map(n=>`<div class="it">${n}</div>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
