@@ -5,6 +5,11 @@ import type { ItemKind, ItemRef } from '../../core/room/items';
 import { onSurface } from '../../core/room/onSurface';
 import type { RoomFile } from '../../core/room/schema';
 import type { PlanSelection } from '../../plan2d/PlanView';
+import { usesAnything } from '../../core/product/productList';
+import { usedProducts } from '../../core/room/usedProducts';
+import { Button } from '../../ui/components/Button';
+import { Icon } from '../../ui/components/Icon';
+import { productListStrings } from '../productlist/strings';
 import { finishStrings } from './finish/strings';
 import { itemStrings } from './items/strings';
 import { fitStrings, roomProductStrings as pt } from './products/strings';
@@ -22,10 +27,12 @@ interface RoomContentsProps {
   looks: SampleLooks;
   /** OPT-01: the design options, first in the list. */
   options?: ReactNode;
+  /** PROD-06: opens the list of products with their links. */
+  onList: () => void;
 }
 
 // VIEW-04.1: the calm list of what's in the room.
-export function RoomContents({ room, selection, onPick, nameOf, productName, warned, looks, options }: RoomContentsProps) {
+export function RoomContents({ room, selection, onPick, nameOf, productName, warned, looks, options, onList }: RoomContentsProps) {
   const [showWalls, setShowWalls] = useState(true);
   const ws = walls(room.shape);
   const row = (s: NonNullable<PlanSelection>, key: string, children: ReactNode, swatch?: CSSProperties) => {
@@ -62,9 +69,10 @@ export function RoomContents({ room, selection, onPick, nameOf, productName, war
           })}
         </div>
       ))}
-      {room.products.length > 0 && (
+      {usesAnything(usedProducts(room)) && (
         <div role="group" aria-label={pt.productsTitle}>
           <h3 className="label-caps">{pt.productsTitle}</h3>
+          <Button compact className="room-screen__list" icon={<Icon name="list" />} onClick={onList}>{productListStrings.open}</Button>
           {room.products.map((p) => row({ kind: 'product', id: p.id }, p.id, <>
             {productName(p.id)}{p.hidden && tag(t.hiddenTag)}
             {warned.has(p.id) && <span className="room-screen__warn"><span className="visually-hidden">{fitStrings.dotLabel}</span></span>}

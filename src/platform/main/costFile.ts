@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { budgetIn, roomCosts } from '../../core/costs/costs';
-import { linkIn } from '../../core/product/link';
+import { findLink } from '../../core/product/link';
 import type { ProjectSummary } from '../../core/project';
 import { favouriteRoom, optionOf } from '../../core/room/options';
 import type { RoomFile } from '../../core/room/schema';
@@ -37,7 +37,7 @@ export async function saveCostFile({ project, rooms, library, picture, now }: Co
     rooms: shown.map((r) => ({ name: r.name, option: optionOf(r, r.options.openId)?.name ?? '', costs: roomCosts(r, context) })),
     whole: only === null ? { budgetMinor: budgetIn(project.budget, project.currency, project.rates)?.minor ?? null } : null,
     pictureOf: (l) => (l.product?.photos.front ? picture(l.product.photos.front) : null),
-    linkOf: (l) => (l.product ? linkIn(l.product.from) : null),
+    linkOf: (l) => (l.product ? findLink(l.product.from) : null),
   });
   return saveWorkbook(join(project.folder, DELIVERABLES), title, bytes);
 }

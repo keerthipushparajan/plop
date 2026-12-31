@@ -4,7 +4,7 @@ import { priceIn, type Rates } from '../rates';
 import { curtainLengthMm, fabricMetres, rodWidthMm } from '../room/curtain';
 import { roomAmount } from '../room/finishAmount';
 import { walls } from '../room/geometry';
-import { designProducts } from '../room/options';
+import { usedProducts } from '../room/usedProducts';
 import { litresForCoats, paintAreaMm2, paintOf, type PaintSurface } from '../room/paint';
 import type { Opening, Paint, RoomFile } from '../room/schema';
 import { paintKey, START_TIN, type PaintPrice, type PaintPrices } from './paintPrice';
@@ -97,7 +97,7 @@ export function roomCosts(room: RoomFile, { products, currency, rates, paintPric
     const price = typed && priceIn(typed, currency, rates);
     lines.push({ ...line, price, totalMinor: price && lineTotal(line.tenths, price.minor), missing: price ? null : typed ? 'rate' : 'price' });
   };
-  const used = designProducts(room);
+  const used = usedProducts(room);
 
   const count = new Map<string, number>();
   for (const id of used.productIds) count.set(id, (count.get(id) ?? 0) + 1);

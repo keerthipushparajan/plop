@@ -15,7 +15,7 @@ export function StorageSection() {
   const rows: [keyof Report, string][] = [['photos', t.photos], ['design', t.design], ['backups', t.backups], ['deliverables', t.deliverables], ['cache', t.cache]];
   return (
     <section className="settings__group" aria-labelledby="s-storage">
-      <h2 id="s-storage"><span className="settings__num">06</span>{t.storage}</h2>
+      <h2 id="s-storage"><span className="settings__num">07</span>{t.storage}</h2>
       <span className="field__hint">{t.storageHint}</span>
       <dl className="storage" data-testid="storage">
         {rows.map(([key, label]) => (

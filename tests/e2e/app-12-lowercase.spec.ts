@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createNow, freshSandbox, launchPlop, openFind, skipToHome, tool } from './launch';
+import { createNow, freshSandbox, inList, launchPlop, openFind, skipToHome, tool } from './launch';
 
 // APP-12: walks the main screens with lowercase names typed in, so any capital left on screen is plop.'s own.
 
@@ -81,6 +81,14 @@ test('APP-12.1 no capital letters on any main screen, apart from what the user t
   }
   await openFind(page);
   await calm('add a product');
+  await page.getByRole('option', { name: /velvet armchair/ }).click();
+  await inList(page, 'list with links').click();
+  await expect(page.getByTestId('product-list-text')).toContainText('velvet armchair');
+  await calm('list with links');
+  await page.getByRole('dialog').getByRole('button', { name: 'copy list' }).click();
+  await expect(page.getByTestId('toast')).toContainText('copied.');
+  await calm('list copied');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'side by side' }).click();
   for (const part of ['door', 'window', 'archway', 'radiator', 'power socket', 'light point', 'wall a', 'floor']) {
     await page.getByRole('navigation', { name: 'in this room' }).getByRole('button', { name: new RegExp(`^${part}`) }).first().click();

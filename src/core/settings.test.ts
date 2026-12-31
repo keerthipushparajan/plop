@@ -3,6 +3,7 @@ import { defaultsForRegion, firstLaunchSettings, parseSettings, SETTINGS_SCHEMA_
 import { CURRENCIES, CURRENCY_BY_COUNTRY, findCurrency } from './currencies';
 import settingsV1 from '../../tests/fixtures/settings/settings-v1.json';
 import settingsV2 from '../../tests/fixtures/settings/settings-v2.json';
+import settingsV3 from '../../tests/fixtures/settings/settings-v3.json';
 
 describe('APP-05.4 first-launch defaults from the computer region', () => {
   it('APP-05.4 India gives metric and Indian rupees', () => {
@@ -34,7 +35,7 @@ describe('APP-05.4 first-launch defaults from the computer region', () => {
 });
 
 describe('APP-05.2 settings read back from disk', () => {
-  const good = { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: false, projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good' };
+  const good = { schemaVersion: SETTINGS_SCHEMA_VERSION, welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: false, projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good', harmonyHints: true, harmonyFrom: 'vastu' };
   it('APP-05.2 valid saved settings are kept exactly', () => {
     expect(parseSettings(good, 'IN')).toEqual(good);
   });
@@ -55,10 +56,19 @@ describe('APP-10.2 sounds setting', () => {
   it('APP-10.2 version 1 settings upgrade with sounds on, keeping every choice', () => {
     expect(parseSettings(settingsV1, 'IN')).toMatchObject({ welcomeDone: true, unitSystem: 'imperial', currency: 'GBP', sounds: true });
   });
-  it('APP-05.2 version 2 settings upgrade to version 3 with the new defaults, keeping every choice', () => {
+  it('APP-05.2 version 2 settings upgrade to the newest version with the new defaults, keeping every choice', () => {
     expect(parseSettings(settingsV2, 'IN')).toEqual({
-      schemaVersion: 3, welcomeDone: true, unitSystem: 'metric', currency: 'INR', sounds: false,
-      projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good',
+      schemaVersion: 4, welcomeDone: true, unitSystem: 'metric', currency: 'INR', sounds: false,
+      projectsFolder: null, walkwayMm: 900, wallThicknessMm: 100, renderQuality: 'good', harmonyHints: false, harmonyFrom: 'both',
     });
+  });
+});
+
+describe('HARM-01.2 feng shui and vastu setting', () => {
+  it('HARM-01.2 the hints are off on first launch', () => {
+    expect(firstLaunchSettings('IN')).toMatchObject({ harmonyHints: false, harmonyFrom: 'both' });
+  });
+  it('HARM-01.2 version 3 settings upgrade with the hints off, keeping every choice', () => {
+    expect(parseSettings(settingsV3, 'IN')).toEqual({ ...settingsV3, schemaVersion: 4, harmonyHints: false, harmonyFrom: 'both' });
   });
 });

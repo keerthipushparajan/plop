@@ -51,8 +51,31 @@ What looks or works differently from before:
 - **Your totals may go up:** wallpaper, tiles, wood, paint and curtains now count in them. Before, only placed products did.
 - The total at the top of a room is a button now, and in a smaller window it stands on two lines.
 - The list in a room starts with "design options", so the walls and products sit a little lower.
+- **list with links** follows your options too: this room lists the option you have open, whole project lists your favourites.
 - The project screen has a new **cost sheet** button. Project details also converts your budget and paint prices when you change currency.
 - Spec 1.77. Room files go up to version 13 and project files to version 3. Older ones open as before; a backup is taken before the first change.
+
+### 0.41.0 (Your products with their links, ready to copy)
+- **A list of your products with their links, for your video descriptions (you asked on 30 December).** Press **list with links**, above the products in a room or at the top of a project, then **copy list**, and paste it into YouTube.
+  - Each product's name is on one line with its link below. Two of the same lamp show once, as "(x2)". Wallpaper, tiles, wood and curtains are in the list too. Paint isn't.
+  - Inside a room, switch between **this room** and **whole project**, which puts each room's products under its name.
+  - Links come from "where it's from" on each product. If one is missing, paste it right into the list, and it's kept with that product for every room. A shop name you typed there stays.
+  - A product with no link is pointed out and copied by name only. Untick anything to leave it out. Ticks start fresh each time you open the list.
+  - Very long links (over 500 characters) can't be kept. plop. says so; a shop's share button often gives a shorter one.
+- plop. never opens a link or goes online to check it.
+- **What changes on screens you've already approved:** the new button, in both places. It only shows once a room uses something from your library.
+- Room and library files don't change. Spec 1.74 (PROD-06).
+
+### 0.40.0 (Feng shui and vastu hints, if you want them)
+- **Settings has a new switch: feng shui and vastu hints (you asked on 30 December).** It starts off, and while it's off the room never mentions either. When it's on, choose both, vastu or feng shui.
+- **The hints show beside the room, under the fit checks**, and change as you move things. For example: "the head of the Oak bed points north. vastu likes south best, then east." or "your feet point straight out of the door. slide the Oak bed 700 mm towards wall b."
+- Each hint says which one it comes from, and has **show me**, **why?** and **not for me** (undo brings it back). At most three show at a time.
+- They're only suggestions, so they never change "this layout works. nice."
+- Vastu needs to know which way the room faces. If that isn't set, plop. asks and doesn't guess.
+- **You can turn the north arrow on the plan by hand.** Drag it round; one undo puts it back. Clicking it opens the direction question in lights. This works with the hints off too.
+- In settings, storage is now number 07, because the new section is 06.
+- Room, project and library files don't change. The app's own settings file goes up to version 4; your choices carry over.
+- Spec 1.75 (HARM-01).
 
 ### 0.39.1 (reveal! moves to the right)
 - **The reveal! button is on the right now**, in the "logo look" you picked: the same lettering as the plop. logo, with a blue "!" that hops when you point at it.

@@ -12,6 +12,7 @@ const modules = {
   ...import.meta.glob('../features/**/strings.ts', { eager: true }),
   ...import.meta.glob('../view3d/strings.ts', { eager: true }),
   ...import.meta.glob('../core/costs/words.ts', { eager: true, import: 'costWords' }),
+  ...import.meta.glob('../plan2d/strings.ts', { eager: true }),
 } as Record<string, Record<string, unknown>>;
 
 /** Not words: colour codes, the real name of a folder, and units people know with a capital (kelvin, litres). */

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type MutableRefObject } from 'react';
-import { designProducts, openOption } from '../../../core/room/options';
+import { openOption } from '../../../core/room/options';
+import { usedProducts } from '../../../core/room/usedProducts';
 import type { RoomFile } from '../../../core/room/schema';
 import type { TakePicture } from '../../../view3d/roomPicture';
 import type { useLibrary } from '../products/useLibrary';
@@ -13,7 +14,7 @@ export function useOptionPictures(room: RoomFile, library: ReturnType<typeof use
   const { wantPictures, shown, finishes3D, curtains3D } = library;
   const rooms = useMemo(() => room.options.list.map((o) => ({ id: o.id, room: openOption(room, o.id) })), [room]);
   useEffect(() => {
-    wantPictures(rooms.flatMap((r) => { const used = designProducts(r.room); return [...used.productIds, ...used.finishIds, ...used.curtainIds].map((productId) => ({ productId })); }));
+    wantPictures(rooms.flatMap((r) => { const used = usedProducts(r.room); return [...used.productIds, ...used.finishIds, ...used.curtainIds].map((productId) => ({ productId })); }));
   }, [rooms, wantPictures]);
   // Runs again whenever another product photo has been read, so the last pictures have them all.
   useEffect(() => {

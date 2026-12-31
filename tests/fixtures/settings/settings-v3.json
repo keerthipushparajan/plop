@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 3,
+  "welcomeDone": true,
+  "unitSystem": "metric",
+  "currency": "INR",
+  "sounds": false,
+  "projectsFolder": null,
+  "walkwayMm": 1100,
+  "wallThicknessMm": 100,
+  "renderQuality": "best"
+}

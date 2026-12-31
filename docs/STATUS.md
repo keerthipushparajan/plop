@@ -23,16 +23,21 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 30 Dec 03:26Z: 0.39.1 (reveal!) merged into main (PR 22, Keerthi's card) after green Windows and Mac checks, which also covered 0.38.0's currency change on Mac.
-- 30 Dec: 0.43.0 (before and after for room photos, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a photo, PHOTO-03) on branch claude/project-thread-rm18wj. It contains 0.42.0, and goes to main after 0.40.0, 0.41.0 and 0.42.0.
+- 31 Dec: 0.43.0 (before and after for room photos, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a photo, PHOTO-03) share one pull request, from branch claude/project-thread-rm18wj, now joined with 0.40.0 to 0.42.0. Keerthi gets a merge card once GitHub's Windows check passes. 0.45.0 (the deck) follows it.
+- 31 Dec: 0.42.0 (cost sheet, budget, Excel file, design options with a favourite; PR 25) merged into main on Keerthi's go-ahead; green on Windows and Mac.
+- 31 Dec: 0.41.0 (product list with links, PROD-06, PR 24) merged into main on Keerthi's go-ahead; green on Windows and Mac.
+- 31 Dec: 0.40.0 (feng shui and vastu hints, HARM-01, PR 23) merged into main on Keerthi's go-ahead.
+- 30 Dec: main is 0.39.1 (reveal!, PR 22 merged).
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
 ### Builds waiting for Keerthi to try
 - 30 Dec: 0.44.0 (clear things out of a room photo). Tried with Keerthi's entry zone and the copy ChatGPT emptied, on a Linux test machine; not opened or timed on a real Windows computer yet. Known: floors and doors behind big furniture come out smudgy when cleared inside plop.; an open door in a photo is still painted over.
 - 30 Dec: 0.43.0 (before and after for room photos). Tried on a copy of Keerthi's three entry zone photos on a Linux test machine. Not timed or opened on a real Windows computer yet. Known: an open door in a photo is painted over with its wall; things already in the photo are cleared in 0.44.0. The photos say the entry zone door is about 2.2 m tall, not the typed 1.8 m; plop. offers to change it.
-- 30 Dec: 0.42.0 (cost sheet, budget, Excel file, design options with a favourite; COST-01 to COST-05, OPT-01), on branch claude/project-thread-vi54wh, built on 0.38.0. Keerthi reviews once all features are in. It goes to main after 0.39 to 0.41. Not opened on a real Windows computer yet, and the Excel file was opened with LibreOffice, not Excel itself.
-- 30 Dec: known, from before 0.42.0: at the very smallest window (960 wide) the bar at the top of a room is about 30 pixels too wide.
+- 30 Dec: 0.41.0 (product list with links, PROD-06). The zip shared at 03:25Z includes 0.39.1 (reveal!) but not 0.40.0. Not opened on a real Windows computer yet.
+- 30 Dec: 0.40.0 (feng shui and vastu hints with a switch in settings, HARM-01; turn the north arrow by hand). Mockup approved the same day. Keerthi reviews everything together once all features are in. Not opened on a real Windows computer yet.
 - 30 Dec: 0.39.0 (the reveal! button, REND-04). Tried on a copy of Keerthi's entry zone on a Linux test machine: about 1.5 to 4 minutes a picture at "good". Not timed or opened on a real Windows computer yet.
+- 30 Dec: 0.42.0 (cost sheet, budget, Excel file, design options with a favourite; COST-01 to COST-05, OPT-01), now in main. Keerthi reviews once all features are in. Not opened on a real Windows computer yet, and the Excel file was opened with LibreOffice, not Excel itself.
+- 30 Dec: known, from before 0.42.0: at the very smallest window (960 wide) the bar at the top of a room is about 30 pixels too wide.
 - 30 Dec: 0.38.0 (type the exchange rate when a project's currency changes, APP-05.3). This is the one to try; it includes 0.37.0. Not opened on a real Windows computer yet.
 - 29 Dec: found while checking 0.37.0's screens: the library cards' menu button had been a tiny blank box since 0.34.0 (its style was removed with the old project cards). Fixed in 0.37.0 (APP-11.8) with a test on its size and words.
 - 29 Dec: 0.37.0 (everything in lowercase, APP-12), with a list of the main wording in chat for Keerthi to pick out any line that isn't right. It includes 0.36.0, and is in main.

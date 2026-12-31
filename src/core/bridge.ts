@@ -97,6 +97,8 @@ export interface PlopBridge {
     update(id: string, input: ProductInput): Promise<Product>;
     duplicate(id: string): Promise<Product>;
     setDeleted(id: string, deleted: boolean): Promise<void>;
+    /** PROD-06.4: puts a shop link in "where it's from" ('' takes it out); other words there stay. */
+    setLink(id: string, link: string): Promise<Product>;
     /** VIEW-05.12: cartoon colours picked by hand; {} goes back to the photo's colours. */
     setColours(id: string, colours: CartoonColours): Promise<Product>;
     /** COST-01.4: a price typed in the cost sheet. */
