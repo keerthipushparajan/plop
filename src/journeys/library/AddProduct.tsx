@@ -214,7 +214,6 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
     }
   };
 
-  const pasteKeys = window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v';
   const shown = settingsFromNotes(notes).filter((k) => isLight || !LIGHT_SETTINGS.includes(k));
 
   if (tidying) {
@@ -245,9 +244,9 @@ export function AddProduct({ unitSystem, currency, editing, onCancel, onSaved }:
           <>
             <h2>{t.photosTitle}</h2>
             <p className="add-room__lede">{t.photosLede}</p>
-            <p className="add-product__paste">{t.pasteHint(pasteKeys)}</p>
+            <p className="add-product__paste">{t.pasteHint(window.plop.platform === 'mac' ? '⌘v' : 'ctrl+v')}</p>
             {pasteProblem && <p className="field__problem" role="alert">{pasteProblem}</p>}
-            <PhotoSlots photos={photos} picked={target} pasteKeys={pasteKeys}
+            <PhotoSlots photos={photos} picked={target}
               onPick={(a) => { setClicked(a); setPasteProblem(null); }} onBrowse={(a) => void pick(a)} onRemove={removePhoto} />
             <div><Button onClick={() => void pick(clicked)}>{t.choosePhotos}</Button></div>
             {/* PROD-02.9.1: tidy what the cartoon is cut out from. */}

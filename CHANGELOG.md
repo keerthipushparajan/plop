@@ -5,7 +5,7 @@ What changed in each version of PLOP, in plain words. Newest first.
 ## Unreleased
 
 ### 0.46.0 (Choose where a photo is pasted)
-- **In add a product, click a photo box to choose where the next photo goes (you asked on 31 December).** Click front, side, back or top, press Ctrl+V, and the photo lands in that box, in any order. The picked box is blue and says "ctrl+v to paste here".
+- **In add a product, click a photo box to choose where the next photo goes (you asked on 31 December).** Click front, side, back or top, press Ctrl+V, and the photo lands in that box, in any order. The picked box is blue and says "paste here".
 - If you don't click a box, photos still fill the empty ones in order, as before.
 - **Clicking a box no longer opens the browse window.** The picked box has its own small "browse" button for that. "choose photos from the computer" is still there and starts with the picked box.
 - **To swap a photo, click it and paste.** Photos are now removed with the × in the corner only; before, clicking anywhere on the photo removed it.

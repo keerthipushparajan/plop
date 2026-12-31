@@ -11,14 +11,12 @@ interface PhotoSlotsProps {
   photos: Partial<Record<PhotoAngle, Slot>>;
   /** Where the next pasted photo goes. */
   picked: PhotoAngle | null;
-  /** "ctrl+v" or "⌘v". */
-  pasteKeys: string;
   onPick: (angle: PhotoAngle) => void;
   onBrowse: (angle: PhotoAngle) => void;
   onRemove: (angle: PhotoAngle) => void;
 }
 
-export function PhotoSlots({ photos, picked, pasteKeys, onPick, onBrowse, onRemove }: PhotoSlotsProps) {
+export function PhotoSlots({ photos, picked, onPick, onBrowse, onRemove }: PhotoSlotsProps) {
   return (
     <div className="add-product__slots">
       {PHOTO_ANGLES.map((a) => {
@@ -32,7 +30,7 @@ export function PhotoSlots({ photos, picked, pasteKeys, onPick, onBrowse, onRemo
             {slot && <button type="button" className="add-product__slot-remove" aria-label={t.removePhoto(name)} title={t.removePhoto(name)} onClick={() => onRemove(a)}>×</button>}
             {isPicked && (
               <div className="add-product__slot-bar">
-                <span>{slot ? t.slotReplace(pasteKeys) : t.slotPaste(pasteKeys)}</span>
+                <span>{slot ? t.slotReplace : t.slotPaste}</span>
                 <button type="button" aria-label={t.browseFor(name)} onClick={() => onBrowse(a)}>{t.browse}</button>
               </div>
             )}
