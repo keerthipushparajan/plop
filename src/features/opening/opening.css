@@ -35,11 +35,3 @@
   0% { opacity: 0.9; transform: scale(0.3); }
   100% { opacity: 0; transform: scale(2.6); }
 }
-
-/* APP-08.3: reduce motion means a simple fade in and out */
-.opening--reduced { transition: opacity var(--opening-slide) linear; }
-.opening--reduced.opening--leaving { transform: none; opacity: 0; }
-.opening--reduced .wordmark__letter,
-.opening--reduced .wordmark__dot { animation: plop-fade var(--opening-letter-drop) linear forwards; animation-delay: 0s; }
-.opening--reduced .wordmark__splash { display: none; }
-@keyframes plop-fade { to { opacity: 1; } }

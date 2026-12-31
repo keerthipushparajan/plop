@@ -86,7 +86,7 @@
   --motion-playful: 300ms;
   --ease-plop: cubic-bezier(0.3, 0, 0.3, 1);
   --ease-slide: cubic-bezier(0.6, 0, 0.4, 1);
-  /* Opening animation (APP-08): about 1.5 s in total */
+  /* Opening animation (APP-08): about 2.5 s in total */
   --opening-letter-drop: 420ms;
   --opening-letter-gap: 220ms;
   --opening-dot-delay: 1150ms;

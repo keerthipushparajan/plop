@@ -66,11 +66,41 @@ test('APP-08.2 a click skips the opening straight away', async () => {
   await app.close();
 });
 
-test('APP-08.3 with reduce-motion on, the wordmark simply fades', async () => {
-  const { app, page } = await launchPlop(freshAppData());
+test('APP-08.3 the letters bounce and the splash plays even with reduce-motion on, and a click still skips', async () => {
+  const { app, page } = await launchPlop(freshSandbox({ welcomeDone: true }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await expect(page.getByTestId('opening')).toHaveClass(/opening--reduced/);
+  await skipToHome(page);
+  const replay = page.getByRole('button', { name: 'play the opening again' });
+  await replay.click();
+  // Look at set moments of each animation, so a slow test computer can't miss one: every letter
+  // starts above its place and squashes as it lands, and the ring is drawn.
+  const seen = await page.getByTestId('opening').evaluate((el) => {
+    const named = (name: string) => el.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName === name);
+    const at = (animation: Animation, part: number) => {
+      const { delay = 0, duration } = animation.effect!.getTiming();
+      animation.pause();
+      animation.currentTime = delay + Number(duration) * part;
+      return getComputedStyle((animation.effect as KeyframeEffect).target!);
+    };
+    return {
+      letters: named('plop-drop').map((a) => ({ startsAt: new DOMMatrix(at(a, 0).transform).f, squash: new DOMMatrix(at(a, 0.55).transform).d })),
+      rings: named('plop-splash').map((a) => ({ display: at(a, 0.2).display, opacity: Number(at(a, 0.2).opacity) })),
+    };
+  });
+  expect(seen.letters).toHaveLength(5);
+  for (const letter of seen.letters) {
+    expect(letter.startsAt).toBeLessThan(-50);
+    expect(letter.squash).toBeLessThan(0.85);
+  }
+  expect(seen.rings).toHaveLength(1);
+  expect(seen.rings[0]!.display).toBe('block');
+  expect(seen.rings[0]!.opacity).toBeGreaterThan(0.3);
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 4000 });
+
+  await replay.click();
+  await expect(page.getByTestId('opening')).toBeVisible();
+  await page.mouse.click(200, 200);
+  await expect(page.getByTestId('opening')).toBeHidden({ timeout: 300 });
   await app.close();
 });
 

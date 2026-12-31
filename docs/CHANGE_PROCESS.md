@@ -40,7 +40,7 @@ Every difference you can notice between one test version and the next must be so
 - **Every change is listed** in the changelog and summarised in chat with the build. Fixes to things you didn't ask about are listed too.
 - **Agreed details have tests.** Things you've approved, such as the opening animation with its striped splash, have a test that fails if they go missing, so they can't quietly disappear.
 - **If you spot a difference**, Claude finds out exactly why (which change, which version) and tells you plainly, before doing anything else.
-- **What you see can depend on your computer.** If Windows has "Animation effects" switched off, plop. plays a calm fade instead of the bouncing opening, as agreed (APP-08.3). Claude says so whenever a difference could come from a setting rather than from the app.
+- **What you see can depend on your computer.** If Windows has "Animation effects" switched off, plop. keeps its other animations still, such as the reveal curtain. The opening always bounces (APP-08.3, 31 December 2026). Claude says so whenever a difference could come from a setting rather than from the app.
 
 ## Wrap up (end of the day)
 

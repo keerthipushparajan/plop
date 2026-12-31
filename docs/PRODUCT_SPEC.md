@@ -1,6 +1,7 @@
 # PLOP product spec
 
-**Spec version:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
+**Spec version:** 1.83 (31 December 2026: 0.47.1 makes the opening bounce on every computer, whatever its animation setting, APP-08.3, from Keerthi)
+**Earlier:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
 **Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full)
 **Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
 **Earlier:** 1.74 (30 December 2026: 0.41.0 builds the product list with links, ready to copy, PROD-06, after Keerthi's OK on the mockup)
@@ -293,7 +294,7 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
 - APP-08.1 The whole animation lasts about 2.5 seconds (Keerthi, 12 December 2026: slower, so each letter's sound can be heard; it was about 1.5 seconds before), and PLOP loads Home behind it, so it never adds waiting time. The letters land about a fifth of a second apart, then the full stop, then the splash.
 - APP-08.2 A click or any key skips it straight away.
-- APP-08.3 With the computer's reduce-motion setting on, the wordmark simply fades in and out.
+- APP-08.3 (Keerthi, 31 December 2026: "opening letters should bounce in"; 0.47.1) The opening plays in full on every computer, bounce, splash and sounds, even with the computer's reduce-motion setting on (Windows "Animation effects" off). Before, it only faded there. It is short and a click or any key skips it (APP-08.2). Every other animation still follows the computer's setting.
 - APP-08.4 When the full stop lands, the striped cobalt ring (the splash) grows out from it and fades, while the opening is still on screen. Keerthi approved this; it must never go missing (see "No surprise changes" in the change process).
 - APP-08.5 (Keerthi, 12 December 2026) On Home, clicking the **plop.** wordmark plays the opening again, sounds and all, and refreshes Home underneath it.
 
@@ -343,7 +344,7 @@ Very subtle sounds for a few playful moments, agreed with Keerthi: a soft "plop"
 - APP-10.2 Sounds are on by default. Settings (Look and sound) has a **Sounds** switch; turning it off silences every sound straight away, and the choice is remembered across restarts.
 - APP-10.3 A sound never blocks input or delays anything. A computer with no speakers or a muted sound device works exactly the same, just silently.
 - APP-10.4 Skipping the opening animation also skips its sound.
-- APP-10.5 (Keerthi, 12 December 2026: "more playful sound effects when the app opens and each letter plops into existence", then "playful progression in the notes") In the opening, each of the four letters plays its own clear note as it lands, climbing a cheerful scale; the full stop lands with a deeper, bouncy plop, and the striped splash plays a quick rising sparkle. Each sound is heard on its own, never merged into one noise. With reduce-motion on (APP-08.3) there is one soft plop only.
+- APP-10.5 (Keerthi, 12 December 2026: "more playful sound effects when the app opens and each letter plops into existence", then "playful progression in the notes") In the opening, each of the four letters plays its own clear note as it lands, climbing a cheerful scale; the full stop lands with a deeper, bouncy plop, and the striped splash plays a quick rising sparkle. Each sound is heard on its own, never merged into one noise. The sounds are the same with reduce-motion on (APP-08.3).
 - APP-10.6 (Keerthi, 12 December 2026: "more sound effects when pressing each button") Pressing any button makes a soft tap. Typing, dragging and keyboard shortcuts stay silent, so it never gets noisy.
 - APP-10.7 (agreed by Keerthi 12 December 2026) The main (tomato) button makes a rounder "boop" instead of the tap, so the main action sounds a little special.
 
