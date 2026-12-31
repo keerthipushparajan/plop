@@ -102,7 +102,7 @@ A running log of open problems and where each one stands, so nothing is forgotte
 ### Opening splash reported missing in 0.5.0
 - 11 Dec: the code has not changed since 0.1.1, and the splash plays in the built app and in the APP-08.4 test. The likely cause is Windows "Animation effects" being off (plop. then fades only, as agreed) or the splash being brief. Asked Keerthi whether the letters bounced or just faded. Waiting.
 - 12 Dec: 0.9.1 slows the whole opening to about 2.5 s and the splash now lasts 0.5 s, so it should be much easier to see. Keerthi can also replay it by clicking the wordmark on Home.
-- 31 Dec: Keerthi: "opening letters should bounce in". They already bounce in the built app, and only fade when the computer's animations are switched off. 0.47.1 (branch claude/project-thread-q7qdsb) makes them bounce there too. Its pull request waits until 0.43 to 0.47 are merged. Not known: how Keerthi's laptop is set.
+- 31 Dec: Keerthi: "opening letters should bounce in". They already bounce in the built app, and only fade when the computer's animations are switched off. 0.47.2 (branch claude/project-thread-q7qdsb) makes them bounce there too. Its pull request waits until 0.43 to 0.47.0 are merged. Not known: how Keerthi's laptop is set.
 
 ## Closed
 

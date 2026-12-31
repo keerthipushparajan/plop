@@ -1,6 +1,6 @@
 # PLOP product spec
 
-**Spec version:** 1.83 (31 December 2026: 0.47.1 makes the opening bounce on every computer, whatever its animation setting, APP-08.3, from Keerthi)
+**Spec version:** 1.84 (31 December 2026: 0.47.2 makes the opening bounce on every computer, whatever its animation setting, APP-08.3, from Keerthi)
 **Earlier:** 1.77 (30 December 2026: 0.42.0 builds the cost sheet, budget, Excel file and design options, COST-01 to COST-05 and OPT-01, after Keerthi's OK on the mockup, with one change from Keerthi: the option marked as the **favourite** is the one the project counts, OPT-01.5)
 **Earlier:** 1.76 (30 December 2026: the cost sheet and design options written out in full)
 **Earlier:** 1.75 (30 December 2026: feng shui and vastu hints written out in full HARM-01, from Keerthi, who approved the mockup the same day; built in 0.40.0)
@@ -294,7 +294,7 @@ What you see: the PLOP window with the Home screen listing projects as cards (na
 When PLOP opens, the wordmark **plop.** (lowercase, Shrikhand, tomato letters) appears on warm oat paper: the four letters drop in one after another, each landing with a tiny squash-and-bounce ("p, l, o, p"), then the cobalt full stop plops down last and sends out a small ring of stripes, like a splash. Then the screen slides away to Home (or the Welcome screen on first launch).
 - APP-08.1 The whole animation lasts about 2.5 seconds (Keerthi, 12 December 2026: slower, so each letter's sound can be heard; it was about 1.5 seconds before), and PLOP loads Home behind it, so it never adds waiting time. The letters land about a fifth of a second apart, then the full stop, then the splash.
 - APP-08.2 A click or any key skips it straight away.
-- APP-08.3 (Keerthi, 31 December 2026: "opening letters should bounce in"; 0.47.1) The opening plays in full on every computer, bounce, splash and sounds, even with the computer's reduce-motion setting on (Windows "Animation effects" off). Before, it only faded there. It is short and a click or any key skips it (APP-08.2). Every other animation still follows the computer's setting.
+- APP-08.3 (Keerthi, 31 December 2026: "opening letters should bounce in"; 0.47.2) The opening plays in full on every computer, bounce, splash and sounds, even with the computer's reduce-motion setting on (Windows "Animation effects" off). Before, it only faded there. It is short and a click or any key skips it (APP-08.2). Every other animation still follows the computer's setting.
 - APP-08.4 When the full stop lands, the striped cobalt ring (the splash) grows out from it and fades, while the opening is still on screen. Keerthi approved this; it must never go missing (see "No surprise changes" in the change process).
 - APP-08.5 (Keerthi, 12 December 2026) On Home, clicking the **plop.** wordmark plays the opening again, sounds and all, and refreshes Home underneath it.
 
