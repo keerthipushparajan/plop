@@ -23,8 +23,8 @@ A running log of open problems and where each one stands, so nothing is forgotte
 - 14 Dec ~10:30Z: GitHub stopped starting the checks (Windows and Mac) on PR 11: "recent account payments have failed or your spending limit needs to be increased". Fixed 15 Dec by making the repo public.
 
 ### Built but not merged
-- 30 Dec 06:30Z: 0.41.0 (product list with links, PROD-06) on branch claude/project-thread-0u7zpb, with 0.40.0 (PR 23) already merged into it. Its pull request opens once PR 23 is merged, so only one is open at a time; GitHub's Windows and Mac checks haven't run on it until then.
-- 30 Dec: 0.40.0 (feng shui and vastu hints, HARM-01) is PR 23, green, waiting for Keerthi's answer on its merge card.
+- 31 Dec: 0.41.0 (product list with links, PROD-06) has its own pull request, from branch claude/project-thread-0u7zpb. Keerthi gets a merge card once GitHub's Windows check passes.
+- 31 Dec: 0.40.0 (feng shui and vastu hints, HARM-01, PR 23) merged into main on Keerthi's go-ahead.
 - 30 Dec: main is 0.39.1 (reveal!, PR 22 merged).
 - 29 Dec 18:45Z: main is 0.36.0 (PR 19 merged on Keerthi's card after a green Windows check; Mac passed later the same evening). PRs 16 to 18 closed. The five old branches (project-thread-8eai7f, 9jl88x, hlywyy, vogjvn, fk1l4g) are still on GitHub: deleting them from Claude's side is refused. They hold nothing main lacks. Keerthi can press the bin icon beside each on GitHub's Branches page.
 
