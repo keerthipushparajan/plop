@@ -23,7 +23,7 @@
 **Earlier:** 1.60 (26 December 2026: 0.30.0 builds dragging the edges of part of a wall FIN-05.7, Keerthi's yes); 1.59 (26 December 2026: 0.29.0 builds flowers in vases PLACE-11, from the points Keerthi agreed on 18 December); 1.58 (18 December 2026: 0.28.0 builds part of a wall FIN-05 and two tiles in one design FIN-04.3, from the approved step 3 mockup); 1.57 (0.27.0 builds curtains FIN-09); 1.56 (flowers in vases PLACE-11, Keerthi's ask, planned after curtains); 1.55 (0.26.0 builds FIN-03, FIN-04.1, FIN-04.2 and FIN-03.5 for whole walls, floor and ceiling); 1.54 (step 3 mockup OK'd; FIN-09.8 agreed; curtains look flowy and gathered with a small tie for tied-back, FIN-09.10); 1.53 (Keerthi's answers: curtain lengths as quick buttons plus exact typed sizes, double-layer curtains FIN-09.9, rod and fabric rules and Add a sample agreed); 1.52 (18 December 2026: step 3 mockup for tiles, wood, wallpaper and curtains; curtain details FIN-09.5 to 09.8 and the Add a sample form FIN-03.5 proposed)
 **Earlier:** 1.51 (17 December 2026: lights and time of day built as step 2 of paint and lighting, LIGHT-01 to LIGHT-03, from the approved mockup)
 **Earlier:** 1.50 (17 December 2026: Keerthi approved the paint and lighting mockup; tiles, wood and wallpaper become products placed where you choose, FIN-03 to FIN-05, Keerthi's words; paint built first, FIN-01 and FIN-02)
-**Status:** Up to 0.42.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), feng shui and vastu hints (HARM-01), the product list with links (PROD-06), and the cost sheet, budget, Excel file and design options (COST and OPT-01). Built and waiting to be merged, in this order: 0.43.0 (a before and after for every room photo, PHOTO-01 and REND-03) and 0.44.0 (clearing things out of a room photo, PHOTO-03). Then 0.45.0 (the deck of how a room came together, DECK-01). Pack project comes later.
+**Status:** Up to 0.44.0 is in the main version on GitHub: rooms, products, placement, fit checks, finishes, curtains, lights, flowers, the lowercase wording, prices that follow the project's currency, the reveal! button (REND-04), feng shui and vastu hints (HARM-01), the product list with links (PROD-06), the cost sheet, budget, Excel file and design options (COST and OPT-01), a before and after for every room photo (PHOTO-01 and REND-03), and clearing things out of a room photo (PHOTO-03). Built and waiting to be merged: 0.45.0 (the deck of how a room came together, DECK-01). Pack project comes later.
 
 This document is the single source of truth for what PLOP does. If it is not written here, PLOP does not do it. If PLOP does something different from what is written here, that is a bug.
 
@@ -942,7 +942,7 @@ Once a photo is matched (`PHOTO-01`), PLOP knows exactly which part of the photo
 
 ### Phase 6: Photo match and before-and-after
 
-#### PHOTO-01 Photo match (same angle for before and after). `Building` (0.43.0)
+#### PHOTO-01 Photo match (same angle for before and after). `Done` (0.43.0)
 How it works: the user marks 4 to 6 room points PLOP already knows on the photo (for example floor corners, ceiling corners, door edges). Because PLOP knows exactly where those points are in the room, it calculates the camera's position, angle and lens from them. This is straightforward geometry, not AI. The user can fine-tune by dragging the dots, with the room's edges drawn over the photo.
 - PHOTO-01.1 After matching, the room's edges in 3D line up with the photo within a few pixels for a photo taken with a normal (1x) phone lens.
 - PHOTO-01.2 Each matched photo becomes a saved view you can jump to. (Still to come, with REND-01.)
@@ -953,7 +953,7 @@ Agreed with Keerthi on 30 December 2026, from a mockup made with their own photo
 - PHOTO-01.5 plop. asks which wall is straight ahead (added while building: without it plop. can't tell left from right), then for one spot at a time, with a little drawing of the room that rings the spot. Up to 6 spots, at least 4. **i can't see it** skips one. A magnifying glass follows the pointer. Arrow keys and Enter work too (Shift for tiny steps). Dots can be dragged. The room's edges are drawn on the photo in blue as soon as they are known.
 - PHOTO-01.6 For a photo taken from outside the room, plop. asks **what's in front?**: a shape over the photo, guessed from the open side or doorway. Only the light part gets the design. Its dots can be dragged and new ones added, for example to go under a beam.
 
-#### PHOTO-03 Clear the things out of a room photo. `Building` (0.44.0)
+#### PHOTO-03 Clear the things out of a room photo. `Done` (0.44.0)
 (Keerthi, 30 December 2026: "pictures of the rooms will definitely have things in the room.. you have to empty that space first" and "in general there should be basic cleaning thats possible in this app itself?". Mockup agreed the same day; it shows their home, so it is kept in the project's files, not on GitHub.)
 - PHOTO-03.1 After the corners (and what's in front), plop. asks **anything in the way?** with three answers: **clear it here**, **use an emptied copy** and **nothing to clear**. Photos set up before 0.44.0 stay ready; **clear things out** on the ready screen opens this step.
 - PHOTO-03.2 **clear it here:** paint over the things with a big or small brush, **rub out** and **undo**, then **clear it**. plop. fills in what is behind from the same wall, floor, ceiling or door. No AI and no internet: because it knows where the photo was taken from, it can lay each surface flat and fill the gap from the rest of it. Best for lamps, pictures and small things; floors and doors behind big furniture can come out smudgy, and plop. says so. Arrow keys move the brush and Enter paints.
@@ -969,7 +969,7 @@ Agreed with Keerthi on 30 December 2026, from a mockup made with their own photo
 - REND-02.1 Renders a saved view with realistic light and soft shadows, progressively improving, with progress and a cancel button; saves a PNG to `renders/`.
 - REND-02.2 The app remains usable while rendering.
 
-#### REND-03 Before and after (deliverable). `Building` (0.43.0)
+#### REND-03 Before and after (deliverable). `Done` (0.43.0)
 - REND-03.1 For each matched photo, PLOP renders the "after" from exactly the same angle, at the same size and shape as the photo (up to 2560 dots on its long side).
 - REND-03.2 A slider compares before and after on screen, with **play before to after** as in REND-04.11. A picture made before the design (or the time of day) changed says so and offers reveal! again. **carry on designing** goes back to the room, and plop. says when the picture is ready. Finished pictures are kept until you leave the room.
 - REND-03.3 Downloads: the before and after as separate images, and one combined side-by-side image, saved into the project's `deliverables/` folder.
